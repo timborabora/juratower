@@ -162,7 +162,8 @@ function person(parent,o){
   box(.62,.16,.4,pants,0,.72,0,stand);
   sit.visible=!o.stand;stand.visible=!!o.stand;box(.5,.08,.3,M(0xf4f4f2),0,1.36,.08,p);
   box(.66,.72,.42,shirt,0,1.02,0,p);
-  if(o.tie){box(.22,.5,.02,M(0xf2f2f2),0,1.12,.215,p);box(.08,.42,.03,M(0xc0392b),0,1.08,.225,p)}
+  if(o.tie){box(.22,.5,.02,M(0xf2f2f2),0,1.12,.215,p);box(.08,.42,.03,M(o.tieCol||0xc0392b),0,1.08,.225,p);box(.11,.07,.035,M(o.tieCol||0xc0392b),0,1.33,.226,p)}
+  if(o.lapel){box(.09,.46,.03,M(o.lapel),-.13,1.12,.22,p).rotation.z=.18;box(.09,.46,.03,M(o.lapel),.13,1.12,.22,p).rotation.z=-.18}
   const head=box(.52,.52,.52,skin,0,1.68,0,p);
   box(.56,.16,.56,hair,0,2.0,0,p);box(.56,o.long?.7:.4,.14,hair,0,o.long?1.65:1.8,-.22,p);
   if(o.long){box(.14,.5,.4,hair,-.27,1.72,-.06,p);box(.14,.5,.4,hair,.27,1.72,-.06,p)}
@@ -194,7 +195,9 @@ function buildFig(f){const z=zoneMap[f.zone],sx=Math.sign(z.x),sz=Math.sign(z.z)
   box(2.6,1.5,.06,GL,0,.95,-1.45,g,false);box(2.6,.08,.1,frameM,0,1.72,-1.45,g);
   box(.06,1.5,2.2,GL,1.35,.95,-.35,g,false);box(.1,.08,2.2,frameM,1.35,1.72,-.35,g);
   f.pile=[];for(let n=0;n<6;n++){const s=box(.4,.05,.3,M(0xf1ede2),.72,.86+n*.055,.2,g);s.visible=false;f.pile.push(s)}
-  Object.assign(f,person(g,{shirt:z.c,skin:SKIN[(i+k)%5],hair:HAIR[(i*7+k)%6],long:(i+k)%3===1}));f.p.position.z=-.55;
+  // Anzug in der Farbe des Gebiets: dunkler Stoff, helles Revers, Krawatte im Gebietston
+  {const base=new THREE.Color(z.c),suit=base.clone().lerp(new THREE.Color(0x1f2430),.42).multiplyScalar(.82),lap=base.clone().lerp(new THREE.Color(0x1f2430),.2),tie=base.clone().lerp(new THREE.Color(0xffffff),.35);
+   Object.assign(f,person(g,{shirt:suit.getHex(),pants:suit.clone().multiplyScalar(.8).getHex(),tie:true,tieCol:tie.getHex(),lapel:lap.getHex(),skin:SKIN[(i+k)%5],hair:HAIR[(i*7+k)%6],long:(i+k)%3===1}))}f.p.position.z=-.55;
   f.c=z.c;f.sel=new THREE.Mesh(new THREE.RingGeometry(1.05,1.2,40),new THREE.MeshBasicMaterial({color:z.c,side:THREE.DoubleSide,transparent:true,opacity:0}));
   f.sel.rotation.x=-Math.PI/2;f.sel.position.set(0,.12,-.2);g.add(f.sel);
   g.traverse(o=>o.userData.fig=f.id);f.pile.forEach(m=>m.userData.keep=true);if(figsReady)mergeGroup(g)}
