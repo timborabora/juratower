@@ -71,7 +71,8 @@ header .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-
 #tlIn{position:relative}
 #segs{display:flex;gap:3px;position:relative;padding:2px}
 .sg{position:relative;z-index:1;flex:none;height:30px;min-width:30px;border-radius:999px;border:1px solid transparent;background:transparent;cursor:pointer;padding:0 10px;display:flex;gap:0;transition:color .25s;align-items:center;justify-content:center;font:inherit;position:relative;overflow:hidden;color:var(--ink2)}
-.sg:hover{background:var(--muted)}
+.sg:not(.on):hover{background:var(--muted)}
+.sg.on,.sg.on:hover,.sg.on:active,.sg.on:focus{background:transparent;border-color:transparent!important;cursor:default}
 .sg b{flex:none;font-size:12px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
 .sg span{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;margin-left:0;transition:max-width .38s cubic-bezier(.32,.72,0,1),opacity .25s,margin .38s cubic-bezier(.32,.72,0,1);font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sg small{display:none}
