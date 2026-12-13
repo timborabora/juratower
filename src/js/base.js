@@ -51,9 +51,9 @@ const CHEF='Dr. Brandt';
 
 /* ================= Räume & Figuren ================= */
 const ZONES=[
- {id:'zivil',name:'Zivilrecht',c:'#16a34a',x:-9,z:-9,kw:/zivil|bgb|privatrecht|schuldrecht|sachenrecht/i,sign:[-12.4,3.2,-12.4]},
+ {id:'zivil',name:'Zivilrecht',c:'#16a34a',x:-9,z:-9,kw:/zivil|bgb|privatrecht|schuldrecht|sachenrecht|zpo|^prozessrecht|arbeitsrecht|handelsrecht|gesellschaftsrecht|familienrecht|erbrecht|mietrecht/i,sign:[-12.4,3.2,-12.4]},
  {id:'straf',name:'Strafrecht',c:'#dc2626',x:9,z:-9,kw:/straf|stgb|stpo/i,sign:[12.4,3.2,-12.4]},
- {id:'oeff',name:'Öffentliches Recht',c:'#2563eb',x:-9,z:9,kw:/öffentlich|oeff|öff\.? ?recht|grundrecht|staats|verwaltung|verfassung|vwgo/i,sign:[-12.4,3.2,12.4]},
+ {id:'oeff',name:'Öffentliches Recht',c:'#2563eb',x:-9,z:9,kw:/öffentlich|oeff|öff\.? ?recht|grundrecht|staats|verwaltung|verfassung|vwgo|europarecht|völkerrecht|baurecht|kommunalrecht|polizeirecht/i,sign:[-12.4,3.2,12.4]},
  {id:'chef',name:'Kanzleichef',c:'#ca8a04',x:9,z:9,kw:/methodik|klausurtechnik|gutachten/i}
 ];
 const zoneMap=Object.fromEntries(ZONES.map(z=>[z.id,z]));
@@ -64,7 +64,7 @@ const FIGS=[
  {id:'sachen',name:'Sachenrecht',zone:'zivil',d:[-2.0,2.6],role:'Eigentum, Besitz, Sicherheiten',kw:/sachenrecht|eigentum|besitz|§\s?9[0-9]{2}|abstraktion|hypothek|grundschuld|übereignung/g},
  {id:'stgbat',name:'StGB AT',zone:'straf',d:[-2.4,-2.4],role:'Deliktsaufbau, Vorsatz, Rechtfertigung',kw:/stgb at|strafrecht at|deliktsaufbau|vorsatz|fahrlässig|rechtfertig|notwehr|versuch|täterschaft|teilnahme|irrtum/g},
  {id:'stgbbt',name:'StGB BT',zone:'straf',d:[2.6,-2.0],role:'Vermögens- und Körperdelikte',kw:/stgb bt|strafrecht bt|diebstahl|betrug|raub|untreue|körperverletz|totschlag|mord|§\s?2[0-9]{2}\s?stgb/g},
- {id:'stpo',name:'StPO',zone:'straf',d:[-2.0,2.6],role:'Strafprozessrecht',kw:/stpo|strafprozess|ermittlungsverfahren|hauptverhandlung|beweisverwert/g},
+ {id:'stpo',name:'StPO',zone:'straf',d:[-2.0,2.6],role:'Strafprozessrecht',kw:/stpo|strafprozess|strafverfahren|ermittlungsverfahren|hauptverhandlung|beweisverwert/g},
  {id:'grr',name:'Grundrechte',zone:'oeff',d:[-2.4,-2.4],role:'Verfassungsbeschwerde, Schutzbereiche',kw:/grundrecht|verfassungsbeschwerde|schutzbereich|verhältnismäß|art\.?\s?(1|2|3|4|5|8|12|14)\s?gg/g},
  {id:'staat',name:'Staatsorga',zone:'oeff',d:[2.6,-2.0],role:'Organe, Gesetzgebung, Organstreit',kw:/staatsorga|bundestag|bundesrat|gesetzgebung|organstreit|bundespräsident|staatsstruktur/g},
  {id:'verw',name:'Verwaltungsrecht',zone:'oeff',d:[-2.0,2.6],role:'VwGO, Verwaltungsakt, Polizeirecht',kw:/verwaltungsrecht|vwgo|vwvfg|verwaltungsakt|anfechtungsklage|verpflichtungsklage|polizei/g},
@@ -141,7 +141,11 @@ function lectureKey(n){if(n.src==='notion')return n.course||n.title;if(!inAk(n.p
 const lectOf=k=>k&&typeof cfg!=='undefined'&&cfg.lect?cfg.lect[k]:null;
 function assignSem(){notesAll.forEach(n=>{n.lect=lectureKey(n);const L=lectOf(n.lect);const p=(L&&+L.sem)||n.fmSem||semFromPath(n.path);n.sem=p||curSem;n.noSem=!p})}
 
-function kindOf(t){return /anki|karteikarte/i.test(t)?'anki':/lern|wiederhol|repetitor/i.test(t)?'lern':/klausur(?!technik)|prüfung|examen|exam\b/i.test(t)?'exam':/vorlesung|\bvl\b|\bag\b|arbeitsgemeinschaft|tutorium|übung|seminar/i.test(t)?'vl':'other'}
+// Vorlesungen heißen im Kalender oft nur wie das Fach („Strafverfahrensrecht“), deshalb auch Fachnamen erkennen
+const SUBJ=/recht\b|rechts|prozess|verfahren|\bzpo\b|\bstpo\b|\bvwgo\b|\bbgb\b|\bstgb\b|\bgg\b|grundrechte|staatsorga|kriminologie|methodenlehre|propädeutik|grundkurs|kolloquium|rechtsgeschichte|rechtsphilosophie|schlüsselqualifikation|fallbesprechung|konversatorium|klausurenkurs/i;
+function kindOf(t){if(/anki|karteikarte/i.test(t))return 'anki';if(/lern|wiederhol|repetitor/i.test(t))return 'lern';if(/klausur(?!technik|enkurs)|prüfung|examen|exam\b/i.test(t))return 'exam';
+  if(/vorlesung|\bvl\b|\bag\b|arbeitsgemeinschaft|tutorium|übung|seminar|klausurenkurs/i.test(t))return 'vl';
+  if(SUBJ.test(t)||LAW.some(z=>z.kw.test(t))||(typeof notesAll!=='undefined'&&notesAll.some(n=>n.lect&&n.lect.length>3&&t.toLowerCase().includes(n.lect.toLowerCase()))))return 'vl';return 'other'}
 function tagEvent(e){e.kind=kindOf(e.title);const f=scoreFig(e.title.toLowerCase(),e.title.toLowerCase());
   e.fig=f&&!f.special?f.id:null;e.zone=f&&f.zone!=='chef'?f.zone:(LAW.find(z=>z.kw.test(e.title))||{}).id||null;e.sem=semOfDate(e.start);return e}
 function buildSampleEvents(){

@@ -203,7 +203,8 @@ async function refreshAnki(){
   try{
     const names=await anki('deckNames');
     decks=names.filter(n=>!names.some(o=>o.startsWith(n+'::'))&&n!=='Default'&&n!=='Standard');
-    const st=await anki('getDeckStats',{decks:names});deckStats={};Object.values(st).forEach(s=>deckStats[s.name]=s);
+    const st=await anki('getDeckStats',{decks:names});const ids=await anki('deckNamesAndIds').catch(()=>({}));const byId=Object.fromEntries(Object.entries(ids).map(([n,i])=>[String(i),n]));
+    deckStats={};Object.entries(st).forEach(([k,s])=>{const full=byId[String(s.deck_id||k)]||s.name;deckStats[full]=s});
     reviewsByDay=await anki('getNumCardsReviewedByDay').catch(()=>[]);
     dueFig={};dueZone={};
     decks.forEach(d=>{const s=deckStats[d];if(!s)return;const due=(s.review_count||0)+(s.learn_count||0),t=deckTarget(d);
@@ -348,3 +349,33 @@ function examPlan(ex){
     (fe?`. ${fe} ${fe===1?'Eintrag':'Einträge'} in der Fehlerakte.`:'.')+(ankiOk?` ${due} Anki-Karten heute fällig.`:'')+
     ` Geplant: ${fNum(lernHours(ex.zone,T0,ex.start))} h, gelernt seit Montag: ${fNum(actualHours(monday(T0),addD(T0,1),ex.zone))} h.`}
 
+
+/* ================= Anki-Abfrage beim Kanzleichef ================= */
+let ankiQ=null;
+function cleanCardHtml(html){const doc=new DOMParser().parseFromString('<div>'+String(html||'').replace(/\[sound:[^\]]*\]/g,'')+'</div>','text/html'),root=doc.body.firstChild;
+  root.querySelectorAll('script,style,link,iframe,object,embed,form,input,button,audio,video,meta,base').forEach(x=>x.remove());
+  root.querySelectorAll('*').forEach(el=>{[...el.attributes].forEach(a=>{const n=a.name.toLowerCase(),v=a.value.trim().toLowerCase();if(n.startsWith('on')||n==='style'&&/url\(|expression/.test(v)||((n==='href'||n==='src')&&/^(javascript|data:text)/.test(v)))el.removeAttribute(a.name)})});
+  return root}
+async function fillMedia(root){for(const img of root.querySelectorAll('img')){const src=img.getAttribute('src')||'';if(/^(https?:|data:image)/i.test(src))continue;
+  try{const b64=await anki('retrieveMediaFile',{filename:decodeURIComponent(src)});const ext=(src.split('.').pop()||'png').toLowerCase();
+    if(b64)img.src=`data:image/${ext==='jpg'?'jpeg':ext==='svg'?'svg+xml':ext};base64,${b64}`;else img.remove()}catch(e){img.remove()}}}
+async function startAnkiQuiz(deck){try{let ids=await anki('findCards',{query:`deck:"${deck.replace(/"/g,'')}" (is:due OR is:learn)`});let fresh=false;
+    if(!ids.length){ids=(await anki('findCards',{query:`deck:"${deck.replace(/"/g,'')}" is:new`})).slice(0,20);fresh=true}
+    if(!ids.length){toast('In diesem Stapel ist gerade nichts fällig.');return}
+    ankiQ={deck,ids:ids.slice(0,200),i:0,shown:false,info:null,fresh,stats:{1:0,2:0,3:0,4:0},rated:true};await loadAnkiCard();openChef()}
+  catch(e){toast('Anki: '+e.message)}}
+async function loadAnkiCard(){const id=ankiQ.ids[ankiQ.i];const [info]=await anki('cardsInfo',{cards:[id]});ankiQ.info=info;ankiQ.shown=false;
+  const q=cleanCardHtml(info.question),a=cleanCardHtml(info.answer);const hr=a.querySelector('hr#answer');if(hr){let n=a.firstChild;while(n&&n!==hr){const x=n.nextSibling;n.remove();n=x}hr.remove()}
+  await fillMedia(q);await fillMedia(a);ankiQ.qh=q.innerHTML;ankiQ.ah=a.innerHTML}
+async function rateAnki(ease){const id=ankiQ.ids[ankiQ.i];ankiQ.stats[ease]++;
+  try{await anki('answerCards',{answers:[{cardId:id,ease}]})}catch(e){ankiQ.rated=false}
+  ankiQ.i++;if(ankiQ.i>=ankiQ.ids.length){const s=ankiQ.stats;toast(`Fertig: ${s[3]+s[4]} gewusst, ${s[2]} schwer, ${s[1]} nochmal`+(ankiQ.rated?'':' · Bewertungen bitte in Anki nachholen'));ankiQ=null;refreshAnki();openChef();return}
+  await loadAnkiCard();openChef()}
+function ankiQuizHtml(){const q=ankiQ,s=q.stats;
+  let h=`<p style="margin:0 0 8px;font-size:13px;color:var(--mute)">Anki · ${esc(q.deck)} · Karte ${q.i+1} von ${q.ids.length}${q.fresh?' (neue Karten)':''} · <button class="back" id="ankiEnd" style="min-height:0;padding:0">beenden</button></p>`;
+  h+=`<div class="msg a ankic"><div class="who">${esc(chefName())} fragt</div><div class="aq">${q.qh}</div>`;
+  if(!q.shown)h+=`<p style="margin:10px 0 12px;color:var(--mute)">Erst laut antworten, dann aufdecken.</p><button class="act" id="ankiShow">Aufdecken</button>`;
+  else h+=`<div class="aa">${q.ah}</div><div class="ease"><button class="ghost e1" data-ease="1">Nochmal</button><button class="ghost e2" data-ease="2">Schwer</button><button class="act e3" data-ease="3">Gut</button><button class="ghost e4" data-ease="4">Einfach</button></div>`;
+  return h+`</div><p style="margin:8px 0 0;font-size:12.5px;color:var(--mute)">Bisher: ${s[3]+s[4]} gewusst · ${s[2]} schwer · ${s[1]} nochmal. Die Bewertung geht direkt an Anki.</p>`}
+function bindAnkiQuiz(){$('ankiEnd')&&($('ankiEnd').onclick=()=>{ankiQ=null;refreshAnki();openChef()});$('ankiShow')&&($('ankiShow').onclick=()=>{ankiQ.shown=true;openChef()});
+  pb.querySelectorAll('[data-ease]').forEach(b=>b.onclick=()=>{pb.querySelectorAll('[data-ease]').forEach(x=>x.disabled=true);rateAnki(+b.dataset.ease)})}

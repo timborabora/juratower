@@ -214,7 +214,8 @@ function openChef(topic,startQuiz){
   if(startQuiz&&!card)drawCard();
   const cur=notesAll.filter(n=>n.sem===curSem),ex=exams()[0];
   let h=`<div class="bigstat"><div><b>${pct(notesAll)} %</b>alles gelernt</div><div><b>${notesAll.filter(isDue).length}</b>fällig</div><div><b>${fehler.length}</b>Fehlerakte</div><div><b>${ex?daysTo(ex.start):'–'}</b>Tage bis Klausur</div></div>`;
-  if(card){const n=card.n,f=figOf(n.fig);
+  if(typeof ankiQ!=='undefined'&&ankiQ){h+=ankiQuizHtml()}
+  else if(card){const n=card.n,f=figOf(n.fig);
     h+=`<p style="margin:0 0 8px;font-size:13px;color:var(--mute)">Karteikarten · ${esc(topicName(chatTopic))} · heute ${cardCount.ok} saßen, ${cardCount.part} teilweise, ${cardCount.bad} nicht · <button class="back" id="endCards" style="min-height:0;padding:0">beenden</button></p>`;
     h+=`<div class="msg a"><div class="who">${esc(f.name)} · ${esc(n.sem)}. Semester</div><p style="margin:0 0 8px;font-size:20px;font-weight:600;line-height:1.25;letter-spacing:-.01em">${esc(n.title)}</p>`;
     if(!card.shown)h+=`<p style="margin:0 0 12px;color:var(--mute)">Erst laut erklären, dann aufdecken.</p><button class="act" id="reveal">Aufdecken</button>`;
@@ -226,10 +227,13 @@ function openChef(topic,startQuiz){
     const weakFig=FIGS.filter(f=>!f.special&&cardPool({fig:f.id}).length).map(f=>({f,p:pct(cardPool({fig:f.id}))})).sort((a,b)=>a.p-b.p)[0];
     h+=`<div class="sec">Abfragen</div><div>${weakFig?`<button class="ghost" data-q="fig:${weakFig.f.id}">Karteikarten ${esc(weakFig.f.name)}</button>`:''}${ex&&ex.zone?`<button class="ghost" data-q="exam">Für ${esc(ex.title)}</button>`:''}<button class="ghost" data-q="mix">Gemischt</button>${fehler.some(f=>f.type==='abfrage')?`<button class="ghost" data-q="fehler">Fehlerakte</button>`:''}</div>`;
     h+=`<div class="f2"><select id="topicSel" class="w" aria-label="Thema">${FIGS.filter(f=>!f.special).map(f=>`<option value="${f.id}">${esc(zoneMap[f.zone].name)} · ${esc(f.name)} (${cardPool({fig:f.id}).length} Akten)</option>`).join('')}</select><button class="w" id="startQ">Karteikarten zu diesem Thema</button></div>`;
+    if(ankiOk&&decks.length){const ds=[...decks].sort((x,y)=>((deckStats[y]||{}).review_count||0)+((deckStats[y]||{}).learn_count||0)-((deckStats[x]||{}).review_count||0)-((deckStats[x]||{}).learn_count||0));
+      h+=`<div class="sec">Anki-Karten</div><div class="f2"><select id="ankiSel" class="w" aria-label="Anki-Stapel">${ds.map(d=>{const st=deckStats[d]||{},due=(st.review_count||0)+(st.learn_count||0);return `<option value="${esc(d)}">${esc(d.split('::').pop())} · ${due} fällig${st.new_count?' · '+st.new_count+' neu':''}</option>`}).join('')}</select><button class="act w" id="ankiGo">Anki-Karten abfragen</button></div>`}
     h+=`<div class="sec">Training</div><div><button class="ghost" id="cSchema">Schemata${ex&&ex.zone?' für die Klausur':''}</button><button class="ghost" id="cDef">Definitionen</button>${ankiOk?`<button class="ghost" id="cAnki">Anki öffnen</button>`:''}</div>`;
     if(weakFig&&!chatTopic)setTimeout(()=>{const s=$('topicSel');if(s)s.value=weakFig.f.id},0);
   }
   show(chefName(),'Kanzleichef · Abfrage',h);
+  if(typeof ankiQ!=='undefined'&&ankiQ)bindAnkiQuiz();$('ankiGo')&&($('ankiGo').onclick=()=>startAnkiQuiz($('ankiSel').value));
   pb.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;
     chatTopic=q.startsWith('fig:')?{fig:q.slice(4)}:q==='exam'?{zone:ex.zone}:q==='fehler'?{fehler:true}:null;card=null;drawCard();openChef()});
   $('startQ')&&($('startQ').onclick=()=>{chatTopic={fig:$('topicSel').value};card=null;drawCard();openChef()});
