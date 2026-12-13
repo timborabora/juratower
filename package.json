@@ -1,7 +1,7 @@
 {
   "name": "juratower",
   "private": true,
-  "version": "0.2.4",
+  "version": "0.3.0",
   "description": "Lern-Kanzlei als 3D-Hochhaus für Obsidian, Anki und den Studienkalender",
   "scripts": {
     "tauri": "tauri",

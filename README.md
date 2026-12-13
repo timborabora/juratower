@@ -45,7 +45,7 @@ Aufbau:
 - `src-tauri/`: Tauri-2-App. Befehle `scan_vault`, `scan_pdfs`, `watch_vault` (meldet Änderungen
   als Ereignis `vault-changed`), `anki` (nur 127.0.0.1:8765), `load_data`/`save_data` (atomar,
   mit `daten.bak.json`). Rust liest nur im Benutzerordner und unter `/Volumes`.
-- `src/index.html`: die Oberfläche mit der 3D-Kanzlei (Three.js und Schrift liegen lokal daneben).
+- `src/index.html`: die Oberfläche mit der 3D-Kanzlei (Three.js, die Nachbearbeitungs-Effekte in `three-post.js` und die Schrift liegen lokal daneben).
 
 ## Neue Version veröffentlichen
 
