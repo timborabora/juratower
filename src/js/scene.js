@@ -318,7 +318,7 @@ function applySky(){
   const a=Math.max(0,Math.min(1,(h-sr)/(ss-sr)));
   if(d>.02)sun.position.set(6+24*Math.cos(Math.PI*a),7+25*Math.sin(Math.PI*a),14);else sun.position.set(10,26,16);
   sunDisc.visible=d>.02;sunDisc.position.set(-25+50*a,2+12*Math.sin(Math.PI*a),-340);sunDisc.material.color.copy(lin(mixc(0xffa24d,0xfff6d6,d)));
-  moon.material.opacity=L;moon.position.set(-18,12.5,-340);stars.material.opacity=L*.9;
+  moon.visible=false;stars.material.opacity=L*.9;
   cloudM.color.copy(lin(c3(0x232b45,0xffffff,0xffc9a3)));cloudM.opacity=.22+.68*d;
   const on=L*(locked?0:1);
   bulbM.color.copy(mixc(0xd9d5cf,0xffe3a6,L));roomLights.forEach(l=>l.intensity=.8*on);

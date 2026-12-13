@@ -144,8 +144,8 @@ function buildSampleEvents(){
 }
 let EV=[];
 function allEvents(){
-  const man=manualExams.map(x=>{const [y,mo,d]=x.d.split('-').map(Number),[hh,mi]=(x.h||'09:00').split(':').map(Number),s=new Date(y,mo-1,d,hh,mi);return {title:x.t,start:s,end:new Date(s.getTime()+2*36e5),manual:x.id}});
-  return [...events.filter(e=>!hiddenEv.has(evKey(e))),...man].map(tagEvent).sort((a,b)=>a.start-b.start);
+  const man=manualExams.filter(x=>x.d).map(x=>{const [y,mo,d]=x.d.split('-').map(Number),[hh,mi]=(x.h||'09:00').split(':').map(Number),s=new Date(y,mo-1,d,hh||9,mi||0);return {title:x.t,start:s,end:new Date(s.getTime()+2*36e5),manual:x.id,mFig:x.fig||null,mZone:x.zone||null}});
+  return [...events.filter(e=>!hiddenEv.has(evKey(e))),...man].map(tagEvent).map(e=>{if(e.manual){e.kind='exam';if(e.mZone){e.zone=e.mZone;e.fig=e.mFig}}return e}).sort((a,b)=>a.start-b.start);
 }
 const exams=()=>EV.filter(e=>e.kind==='exam'&&e.end>=new Date());
 const semExams=i=>EV.filter(e=>e.kind==='exam'&&e.sem===i);

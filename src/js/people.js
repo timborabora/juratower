@@ -102,7 +102,7 @@ function openSek(tab){
     const xs=semExams(floor);
     const up=xs.filter(e=>e.start>new Date()&&e.zone);if(up.length)h+=`<div class="sec">Rückwärtsplan</div>`+up.map(e=>`<p style="margin:0 0 8px;font-size:14px"><strong>${esc(e.title)}:</strong> ${examPlan(e)}</p>`).join('');
     h+=`<div class="sec">Klausuren im ${floor}. Semester</div>`+(xs.length?xs.map(evRow).join(''):'<p style="margin:0;font-size:14px;color:var(--mute)">Keine Klausuren eingetragen.</p>');
-    h+=`<form class="f2" id="exForm"><input class="w" name="t" placeholder="z. B. Klausur Strafrecht AT" required aria-label="Klausur"><input name="d" type="date" required aria-label="Datum"><input name="h" type="time" value="09:00" aria-label="Uhrzeit"><button class="red w" type="submit">Klausur eintragen</button></form>`;
+    h+=examForm('exForm','red');
     const man=manualExams.filter(x=>semOfDate(new Date(x.d))===floor);
     if(man.length)h+=`<div class="sec">Selbst eingetragen</div>`+man.map(x=>`<div class="grow"><div class="x">${esc(x.t)}<small>${esc(x.d)} · ${esc(x.h)}</small></div><button class="ghost" data-x="${esc(x.id)}">Löschen</button></div>`).join('');
     h+=`<div class="sec">Wochenplan</div><button class="ghost" id="openWeek">Wochenplan öffnen</button>`;
@@ -124,7 +124,7 @@ function openSek(tab){
   }
   show(name,`Sekretariat · ${floor}. Semester`,h);
   pb.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openSek(b.dataset.t));
-  const fm=$('exForm');if(fm)fm.onsubmit=e=>{e.preventDefault();const f=new FormData(fm);manualExams.push({id:String(Date.now()),t:f.get('t').trim(),d:f.get('d'),h:f.get('h')||'09:00'});store.set('kanzlei.exams',manualExams);refreshAll()};
+  bindExamForm('exForm');
   pb.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{manualExams=manualExams.filter(x=>x.id!==b.dataset.x);store.set('kanzlei.exams',manualExams);refreshAll()});
   pb.querySelectorAll('[data-g]').forEach(i=>i.onchange=()=>{let v=i.value===''?'':Math.max(0,Math.min(18,Math.round(+i.value)));grades[i.dataset.g]=v;store.set('kanzlei.grades',grades);renderTimeline();openSek()});
   $('openWeek')&&($('openWeek').onclick=openWeek);
@@ -225,13 +225,23 @@ function renderWeek(){
   $('calB').querySelectorAll('[data-ev]').forEach(b=>{const o=()=>openEvPop(EV[+b.dataset.ev],b);b.onclick=o;b.onkeydown=k=>{if(k.key==='Enter')o()}});
   renderCalSide();
 }
+function examForm(id,btnCls){const opt=FIGS.filter(f=>!f.special);const long={staat:'Staatsorganisationsrecht'};
+  return `<form class="f2 exf" id="${id}"><select class="w" name="k" required aria-label="Klausur"><option value="" disabled selected>Klausur wählen</option>${LAW.map(z=>`<optgroup label="${esc(z.name)}"><option value="z:${z.id}">${esc(z.name)} (gesamt)</option>${opt.filter(f=>f.zone===z.id).map(f=>`<option value="f:${f.id}">${esc(long[f.id]||f.name)}</option>`).join('')}</optgroup>`).join('')}<optgroup label="Sonstiges"><option value="x">Andere …</option></optgroup></select><input class="w" name="t" placeholder="Name der Klausur" aria-label="Name der Klausur" hidden><input name="d" type="date" required aria-label="Datum"><input name="h" type="time" value="09:00" step="900" aria-label="Uhrzeit"><button class="${btnCls} w" type="submit">Klausur eintragen</button></form>`}
+function bindExamForm(id){const fm=$(id);if(!fm)return;const sel=fm.querySelector('[name=k]'),txt=fm.querySelector('[name=t]');
+  sel.onchange=()=>{const x=sel.value==='x';txt.hidden=!x;txt.required=x;if(x)txt.focus()};
+  fm.onsubmit=e=>{e.preventDefault();const f=new FormData(fm),k=f.get('k')||'',long={staat:'Staatsorganisationsrecht'};let t,fig=null,zone=null;
+    if(k.startsWith('f:')){const g=figOf(k.slice(2));fig=g.id;zone=g.zone;t='Klausur '+(long[g.id]||g.name)}
+    else if(k.startsWith('z:')){zone=k.slice(2);t='Klausur '+zoneMap[zone].name}else t=(f.get('t')||'').trim()||'Klausur';
+    const d=f.get('d');if(!d){toast('Bitte ein Datum wählen');return}
+    manualExams.push({id:String(Date.now()),t,d,h:f.get('h')||'09:00',fig,zone});store.set('kanzlei.exams',manualExams);EV=allEvents();refreshAll();
+    const ex=EV.find(x=>x.manual===manualExams[manualExams.length-1].id);toast(`${t} am ${ex.start.toLocaleDateString('de-DE',{day:'numeric',month:'short'})} eingetragen`)}}
 function renderCalSide(){
   const list=exams();
   $('calSide').innerHTML=`<h3 style="margin:0 0 8px;font-size:15px;font-weight:600">Klausuren</h3>`+(list.length?list.map(e=>evRow(e).replace('<div class="ev','<div data-ev="'+EV.indexOf(e)+'" class="ev click')).join(''):'<p style="color:var(--mute)">Noch keine eingetragen.</p>')+
-    `<form class="f2" id="calEx"><input class="w" name="t" placeholder="Klausur Strafrecht AT" required aria-label="Klausur"><input name="d" type="date" required aria-label="Datum"><input name="h" type="time" value="09:00" aria-label="Uhrzeit"><button class="w" type="submit">Eintragen</button></form>`+
+    examForm('calEx','')+
     `<p style="margin:16px 0 0;font-size:12.5px;color:var(--mute)">${events.length?events.length+' Termine aus '+(cals().length+(store.get('kanzlei.ics',[]).length?1:0))+' Kalendern.':'Kein Kalender verbunden.'} <a href="#" id="calSet">Kalender verbinden</a></p>`;
   $('calSide').querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>openEvPop(EV[+b.dataset.ev],b));
   $('calSet').onclick=e=>{e.preventDefault();setView('set');setTimeout(()=>{const t=document.querySelector('[data-st=daten]');t&&t.click()},30)};
-  $('calEx').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);manualExams.push({id:String(Date.now()),t:f.get('t').trim(),d:f.get('d'),h:f.get('h')||'09:00'});store.set('kanzlei.exams',manualExams);refreshAll();toast('Klausur eingetragen')};
+  bindExamForm('calEx');
 }
 
