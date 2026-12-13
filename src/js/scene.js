@@ -69,7 +69,7 @@ box(25.6,WH,.4,facM,0,WH/2,-H-.2);
 {const fm=facM.clone();fm.side=THREE.DoubleSide;const cx=-H+RC-.3;
  // Rundung mit Fenster: Brüstung unten, Glas in der Mitte, Sturz oben, dazu zwei Sprossen
  arc(RC+.1,.5,fm,cx,.25,cx,Math.PI);arc(RC+.1,.17,fm,cx,WH-.085,cx,Math.PI);
- const wg=winGlow.clone();wg.side=THREE.DoubleSide;arc(RC+.06,1.88,wg,cx,1.44,cx,Math.PI);
+ winGlow.side=THREE.DoubleSide;arc(RC+.06,1.88,winGlow,cx,1.44,cx,Math.PI);
  [Math.PI*1.17,Math.PI*1.33].forEach(t=>{box(.12,1.9,.12,frameM,cx+Math.sin(t)*(RC+.02),1.44,cx+Math.cos(t)*(RC+.02))})}
 for(let i=-10.4;i<=10.4;i+=2.6){box(2.1,1.88,.06,winGlow,i,1.44,-H+.02,furn,false);if(Math.abs(i)>1)box(.06,1.88,2.1,winGlow,-H+.02,1.44,i,furn,false)}
 box(25.6,.14,.42,frameM,0,WH+.07,-H-.2);box(.42,.14,25.6,frameM,-H-.2,WH+.07,0);
@@ -282,9 +282,8 @@ LAW.forEach(z=>{const sx=Math.sign(z.x),sz=Math.sign(z.z),at=(ox,oz)=>[z.x+sx*ox
   {const [x,zz]=at(-1.9,-5.2);mark(2,readLamp(x,zz))}
   // Stufe 4: Pokal auf Sockel
   {const [x,zz]=at(1.8,1.8);mark(3,trophy(x,zz))}});
-/* --- Lernserie: Fenster, die nach und nach warm leuchten; Blumen am Empfang ab 7 Tagen --- */
-const streakWins=[];{const warm=B(0xffd27a);for(let i=-10.4;i<=10.4;i+=2.6){const m=box(2.0,1.8,.04,warm,i,1.44,-H+.05,furn,false);m.userData.nob=true;m.userData.off=true;m.userData.keep=true;m.visible=false;streakWins.push(m)}
-  for(let i=10.4;i>=-10.4;i-=2.6){if(Math.abs(i)<1.4)continue;const m=box(.04,1.8,2.0,warm,-H+.05,1.44,i,furn,false);m.userData.nob=true;m.userData.off=true;m.userData.keep=true;m.visible=false;streakWins.push(m)}}
+/* --- Lernserie: Blumen am Empfang ab 7 Tagen --- */
+const streakWins=[];
 /* --- Sekretariat am Empfang --- */
 {const f=figOf('sek');const x=0,zz=0;f.pos=new THREE.Vector3(x,0,zz);const g=new THREE.Group();g.position.set(x,0,zz);furn.add(g);f.g=g;
   box(4.2,1.15,.5,M(0xd9d4c7),0,.58,1.25,g);box(4.4,.08,.7,M(0xf2efe8),0,1.18,1.25,g);box(.5,1.15,1.5,M(0xd9d4c7),-1.85,.58,.5,g);

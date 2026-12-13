@@ -57,8 +57,7 @@ Pro Person lässt sich festlegen, in welchen Semestern es die Vorlesung gab und 
   ab 50 % ein Bücherregal, ab 75 % ein Bild und eine Leselampe, bei 100 % goldener Schriftzug, goldener
   Rand und ein Pokal. Die Raumübersicht zeigt Stufe und nächstes Ziel.
 - **Lernserie:** Jeder Tag mit Anki-Wiederholungen, Abfrage, Lernzeit oder einer bearbeiteten Notiz zählt.
-  Die Startseite zeigt die Serie und die letzten sieben Tage; in der Fassade leuchtet pro Tag ein Fenster,
-  ab sieben Tagen stehen Blumen am Empfang.
+  Die Startseite zeigt die Serie und die letzten sieben Tage; ab sieben Tagen stehen Blumen am Empfang.
 
 ## Bedienung
 
