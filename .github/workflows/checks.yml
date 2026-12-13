@@ -81,3 +81,5 @@ jobs:
           SIZE=$(du -sk src | cut -f1)
           echo "Oberfläche: ${SIZE} KB"
           if [ "$SIZE" -gt 3072 ]; then echo "::warning::Die Oberfläche ist größer als 3 MB."; fi
+      - name: Syntax der Skripte
+        run: for f in src/js/*.js src/three-post.js; do node --check "$f"; done

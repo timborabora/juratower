@@ -1,0 +1,171 @@
+/* ================= Einrichtung ================= */
+const ACCENTS=[['graphit','Graphit','#171717'],['marine','Marine','#1e3a8a'],['wald','Wald','#166534'],['petrol','Petrol','#115e59'],['aubergine','Aubergine','#5b21b6'],['bordeaux','Bordeaux','#9f1239'],['kupfer','Kupfer','#9a3412']];
+const BGS=[['neutral','Neutral','#f1f1f0','linear-gradient(180deg,#eceae6 0%,#e2dfda 100%)'],['warm','Warm','#f4efe7','linear-gradient(180deg,#efe8dd 0%,#e3d9ca 100%)'],['kuehl','Kühl','#eef1f6','linear-gradient(180deg,#e7ebf1 0%,#d9e0ea 100%)'],['salbei','Salbei','#eef2ed','linear-gradient(180deg,#e6ece4 0%,#d8e1d5 100%)'],['rose','Rosé','#f6eff0','linear-gradient(180deg,#f0e6e7 0%,#e5d6d8 100%)']];
+const HEX=/^#?([0-9a-f]{6})$/i;
+const normHex=v=>{const m=String(v||'').trim().match(HEX);return m?'#'+m[1].toLowerCase():null};
+function shade(hex,f){const n=parseInt(hex.slice(1),16),c=[n>>16,(n>>8)&255,n&255].map(x=>Math.max(0,Math.min(255,Math.round(f<0?x*(1+f):x+(255-x)*f))));return '#'+c.map(x=>x.toString(16).padStart(2,'0')).join('')}
+function lum(hex){const n=parseInt(hex.slice(1),16);return [n>>16,(n>>8)&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
+function themeColors(){const th=cfg.theme||{};
+  const a=th.accent==='custom'&&normHex(th.accentHex)?normHex(th.accentHex):(ACCENTS.find(x=>x[0]===th.accent)||ACCENTS[0])[2];
+  let canvas,stage;if(th.bg==='custom'&&normHex(th.bgHex)){canvas=normHex(th.bgHex);stage=`linear-gradient(180deg,${shade(canvas,-.04)} 0%,${shade(canvas,-.1)} 100%)`}
+  else{const b=BGS.find(x=>x[0]===th.bg)||BGS[0];canvas=b[2];stage=b[3]}
+  const card=th.card==='custom'&&normHex(th.cardHex)?normHex(th.cardHex):(CARDS.find(x=>x[0]===th.card)||CARDS[0])[2];
+  return {a,canvas,stage,card}}
+function applyTheme(){const {a,canvas,stage,card}=themeColors(),r=document.documentElement.style,dark=lum(card)<.3;
+  const set=(o)=>Object.entries(o).forEach(([k,v])=>r.setProperty(k,v));set({'--card':card,'--bg':card,'--muted':shade(card,dark?.09:-.045)});
+  set(dark?{'--ink':'#f5f5f5','--ink2':'#d4d4d4','--mute':'#a3a3a3','--line':'rgb(255 255 255/.13)','--input':'rgb(255 255 255/.2)'}:{'--ink':'#0a0a0a','--ink2':'#404040','--mute':'#737373','--line':'#e5e5e5','--input':'#e5e5e5'});document.documentElement.style.colorScheme=dark?'dark':'light';
+  r.setProperty('--primary',a);r.setProperty('--primary-fg',lum(a)>.45?'#0a0a0a':'#fafafa');r.setProperty('--canvas',canvas);r.setProperty('--stagebg',stage)}
+const CARDS=[['weiss','Weiß','#ffffff'],['creme','Creme','#fbf7ef'],['nebel','Nebel','#f2f4f7'],['dunkel','Dunkel','#1d2027']];
+const customSw=(kind,on,hex)=>`<div class="swc${on?' on':''}"><label class="swb${on?' on':''}"><i style="background:${hex}"><input type="color" data-c${kind} value="${hex}" aria-label="Eigene Farbe wählen"></i>Eigene</label><input class="hexin" data-h${kind} value="${hex}" maxlength="7" spellcheck="false" aria-label="Hex-Code"></div>`;
+let setTab='allg';
+function renderSetup(){
+  const tabs=[['allg','Allgemein'],['personen','Personen'],['daten','Daten'],['anki','Anki'],['hilfe','Hilfe']];
+  $('setH').innerHTML=`<h2>Einstellungen</h2><div class="tabs" style="margin:0">${tabs.map(([k,l])=>`<button data-st="${k}" class="${k===setTab?'on':''}">${l}</button>`).join('')}</div>`;
+  $('setH').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{setTab=b.dataset.st;renderSetup()});
+  const inApp=!!(D&&D.fs);let h='<div data-sec="allg">';
+  h+=`<h3 style="margin:0 0 6px">Kanzlei</h3><div class="fields"><label class="fld"><span>Name der Kanzlei</span><input id="officeIn" value="${esc(officeName())}"></label><label class="fld"><span>Dein Name</span><input id="nameIn" value="${esc(nm())}"></label><label class="fld"><span>Studienbeginn</span><select id="startSel"></select></label></div>`;
+  const th=cfg.theme||{};
+  h+=`<h3 style="margin:22px 0 6px">Darstellung</h3><p style="margin:0 0 4px;font-size:12.5px;color:var(--mute)">Akzentfarbe</p><div class="sw">${ACCENTS.map(([k,l,c])=>`<button class="swb${(th.accent||'graphit')===k?' on':''}" data-acc="${k}"><i style="background:${c}"></i>${l}</button>`).join('')}${customSw('acc',th.accent==='custom',normHex(th.accentHex)||'#3b82f6')}</div>
+  <p style="margin:10px 0 4px;font-size:12.5px;color:var(--mute)">Hintergrund</p><div class="sw">${BGS.map(([k,l,c])=>`<button class="swb${(th.bg||'neutral')===k?' on':''}" data-bg="${k}"><i style="background:${c}"></i>${l}</button>`).join('')}${customSw('bg',th.bg==='custom',normHex(th.bgHex)||'#f5f5f4')}</div>
+  <p style="margin:10px 0 4px;font-size:12.5px;color:var(--mute)">Karten und Flächen mit Text</p><div class="sw">${CARDS.map(([k,l,c])=>`<button class="swb${(th.card||'weiss')===k?' on':''}" data-card="${k}"><i style="background:${c}"></i>${l}</button>`).join('')}${customSw('card',th.card==='custom',normHex(th.cardHex)||'#fafaf9')}</div>
+  <h3 style="margin:22px 0 6px">3D-Modell</h3><p style="margin:0 0 4px;font-size:12.5px;color:var(--mute)">Tageszeit</p><div class="tabs">${[['auto','Automatisch nach Uhrzeit'],['tag','Tag'],['abend','Abend'],['nacht','Nacht']].map(([k,l])=>`<button data-sky="${k}" class="${(cfg.sky||'auto')===k?'on':''}">${l}</button>`).join('')}</div>
+  <p style="margin:2px 0 4px;font-size:12.5px;color:var(--mute)">Jahreszeit</p><div class="tabs">${[['auto','Automatisch'],['fruehling','Frühling'],['sommer','Sommer'],['herbst','Herbst'],['winter','Winter']].map(([k,l])=>`<button data-season="${k}" class="${(cfg.season||'auto')===k?'on':''}">${l}</button>`).join('')}</div>
+  <p style="margin:2px 0 4px;font-size:12.5px;color:var(--mute)">Effekte (Leuchten, Vignette)</p><div class="tabs">${[['an','An'],['aus','Aus']].map(([k,l])=>`<button data-fx="${k}" class="${(cfg.fx!==false)===(k==='an')?'on':''}">${l}</button>`).join('')}</div>`;
+  h+=`<h3 style="margin:22px 0 6px">Juratower${appVersion?' '+esc(appVersion):''}</h3>`;
+  if(!inApp)h+=`<p>Diese Ansicht läuft im Browser. Vault und PDFs unten laden, Anki gibt es nur in der App.</p>`;
+  else h+=`<p style="margin:0 0 6px">Updates kommen automatisch über GitHub. <button class="ghost" id="updChk">Jetzt nach Updates suchen</button> <span style="font-size:14px;color:var(--mute)">${esc(setupMsgs.upd||'')}</span></p>`;
+  h+='</div><div data-sec="daten">';
+  if(inApp)h+=`<h3 style="margin:0 0 6px">Ordner</h3>`;
+  if(inApp){
+    h+=`<div class="f2" style="max-width:720px"><input class="w" id="vPath" placeholder="Vault-Ordner, z. B. ~/Documents/Obsidian/Jura" value="${esc(cfg.vault)}" aria-label="Vault-Ordner"><input class="w" id="pPath" placeholder="PDF-Ordner, z. B. /Volumes/USB-STICK/Jura" value="${esc(cfg.pdf)}" aria-label="PDF-Ordner"><button id="pickV" type="button">Vault wählen …</button><button id="pickP" type="button">PDF-Ordner wählen …</button><button class="w" id="savePaths">Speichern und einlesen</button></div>
+    <p style="font-size:14px;color:var(--mute)">${esc(setupMsgs.vault||'')}${setupMsgs.pdf?' · '+esc(setupMsgs.pdf):''} <button class="ghost" id="vols">USB-Sticks anzeigen</button> <span id="volList"></span></p>`;
+    h+='</div><div data-sec="anki">';h+=`<h3 style="margin:0 0 6px">Anki</h3>`;
+    if(ankiOk){h+=`<p style="color:#16a34a">Verbunden · ${decks.length} Stapel · ${ankiDueTotal()} Karten heute fällig · Serie ${tage(streak())} <button class="ghost" id="ankiR">Aktualisieren</button></p>
+      `+
+      decks.map(d=>{const t=deckTarget(d),s=deckStats[d]||{};return `<div class="grow"><div class="x">${esc(d)}<small>${(s.review_count||0)+(s.learn_count||0)} fällig · ${s.new_count||0} neu · ${s.total_in_deck||0} Karten</small></div><select data-dk="${esc(d)}" style="height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 8px;max-width:220px"><option value="">nicht zugeordnet</option>${LAW.map(z=>`<option value="zone:${z.id}" ${t==='zone:'+z.id?'selected':''}>${esc(z.name)} (ganzer Raum)</option>`).join('')}${FIGS.filter(f=>!f.special).map(f=>`<option value="fig:${f.id}" ${t==='fig:'+f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select></div>`}).join('')+
+      `<div class="f2" style="max-width:720px"><select class="w" id="defDeck" aria-label="Stapel für neue Karten"><option value="">Neue Karten: Stapel des Rechtsgebiets</option>${decks.map(d=>`<option ${cfg.defaultDeck===d?'selected':''}>${esc(d)}</option>`).join('')}</select></div>`}
+    else h+=`<p>${esc(ankiErr||'Noch nicht verbunden.')}</p><ol style="font-size:15px"><li>Anki öffnen, Extras → Erweiterungen → Erweiterungen herunterladen, Code <code>2055492159</code> (AnkiConnect) eingeben.</li><li>Anki neu starten und geöffnet lassen.</li><li>Hier auf „Verbinden“ klicken.</li></ol><button class="act" id="ankiR">Verbinden</button>`;
+  }
+  if(!inApp)h+='</div><div data-sec="anki"><p style="margin:0;color:var(--mute)">Anki gibt es nur in der App.</p>';
+  h+='</div><div data-sec="personen">';
+  h+=`<div class="names">${[...LAW,{id:'chef',name:'Kanzlei'}].map(z=>`<div><small>${esc(z.id==='chef'?'Kanzlei':z.name)}</small>${FIGS.filter(f=>z.id==='chef'?f.special:f.zone===z.id).map(f=>`<label><span>${esc(f.id==='chef'?'Kanzleichef':f.id==='sek'?'Sekretariat':f.name)}</span><input data-pn="${f.id}" value="${esc(personName(f.id))}"></label>`).join('')}</div>`).join('')}</div>`;
+  h+='</div><div data-sec="daten2">';h+=`<h3 style="margin:22px 0 6px">Kalender</h3><p style="margin:0 0 8px;color:var(--mute)">${sampleCal?'Beispielkalender aktiv.':events.length+' Termine geladen.'}</p><button class="ghost" id="icsBtn">Kalender (.ics) laden</button>${inApp?'':'<button class="ghost" id="vBtn">Vault laden</button><button class="ghost" id="pBtn">PDF-Ordner laden</button>'}`;
+  h+='</div><div data-sec="hilfe">';h+=`<details open><summary>Tastenkürzel</summary><table class="keys">
+  <tr><td><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span></td><td>Kanzlei, Kalender, Einstellungen</td></tr>
+  <tr><td><span class="kbd">←</span> <span class="kbd">→</span></td><td>Etage tiefer oder höher</td></tr>
+  <tr><td><span class="kbd">+</span> <span class="kbd">−</span></td><td>Zoomen</td></tr>
+  <tr><td><span class="kbd">Esc</span></td><td>Schließen und zurück zur Übersicht</td></tr></table>
+  <p><button class="ghost" id="reOnb">Einrichtung noch einmal starten</button></p></details>
+  <details><summary>So kommt alles in die Kanzlei</summary>
+  <p><strong>Etagen:</strong> Eine Notiz kommt auf die richtige Etage, wenn ihr Ordner wie „3. Semester“, „Semester 3“, „WiSe 26-27“ oder „SoSe 2026“ heißt oder sie die Eigenschaft <code>semester</code> hat. Den Raum bestimmen Ordner, Titel, Tags und Inhalt.</p>
+  <p><strong>Lernstand:</strong> Eigenschaften oben in der Notiz: <code>status</code> (neu, gelesen, gelernt, sitzt) und <code>wiederholt</code> (Datum).</p>
+  <pre id="fmEx">---
+semester: 3
+status: gelernt
+wiederholt: ${iso(T0)}
+tags: [strafrecht]
+---</pre><button class="ghost" id="copyFm">Vorlage kopieren</button>
+  <p><strong>Training:</strong> Schemata werden aus nummerierten Listen und Aufzählungen unter Überschriften erkannt, Definitionen aus Zeilen wie „Wegnahme: Bruch fremden …“ und ersten Sätzen wie „Die Willenserklärung ist …“.</p>
+  <p><strong>Kalender:</strong> Als .ics exportieren und oben laden. Apple Kalender: Ablage → Exportieren. Google Kalender: Einstellungen → Importieren &amp; exportieren. „Klausur“ im Titel wird zur Klausur, „Lernen“, „Wiederholung“ oder „Anki“ zum Lernblock, „Vorlesung“, „AG“ oder „Tutorium“ zur Veranstaltung.</p>
+  <p style="color:var(--mute)">Noten, Fehlerakte und Lernzeiten liegen in „daten.json“ unter ~/Library/Application Support/de.timborabora.juratower. Time Machine sichert sie mit.</p></details></div>`;
+  $('setB').innerHTML=h;
+  $('setB').querySelectorAll('[data-sec]').forEach(d=>d.hidden=!(d.dataset.sec===setTab||(setTab==='daten'&&d.dataset.sec==='daten2')));
+  const setCustom=(kind,v,rerender)=>{const h=normHex(v);if(!h)return false;cfg.theme=cfg.theme||{};const kk={acc:'accent',bg:'bg',card:'card'}[kind];cfg.theme[kk]='custom';cfg.theme[kk+'Hex']=h;saveCfg();applyTheme();
+    const w=$('setB').querySelector(`[data-c${kind}]`);if(w){w.value=h;w.parentElement.style.background=h;w.closest('.swc').classList.add('on');w.closest('.swb').classList.add('on');w.closest('.sw').querySelectorAll(':scope>.swb').forEach(b=>b.classList.remove('on'))}
+    const t=$('setB').querySelector(`[data-h${kind}]`);if(t&&document.activeElement!==t)t.value=h;if(rerender)renderSetup();return true};
+  ['acc','bg','card'].forEach(k=>{const c=$('setB').querySelector(`[data-c${k}]`),t=$('setB').querySelector(`[data-h${k}]`);
+    if(c)c.oninput=()=>{setCustom(k,c.value);t.value=c.value};
+    if(t){t.oninput=()=>{t.classList.toggle('bad',!normHex(t.value));setCustom(k,t.value)};t.onblur=()=>{const h=normHex(t.value);t.value=h||c.value;t.classList.remove('bad')}}});
+  $('setB').querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>{cfg.season=b.dataset.season;saveCfg();applySeason();renderSetup()});
+  $('setB').querySelectorAll('[data-sky]').forEach(b=>b.onclick=()=>{cfg.sky=b.dataset.sky;saveCfg();applySky();renderSetup()});
+  $('setB').querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{cfg.fx=b.dataset.fx==='an';saveCfg();applySky();renderSetup()});
+  $('setB').querySelectorAll('[data-acc],[data-bg],[data-card]').forEach(b=>b.onclick=()=>{cfg.theme=cfg.theme||{};if(b.dataset.acc)cfg.theme.accent=b.dataset.acc;if(b.dataset.bg)cfg.theme.bg=b.dataset.bg;if(b.dataset.card)cfg.theme.card=b.dataset.card;saveCfg();applyTheme();renderSetup()});
+  $('officeIn').onchange=e=>{cfg.office=e.target.value.trim();saveCfg();renderSide();applyCrumb()};
+  $('setB').querySelectorAll('[data-pn]').forEach(i=>i.onchange=()=>{cfg.names=cfg.names||{};const v=i.value.trim();if(v)cfg.names[i.dataset.pn]=v;else delete cfg.names[i.dataset.pn];saveCfg();refreshLabels();renderSide();toast('Name gespeichert')});
+  $('icsBtn').onclick=()=>$('icsIn').click();$('vBtn')&&($('vBtn').onclick=()=>$('vaultIn').click());$('pBtn')&&($('pBtn').onclick=()=>$('pdfIn').click());
+  $('nameIn').onchange=e=>{cfg.name=e.target.value.trim()||'Nina';saveCfg();renderSide();refreshLabels()};
+  const sel=$('startSel');let o='';for(let y=2019;y<=2027;y++)o+=`<option value="S${y}">SoSe ${y}</option><option value="W${y}">WiSe ${String(y).slice(2)}/${String(y+1).slice(2)}</option>`;
+  sel.innerHTML=o;sel.value=start;sel.onchange=()=>{start=sel.value;store.set('kanzlei.start',start);calcSem();assignSem();floor=curSem;applyFloor()};
+  $('reOnb')&&($('reOnb').onclick=()=>{onbStep=0;renderOnb();$('onb').classList.add('open')});
+  $('copyFm').onclick=async e=>{try{await navigator.clipboard.writeText($('fmEx').textContent);e.target.textContent='Kopiert'}catch(x){e.target.textContent='Kopieren nicht möglich'}};
+  $('updChk')&&($('updChk').onclick=()=>{setupMsgs.upd='Suche …';renderSetup();checkUpdate(true)});
+  const pick=async(id,title)=>{try{const p=await T.dialog.open({directory:true,multiple:false,title});if(p)$(id).value=p}catch(e){alertLine('Ordnerauswahl: '+e)}};
+  $('pickV')&&($('pickV').onclick=()=>pick('vPath','Obsidian-Vault wählen'));$('pickP')&&($('pickP').onclick=()=>pick('pPath','PDF-Ordner wählen'));
+  $('savePaths')&&($('savePaths').onclick=()=>{cfg.vault=$('vPath').value.trim();cfg.pdf=$('pPath').value.trim();saveCfg();setupMsgs={};connectAll(fullAccess!=='granted')});
+  $('vols')&&($('vols').onclick=async()=>{try{const v=await inv('list_volumes');$('volList').textContent=v.join(', ')||'Kein Stick gefunden'}catch(e){$('volList').textContent=String(e)}});
+  $('ankiR')&&($('ankiR').onclick=async()=>{if(fullAccess!=='granted')await connectAll(true);else await refreshAnki()});
+  $('setB').querySelectorAll('[data-dk]').forEach(s=>s.onchange=()=>{cfg.deckMap[s.dataset.dk]=s.value;saveCfg();refreshAnki()});
+  $('defDeck')&&($('defDeck').onchange=e=>{cfg.defaultDeck=e.target.value;saveCfg()});
+}
+
+
+window.__dbg=()=>{let m=0;scene.traverse(o=>{if(o.isMesh&&o.visible)m++});return{calls:renderer.info.render.calls,tris:renderer.info.render.triangles,meshes:m,merged:mergedCount,q:quality}};
+/* ================= Kleine Szenen: Kaffeegang, Dampf ================= */
+const steam=[];{const sm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.0,depthWrite:false});
+  for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),sm.clone());m.position.set(.5,1.5,-14.2);topF.add(m);steam.push(m)}}
+let walker=null,nextWalk=performance.now()+20000;
+function walkPath(f){const z=zoneMap[f.zone],sx=Math.sign(z.x),S=new THREE.Vector3(f.pos.x,0,f.pos.z-.55);
+  return [S,new THREE.Vector3(S.x-1.1,0,S.z),new THREE.Vector3(z.x,0,z.z-sx*0+0),new THREE.Vector3(sx*4.2,0,-9),new THREE.Vector3(sx*1.7,0,-9),new THREE.Vector3(sx*1.7,0,-12.6),new THREE.Vector3(1.2+sx*.4,0,-13.35)]}
+function startWalk(){const c=FIGS.filter(f=>!f.special&&(f.zone==='zivil'||f.zone==='straf')&&f.id!==focused);if(!c.length)return;
+  const f=c[Math.floor(Math.random()*c.length)],path=walkPath(f),segs=[];let L=0;for(let i=1;i<path.length;i++){const d=path[i].distanceTo(path[i-1]);segs.push(d);L+=d}
+  walker={f,path,segs,L,t:0,phase:'hin',wait:0}}
+function stopWalk(){if(!walker)return;const f=walker.f;f.p.position.set(0,0,-.55);f.p.rotation.y=0;walker=null;nextWalk=performance.now()+30000+Math.random()*25000}
+function walkStep(dt,t){const w=walker,f=w.f,speed=1.7;
+  if(w.phase==='warte'){w.wait-=dt;f.head.rotation.y=Math.sin(t*1.5)*.4;if(w.wait<=0){w.phase='zurueck';w.t=0}return}
+  w.t+=dt*speed;const along=Math.min(w.t,w.L),d=w.phase==='hin'?along:w.L-along;
+  let k=0,r=d;while(k<w.segs.length-1&&r>w.segs[k]){r-=w.segs[k];k++}
+  const a=w.path[k],b=w.path[k+1],P=new THREE.Vector3().lerpVectors(a,b,Math.min(1,r/w.segs[k]));
+  const dir=w.phase==='hin'?new THREE.Vector3().subVectors(b,a):new THREE.Vector3().subVectors(a,b);
+  f.p.position.set(P.x-f.pos.x,Math.abs(Math.sin(t*9))*.06,P.z-f.pos.z);f.p.rotation.y=Math.atan2(dir.x,dir.z);
+  f.arms[0].rotation.x=Math.sin(t*9)*.6;f.arms[1].rotation.x=-Math.sin(t*9)*.6;f.head.rotation.set(0,0,0);dirtyShadow();
+  if(w.t>=w.L){if(w.phase==='hin'){w.phase='warte';w.wait=3.5;f.p.rotation.y=Math.PI}else stopWalk()}}
+
+/* ================= Impulse & Schleife ================= */
+const pulses=[],pg=new THREE.SphereGeometry(.18,10,10);
+function pulse(a,b){const pa=a?figOf(a).pos:new THREE.Vector3(0,0,0),pb_=figOf(b).pos;
+  const m=new THREE.Mesh(pg,B(new THREE.Color(figOf(b).c).lerp(new THREE.Color(0xffffff),.5)));furn.add(m);
+  pulses.push({m,a:new THREE.Vector3(pa.x,a?2.2:3.8,pa.z),b:new THREE.Vector3(pb_.x,2.2,pb_.z),t:0})}
+let lastAmb=0,lastMin=-1,lastDraw=0,lastT=performance.now();const clock=new THREE.Clock(),V=new THREE.Vector3();
+function frame(){
+  requestAnimationFrame(frame);
+  const nowMs=performance.now(),mi=new Date().getMinutes();
+  if(mi!==lastMin){if(lastMin>=0){refreshLabels();renderHud();applySky();applySeason()}renderTimerBtn();lastMin=mi}
+  if(view!=='kanzlei'||document.hidden)return;
+  // Bildrate: 60 bei Interaktion und Animation, 30 beim Kaffeegang, sonst 15
+  const active=nowMs-lastAct<1400||switching,fps=active?60:(walker||pulses.length?30:15);
+  if(nowMs-lastDraw<1000/fps-2)return;
+  const dt=Math.min(.1,(nowMs-lastT)/1000);lastT=nowMs;lastDraw=nowMs;
+  const t=clock.getElapsedTime();
+  if(!reduce&&!locked){
+    FIGS.forEach((f,i)=>{if(walker&&walker.f===f)return;const busyF=f.special||figNotes(f.id).length,hurry=f.zone&&zoneMap[f.zone].examSoon?1.6:1;
+      f.p.position.y=Math.sin(t*2+i)*.02;
+      if(f.id==='chef'){f.head.rotation.y=Math.sin(t*.5)*.35;f.arms[0].rotation.x=-1.0+Math.sin(t*1.3)*.25;f.arms[1].rotation.x=-1.15}
+      else if(busyF){f.arms[0].rotation.x=-1.15+Math.sin(t*14*hurry+i)*.12;f.arms[1].rotation.x=-1.15+Math.cos(t*13*hurry+i)*.12;f.head.rotation.y=Math.sin(t*.7+i*2)*.25;f.head.rotation.x=0}
+      else{f.head.rotation.x=.35;f.head.rotation.y=0;f.arms[0].rotation.x=f.arms[1].rotation.x=-.9}});
+    coreLight.material.color.setHSL(.6,.8,.65+Math.sin(t*2)*.08);
+    if(t-lastAmb>2.4&&notes.length&&!switching){lastAmb=t;const b=FIGS.filter(f=>figNotes(f.id).length);if(b.length)pulse(null,b[Math.floor(Math.random()*b.length)].id)}
+    if(walker)walkStep(dt,t);else if(typeof nextWalk!=="undefined"&&nowMs>nextWalk&&!switching&&floor<=curSem)startWalk();
+    plants.forEach((g,i)=>g.rotation.z=Math.sin(t*.8+i)*.025);
+    steam.forEach((m,i)=>{const ph=(t*.45+i/steam.length)%1;m.position.set(.5+Math.sin(ph*6+i)*.05,1.48+ph*.9,-14.2);m.scale.setScalar(.6+ph*1.6);m.material.opacity=.45*Math.sin(ph*Math.PI)});
+    if(snowPts.visible){const a=snowPts.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*2.2;if(y<-12)y=28;a.setY(i,y);let x=a.getX(i)+Math.sin(t+i)*dt*.3;if(Math.abs(x)<17.5&&Math.abs(a.getZ(i))<17.5)x=Math.sign(x||1)*17.6;a.setX(i,x)}a.needsUpdate=true}
+  }
+  for(let i=pulses.length-1;i>=0;i--){const p=pulses[i];p.t+=dt;if(p.t>=1){furn.remove(p.m);p.m.material.dispose();pulses.splice(i,1);continue}
+    p.m.position.lerpVectors(p.a,p.b,p.t);p.m.position.y+=Math.sin(Math.PI*p.t)*3}
+  if(!reduce)clouds.forEach((c,i)=>{c.position.x+=dt*(.25+.06*i);if(c.position.x>60)c.position.x=-60});
+  if(shadowDirty){renderer.shadowMap.needsUpdate=true;shadowDirty=false}
+  const r0=performance.now();composer.render();if(active)adaptQuality(performance.now()-r0+(dt*1000>40?20:0));
+  const w=stage.clientWidth,h=stage.clientHeight,oy=topF.position.y,ty=tower.position.y;
+  const put=(el,x,y,z)=>{V.set(x,y,z).project(cam);el.style.left=((V.x+1)/2*w)+'px';el.style.top=((1-V.y)/2*h)+'px'};
+  FIGS.forEach(f=>put(f.el,f.pos.x,2.4+oy,f.pos.z-.55));
+  LAW.forEach((z,i)=>put(zEls[i],z.x,3.3+oy,z.z));
+  // Detailstufen: weit weg nur Gebiete, näher die Personen eines Raums, ganz nah alles
+  const zm=cam.zoom,near=zm>1.75,full=zm>2.8;
+  FIGS.forEach(f=>{const show=near||f.special||f.id===focused||(f.zone&&(f.zone===hoverZone||focused==='zone:'+f.zone));
+    f.el.classList.toggle('hid',!show);f.el.classList.toggle('full',full||f.id===focused);f.el.classList.toggle('mini',f.special&&!near&&f.id!==focused&&!(f.zone&&f.zone===hoverZone))});
+  zEls.forEach((e,i)=>{e.classList.toggle('hid',zm>1.9||focused==='zone:'+LAW[i].id);e.classList.toggle('on',LAW[i].id===hoverZone)});
+  ZONES.forEach(z=>{const on=z.id===hoverZone;z.floorMat.emissive.copy(z.col).multiplyScalar(on?.14:0);
+    if(z.rimMat){z.rimMat.color.copy(z.col);if(on)z.rimMat.color.lerp(new THREE.Color(0xffffff),.25)}
+    if(z.glass)z.glass.opacity=hoverZone&&!on?.18:on?.42:.3});
+  floorEls.forEach(f=>put(f.el,-15.3,f.y+ty,15.3));
+}
+

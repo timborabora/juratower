@@ -23,6 +23,13 @@ Lernzeiten) liegen in `~/Library/Application Support/de.timborabora.juratower/da
 
 Updates meldet die App selbst oben rechts. Ein Klick lädt, installiert und startet neu.
 
+## Bedienung
+
+Beim ersten Start fragt die App nach Name, Kanzlei, erstem Semester und den Ordnern.
+Tastenkürzel: `1` `2` `3` für Kanzlei, Kalender und Einstellungen, `←` `→` für die Etagen,
+`+` `−` zum Zoomen, `Esc` zum Schließen. Die Tageszeit in der Szene folgt der Uhr, die
+Jahreszeit dem Monat; beides lässt sich in den Einstellungen festlegen.
+
 ## Anki verbinden
 
 In Anki: Extras → Erweiterungen → Erweiterungen herunterladen, Code `2055492159`
@@ -45,7 +52,9 @@ Aufbau:
 - `src-tauri/`: Tauri-2-App. Befehle `scan_vault`, `scan_pdfs`, `watch_vault` (meldet Änderungen
   als Ereignis `vault-changed`), `anki` (nur 127.0.0.1:8765), `load_data`/`save_data` (atomar,
   mit `daten.bak.json`). Rust liest nur im Benutzerordner und unter `/Volumes`.
-- `src/index.html`: die Oberfläche mit der 3D-Kanzlei (Three.js, die Nachbearbeitungs-Effekte in `three-post.js` und die Schrift liegen lokal daneben).
+- `src/index.html`: das Gerüst der Oberfläche, die Gestaltung liegt in `src/style.css`.
+- `src/js/`: die Oberfläche in Teilen, in Ladereihenfolge: `base.js` (Grundlagen, Semester, Beispieldaten, Kalenderimport), `scene.js` (3D-Kanzlei, Himmel, Jahreszeiten), `office.js` (Lernstand, Zeitstrahl, Etagenwechsel, Kamera), `people.js` (Personen, Sekretariat, Dr. Brandt), `app.js` (Mac-App, Updates, Anki, Training), `settings.js` (Einstellungen, Bildschleife), `start.js` (Ersteinrichtung, Tastenkürzel, Start). Es sind normale Skripte ohne Build-Schritt, sie teilen sich einen gemeinsamen Gültigkeitsbereich.
+- Three.js, die Nachbearbeitungs-Effekte (`three-post.js`) und die Schrift liegen lokal daneben, die App lädt nichts aus dem Netz.
 
 ## Neue Version veröffentlichen
 

@@ -1,0 +1,160 @@
+/* ================= Auswertung ================= */
+const figNotes=id=>notes.filter(n=>n.fig===id);
+const zoneNotes=(zid,list=notes)=>list.filter(n=>zoneOfFig(n.fig)===zid);
+const pct=list=>list.length?Math.round(list.reduce((a,n)=>a+stInfo(n.status).v,0)/list.length*100):0;
+const isDue=n=>n.status!=='neu'&&(!n.rep||daysTo(n.rep)<=-14);
+const todayEv=()=>EV.filter(e=>sod(e.start).getTime()===T0.getTime());
+const lernHours=(zid,a,b)=>EV.filter(e=>e.kind==='lern'&&(!zid||e.zone===zid)&&e.start>=a&&e.start<b).reduce((s,e)=>s+(e.end-e.start)/36e5,0);
+const semPdfs=i=>pdfs.filter(p=>(p.sem||curSem)===i);
+
+function refreshLabels(){
+  const now=new Date(),tev=floor===curSem?todayEv():[];
+  FIGS.forEach(f=>{
+    const n=figNotes(f.id).length;let st,today=false,title=f.name;
+    const te=tev.find(e=>e.fig===f.id&&e.end>=now&&e.kind!=='exam');
+    title=personName(f.id);
+    if(f.id==='sek'){st=n?`Sekretariat · ${n} offen`:'Sekretariat'}
+    else if(f.id==='chef'){st='Kanzleichef · Abfrage'}
+    else if(te){st=`${f.name} · heute ${fTime(te.start)}`;today=true}
+    else st=n?`${f.name} · ${pct(figNotes(f.id))} %`:`${f.name} · leer`;
+    if(!f.special&&floor===curSem&&dueFig[f.id])st+=` · ${dueFig[f.id]} Karten`;
+    const ico=f.id==='sek'?'<svg class="i" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>':f.id==='chef'?'<svg class="i" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>':'';
+    const short=f.special?title:title.split(' ')[0];
+    f.el.innerHTML=`${ico}<b>${esc(short)}</b><span>${esc(st)}</span>`;f.el.title=`${title} · ${st}`;
+    f.el.classList.toggle('today',today);f.el.classList.toggle('idle',!f.special&&!n&&!today);
+    const load=n+(floor===curSem?Math.ceil((dueFig[f.id]||0)/8):0);(f.pile||[]).forEach((s,k)=>s.visible=k<Math.min(6,Math.ceil(load/2)));
+  });
+  coreEl.style.display='none';
+  LAW.forEach((z,i)=>{const ex=floor===curSem?exams().find(e=>e.zone===z.id):null;z.examSoon=!!ex&&daysTo(ex.start)<=14;
+    const pc=pct(zoneNotes(z.id));zEls[i].innerHTML=`<b>${esc(z.name)}</b><span>${pc} %</span>${ex?`<em>Klausur in ${daysTo(ex.start)} T.</em>`:''}`;
+    const fr=Math.max(pc/100,.001);z.bar.scale.x=fr;z.bar.position.x=z.barX0+z.barL*fr/2;z.bar.visible=pc>0});
+  calHead.material.color.set(exams().length&&daysTo(exams()[0].start)<=14?0xf97316:0x8592ff);
+}
+
+/* ================= Zeitstrahl ================= */
+function renderTimeline(){
+  const a=semStart(1),b=semStart(FLOORS+1),span=b-a,pos=d=>(d-a)/span*100;
+  let y='';for(let yr=a.getFullYear()+1;yr<=b.getFullYear();yr++){const d=new Date(yr,0,1);if(d>a&&d<b)y+=`<span style="left:${pos(d)}%">${yr}</span><i style="left:${pos(d)}%"></i>`}
+  $('years').innerHTML=y;
+  let s='';for(let i=1;i<=FLOORS;i++){const lk=i>curSem,ns=notesAll.filter(n=>n.sem===i),avg=semAvg(i);
+    const sub=lk?`ab ${semStart(i).toLocaleDateString('de-DE',{month:'short',year:'numeric'})}`:(i===curSem?'aktuell · ':'')+(ns.length?pct(ns)+' %':'leer')+(avg!=null?` · Ø ${fNum(avg)} P.`:'');
+    s+=`<button class="sg${i<curSem?' past':''}${i===curSem?' cur':''}${lk?' lock':''}${i===floor?' on':''}" data-f="${i}" aria-current="${i===floor}" title="${i}. Semester · ${esc(semLabel(i))}"><b>${i}</b><span>${esc(semLabel(i))}<small>${esc(sub)}</small></span>${!lk&&ns.length?`<i class="pr" style="width:${pct(ns)}%"></i>`:''}</button>`}
+  $('segs').innerHTML=s;
+  $('segs').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>goFloor(+b.dataset.f));
+  $('nowMark').style.left=pos(new Date())+'%';
+  const xs=EV.filter(e=>e.kind==='exam'&&e.start>=a&&e.start<b);
+  $('tlIn').querySelectorAll('.xd').forEach(x=>x.remove());
+  xs.forEach(e=>{const d=document.createElement('button');d.className='xd';d.style.left=pos(e.start)+'%';d.title=`${e.title} · ${fDate(e.start)}`;d.setAttribute('aria-label',d.title);d.onclick=()=>{goFloor(e.sem);openSek('termine')};$('tlIn').appendChild(d)});
+  $('tl').querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'});
+}
+
+/* ================= HUD ================= */
+let lastTick=null;
+function renderHud(){
+  const el=$('next'),ex=exams()[0];
+  if(!ex)el.innerHTML='<h3>Nächste Klausur</h3><p style="margin:0;font-size:14px">Keine Klausur eingetragen.</p>';
+  else{const d=daysTo(ex.start);
+    el.innerHTML=`<h3>Nächste Klausur</h3><div class="big"><span id="tick">${d<=0?'Heute':d}</span>${d>0?` <small>${d===1?'Tag':'Tage'}</small>`:''}</div><div class="what">${esc(ex.title)}</div><div class="when">${esc(fDate(ex.start))}, ${esc(fTime(ex.start))} Uhr</div>`;
+    if(d>0&&!reduce&&lastTick!==d){lastTick=d;const t0=performance.now(),el2=$('tick');const st=now=>{const k=Math.min(1,(now-t0)/700),v=Math.round(d*(1-(1-k)**3));if(el2)el2.textContent=v;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}}
+  $('lsTitle').textContent='Lernstand';
+  const m0=monday(T0);
+  $('progress').innerHTML=locked?'<p style="margin:0;font-size:13px;color:var(--mute)">Noch im Bau.</p>':LAW.map(z=>{const zn=zoneNotes(z.id),c=s=>zn.filter(n=>n.status===s).length;
+    return `<div class="zrow" style="--c:${z.c}"><div class="top"><span>${esc(z.name)}${ankiOk&&floor===curSem&&dueZone[z.id]?` <small style="color:var(--mute)">· ${dueZone[z.id]} Karten</small>`:''}</span><span>${pct(zn)} %</span></div><div class="stk">${STATUS.slice(0,3).map(s=>`<i style="width:${zn.length?c(s.k)/zn.length*100:0}%;background:${s.c}"></i>`).join('')}</div></div>`}).join('')+
+
+    (floor===curSem?`<p style="margin:10px 0 0;font-size:12.5px;color:var(--mute)">${fNum(actualHours(m0,addD(m0,7)))} von ${fNum(lernHours(null,m0,addD(m0,7)))} h diese Woche</p>`:'');
+  renderSide();
+}
+document.addEventListener('click',e=>{if(e.target.id==='hudF'){e.preventDefault();openTrain('fehler')}});
+$('next').onclick=()=>{const ex=exams()[0];if(ex){goFloor(ex.sem);openSek('termine')}};
+
+const nm=()=>(typeof cfg!=='undefined'&&cfg.name)||'Nina';
+const officeName=()=>(cfg&&cfg.office)||nm()+(/s$/i.test(nm())?'’':'s')+' Kanzlei';
+function applyCrumb(){$('crumb').innerHTML=`<b>${esc(officeName())}</b> &nbsp;/&nbsp; ${floor}. Semester &nbsp;<span style="color:var(--mute)">${esc(semLabel(floor))}${floor===curSem?' · aktuell':floor>curSem?' · gesperrt':''}</span>`}
+function renderSide(){
+  applyCrumb();
+  const post=notesAll.filter(n=>n.sem===curSem&&n.fig==='sek').length,dueN=notesAll.filter(isDue).length;
+  const card=$('todayCard');if(!card)return;
+  const row=(id,label,val)=>`<button class="trow" id="${id}"><span>${label}</span><b>${val}</b></button>`;
+  card.innerHTML=`<h3>Heute, ${esc(nm())}</h3>`+
+    (ankiOk?row('hAnki','Anki-Karten',ankiDueTotal()):'')+
+    row('hRep','Wiederholung fällig',dueN)+row('hFehler','Fehlerakte',fehler.length)+
+    row('hTrain','Training','›')+row('hChef',esc(chefName()),'›')+row('hSek',esc(personName('sek'))+(post?` · ${post} offen`:''),'›');
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on('hAnki',async()=>{try{await anki('guiDeckBrowser')}catch(e){toast('Anki: '+e.message)}});
+  on('hRep',()=>openSek('brief'));on('hFehler',()=>openTrain('fehler'));on('hTrain',()=>openTrain('schema'));on('hChef',()=>openChef());on('hSek',()=>openSek('brief'));
+}
+function setNav(){}
+function updateStats(){$('stats').textContent=`${notesAll.length} Notizen · ${pdfs.length} PDFs · ${exams().length} Klausuren offen`+(sampleNotes?' · Beispieldaten':'')}
+function refreshAll(){EV=allEvents();updateStats();refreshLabels();renderHud();renderTimeline();if(view==='cal')renderWeek();if(panelMode)panelMode()}
+
+/* ================= Etagen wechseln ================= */
+function applyFloor(){
+  locked=floor>curSem;notes=locked?[]:notesAll.filter(n=>n.sem===floor);
+  furn.visible=!locked;site.visible=locked;
+  FIGS.forEach(f=>f.el.style.display=locked?'none':'');zEls.forEach(e=>e.style.display=locked?'none':'');coreEl.style.display='none';
+  $('veil').classList.toggle('show',locked);
+  if(locked){const d=semStart(floor);$('vt').textContent=`Etage ${floor} ist im Bau`;$('vp').textContent=`Ab ${fLong(d)}`}
+  $('ftitle').innerHTML='';applyCrumb();
+  buildTower(floor);refreshAll();
+}
+let switching=false;
+const clamp01=x=>Math.max(0,Math.min(1,x)),easeBack=x=>{const c=1.5;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},easeIO=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2;
+const tween=(dur,fn)=>new Promise(r=>{const t0=performance.now(),st=now=>{const k=Math.min(1,(now-t0)/dur);fn(k);k<1?requestAnimationFrame(st):r()};requestAnimationFrame(st)});
+// Baut die Einrichtung gestaffelt auf (p von 0 nach 1) oder ab: erst Böden, dann Wände, Möbel, zuletzt die Personen
+function setBuild(p,out){dirtyShadow();poke();(furn.visible?furn:site).children.forEach(c=>{if(c.isLight)return;if(c.userData.nob){c.visible=p>.55&&(c!==undefined);return}let b=c.userData.b;
+  if(!b){const layer=c.userData.layer!==undefined?c.userData.layer:c.isGroup?(c.userData.fig?3:2):(c.position.y<.13?0:1);b=c.userData.b={y:c.position.y,s:c.scale.clone(),d:(layer*.17+Math.hypot(c.position.x,c.position.z)/21*.2)*.78,layer}}
+  const l=clamp01((p-b.d)/.4),e=out?l*l:(b.layer?easeBack(l):easeIO(l)),k=Math.max(e,.0001);c.visible=l>0;
+  if(b.layer===0)c.scale.set(b.s.x*k,b.s.y,b.s.z*k);
+  else if(b.layer===1){c.scale.set(b.s.x,b.s.y*k,b.s.z);c.position.y=b.y*k}
+  else{c.scale.copy(b.s).multiplyScalar(k);c.position.y=b.y+(1-Math.min(e,1))*2.2}})}
+// Schiebt c neue Etagen unter der obersten heraus (g von 0 bis 4c) oder fährt sie wieder ein
+function towerPose(c,g){dirtyShadow();poke();towerFloors.forEach((fl,i)=>{const k=i+1;
+  if(k<=c){fl.scale.y=Math.max(clamp01((g-4*(k-1))/4),.0001);fl.position.y=-.5-Math.min(g,4*(k-1))}else{fl.scale.y=1;fl.position.y=baseY(k)+4*c-g}});
+  baseG.position.y=baseY(towerFloors.length+1)+4*c-g}
+async function goFloor(n){
+  if(n===floor||switching)return;stopWalk();
+  closePanel();
+  if(reduce){floor=n;applyFloor();return}
+  switching=true;labelsEl.style.opacity=0;$('veil').classList.remove('show');
+  const diff=n-floor,c=Math.min(Math.abs(diff),3),dur=360+150*c;
+  await tween(520,k=>setBuild(1-k,true));
+  if(diff<0){await tween(dur,k=>towerPose(c,4*c*(1-easeIO(k))));floor=n;applyFloor()}
+  else{floor=n;applyFloor();setBuild(0);towerPose(c,0);$('veil').classList.remove('show');await tween(dur,k=>towerPose(c,4*c*easeIO(k)))}
+  $('veil').classList.remove('show');setBuild(0);towerPose(0,0);
+  await tween(950,k=>setBuild(k));
+  setBuild(1);$('veil').classList.toggle('show',locked);labelsEl.style.opacity=1;switching=false;
+}
+
+/* ================= Kamera & Eingabe ================= */
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const a=w/h,s=w<700?FR*1.3:FR,sh=0;
+  cam.left=-s*a/2-sh;cam.right=s*a/2-sh;cam.top=s/2;cam.bottom=-s/2;cam.updateProjectionMatrix();renderer.setSize(w,h);const pr=renderer.getPixelRatio();composer.setPixelRatio(pr);composer.setSize(w,h);fxaa.material.uniforms.resolution.value.set(1/(w*pr),1/(h*pr))}
+let quality=Math.min(devicePixelRatio,2),slowFrames=0;
+function adaptQuality(ms){if(ms>30)slowFrames++;else slowFrames=Math.max(0,slowFrames-1);
+  if(slowFrames>45&&quality>1){quality=Math.max(1,quality-.5);slowFrames=0;renderer.setPixelRatio(quality);resize()}}
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();placeCam();
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null,moved=0,hoverZone=null;
+const groundPl=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
+function zoneAt(cx,cy){const rc=renderer.domElement.getBoundingClientRect();mv.set((cx-rc.left)/rc.width*2-1,-(cy-rc.top)/rc.height*2+1);ray.setFromCamera(mv,cam);
+  groundPl.constant=-top.position.y;if(!ray.ray.intersectPlane(groundPl,hitP))return null;const z=ZONES.find(z=>Math.abs(hitP.x-z.x)<6&&Math.abs(hitP.z-z.z)<6);return z?z.id:null}
+stage.addEventListener('pointermove',e=>{if(down||locked||switching)return;
+  // Über Schildern bleibt der Raum hervorgehoben, sonst entscheidet die Position auf dem Boden
+  if(e.target!==renderer.domElement){if(e.target.closest&&e.target.closest('.lb,.zs'))return;hoverZone=null;return}
+  const h=zoneAt(e.clientX,e.clientY);if(h!==hoverZone)hoverZone=h;stage.style.cursor=h?'pointer':''});
+stage.addEventListener('pointerleave',()=>{hoverZone=null});
+['pointermove','pointerdown','wheel'].forEach(ev=>stage.addEventListener(ev,poke,{passive:true}));
+stage.addEventListener('pointerdown',e=>{if(e.target!==renderer.domElement)return;down={x:e.clientX,y:e.clientY};moved=0;stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;moved+=Math.abs(dx)+Math.abs(dy);down={x:e.clientX,y:e.clientY};
+  if(moved>4){stage.classList.add('drag');const u=(cam.top-cam.bottom)/cam.zoom/stage.clientHeight;
+    const r=new THREE.Vector3().setFromMatrixColumn(cam.matrix,0),up=new THREE.Vector3().setFromMatrixColumn(cam.matrix,1);
+    target.addScaledVector(r,-dx*u).addScaledVector(up,dy*u);placeCam()}});
+stage.addEventListener('pointerup',e=>{if(!down)return;stage.classList.remove('drag');
+  if(moved<=4&&!locked){const rc=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);
+    ray.setFromCamera(mv,cam);const hit=ray.intersectObjects([furn],true).find(h=>h.object.userData.fig||h.object.userData.core);
+    if(hit)hit.object.userData.fig?openFig(hit.object.userData.fig):openVault();
+    else{const zid=zoneAt(e.clientX,e.clientY),z=zid&&zoneMap[zid];if(z&&zid!=='chef'){focused='zone:'+zid;flyTo(new THREE.Vector3(z.x,.6,z.z),2.1)}else if(focused&&!$('ctx').classList.contains('detail')){focused=null;flyTo(HOME_T,1)}}}
+  down=null});
+stage.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoomBy(e.deltaY<0?1.08:1/1.08)},{passive:false});
+function zoomBy(k){poke();cam.zoom=Math.min(3.5,Math.max(.5,cam.zoom*k));cam.updateProjectionMatrix()}
+$('zin').onclick=()=>zoomBy(1.2);$('zout').onclick=()=>zoomBy(1/1.2);
+$('zreset').onclick=()=>{focused=null;flyTo(HOME_T,1)};
+
