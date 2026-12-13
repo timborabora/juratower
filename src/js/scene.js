@@ -128,14 +128,8 @@ const aoTx=(()=>{const c=document.createElement('canvas');c.width=c.height=128;c
 const aoM=new THREE.MeshBasicMaterial({map:aoTx,transparent:true,depthWrite:false,opacity:.75,fog:false});
 function blob(x,z,w,d,p=furn,y=.096){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),aoM);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.renderOrder=1;p.add(m);return m}
 
-/* --- Kern mit Aufzug und Akten --- */
-rbox(5,3.6,5,1.1,M(0xbdb8b1),0,1.8,0);blob(0,0,7.4,7.4);
-box(1.8,2.6,.08,M(0x9aa3b2),0,1.3,2.52);box(.04,2.6,.1,B(0x20252e),0,1.3,2.55);
-box(.08,2.6,1.8,M(0x9aa3b2),2.52,1.3,0);box(.1,2.6,.04,B(0x20252e),2.55,1.3,0);
-box(.5,.14,.05,B(0xf2c94c),0,2.85,2.54);box(.05,.14,.5,B(0xf2c94c),2.54,2.85,0);box(2.1,2.8,.05,frameM,0,1.4,2.5);box(.05,2.8,2.1,frameM,2.5,1.4,0);
-const coreLight=rbox(5.1,.12,5.1,1.15,M(0xe2e5ea),0,3.65,0);
-furn.children.filter(o=>o.position.x===0&&o.position.z===0&&o.position.y>1&&o.position.y<4).forEach(o=>o.userData.core=true);
-coreLight.userData.core=true;
+/* --- Mitte: Empfang mit dem Sekretariat (kein Aufzug mehr) --- */
+rrFlat(7.4,7.4,.03,()=>1.6,M(0xe7ded3),0,.085,0);
 
 /* --- Pflanzen, Wasserspender, Wandkalender --- */
 const plants=[];function plant(x,z,s=1,p=furn){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);p.add(g);plants.push(g);blob(0,0,1.7,1.7,g,.096/s);box(.6,.6,.6,M(0x6d5c4a),0,.3,0,g);
@@ -205,7 +199,7 @@ FIGS.filter(f=>!f.special).forEach(buildFig);
   plant(14,14,1);
 }
 /* --- Sekretariat am Empfang --- */
-{const f=figOf('sek');const x=0,zz=9.2;f.pos=new THREE.Vector3(x,0,zz);const g=new THREE.Group();g.position.set(x,0,zz);furn.add(g);f.g=g;
+{const f=figOf('sek');const x=0,zz=0;f.pos=new THREE.Vector3(x,0,zz);const g=new THREE.Group();g.position.set(x,0,zz);furn.add(g);f.g=g;
   box(4.2,1.15,.5,M(0xd9d4c7),0,.58,1.25,g);box(4.4,.08,.7,M(0xf2efe8),0,1.18,1.25,g);box(.5,1.15,1.5,M(0xd9d4c7),-1.85,.58,.5,g);
   desk(g,'#db2777');blob(0,-.2,5.5,4.2,g);
   for(let k=0;k<4;k++){box(.9,1.4,.7,M(0x8792a3),-1.6+k*1.05,.7,-1.9,g);box(.3,.05,.05,M(0xdfe6ee),-1.6+k*1.05,1.1,-1.53,g);box(.3,.05,.05,M(0xdfe6ee),-1.6+k*1.05,.6,-1.53,g)}
@@ -236,7 +230,7 @@ LAW.forEach(z=>{const sx=Math.sign(z.x),sz=Math.sign(z.z);cabinet(z.x+sx*4.9,z.z
 furn.traverse(o=>{if(!o.userData.core)o.userData.core=false});
 FIGS.filter(f=>f.special).forEach(f=>f.g.traverse(o=>o.userData.fig=f.id));
 
-ZONES.forEach(z=>{if(z.carpetMat)DYN.add(z.carpetMat)});DYN.add(bulbM);DYN.add(winGlow);DYN.add(GL);DYN.add(coreLight.material);DYN.add(calHead.material);ZONES.forEach(z=>{DYN.add(z.floorMat);z.glass&&DYN.add(z.glass);z.rimMat&&DYN.add(z.rimMat)});
+ZONES.forEach(z=>{if(z.carpetMat)DYN.add(z.carpetMat)});DYN.add(bulbM);DYN.add(winGlow);DYN.add(GL);DYN.add(calHead.material);ZONES.forEach(z=>{DYN.add(z.floorMat);z.glass&&DYN.add(z.glass);z.rimMat&&DYN.add(z.rimMat)});
 FIGS.forEach(f=>{(f.pile||[]).forEach(m=>m.userData.keep=true);mergeGroup(f.g)});figsReady=true;
 furn.children.forEach(c=>{if(c.isGroup&&!c.userData.fig&&c!==undefined)mergeGroup(c)});
 mergeGroup(furn,7);mergeGroup(site,8);
