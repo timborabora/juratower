@@ -20,7 +20,7 @@ const CARDS=[['weiss','Weiß','#ffffff'],['creme','Creme','#fbf7ef'],['nebel','N
 const customSw=(kind,on,hex)=>`<div class="swc${on?' on':''}"><label class="swb${on?' on':''}"><i style="background:${hex}"><input type="color" data-c${kind} value="${hex}" aria-label="Eigene Farbe wählen"></i>Eigene</label><input class="hexin" data-h${kind} value="${hex}" maxlength="7" spellcheck="false" aria-label="Hex-Code"></div>`;
 let setTab='allg';
 function renderSetup(){
-  const tabs=[['allg','Allgemein'],['personen','Personen'],['daten','Daten'],['anki','Anki'],['hilfe','Hilfe']];
+  const tabs=[['allg','Allgemein'],['personen','Personen'],['vorl','Vorlesungen'],['daten','Daten'],['anki','Anki'],['hilfe','Hilfe']];
   $('setH').innerHTML=`<h2>Einstellungen</h2><div class="tabs" style="margin:0">${tabs.map(([k,l])=>`<button data-st="${k}" class="${k===setTab?'on':''}">${l}</button>`).join('')}</div>`;
   $('setH').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{setTab=b.dataset.st;renderSetup()});
   const inApp=!!(D&&D.fs);let h='<div data-sec="allg">';
@@ -54,7 +54,22 @@ function renderSetup(){
    const card=(title,color,sub,figs)=>`<section class="pcard" style="--zc:${color}"><div class="ph"><i></i><div><b>${esc(title)}</b><small>${esc(sub)}</small></div></div>${figs.map(f=>{const nmv=personName(f.id),role=f.id==='chef'?'Kanzleichef, fragt dich ab':f.id==='sek'?'Sekretariat':f.name+' · '+f.role;
      return `<label class="prow"><span class="pav">${esc(ini(nmv)||'?')}</span><span class="pin"><small>${esc(role)}</small><input data-pn="${f.id}" value="${esc(nmv)}" placeholder="${esc(DEFNAMES[f.id]||'')}" aria-label="Name für ${esc(f.id==='chef'?'den Kanzleichef':f.id==='sek'?'das Sekretariat':f.name)}"></span></label>`}).join('')}</section>`;
    h+=`<h3>Personen</h3><p class="lead">So heißen die Leute in deiner Kanzlei. Ein leeres Feld setzt den Namen zurück.</p><div class="pcards">${LAW.map(z=>card(z.name,z.c,FIGS.filter(f=>f.zone===z.id).length+' Personen',FIGS.filter(f=>f.zone===z.id))).join('')}${card('Kanzlei','#ca8a04','Leitung und Empfang',FIGS.filter(f=>f.special))}</div>`}
+  h+='</div><div data-sec="vorl">';{
+    const semOpt=v=>`<option value="">Automatisch</option>${[...Array(FLOORS)].map((_,k)=>`<option value="${k+1}" ${+v===k+1?'selected':''}>${k+1}. Semester · ${esc(semLabel(k+1))}</option>`).join('')}`;
+    const figOpt=v=>`<option value="">Automatisch</option>${LAW.map(z=>`<optgroup label="${esc(z.name)}">${FIGS.filter(f=>f.zone===z.id).map(f=>`<option value="${f.id}" ${v===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</optgroup>`).join('')}`;
+    const groups=new Map();notesAll.forEach(n=>{if(!n.lect)return;const g=groups.get(n.lect)||{key:n.lect,notes:0,pdfs:0,src:new Set(),sem:n.sem,fig:n.fig};g.notes++;g.src.add(n.src==='notion'?'Notion':'Obsidian');groups.set(n.lect,g)});
+    [...vaultPdfs,...usbPdfs].forEach(p=>{const g=groups.get(p.key)||{key:p.key,notes:0,pdfs:0,src:new Set(),sem:p.sem,fig:p.fig};g.pdfs++;g.src.add('Skript');groups.set(p.key,g)});
+    const rows=[...groups.values()].sort((a,b)=>a.key.localeCompare(b.key,'de'));
+    h+=`<h3>Vorlesungen</h3><p class="lead">Hier legst du fest, in welches Semester und zu welcher Person eine Vorlesung gehört. „Automatisch“ nimmt Ordnernamen und Inhalt. Als Akten zählen Notizen im Ordner „${esc(cfg.akDir||'Vorlesungen')}“, Seiten aus Notion und PDFs in „${esc(skDir())}“.</p>`;
+    h+=rows.length?`<div class="lrows">${rows.map(g=>{const L=(cfg.lect||{})[g.key]||{};return `<div class="lrow"><div class="ln"><b>${esc(g.key)}</b><small>${[...g.src].map(x=>`<span class="src s-${x.toLowerCase()}">${x}</span>`).join('')} ${g.notes?g.notes+' Notiz'+(g.notes===1?'':'en'):''}${g.notes&&g.pdfs?' · ':''}${g.pdfs?g.pdfs+' PDF'+(g.pdfs===1?'':'s'):''}</small></div><select data-ls="${esc(g.key)}" aria-label="Semester für ${esc(g.key)}">${semOpt(L.sem)}</select><select data-lf="${esc(g.key)}" aria-label="Person für ${esc(g.key)}">${figOpt(L.fig)}</select></div>`}).join('')}</div>`
+      :`<p class="note">Noch keine Vorlesungen gefunden. Lege im Vault einen Ordner „${esc(cfg.akDir||'Vorlesungen')}“ an oder verbinde Notion unter „Daten“.</p>`;
+    h+=`<h3>Ordner im Vault</h3><div class="fields"><label class="fld"><span>Vorlesungen</span><input id="akIn" value="${esc(cfg.akDir||'Vorlesungen')}"></label><label class="fld"><span>PDF-Skripte</span><input id="skIn" value="${esc(skDir())}"></label></div>`}
   h+='</div><div data-sec="daten2">';{const fileN=store.get('kanzlei.ics',[]).length;
+  h+=`<h3>Notion</h3><p class="lead">Deine Vorlesungsmitschriften aus Notion erscheinen als Akten. Die Kanzlei liest sie nur und gleicht alle 30 Minuten ab.</p>`;
+  if(inApp){h+=`<form class="calAdd" id="notionF"><input type="password" name="t" value="${esc(cfg.notionToken||'')}" placeholder="Notion-Schlüssel (beginnt mit ntn_ oder secret_)" aria-label="Notion-Schlüssel" autocomplete="off"><button class="btn" type="submit">${cfg.notionToken?'Speichern':'Verbinden'}</button>${cfg.notionToken?'<button class="ghost" type="button" id="notionSync">Jetzt abgleichen</button><button class="ghost" type="button" id="notionOff">Trennen</button>':''}</form>
+    <p style="font-size:13.5px;color:var(--mute);margin:8px 0 0">${esc(setupMsgs.notion||(cfg.notionToken?'Verbunden.':'Noch nicht verbunden.'))}</p>
+    <details style="margin-top:8px"><summary>So bekommst du den Schlüssel</summary><ol><li>notion.so/my-integrations öffnen → „Neue Integration“, Typ „Intern“, Name „Juratower“, nur Leserechte.</li><li>Den „Internal Integration Secret“ kopieren und oben einfügen.</li><li>In Notion die Seite mit deinen Vorlesungen öffnen → ••• → „Verbindungen“ → „Juratower“ hinzufügen. Alle Unterseiten kommen mit.</li></ol><p>Unterseiten werden nach ihrer Oberseite gruppiert, zum Beispiel alle Sitzungen unter „Schuldrecht BT“.</p></details>`}
+  else h+='<p class="note">Notion gibt es nur in der App.</p>';
   h+=`<h3 style="margin:22px 0 6px">Kalender</h3><p style="margin:0 0 10px;color:var(--mute)">Du kannst mehrere Kalender gleichzeitig verbinden, zum Beispiel iCloud und Google. Die Kanzlei liest sie nur und fragt alle 30 Minuten nach Neuem.</p><div class="cals">`;
   cals().forEach(c=>{h+=`<div class="calrow"><i style="background:${c.color}"></i><div><b>${esc(c.name)}</b><small>${c.err?'<span style="color:var(--exam)">'+esc(c.err)+'</span>':c.sync?(c.n||0)+' Termine · zuletzt '+new Date(c.sync).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr':'noch nicht geladen'}</small></div><button class="ghost" data-csync="${c.id}">Aktualisieren</button><button class="ghost" data-cdel="${c.id}">Entfernen</button></div>`});
   if(fileN)h+=`<div class="calrow"><i style="background:#6b7280"></i><div><b>Importierte Datei</b><small>${fileN} Termine</small></div><button class="ghost" id="fileDel">Entfernen</button></div>`;
@@ -99,6 +114,14 @@ tags: [strafrecht]
   $('setB').querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{cfg.fx=b.dataset.fx==='an';saveCfg();applySky();renderSetup()});
   $('setB').querySelectorAll('[data-acc],[data-bg],[data-card]').forEach(b=>b.onclick=()=>{cfg.theme=cfg.theme||{};if(b.dataset.acc)cfg.theme.accent=b.dataset.acc;if(b.dataset.bg)cfg.theme.bg=b.dataset.bg;if(b.dataset.card)cfg.theme.card=b.dataset.card;saveCfg();applyTheme();renderSetup()});
   $('officeIn').onchange=e=>{cfg.office=e.target.value.trim();saveCfg();renderSide();applyCrumb()};
+  const setL=(k,f,v)=>{const L={...((cfg.lect||{})[k]||{})};if(v)L[f]=f==='sem'?+v:v;else delete L[f];cfg.lect={...(cfg.lect||{})};if(Object.keys(L).length)cfg.lect[k]=L;else delete cfg.lect[k];saveCfg();reassignAll()};
+  $('setB').querySelectorAll('[data-ls]').forEach(x=>x.onchange=()=>setL(x.dataset.ls,'sem',x.value));
+  $('setB').querySelectorAll('[data-lf]').forEach(x=>x.onchange=()=>setL(x.dataset.lf,'fig',x.value));
+  $('akIn')&&($('akIn').onchange=()=>{cfg.akDir=$('akIn').value.trim()||'Vorlesungen';saveCfg();reassignAll();renderSetup()});
+  $('skIn')&&($('skIn').onchange=()=>{cfg.skDir=$('skIn').value.trim()||'PDF_Skripte';saveCfg();loadVaultPdfs().then(renderSetup)});
+  $('notionF')&&($('notionF').onsubmit=e=>{e.preventDefault();cfg.notionToken=new FormData(e.target).get('t').trim();saveCfg();setupMsgs.notion='';renderSetup();syncNotion(true)});
+  $('notionSync')&&($('notionSync').onclick=()=>syncNotion(true));
+  $('notionOff')&&($('notionOff').onclick=()=>{delete cfg.notionToken;saveCfg();store.set('kanzlei.notion',{});notionNotes=[];reassignAll();setupMsgs.notion='';renderSetup()});
   $('setB').querySelectorAll('[data-pn]').forEach(i=>i.onchange=()=>{cfg.names=cfg.names||{};const v=i.value.trim();if(v)cfg.names[i.dataset.pn]=v;else delete cfg.names[i.dataset.pn];saveCfg();refreshLabels();renderSide();toast('Name gespeichert')});
   $('icsBtn').onclick=()=>$('icsIn').click();
   $('unhide')&&($('unhide').onclick=()=>{restoreHidden();renderSetup();toast('Alle Termine wieder sichtbar')});

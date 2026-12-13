@@ -384,6 +384,71 @@ pub fn resolve_allowed(input: &str, home: &Path, extra_roots: &[PathBuf]) -> Res
     Ok(canon)
 }
 
+
+
+/// Löst einen Notizpfad relativ zum Vault auf. Erlaubt sind nur `.md`-Dateien
+/// innerhalb des Vaults, ohne `..`, absolute Pfade oder versteckte Ordner.
+pub fn resolve_note(vault: &Path, rel_path: &str) -> Result<PathBuf, String> {
+    use std::path::Component;
+    let rel_path = rel_path.trim();
+    if rel_path.is_empty() || !rel_path.to_lowercase().ends_with(".md") {
+        return Err("Nur Markdown-Notizen können bearbeitet werden.".into());
+    }
+    let rp = Path::new(rel_path);
+    for c in rp.components() {
+        match c {
+            Component::Normal(x) if !x.to_string_lossy().starts_with('.') => {}
+            _ => return Err("Dieser Pfad ist nicht erlaubt.".into()),
+        }
+    }
+    let vault_c = vault.canonicalize().map_err(|_| "Vault nicht gefunden.".to_string())?;
+    let full = vault_c.join(rp);
+    let parent = full.parent().ok_or("Dieser Pfad ist nicht erlaubt.")?;
+    let parent_c = parent.canonicalize().map_err(|_| "Ordner der Notiz nicht gefunden.".to_string())?;
+    if !parent_c.starts_with(&vault_c) {
+        return Err("Die Notiz liegt nicht im Vault.".into());
+    }
+    let target = parent_c.join(full.file_name().ok_or("Dieser Pfad ist nicht erlaubt.")?);
+    if let Ok(meta) = fs::symlink_metadata(&target) {
+        if meta.file_type().is_symlink() {
+            return Err("Verknüpfte Dateien werden nicht bearbeitet.".into());
+        }
+    }
+    Ok(target)
+}
+
+fn mtime_ms(p: &Path) -> Result<u64, String> {
+    let m = fs::metadata(p).map_err(|e| e.to_string())?.modified().map_err(|e| e.to_string())?;
+    Ok(m.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0))
+}
+
+/// Liest eine Notiz samt Frontmatter und Änderungszeit (Millisekunden).
+pub fn read_note(path: &Path) -> Result<(String, u64), String> {
+    let text = fs::read_to_string(path).map_err(|_| "Die Notiz ließ sich nicht lesen.".to_string())?;
+    Ok((text, mtime_ms(path)?))
+}
+
+/// Schreibt eine Notiz sicher: erst in eine Hilfsdatei, dann umbenennen.
+/// Hat sich die Datei seit dem Öffnen geändert (`expected` passt nicht), wird nichts geschrieben.
+pub fn write_note(path: &Path, content: &str, expected: Option<u64>) -> Result<u64, String> {
+    if content.len() as u64 > MAX_NOTE_BYTES {
+        return Err("Die Notiz ist zu groß.".into());
+    }
+    if let Some(exp) = expected {
+        if path.exists() && mtime_ms(path)? != exp {
+            return Err("KONFLIKT: Die Notiz wurde inzwischen woanders geändert, zum Beispiel in Obsidian.".into());
+        }
+    }
+    let name = path.file_name().ok_or("Ungültiger Dateiname")?.to_string_lossy().to_string();
+    let tmp = path.with_file_name(format!(".{name}.juratower-tmp"));
+    fs::write(&tmp, content.as_bytes()).map_err(|e| format!("Speichern fehlgeschlagen: {e}"))?;
+    fs::rename(&tmp, path).map_err(|e| {
+        let _ = fs::remove_file(&tmp);
+        format!("Speichern fehlgeschlagen: {e}")
+    })?;
+    mtime_ms(path)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -486,5 +551,32 @@ mod tests {
         assert!(resolve_allowed(&other.path().to_string_lossy(), home.path(), &[other.path().to_path_buf()]).is_ok());
         assert!(resolve_allowed("~/../../etc", home.path(), &[]).is_err());
         assert!(resolve_allowed("", home.path(), &[]).is_err());
+    }
+
+    #[test]
+    fn notizpfad_nur_im_vault() {
+        let d = tempfile::tempdir().unwrap();
+        fs::create_dir_all(d.path().join("Vorlesungen")).unwrap();
+        fs::write(d.path().join("Vorlesungen/A.md"), "x").unwrap();
+        assert!(resolve_note(d.path(), "Vorlesungen/A.md").is_ok());
+        assert!(resolve_note(d.path(), "../A.md").is_err());
+        assert!(resolve_note(d.path(), "/etc/passwd.md").is_err());
+        assert!(resolve_note(d.path(), "Vorlesungen/A.txt").is_err());
+        assert!(resolve_note(d.path(), ".obsidian/x.md").is_err());
+        assert!(resolve_note(d.path(), "Fehlt/A.md").is_err());
+    }
+
+    #[test]
+    fn schreiben_mit_konfliktpruefung() {
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path().join("N.md");
+        fs::write(&p, "alt").unwrap();
+        let (t, m) = read_note(&p).unwrap();
+        assert_eq!(t, "alt");
+        let m2 = write_note(&p, "neu", Some(m)).unwrap();
+        assert_eq!(fs::read_to_string(&p).unwrap(), "neu");
+        assert!(write_note(&p, "x", Some(m2 + 5000)).unwrap_err().starts_with("KONFLIKT"));
+        assert_eq!(fs::read_to_string(&p).unwrap(), "neu");
+        assert!(!d.path().join(".N.md.juratower-tmp").exists());
     }
 }

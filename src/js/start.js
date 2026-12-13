@@ -7,7 +7,7 @@ function renderOnb(){const st=onbStep,n=esc(cfg.name||'Nina');
     <label for="oName">Dein Name</label><input id="oName" value="${n}" autocomplete="off">
     <label for="oOff">Name der Kanzlei</label><input id="oOff" value="${esc(cfg.office||'')}" placeholder="${n}s Kanzlei" autocomplete="off">
     <label for="oStart">Erstes Semester</label><select id="oStart">${semOptions()}</select>`;
-  else if(st===1)h+=`<h2 id="onbT">Deine Unterlagen</h2><p>Die Kanzlei liest deinen Obsidian-Vault und deinen PDF-Ordner, zum Beispiel auf dem USB-Stick. Sie verändert dabei nichts.</p>
+  else if(st===1)h+=`<h2 id="onbT">Deine Unterlagen</h2><p>Die Kanzlei liest deinen Obsidian-Vault und deinen PDF-Ordner, zum Beispiel auf dem USB-Stick. Notizen ändert sie nur, wenn du sie in der App bearbeitest und speicherst.</p>
     <label for="oV">Obsidian-Vault</label><div class="row"><input id="oV" value="${esc(cfg.vault||'')}" placeholder="Ordner wählen"><button class="ghost" id="oVb">Wählen</button></div>
     <label for="oP">PDF-Ordner</label><div class="row"><input id="oP" value="${esc(cfg.pdf||'')}" placeholder="Optional"><button class="ghost" id="oPb">Wählen</button></div>`;
   else h+=`<h2 id="onbT">Anki</h2><p>Wenn du Anki mit dem Add-on AnkiConnect nutzt, zeigt die Kanzlei fällige Karten pro Rechtsgebiet. Das geht auch später in den Einstellungen.</p>
@@ -42,14 +42,18 @@ document.addEventListener('keydown',e=>{
   else return;poke()},true);
 
 /* ================= Laden ================= */
-function setNotes(list){notesAll=list;byTitle=new Map(list.map(n=>[n.title.toLowerCase(),n]));list.forEach(n=>n.fig=classify(n));assignSem();applyFloor()}
+let vaultNotes=[],notionNotes=[];
+function setNotes(list){notesAll=list;hasAk=list.some(n=>n.src!=='notion'&&inAk(n.path));byTitle=new Map(list.map(n=>[n.title.toLowerCase(),n]));
+  assignSem();list.forEach(n=>{const L=lectOf(n.lect);n.fig=(L&&L.fig&&figOf(L.fig))?L.fig:classify(n)});applyFloor()}
+function rebuildNotes(){setNotes([...vaultNotes,...notionNotes])}
+function reassignAll(){rebuildNotes();assignPdfs();refreshAll();if(typeof rd!=='undefined'&&rd.note&&!rd.edit){const n=byTitle.get(rd.note.title.toLowerCase());if(n)openNoteReader(n)}}
 $('vaultIn').addEventListener('change',async e=>{
   const files=[...e.target.files].filter(f=>/\.md$/i.test(f.name)&&!/(^|\/)\.(obsidian|trash)\//.test(f.webkitRelativePath));
   if(!files.length){$('stats').textContent='In diesem Ordner wurden keine .md-Dateien gefunden.';return}
   $('stats').textContent=`Lese ${files.length} Notizen …`;
   const list=[];for(const f of files)list.push(parseNote(f.name.replace(/\.md$/i,''),f.webkitRelativePath||f.name,await f.text()));
-  if(sampleNotes)pdfs=[];sampleNotes=false;chat=[];$('hint').textContent='Dein Vault · nur gelesen · Strg + Mausrad zoomt';
-  setNotes(list);openVault();e.target.value='';
+  if(sampleNotes)pdfs=[];sampleNotes=false;chat=[];$('hint').textContent='Dein Vault · Strg + Mausrad zoomt';
+  vaultNotes=list;rebuildNotes();openVault();e.target.value='';
 });
 $('pdfIn').addEventListener('change',e=>{
   pdfs=[...e.target.files].filter(f=>/\.pdf$/i.test(f.name)).map(f=>{const p=f.webkitRelativePath||f.name,parts=p.split('/');return {name:f.name,dir:parts.length>2?parts.slice(1,-1).join(' / ')+' · ':'',mb:f.size/1048576,sem:semFromPath(p)||curSem}});
@@ -114,7 +118,7 @@ rebuildEvents();
 pdfs=SAMPLE_PDFS.map(([name,mb,sem])=>({name,dir:'',mb,sem}));
 applyTheme();
 floor=curSem;
-setNotes(SAMPLE.map(([t,folder,st,ago,sem,b])=>parseNote(t,`${sem}. Semester/`+(folder?folder+'/':'')+t+'.md',`---\nstatus: ${st}\n${ago!=null?'wiederholt: '+iso(addD(T0,-ago))+'\n':''}---\n`+b)));
+vaultNotes=(SAMPLE.map(([t,folder,st,ago,sem,b])=>parseNote(t,`${sem}. Semester/`+(folder?folder+'/':'')+t+'.md',`---\nstatus: ${st}\n${ago!=null?'wiederholt: '+iso(addD(T0,-ago))+'\n':''}---\n`+b)));rebuildNotes();
 frame();
 maybeOnboard();
 syncCals();setInterval(()=>syncCals(),30*60*1000);

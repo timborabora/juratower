@@ -30,6 +30,20 @@ Build mit einem eigenen Zertifikat „Juratower Signatur“. Dafür braucht das 
 `MACOS_CERT_P12` (das Zertifikat als Base64) und `MACOS_CERT_PASSWORD`. Fehlen sie, wird wie
 früher ad hoc signiert.
 
+## Akten, Notion und Bearbeiten
+
+- **Akten** sind Notizen im Vault-Ordner `Vorlesungen`, Seiten aus Notion und PDFs im Vault-Ordner
+  `PDF_Skripte`. Definitionen und andere Notizen bleiben für Training und Suche da, liegen aber nicht
+  auf den Tischen. Die Ordnernamen lassen sich unter Einstellungen → Vorlesungen ändern.
+- **Zuordnung:** Unter Einstellungen → Vorlesungen bekommt jede Vorlesung (Unterordner von
+  `Vorlesungen`, Notion-Oberseite oder Skript) ein Semester und eine Person. „Automatisch“ nutzt
+  Ordnernamen und Inhalt.
+- **Notion:** Einstellungen → Daten → Notion-Schlüssel einer internen Integration eintragen und die
+  Vorlesungsseite in Notion mit der Integration verbinden. Die App liest nur und gleicht alle 30 Minuten ab.
+- **Bearbeiten:** Im Leser „Bearbeiten“ zeigt den Markdown-Text wie im Obsidian-Quellmodus mit
+  Vorschau daneben. „Speichern“ (⌘S) schreibt direkt in die .md-Datei, Obsidian übernimmt das von
+  selbst. Hat sich die Datei inzwischen in Obsidian geändert, fragt die App nach, statt zu überschreiben.
+
 ## Bedienung
 
 Beim ersten Start fragt die App nach Name, Kanzlei, erstem Semester und den Ordnern.

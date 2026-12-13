@@ -9,7 +9,7 @@ function flyTo(t,z){const t0=performance.now(),fromT=target.clone(),fromZ=cam.zo
 function select(id){FIGS.forEach(f=>{f.el.classList.toggle('sel',f.id===id);f.sel.material.opacity=f.id===id?.9:0});
   if(id&&id!==focused){const f=figOf(id);focused=id;flyTo(new THREE.Vector3(f.pos.x,1.1,f.pos.z),3.4)}
   else if(!id&&focused){focused=null;flyTo(HOME_T,1)}}
-const PI={file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+const PI={file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',pdf:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M8.5 15.5h1.2a1.2 1.2 0 0 0 0-2.4H8.5V17M13 13.1V17h.8a1.9 1.9 0 0 0 0-3.9Z"/>'};
 const pic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PI[k]}</svg>`;
 function grp(icon,title,count,inner){return `<section class="grp"><div class="gh">${pic(icon)}<span>${esc(title)}</span>${count!=null?`<em>${count}</em>`:''}</div>${inner}</section>`}
 function evItem(e){const z=zoneMap[e.zone];return `<div class="item evi"><span class="ii" style="--ic:${z?z.c:'var(--mute)'}">${pic('cal')}</span><span class="it"><strong>${esc(e.title)}</strong><small>${esc(fDate(e.start))} · ${e.allDay?'ganztägig':esc(fTime(e.start))+' Uhr'}</small></span></div>`}
@@ -32,16 +32,20 @@ function openFig(id){
   const list=figNotes(id),up=floor===curSem?EV.filter(e=>e.fig===id&&e.end>=new Date()).slice(0,3):[];
   let h=list.length?`<p style="margin:0 0 8px;font-size:14px"><strong style="font-size:24px">${pct(list)} %</strong> gelernt</p>`:'';
   if(up.length)h+=grp('clock','Als Nächstes geplant',null,up.map(evItem).join(''));
-  h+=list.length?grp('folder','Akten auf dem Tisch',list.length,list.map(noteItem).join('')):'<p class="note">Hier liegt in diesem Semester nichts.</p>';
+  const sk=figPdfs(id);
+  if(list.length)h+=grp('folder','Vorlesungen',list.length,list.map(noteItem).join(''));
+  if(sk.length)h+=grp('pdf','Skripte',sk.length,sk.map(p=>`<button class="item ni" data-pdf="${pdfs.indexOf(p)}"><span class="ii">${pic('pdf')}</span><span class="it"><strong>${esc(p.name.replace(/\.pdf$/i,''))}</strong><small>${esc(p.dir)}${fNum(p.mb)} MB</small></span></button>`).join(''));
+  if(!list.length&&!sk.length)h+='<p class="note">Hier liegt in diesem Semester nichts.</p>';
   h+=`<div style="margin-top:6px">${list.length?`<button class="ghost" id="quizHere">Abfragen lassen</button>`:''}${ankiOk&&decksFor(f.zone,id).length?`<button class="ghost" id="ankiHere">In Anki lernen${dueFig[id]?' ('+dueFig[id]+')':''}</button>`:''}<button class="ghost" id="timeHere">${running&&running.fig===id?'Lernzeit stoppen':'Lernzeit starten'}</button><button class="ghost" id="trainHere">Schemata üben</button></div>`;
   show(personName(id),`${f.name} · ${z.name}`,h);
+  pb.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>openPdf(pdfs[+b.dataset.pdf]));
   $('quizHere')&&($('quizHere').onclick=()=>openChef(id,true));
   $('ankiHere')&&($('ankiHere').onclick=()=>reviewIn(f.zone,id));
   $('timeHere').onclick=()=>{if(running&&running.fig===id)stopTimer();else{if(running)stopTimer();startTimer(id)}openFig(id)};
   $('trainHere').onclick=()=>{trFilter=f.zone;openTrain('schema')};
 }
 function openVault(){if(locked)return;select(null);panelMode=null;
-  show(`Akten · ${floor}. Semester`,sampleNotes?'Beispielnotizen · lade deinen Vault oben':'Dein Obsidian-Vault, nur gelesen',
+  show(`Akten · ${floor}. Semester`,sampleNotes?'Beispielnotizen · lade deinen Vault oben':'Dein Obsidian-Vault',
     FIGS.filter(f=>figNotes(f.id).length).map(f=>grp('folder',f.id==='sek'?'Posteingang':f.name,figNotes(f.id).length,figNotes(f.id).map(noteItem).join(''))).join('')||'<p class="note">Keine Notizen in diesem Semester.</p>')}
 /* ---------- Markdown wie in Obsidian: Callouts, Aufgaben, Tabellen, Code, Links ---------- */
 const CO={note:['note','Notiz'],abstract:['abstract','Zusammenfassung'],summary:['abstract','Zusammenfassung'],tldr:['abstract','Kurz gesagt'],info:['note','Info'],todo:['note','Aufgabe'],

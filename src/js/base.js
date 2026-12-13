@@ -130,7 +130,16 @@ function scoreFig(hay,strong){let best=null,score=0;
   for(const f of FIGS){if(!f.kw)continue;f.kw.lastIndex=0;const s=(hay.match(f.kw)||[]).length+((strong||'').match(f.kw)||[]).length*3;if(s>score){score=s;best=f}}
   return best}
 function classify(n){const b=scoreFig((n.path+' '+n.title+' '+n.tags.join(' ')+' '+n.body.slice(0,3000)).toLowerCase(),(n.path+' '+n.title).toLowerCase());return b?b.id:'sek'}
-function assignSem(){notesAll.forEach(n=>{const p=n.fmSem||semFromPath(n.path);n.sem=p||curSem;n.noSem=!p})}
+/* Akten: Vorlesungen (Obsidian-Ordner und Notion) und Skripte; Definitionen bleiben außen vor */
+const akDir=()=>((typeof cfg!=='undefined'&&cfg.akDir)||'Vorlesungen').trim().toLowerCase();
+const skDir=()=>((typeof cfg!=='undefined'&&cfg.skDir)||'PDF_Skripte').trim();
+const inAk=p=>{const seg=String(p||'').split('/');return seg.slice(0,-1).some(x=>x.trim().toLowerCase()===akDir())};
+let hasAk=false;
+const isAkte=n=>n.src==='notion'||!hasAk||inAk(n.path);
+function lectureKey(n){if(n.src==='notion')return n.course||n.title;if(!inAk(n.path))return null;
+  const seg=n.path.split('/'),i=seg.findIndex(x=>x.trim().toLowerCase()===akDir()),rest=seg.slice(i+1);return rest.length>1?rest[0]:n.title}
+const lectOf=k=>k&&typeof cfg!=='undefined'&&cfg.lect?cfg.lect[k]:null;
+function assignSem(){notesAll.forEach(n=>{n.lect=lectureKey(n);const L=lectOf(n.lect);const p=(L&&+L.sem)||n.fmSem||semFromPath(n.path);n.sem=p||curSem;n.noSem=!p})}
 
 function kindOf(t){return /anki|karteikarte/i.test(t)?'anki':/lern|wiederhol|repetitor/i.test(t)?'lern':/klausur(?!technik)|prüfung|examen|exam\b/i.test(t)?'exam':/vorlesung|\bvl\b|\bag\b|arbeitsgemeinschaft|tutorium|übung|seminar/i.test(t)?'vl':'other'}
 function tagEvent(e){e.kind=kindOf(e.title);const f=scoreFig(e.title.toLowerCase(),e.title.toLowerCase());

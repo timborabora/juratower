@@ -52,23 +52,32 @@ async function loadVaultPath(quiet){
   const raw=await inv('scan_vault',{path:cfg.vault});const list=raw.map(noteFromRust);
   if(!list.length)throw new Error('keine .md-Dateien gefunden');
   if(sampleNotes)pdfs=pdfs.filter(p=>p.full);sampleNotes=false;
-  setNotes(list);setupMsgs.vault=`${list.length} Notizen gelesen`;toast(quiet?'Notizen aktualisiert':`${list.length} Notizen eingelesen`);
+  vaultNotes=list;rebuildNotes();setupMsgs.vault=`${list.length} Notizen gelesen`;loadVaultPdfs();toast(quiet?'Notizen aktualisiert':`${list.length} Notizen eingelesen`);
   if(watching!==cfg.vault){try{await inv('watch_vault',{path:cfg.vault});watching=cfg.vault}catch(e){console.warn('Wächter',e)}}
 }
 if(T&&T.event){let t=null;T.event.listen('vault-changed',()=>{clearTimeout(t);t=setTimeout(()=>loadVaultPath(true).catch(e=>toast('Vault nicht lesbar: '+e)),400)})}
+let usbPdfs=[],vaultPdfs=[];
+function pdfFrom(f,src){const parts=f.rel.split('/');return {name:f.name,rel:f.rel,dir:parts.length>1?parts.slice(0,-1).join(' / ')+' · ':'',mb:f.size/1048576,full:f.full,src,key:parts.length>1?parts[0]:f.name.replace(/\.pdf$/i,'')}}
+function assignPdfs(){const all=[...vaultPdfs,...usbPdfs];all.forEach(p=>{const L=lectOf(p.key);p.sem=(L&&+L.sem)||semFromPath(p.rel||'')||curSem;
+  const g=L&&L.fig&&figOf(L.fig)?figOf(L.fig):scoreFig((p.rel||p.name).toLowerCase(),p.name.toLowerCase());p.fig=g&&!g.special?g.id:null});
+  if(all.length||!sampleNotes)pdfs=all}
+async function loadVaultPdfs(){if(!T||!cfg.vault)return;try{const files=await inv('scan_pdfs',{path:cfg.vault.replace(/\/+$/,'')+'/'+skDir()});vaultPdfs=files.map(f=>pdfFrom(f,'vault'))}catch(e){vaultPdfs=[]}assignPdfs();refreshAll()}
 async function loadPdfPath(){
   const files=await inv('scan_pdfs',{path:cfg.pdf});
-  pdfs=files.map(f=>{const parts=f.rel.split('/');return {name:f.name,dir:parts.length>1?parts.slice(0,-1).join(' / ')+' · ':'',mb:f.size/1048576,sem:semFromPath(f.rel)||curSem,full:f.full}});
-  setupMsgs.pdf=`${pdfs.length} PDFs gefunden`;refreshAll();
+  usbPdfs=files.map(f=>pdfFrom(f,'usb'));
+  setupMsgs.pdf=`${usbPdfs.length} PDFs gefunden`;assignPdfs();refreshAll();
 }
 function openPdfExternal(p){if(D&&D.shell&&p.full)D.shell.openPath(p.full).catch(e=>alertLine('PDF ließ sich nicht öffnen: '+e.message))}
 function openPdf(p){if(T&&p.full)openReader(p);else openPdfExternal(p)}
 
 /* ================= PDF-Leser (pdf.js, lokal) ================= */
 let pdfLib=null,rd={doc:null,p:null,note:null,zoom:1,obs:null,token:0};
-function readerMode(m){$('reader').dataset.mode=m;document.querySelector('#reader .zg').hidden=m!=='pdf';$('rdQuiz').hidden=m!=='note';$('rdOpen').textContent=m==='pdf'?'In Vorschau öffnen':'In Obsidian öffnen'}
+function readerMode(m){const n=rd.note;$('reader').dataset.mode=m;document.querySelector('#reader .zg').hidden=m!=='pdf';const ed=m==='edit';
+  $('rdQuiz').hidden=m!=='note'||!n||n.fig==='sek';$('rdOpen').hidden=ed;$('rdOpen').textContent=m==='pdf'?'In Vorschau öffnen':n&&n.src==='notion'?'In Notion öffnen':'In Obsidian öffnen';
+  $('rdEdit').hidden=!(m==='note'&&canEdit(n));$('rdSave').hidden=$('rdDone').hidden=!ed}
+const canEdit=n=>!!(n&&T&&cfg.vault&&!sampleNotes&&n.src!=='notion');
 async function loadPdfLib(){if(!pdfLib){pdfLib=await import('../pdfjs/pdf.min.mjs');pdfLib.GlobalWorkerOptions.workerSrc=new URL('pdfjs/pdf.worker.min.mjs',location.href).href}return pdfLib}
-function closeReader(){const r=$('reader');if(r.hidden)return;rd.note=null;document.querySelectorAll('[data-n].on').forEach(b=>b.classList.remove('on'));r.classList.remove('in');setTimeout(()=>{r.hidden=true;$('rdB').innerHTML=''},200);if(rd.obs)rd.obs.disconnect();if(rd.doc)rd.doc.destroy();rd.doc=null;rd.p=null;
+function closeReader(force){const r=$('reader');if(r.hidden)return;if(rd.edit&&!force&&edDirty()){if(rd.warn&&Date.now()-rd.warn<4000){rd.warn=0}else{rd.warn=Date.now();$('rdP').textContent='Ungespeicherte Änderungen. Nochmal schließen, um sie zu verwerfen.';$('rdP').classList.add('warn');return}}rd.edit=null;rd.note=null;document.querySelectorAll('[data-n].on').forEach(b=>b.classList.remove('on'));r.classList.remove('in');setTimeout(()=>{r.hidden=true;$('rdB').innerHTML=''},200);if(rd.obs)rd.obs.disconnect();if(rd.doc)rd.doc.destroy();rd.doc=null;rd.p=null;
   document.querySelectorAll('[data-pdf].on').forEach(b=>b.classList.remove('on'));poke()}
 async function openReader(p){const r=$('reader'),tok=++rd.token;
   if(rd.obs)rd.obs.disconnect();if(rd.doc){rd.doc.destroy();rd.doc=null}
@@ -93,8 +102,9 @@ async function renderPage(d,tok){d.dataset.done='1';const pg=await rd.doc.getPag
 function zoomReader(k){if(!rd.doc)return;const B=$('rdB'),rel=B.scrollTop/(B.scrollHeight||1);rd.zoom=Math.max(.5,Math.min(3,rd.zoom*k));rd.obs&&rd.obs.disconnect();
   layoutPages(rd.token).then(()=>{B.scrollTop=rel*B.scrollHeight})}
 function openNoteReader(n){const r=$('reader'),tok=++rd.token;if(rd.obs)rd.obs.disconnect();if(rd.doc){rd.doc.destroy();rd.doc=null}
-  rd.p=null;rd.note=n;readerMode('note');const f=figOf(n.fig);
-  $('rdT').textContent=n.title;$('rdP').textContent=`${n.sem}. Semester · ${n.fig==='sek'?'Posteingang':f.name}`;
+  if(rd.edit&&edDirty()&&rd.edit.n!==n){if(!rd.warnOpen){rd.warnOpen=1;$('rdP').textContent='Erst speichern oder Abbrechen.';$('rdP').classList.add('warn');setTimeout(()=>rd.warnOpen=0,1500)}return}
+  rd.edit=null;$('rdP').classList.remove('warn');rd.p=null;rd.note=n;readerMode('note');const f=figOf(n.fig);
+  $('rdT').textContent=n.title;$('rdP').textContent=`${n.sem}. Semester · ${n.fig==='sek'?'Posteingang':f.name}${n.src==='notion'?' · aus Notion':''}`;
   const back=notesAll.filter(o=>o.links.some(l=>l.toLowerCase()===n.title.toLowerCase()));
   const B=$('rdB');B.onscroll=null;
   B.innerHTML=`<article class="md doc"><p class="meta">${pillFor(n.status)}${n.rep?'zuletzt wiederholt '+esc(fDate(n.rep)):'noch nicht wiederholt'}${n.tags.length?' · '+n.tags.slice(0,6).map(t=>'<span class="tg">#'+esc(t)+'</span>').join(' '):''}</p>${md(n.body)||'<p style="color:var(--mute)">Diese Notiz ist leer.</p>'}${back.length?`<div class="backl"><small>Verlinkt von</small>${back.map(o=>`<span class="wl" data-l="${esc(o.title)}">${esc(o.title)}</span>`).join('')}</div>`:''}</article>`;
@@ -105,9 +115,76 @@ function openNoteReader(n){const r=$('reader'),tok=++rd.token;if(rd.obs)rd.obs.d
   document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',b.dataset.n===n.title))}
 function openInObsidian(n){if(!T||!cfg.vault)return;const vault=cfg.vault.replace(/\/+$/,'').split('/').pop(),file=n.path.replace(/\.md$/i,'');
   T.opener.openUrl(`obsidian://open?vault=${encodeURIComponent(vault)}&file=${encodeURIComponent(file)}`).catch(()=>toast('Obsidian ließ sich nicht öffnen'))}
-$('rdX').onclick=closeReader;$('rdOpen').onclick=()=>{if(rd.p)openPdfExternal(rd.p);else if(rd.note)openInObsidian(rd.note)};
+$('rdX').onclick=()=>closeReader();$('rdOpen').onclick=()=>{if(rd.p)openPdfExternal(rd.p);else if(rd.note&&rd.note.src==='notion'){if(rd.note.url)T.opener.openUrl(rd.note.url).catch(()=>{})}else if(rd.note)openInObsidian(rd.note)};
+
+/* ---------- Bearbeiten: Markdown wie im Obsidian-Quellmodus, speichert in die .md-Datei ---------- */
+const edDirty=()=>rd.edit&&$('edT')&&$('edT').value!==rd.edit.orig;
+const stripFm=t=>t.replace(/^---\s*\n[\s\S]*?\n---\s*\n?/,'');
+async function enterEdit(){const n=rd.note;if(!canEdit(n))return;
+  try{const f=await inv('read_note',{vault:cfg.vault,path:n.path});
+    rd.edit={n,mtime:f.mtime,orig:f.content};readerMode('edit');$('rdP').textContent='Bearbeiten · Obsidian übernimmt gespeicherte Änderungen';
+    const B=$('rdB');B.onscroll=null;B.innerHTML=`<div class="ed"><div class="edl"><textarea id="edT" spellcheck="true" lang="de" aria-label="Notiz bearbeiten"></textarea></div><div class="edr"><div class="md doc" id="edP"></div></div><div class="edbar" id="edBar" hidden></div></div>`;
+    const ta=$('edT');ta.value=f.content;let tm=0;const prev=()=>{$('edP').innerHTML=md(stripFm(ta.value))||'<p style="color:var(--mute)">Leer</p>'};prev();
+    ta.oninput=()=>{clearTimeout(tm);tm=setTimeout(prev,160);$('rdSave').classList.toggle('dirty',edDirty())};
+    ta.onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveEdit()}
+      else if(e.key==='Tab'&&!e.metaKey){e.preventDefault();const s=ta.selectionStart,en=ta.selectionEnd;ta.setRangeText('\t',s,en,'end');ta.dispatchEvent(new Event('input'))}};
+    ta.focus();ta.setSelectionRange(0,0)}
+  catch(e){toast('Bearbeiten nicht möglich: '+e)}}
+async function saveEdit(force){const E=rd.edit;if(!E)return;const ta=$('edT'),content=ta.value;$('rdSave').disabled=true;$('rdSave').textContent='Speichert …';
+  try{const m=await inv('write_note',{vault:cfg.vault,path:E.n.path,content,mtime:force?null:E.mtime});E.mtime=m;E.orig=content;$('edBar').hidden=true;
+    const fresh=parseNote(E.n.title,E.n.path,content);Object.assign(E.n,{body:fresh.body,status:fresh.status,rep:fresh.rep,tags:fresh.tags,links:fresh.links});
+    toast('Gespeichert');$('rdSave').classList.remove('dirty')}
+  catch(e){const msg=String(e);if(msg.startsWith('KONFLIKT')){const b=$('edBar');b.hidden=false;b.innerHTML=`<span>${esc(msg.replace('KONFLIKT: ',''))}</span><button class="rb" id="edReload">Neu laden</button><button class="rb" id="edForce">Meine Fassung speichern</button>`;
+      $('edReload').onclick=()=>{rd.edit.orig=$('edT').value;enterEdit()};$('edForce').onclick=()=>saveEdit(true)}else toast(msg)}
+  $('rdSave').disabled=false;$('rdSave').textContent='Speichern'}
+function leaveEdit(){if(edDirty()){if(!(rd.warn&&Date.now()-rd.warn<4000)){rd.warn=Date.now();$('rdP').textContent='Ungespeicherte Änderungen. Nochmal „Fertig“, um sie zu verwerfen.';$('rdP').classList.add('warn');return}}
+  const n=rd.edit.n;rd.edit=null;rd.warn=0;openNoteReader(byTitle.get(n.title.toLowerCase())||n)}
+$('rdEdit').onclick=enterEdit;$('rdSave').onclick=()=>saveEdit();$('rdDone').onclick=leaveEdit;
+
+/* ---------- Notion: Vorlesungsmitschriften live und nur lesend ---------- */
+let notionBusy=false,nLast=0;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function nreq(method,path,body){for(let k=0;k<4;k++){const w=nLast+350-Date.now();if(w>0)await sleep(w);nLast=Date.now();
+    try{return await inv('notion',{token:cfg.notionToken,method,path,body:body||null})}catch(e){if(String(e)==='RATE'){await sleep(1500*(k+1));continue}throw e}}throw new Error('Notion ist gerade überlastet.')}
+const nText=rt=>(rt||[]).map(t=>{let x=t.plain_text||'';if(!x.trim())return x;const a=t.annotations||{};if(a.code)x='`'+x+'`';if(a.bold)x='**'+x+'**';if(a.italic)x='*'+x+'*';if(a.strikethrough)x='~~'+x+'~~';if(t.href)x=`[${x}](${t.href})`;return x}).join('');
+async function nChildren(id){let out=[],cur=null;do{const r=await nreq('GET',`/v1/blocks/${id}/children?page_size=100${cur?'&start_cursor='+cur:''}`);out=out.concat(r.results||[]);cur=r.has_more?r.next_cursor:null}while(cur&&out.length<2000);return out}
+async function nBlocksMd(blocks,depth=0){const L=[],pad='    '.repeat(depth);let num=0;
+  for(const b of blocks){const t=b.type,v=b[t]||{},txt=nText(v.rich_text);if(t!=='numbered_list_item')num=0;
+    let kids='';if(b.has_children&&!['child_page','child_database'].includes(t)&&depth<4)kids=await nBlocksMd(await nChildren(b.id),['bulleted_list_item','numbered_list_item','to_do','toggle'].includes(t)?depth+1:depth);
+    if(t==='paragraph')L.push(pad+txt+(kids?'\n'+kids:''));
+    else if(/^heading_[123]$/.test(t)){const h='#'.repeat(+t.slice(-1));if(v.is_toggleable)L.push(`${pad}> [!note]- ${txt}\n`+kids.split('\n').map(x=>pad+'> '+x).join('\n'));else L.push(`${pad}${h} ${txt}`+(kids?'\n'+kids:''))}
+    else if(t==='bulleted_list_item')L.push(`${pad}- ${txt}`+(kids?'\n'+kids:''));
+    else if(t==='numbered_list_item')L.push(`${pad}${++num}. ${txt}`+(kids?'\n'+kids:''));
+    else if(t==='to_do')L.push(`${pad}- [${v.checked?'x':' '}] ${txt}`+(kids?'\n'+kids:''));
+    else if(t==='toggle')L.push(`${pad}> [!note]- ${txt||'Mehr'}`+(kids?'\n'+kids.split('\n').map(x=>pad+'> '+x).join('\n'):''));
+    else if(t==='quote')L.push(`${pad}> ${txt}`+(kids?'\n'+kids.split('\n').map(x=>pad+'> '+x).join('\n'):''));
+    else if(t==='callout')L.push(`${pad}> [!note] ${txt}`+(kids?'\n'+kids.split('\n').map(x=>pad+'> '+x).join('\n'):''));
+    else if(t==='code')L.push(`${pad}\`\`\`\n${(v.rich_text||[]).map(x=>x.plain_text).join('')}\n${pad}\`\`\``);
+    else if(t==='divider')L.push(pad+'---');
+    else if(t==='equation')L.push(pad+'$'+(v.expression||'')+'$');
+    else if(t==='table'){const rows=(await nChildren(b.id)).filter(r=>r.type==='table_row').map(r=>r.table_row.cells.map(c=>nText(c).replace(/\|/g,'\\|')));
+      if(rows.length){L.push(`| ${rows[0].join(' | ')} |\n|${rows[0].map(()=>' --- ').join('|')}|\n`+rows.slice(1).map(r=>`| ${r.join(' | ')} |`).join('\n'))}}
+    else if(t==='bookmark'||t==='link_preview'||t==='embed')L.push(`${pad}[${v.url}](${v.url})`);
+    else if(t==='image'||t==='file'||t==='pdf'||t==='video')L.push(`${pad}![${nText(v.caption)}](notion)`);
+    else if(t==='column_list'||t==='column'||t==='synced_block')L.push(kids);
+    L.push('')}
+  return L.join('\n').replace(/\n{3,}/g,'\n\n')}
+const nTitle=p=>{const pr=Object.values(p.properties||{}).find(x=>x.type==='title');return pr?nText(pr.title).replace(/[*`~]/g,'').trim():''};
+async function syncNotion(manual){if(!T||!cfg.notionToken||notionBusy)return;notionBusy=true;setupMsgs.notion='Gleiche mit Notion ab …';if(view==='set')renderSetup();
+  try{let pages=[],cur=null;do{const r=await nreq('POST','/v1/search',{filter:{property:'object',value:'page'},page_size:100,...(cur?{start_cursor:cur}:{})});pages=pages.concat(r.results||[]);cur=r.has_more?r.next_cursor:null}while(cur&&pages.length<3000);
+    pages=pages.filter(p=>!p.archived&&!p.in_trash);const cache=store.get('kanzlei.notion',{}),next={},byId=new Map(pages.map(p=>[p.id,p]));let done=0;
+    for(const p of pages){const c=cache[p.id];let mdTxt;if(c&&c.edited===p.last_edited_time)mdTxt=c.md;else{mdTxt=await nBlocksMd(await nChildren(p.id));done++;if(done%5===0){setupMsgs.notion=`Notion: ${done} Seiten geladen …`;if(view==='set')renderSetup()}}
+      next[p.id]={title:nTitle(p)||'Ohne Titel',parent:p.parent&&p.parent.page_id||null,edited:p.last_edited_time,url:p.url,md:mdTxt}}
+    store.set('kanzlei.notion',next);applyNotion(next);setupMsgs.notion=`${notionNotes.length} Seiten aus Notion · zuletzt ${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr`;if(manual)toast(`Notion: ${notionNotes.length} Seiten`)}
+  catch(e){setupMsgs.notion='Notion: '+(e.message||e)}
+  notionBusy=false;if(view==='set')renderSetup()}
+function applyNotion(map){const pg=Object.entries(map||{});
+  notionNotes=pg.filter(([id,p])=>p.md&&p.md.trim()).map(([id,p])=>{const par=p.parent&&map[p.parent]?map[p.parent].title:null,course=par||p.title;
+    const n=parseNote(p.title,`Notion/${course}/${p.title}.md`,p.md);n.src='notion';n.course=course;n.url=p.url;return n});
+  reassignAll()}
+if(T)setTimeout(()=>{applyNotion(store.get('kanzlei.notion',{}));syncNotion()},1500),setInterval(()=>syncNotion(),30*60*1000);
 $('rdQuiz').onclick=()=>{if(rd.note&&rd.note.fig!=='sek')openChef({note:rd.note},true)};$('rdIn').onclick=()=>zoomReader(1.2);$('rdOut').onclick=()=>zoomReader(1/1.2);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('reader').hidden){closeReader();e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('reader').hidden){if(rd.edit)leaveEdit();else closeReader();e.stopPropagation();e.preventDefault()}},true);
 function alertLine(t){toast(t)}
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;$('toasts').appendChild(el);setTimeout(()=>el.remove(),3800)}
 

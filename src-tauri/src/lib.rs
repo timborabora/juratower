@@ -1,7 +1,7 @@
 //! Native Seite von Juratower: Vault und PDFs einlesen, auf Änderungen achten,
 //! mit Anki sprechen und Ninas Daten sicher im App-Ordner speichern.
 
-use juratower_core::{resolve_allowed, Note, Pdf};
+use juratower_core::{resolve_allowed, resolve_note, Note, Pdf};
 use notify_debouncer_mini::{new_debouncer, notify::RecursiveMode, DebounceEventResult, DebouncedEventBatch, Debouncer};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -80,6 +80,79 @@ fn list_volumes() -> Vec<String> {
                 .collect()
         })
         .unwrap_or_default()
+}
+
+#[derive(serde::Serialize)]
+struct NoteFile {
+    content: String,
+    mtime: u64,
+}
+
+/// Liest eine Notiz aus dem Vault (mit Frontmatter) für den Editor.
+#[tauri::command]
+async fn read_note(app: AppHandle, vault: String, path: String) -> Result<NoteFile, String> {
+    let root = allowed(&app, &vault)?;
+    let file = resolve_note(&root, &path)?;
+    let (content, mtime) = juratower_core::read_note(&file)?;
+    Ok(NoteFile { content, mtime })
+}
+
+/// Speichert eine bearbeitete Notiz im Vault. Obsidian übernimmt die Änderung von selbst.
+#[tauri::command]
+async fn write_note(app: AppHandle, vault: String, path: String, content: String, mtime: Option<u64>) -> Result<u64, String> {
+    let root = allowed(&app, &vault)?;
+    let file = resolve_note(&root, &path)?;
+    tauri::async_runtime::spawn_blocking(move || juratower_core::write_note(&file, &content, mtime)).await.map_err(|e| e.to_string())?
+}
+
+/// Fragt die Notion-API ab (nur lesende Endpunkte, nur api.notion.com).
+#[tauri::command]
+async fn notion(token: String, method: String, path: String, body: Option<serde_json::Value>) -> Result<serde_json::Value, String> {
+    let ok_path = {
+        let p = path.split('?').next().unwrap_or("");
+        let id = |x: &str| x.len() >= 32 && x.len() <= 36 && x.chars().all(|c| c.is_ascii_hexdigit() || c == '-');
+        let parts: Vec<&str> = p.trim_start_matches("/v1/").split('/').collect();
+        p.starts_with("/v1/")
+            && match parts.as_slice() {
+                ["search"] => method == "POST",
+                ["blocks", b, "children"] => id(b) && method == "GET",
+                ["pages", pg] => id(pg) && method == "GET",
+                ["databases", d, "query"] => id(d) && method == "POST",
+                _ => false,
+            }
+            && path.chars().all(|c| c.is_ascii_alphanumeric() || "/-_?=&".contains(c))
+    };
+    if !ok_path {
+        return Err("Diese Notion-Abfrage ist nicht erlaubt.".into());
+    }
+    let token = token.trim();
+    if token.is_empty() || token.len() > 200 || !token.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+        return Err("Der Notion-Schlüssel sieht ungültig aus.".into());
+    }
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(25))
+        .connect_timeout(Duration::from_secs(8))
+        .user_agent("Juratower")
+        .build()
+        .map_err(|e| e.to_string())?;
+    let url = format!("https://api.notion.com{path}");
+    let req = if method == "POST" { client.post(&url).json(&body.unwrap_or_else(|| serde_json::json!({}))) } else { client.get(&url) };
+    let res = req
+        .bearer_auth(token)
+        .header("Notion-Version", "2022-06-28")
+        .send()
+        .await
+        .map_err(|_| "Notion ist nicht erreichbar.".to_string())?;
+    let status = res.status();
+    let v: serde_json::Value = res.json().await.map_err(|_| "Notion hat keine gültige Antwort geschickt.".to_string())?;
+    if status.as_u16() == 429 {
+        return Err("RATE".into());
+    }
+    if !status.is_success() {
+        let msg = v.get("message").and_then(|m| m.as_str()).unwrap_or("Fehler");
+        return Err(if status.as_u16() == 401 { "Der Notion-Schlüssel stimmt nicht.".into() } else { format!("Notion: {msg}") });
+    }
+    Ok(v)
 }
 
 /// Liest ein PDF (nur aus erlaubten Ordnern) für den eingebauten Leser.
@@ -208,7 +281,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(Watcher::default())
-        .invoke_handler(tauri::generate_handler![scan_vault, scan_pdfs, watch_vault, list_volumes, anki, fetch_ics, read_pdf, load_data, save_data])
+        .invoke_handler(tauri::generate_handler![scan_vault, scan_pdfs, watch_vault, list_volumes, anki, fetch_ics, read_pdf, read_note, write_note, notion, load_data, save_data])
         .run(tauri::generate_context!())
         .expect("Juratower konnte nicht gestartet werden");
 }

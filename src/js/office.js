@@ -1,5 +1,6 @@
 /* ================= Auswertung ================= */
-const figNotes=id=>notes.filter(n=>n.fig===id);
+const figNotes=id=>notes.filter(n=>n.fig===id&&isAkte(n));
+const figPdfs=id=>pdfs.filter(p=>p.fig===id&&(p.sem||curSem)===floor);
 const zoneNotes=(zid,list=notes)=>list.filter(n=>zoneOfFig(n.fig)===zid);
 const pct=list=>list.length?Math.round(list.reduce((a,n)=>a+stInfo(n.status).v,0)/list.length*100):0;
 const isDue=n=>n.status!=='neu'&&(!n.rep||daysTo(n.rep)<=-14);
