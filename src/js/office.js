@@ -17,7 +17,7 @@ function refreshLabels(){
     if(f.id==='sek'){st=n?`Sekretariat · ${n} offen`:'Sekretariat'}
     else if(f.id==='chef'){st='Kanzleichef · Abfrage'}
     else if(te){st=`${f.name} · heute ${fTime(te.start)}`;today=true}
-    else st=n?`${f.name} · ${pct(figNotes(f.id))} %`:`${f.name} · leer`;
+    else{const sk=figPdfs(f.id).length;st=n?`${f.name} · ${pct(figNotes(f.id))} %`:sk?`${f.name} · ${sk} Skript${sk===1?'':'e'}`:`${f.name} · leer`}
     if(!f.special&&floor===curSem&&dueFig[f.id])st+=` · ${dueFig[f.id]} Karten`;
     const ico=f.id==='sek'?'<svg class="i" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>':f.id==='chef'?'<svg class="i" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>':'';
     const short=f.special?title:title.split(' ')[0];
@@ -52,6 +52,8 @@ function renderHud(){
   else{const d=daysTo(ex.start);
     el.innerHTML=`<h3>Nächste Klausur</h3><div class="big"><span id="tick">${d<=0?'Heute':d}</span>${d>0?` <small>${d===1?'Tag':'Tage'}</small>`:''}</div><div class="what">${esc(ex.title)}</div><div class="when">${esc(fDate(ex.start))}, ${esc(fTime(ex.start))} Uhr</div>`;
     if(d>0&&!reduce&&lastTick!==d){lastTick=d;const t0=performance.now(),el2=$('tick');const st=now=>{const k=Math.min(1,(now-t0)/700),v=Math.round(d*(1-(1-k)**3));if(el2)el2.textContent=v;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}}
+  {const a=semStart(curSem),b=semStart(curSem+1),now=new Date(),tot=b-a,done=Math.max(0,Math.min(1,(now-a)/tot)),left=Math.max(0,Math.ceil((b-now)/864e5));
+   el.insertAdjacentHTML('beforeend',`<div class="semp"><div class="sp1"><span>${curSem}. Semester · ${esc(semLabel(curSem))}</span><b>${Math.round(done*100)} %</b></div><div class="spbar"><i style="width:${(done*100).toFixed(1)}%"></i></div><div class="sp2">noch ${left} ${left===1?'Tag':'Tage'} bis ${esc(b.toLocaleDateString('de-DE',{day:'numeric',month:'long'}))}</div></div>`)}
   $('lsTitle').textContent='Lernstand';
   const m0=monday(T0);
   $('progress').innerHTML=locked?'<p style="margin:0;font-size:13px;color:var(--mute)">Noch im Bau.</p>':LAW.filter(z=>zoneOn(z.id)).map(z=>{const zn=zoneNotes(z.id),c=s=>zn.filter(n=>n.status===s).length;

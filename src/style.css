@@ -573,3 +573,22 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 .pfi .fn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
 .pfi .fm{display:flex;gap:4px;align-items:center;flex:none}.pfi .fo{font-size:10.5px;color:var(--mute)}
 .prow.pv .pin{min-width:0}.prow.pv .pin b,.prow.pv .pin small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prow.pv .pico,.prow.pv .pdel{flex:none}
+
+/* Semesterfortschritt */
+.semp{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.semp .sp1{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--mute)}
+.semp .sp1 b{font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.semp .spbar{height:6px;border-radius:99px;background:var(--muted);margin:6px 0 5px;overflow:hidden}
+.semp .spbar i{display:block;height:100%;border-radius:99px;background:var(--primary);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.semp .sp2{font-size:12px;color:var(--mute)}
+
+.dkbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:10px 0;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+.dkbar #dkN{flex:1;min-width:160px;font-size:13px;color:var(--mute)}
+.dkbar select{height:36px;border-radius:999px;border:1px solid var(--input);padding:0 34px 0 12px;font-size:13px;max-width:320px;appearance:none;-webkit-appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center}
+.dkbar .btn{height:36px;padding:0 16px;margin:0}.dkbar .btn:disabled,.dkbar select:disabled{opacity:.45}
+.dkall{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;cursor:pointer}
+.dkrow{gap:10px;align-items:center;border-radius:12px;padding-left:8px;transition:background .15s}
+.dkrow .x{cursor:pointer}.dkrow.sel{background:color-mix(in srgb,var(--primary) 7%,transparent)}
+.dkc,.dkall input{width:16px;height:16px;accent-color:var(--primary);flex:none}
+.dkrow input.dkc{width:16px!important;height:16px!important;min-width:0;padding:0!important;border-radius:4px;box-shadow:none!important;margin:0}
+.dkrow select[data-dk]{height:36px!important;border-radius:999px!important;border:1px solid var(--input)!important;padding:0 34px 0 12px!important;font-size:13px;appearance:none;-webkit-appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center!important}

@@ -74,7 +74,7 @@ function renderSetup(){
     h+=`<div class="fields" style="margin-bottom:14px"><label class="fld"><span>Oberstapel in Anki</span><input id="ankiRootIn" value="${esc(cfg.ankiRoot||'Rechtswissenschaft')}"></label></div><p class="lead" style="margin-top:-6px">Die Kanzlei nutzt nur Stapel unter diesem Oberstapel. Alles in einem Stapel namens „ALT“ bleibt immer außen vor.${ankiOk&&!ankiRootFound?' <b>Diesen Oberstapel gibt es in Anki nicht, deshalb werden gerade alle Stapel außer „ALT“ genutzt.</b>':''}</p>`;
     if(ankiOk){h+=`<p style="color:#16a34a">Verbunden · ${decks.length} Stapel · ${ankiDueTotal()} Karten heute fällig · Serie ${tage(streak())} <button class="ghost" id="ankiR">Aktualisieren</button></p>
       `+
-      decks.map(d=>{const t=deckTarget(d),s=deckStats[d]||{};return `<div class="grow"><div class="x">${esc(d)}<small>${(s.review_count||0)+(s.learn_count||0)} fällig · ${s.new_count||0} neu · ${s.total_in_deck||0} Karten</small></div><select data-dk="${esc(d)}" style="height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 8px;max-width:220px"><option value="">nicht zugeordnet</option>${LAW.map(z=>`<option value="zone:${z.id}" ${t==='zone:'+z.id?'selected':''}>${esc(z.name)} (ganzer Raum)</option>`).join('')}${FIGS.filter(f=>!f.special).map(f=>`<option value="fig:${f.id}" ${t==='fig:'+f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select></div>`}).join('')+
+      `<div class="dkbar" id="dkBar"><label class="dkall"><input type="checkbox" id="dkAll" aria-label="Alle Stapel auswählen"> Alle</label><span id="dkN">Stapel antippen, um mehrere auf einmal zuzuordnen</span><select id="dkTo" aria-label="Zuordnen zu" disabled><option value="">nicht zugeordnet</option>${LAW.map(z=>`<optgroup label="${esc(z.name)}"><option value="zone:${z.id}">${esc(z.name)} (ganzer Raum)</option>${FIGS.filter(f=>f.zone===z.id).map(f=>`<option value="fig:${f.id}">${esc(personName(f.id))} · ${esc(f.name)}</option>`).join('')}</optgroup>`).join('')}</select><button class="btn" id="dkGo" disabled>Zuordnen</button></div>`+decks.map(d=>{const t=deckTarget(d),s=deckStats[d]||{};return `<div class="grow dkrow"><input type="checkbox" class="dkc" data-dc="${esc(d)}" aria-label="${esc(d)} auswählen"><div class="x">${esc(d.split('::').slice(1).join(' › ')||d)}<small>${(s.review_count||0)+(s.learn_count||0)} fällig · ${s.new_count||0} neu · ${s.total_in_deck||0} Karten</small></div><select data-dk="${esc(d)}" style="height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 8px;max-width:220px"><option value="">nicht zugeordnet</option>${LAW.map(z=>`<option value="zone:${z.id}" ${t==='zone:'+z.id?'selected':''}>${esc(z.name)} (ganzer Raum)</option>`).join('')}${FIGS.filter(f=>!f.special).map(f=>`<option value="fig:${f.id}" ${t==='fig:'+f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select></div>`}).join('')+
       `<div class="f2" style="max-width:720px"><select class="w" id="defDeck" aria-label="Stapel für neue Karten"><option value="">Neue Karten: Stapel des Rechtsgebiets</option>${decks.map(d=>`<option ${cfg.defaultDeck===d?'selected':''}>${esc(d)}</option>`).join('')}</select></div>`}
     else h+=`<p>${esc(ankiErr||'Noch nicht verbunden.')}</p><ol style="font-size:15px"><li>Anki öffnen, Extras → Erweiterungen → Erweiterungen herunterladen, Code <code>2055492159</code> (AnkiConnect) eingeben.</li><li>Anki neu starten und geöffnet lassen.</li><li>Hier auf „Verbinden“ klicken.</li></ol><button class="act" id="ankiR">Verbinden</button>`;
   }
@@ -198,6 +198,11 @@ tags: [strafrecht]
   $('vols')&&($('vols').onclick=async()=>{try{const v=await inv('list_volumes');$('volList').textContent=v.join(', ')||'Kein Stick gefunden'}catch(e){$('volList').textContent=String(e)}});
   $('ankiR')&&($('ankiR').onclick=async()=>{if(fullAccess!=='granted')await connectAll(true);else await refreshAnki()});
   $('setB').querySelectorAll('[data-dk]').forEach(s=>s.onchange=()=>{cfg.deckMap[s.dataset.dk]=s.value;saveCfg();refreshAnki()});
+  // Mehrere Stapel auf einmal zuordnen
+  if($('dkBar')){const boxes=[...$('setB').querySelectorAll('[data-dc]')],upd=()=>{const n=boxes.filter(b=>b.checked).length;$('dkN').textContent=n?`${n} Stapel ausgewählt`:'Stapel antippen, um mehrere auf einmal zuzuordnen';$('dkTo').disabled=$('dkGo').disabled=!n;$('dkAll').checked=n&&n===boxes.length;$('dkAll').indeterminate=n>0&&n<boxes.length;boxes.forEach(b=>b.closest('.dkrow').classList.toggle('sel',b.checked))};
+    boxes.forEach(b=>b.onchange=upd);$('dkAll').onchange=()=>{boxes.forEach(b=>b.checked=$('dkAll').checked);upd()};
+    $('setB').querySelectorAll('.dkrow .x').forEach(x=>x.onclick=()=>{const b=x.parentElement.querySelector('[data-dc]');b.checked=!b.checked;upd()});
+    $('dkGo').onclick=()=>{const v=$('dkTo').value,sel=boxes.filter(b=>b.checked).map(b=>b.dataset.dc);sel.forEach(d=>{cfg.deckMap[d]=v});saveCfg();toast(`${sel.length} Stapel zugeordnet`);refreshAnki()}}
   $('defDeck')&&($('defDeck').onchange=e=>{cfg.defaultDeck=e.target.value;saveCfg()});
 }
 
@@ -223,6 +228,36 @@ function walkStep(dt,t){const w=walker,f=w.f,speed=1.7;
   f.arms[0].rotation.x=Math.sin(t*9)*.6;f.arms[1].rotation.x=-Math.sin(t*9)*.6;f.head.rotation.set(0,0,0);dirtyShadow();
   if(w.t>=w.L){if(w.phase==='hin'){w.phase='warte';w.wait=3.5;f.p.rotation.y=Math.PI}else stopWalk()}}
 
+/* ================= Anwälte im Flur, Aufzug ================= */
+const npcs=[];
+const NG={E:[-12.4,0],I:[-14.3,0],W:[-7,.6],R0:[-2.5,-2.5],R1:[-2.5,2.5],R2:[2.5,2.5],R3:[2.5,-2.5],N:[-.8,-9.5],S:[.9,9.6],O:[9.8,-.9],C:[-1.4,-12.6]};
+const NE={E:['W','I'],I:['E'],W:['E','R0','R1'],R0:['W','R1','R3','N'],R1:['W','R0','R2','S'],R2:['R1','R3','S','O'],R3:['R0','R2','O','N'],N:['R0','R3','C'],S:['R1','R2'],O:['R2','R3'],C:['N']};
+function npath(a,b){const prev={[a]:null},q=[a];while(q.length){const x=q.shift();if(x===b)break;for(const y of NE[x])if(!(y in prev)){prev[y]=x;q.push(y)}}const out=[];for(let x=b;x;x=prev[x])out.unshift(x);return out}
+const SUITS=[0x252b36,0x1f2a44,0x3b4150,0x2f2a26,0x44474f];
+function spawnNpc(){const g=new THREE.Group();g.scale.set(1/WS,1,1/WS);topF.add(g);const k=npcs.length+Math.floor(Math.random()*10);
+  const P=person(g,{shirt:SUITS[k%5],pants:SUITS[k%5],tie:k%3!==1,skin:[0xf1c9a5,0xd9a577,0xa8724a,0x7a4e30,0xf5d6b8][k%5],hair:[0x2b1d14,0x5a3a22,0x141414,0xb0b0b0,0x8a4b2a][(k*3)%5],long:k%4===2,glasses:k%5===3});
+  g.traverse(o=>{if(o.isMesh)o.castShadow=false});blob(0,0,1.1,1.1,g);
+  const goal=['N','S','O','C','R2'][Math.floor(Math.random()*5)],n={g,...P,state:'out',route:['I','E',...npath('E',goal).slice(1)],seg:0,u:0,wait:0,goal,stops:1+Math.floor(Math.random()*2)};
+  g.position.set(NG.I[0],0,NG.I[1]);npcs.push(n);return n}
+function npcStep(n,dt,t){
+  if(n.state==='idle'){n.wait-=dt;n.head.rotation.y=Math.sin(t*.9+n.seg)*.5;n.arms[0].rotation.x=n.arms[1].rotation.x=-.1;
+    if(n.wait<=0){n.stops--;const from=n.route[n.route.length-1];const to=n.stops>0?['N','S','O','C','R1','R3'].filter(x=>x!==from)[Math.floor(Math.random()*5)]:'E';n.route=npath(from,to);if(to==='E')n.route.push('I');n.seg=0;n.u=0;n.state=to==='E'?'home':'walk'}return}
+  if(n.state==='wait'){n.head.rotation.y=Math.sin(t*.6)*.3;if(elev.open>.95){n.state='in'}return}
+  const a=NG[n.route[n.seg]],b=NG[n.route[n.seg+1]];if(!b){if(n.state==='in'||n.route[n.seg]==='I'){n.done=true}else{n.state='idle';n.wait=3+Math.random()*6}return}
+  // in den Aufzug nur bei offener Tür
+  if(n.route[n.seg+1]==='I'&&elev.open<.95){n.state='wait';n.g.rotation.y=-Math.PI/2;return}
+  const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1;n.u+=dt*1.25/WS/L;
+  const k=Math.min(1,n.u);n.g.position.set(a[0]+dx*k,Math.abs(Math.sin(t*8+n.seg))*.04/WS,a[1]+dz*k);n.g.rotation.y=Math.atan2(dx,dz);
+  n.arms[0].rotation.x=Math.sin(t*8)*.5;n.arms[1].rotation.x=-Math.sin(t*8)*.5;n.head.rotation.y=0;
+  if(n.u>=1){n.seg++;n.u=0;if(n.state==='in'&&n.route[n.seg]==='I')n.done=true}}
+function elevStep(dt){elev.t+=dt;
+  if(elev.state==='closed'&&elev.t>elev.next){elev.state='opening';elev.t=0;if(npcs.length<4&&Math.random()<.85)elev.spawn=true}
+  else if(elev.state==='opening'){elev.open=Math.min(1,elev.t/1.1);if(elev.open>=1){elev.state='open';elev.t=0;if(elev.spawn){spawnNpc();elev.spawn=false}}}
+  else if(elev.state==='open'&&elev.t>3.6&&!npcs.some(n=>n.state==='in'||(n.route[n.seg]==='I'&&n.state==='out'))){elev.state='closing';elev.t=0}
+  else if(elev.state==='closing'){elev.open=Math.max(0,1-elev.t/1.1);if(elev.open<=0){elev.state='closed';elev.t=0;elev.next=7+Math.random()*9;
+    for(let i=npcs.length-1;i>=0;i--)if(npcs[i].done){topF.remove(npcs[i].g);npcs.splice(i,1)}}}
+  elev.doors.forEach(d=>{d.position.z=d.userData.sd*(.52+elev.open*.98)});elev.lamp.material.color.setHex(elev.state==='closed'?0xf2c94c:0x86efac)}
+
 /* ================= Impulse & Schleife ================= */
 const pulses=[],pg=new THREE.SphereGeometry(.18,10,10);
 function pulse(a,b){const pa=a?figOf(a).pos:new THREE.Vector3(0,0,0),pb_=figOf(b).pos;
@@ -235,7 +270,7 @@ function frame(){
   if(mi!==lastMin){if(lastMin>=0){refreshLabels();renderHud();applySky();applySeason()}renderTimerBtn();lastMin=mi}
   if(view!=='kanzlei'||document.hidden||readerEl.classList.contains('in'))return;
   // Bildrate: 60 bei Interaktion und Animation, 30 beim Kaffeegang, sonst 15
-  const active=nowMs-lastAct<1400||switching,fps=active?60:(walker||pulses.length?30:15);
+  const active=nowMs-lastAct<1400||switching,fps=active?60:(walker||pulses.length||npcs.length||elev.state!=='closed'?30:15);
   if(nowMs-lastDraw<1000/fps-2)return;
   const dt=Math.min(.1,(nowMs-lastT)/1000);lastT=nowMs;lastDraw=nowMs;
   const t=clock.getElapsedTime();
@@ -246,6 +281,7 @@ function frame(){
       else if(busyF){f.arms[0].rotation.x=-1.15+Math.sin(t*14*hurry+i)*.12;f.arms[1].rotation.x=-1.15+Math.cos(t*13*hurry+i)*.12;f.head.rotation.y=Math.sin(t*.7+i*2)*.25;f.head.rotation.x=0}
       else{f.head.rotation.x=.35;f.head.rotation.y=0;f.arms[0].rotation.x=f.arms[1].rotation.x=-.9}});
     if(t-lastAmb>2.4&&notes.length&&!switching){lastAmb=t;const b=FIGS.filter(f=>figNotes(f.id).length);if(b.length)pulse(null,b[Math.floor(Math.random()*b.length)].id)}
+    if(!locked&&!switching){elevStep(dt);npcs.forEach(n=>npcStep(n,dt,t))}npcs.forEach(n=>n.g.visible=!locked&&!switching);
     if(walker)walkStep(dt,t);else if(typeof nextWalk!=="undefined"&&nowMs>nextWalk&&!switching&&floor<=curSem)startWalk();
     plants.forEach((g,i)=>g.rotation.z=Math.sin(t*.8+i)*.025);
     steam.forEach((m,i)=>{const ph=(t*.45+i/steam.length)%1;m.position.set(.5+Math.sin(ph*6+i)*.05,1.48+ph*.9,-14.2);m.scale.setScalar(.6+ph*1.6);m.material.opacity=.45*Math.sin(ph*Math.PI)});
