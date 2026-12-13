@@ -44,6 +44,14 @@ früher ad hoc signiert.
   Vorschau daneben. „Speichern“ (⌘S) schreibt direkt in die .md-Datei, Obsidian übernimmt das von
   selbst. Hat sich die Datei inzwischen in Obsidian geändert, fragt die App nach, statt zu überschreiben.
 
+## Personen
+
+Unter Einstellungen → Personen lassen sich pro Rechtsgebiet bis zu acht Personen anlegen, umbenennen
+und entfernen. Fach und Stichwörter bestimmen, welche Vorlesungen, Skripte und Termine bei wem landen.
+Die Räume bieten Platz für acht Schreibtische im Raster 3 × 3, die Mitte bleibt für den Schriftzug frei.
+Unter Einstellungen → Vorlesungen lässt sich außerdem festlegen, welche Rechtsgebiete es in welchem
+Semester gab; nicht belegte Räume bleiben auf dieser Etage leer.
+
 ## Bedienung
 
 Beim ersten Start fragt die App nach Name, Kanzlei, erstem Semester und den Ordnern.

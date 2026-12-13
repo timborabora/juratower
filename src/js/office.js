@@ -136,7 +136,7 @@ const ro=new ResizeObserver(resize);ro.observe(stage);resize();placeCam();
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null,moved=0,hoverZone=null;
 const groundPl=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
 function zoneAt(cx,cy){const rc=renderer.domElement.getBoundingClientRect();mv.set((cx-rc.left)/rc.width*2-1,-(cy-rc.top)/rc.height*2+1);ray.setFromCamera(mv,cam);
-  groundPl.constant=-topF.position.y;if(!ray.ray.intersectPlane(groundPl,hitP))return null;const z=ZONES.find(z=>Math.abs(hitP.x-z.x)<6&&Math.abs(hitP.z-z.z)<6);return z&&!z.off?z.id:null}
+  groundPl.constant=-topF.position.y;if(!ray.ray.intersectPlane(groundPl,hitP))return null;const z=ZONES.find(z=>Math.abs(hitP.x-z.x*WS)<6*WS&&Math.abs(hitP.z-z.z*WS)<6*WS);return z&&!z.off?z.id:null}
 // Hover mit kurzer Verzögerung beim Verlassen, damit Schilder nicht an- und ausspringen
 let hoverOff=0;function setHover(h){if(h){clearTimeout(hoverOff);hoverOff=0;if(h!==hoverZone){hoverZone=h;poke()}}
   else if(hoverZone&&!hoverOff)hoverOff=setTimeout(()=>{hoverOff=0;hoverZone=null;poke()},220)}
@@ -155,7 +155,7 @@ stage.addEventListener('pointerup',e=>{if(!down)return;stage.classList.remove('d
   if(moved<=4&&!locked){const rc=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);
     ray.setFromCamera(mv,cam);const hit=ray.intersectObjects([furn],true).find(h=>h.object.userData.fig||h.object.userData.core);
     if(hit)hit.object.userData.fig?openFig(hit.object.userData.fig):openVault();
-    else{const zid=zoneAt(e.clientX,e.clientY),z=zid&&zoneMap[zid];if(z&&zid!=='chef'){focused='zone:'+zid;flyTo(new THREE.Vector3(z.x,.6,z.z),2.1)}else if(focused&&!$('ctx').classList.contains('detail')){focused=null;flyTo(HOME_T,1)}}}
+    else{const zid=zoneAt(e.clientX,e.clientY),z=zid&&zoneMap[zid];if(z&&zid!=='chef'){focused='zone:'+zid;flyTo(new THREE.Vector3(z.x*WS,.6,z.z*WS),2.1)}else if(focused&&!$('ctx').classList.contains('detail')){focused=null;flyTo(HOME_T,1)}}}
   down=null});
 stage.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoomBy(e.deltaY<0?1.08:1/1.08)},{passive:false});
 function zoomBy(k){poke();cam.zoom=Math.min(3.5,Math.max(.5,cam.zoom*k));cam.updateProjectionMatrix()}

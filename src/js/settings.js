@@ -51,9 +51,11 @@ function renderSetup(){
   if(!inApp)h+='</div><div data-sec="anki"><p style="margin:0;color:var(--mute)">Anki gibt es nur in der App.</p>';
   h+='</div><div data-sec="personen">';
   {const ini=s=>s.split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
-   const card=(title,color,sub,figs)=>`<section class="pcard" style="--zc:${color}"><div class="ph"><i></i><div><b>${esc(title)}</b><small>${esc(sub)}</small></div></div>${figs.map(f=>{const nmv=personName(f.id),role=f.id==='chef'?'Kanzleichef, fragt dich ab':f.id==='sek'?'Sekretariat':f.name+' · '+f.role;
-     return `<label class="prow"><span class="pav">${esc(ini(nmv)||'?')}</span><span class="pin"><small>${esc(role)}</small><input data-pn="${f.id}" value="${esc(nmv)}" placeholder="${esc(DEFNAMES[f.id]||'')}" aria-label="Name für ${esc(f.id==='chef'?'den Kanzleichef':f.id==='sek'?'das Sekretariat':f.name)}"></span></label>`}).join('')}</section>`;
-   h+=`<h3>Personen</h3><p class="lead">So heißen die Leute in deiner Kanzlei. Ein leeres Feld setzt den Namen zurück.</p><div class="pcards">${LAW.map(z=>card(z.name,z.c,FIGS.filter(f=>f.zone===z.id).length+' Personen',FIGS.filter(f=>f.zone===z.id))).join('')}${card('Kanzlei','#ca8a04','Leitung und Empfang',FIGS.filter(f=>f.special))}</div>`}
+   const row=f=>{const nmv=personName(f.id),pp=peopleList().find(p=>p.id===f.id)||{};
+     if(f.special)return `<label class="prow"><span class="pav">${esc(ini(nmv)||'?')}</span><span class="pin"><small>${f.id==='chef'?'Kanzleichef, fragt dich ab':'Sekretariat'}</small><input data-pn="${f.id}" value="${esc(nmv)}" placeholder="${esc(DEFNAMES[f.id]||'')}" aria-label="Name"></span></label>`;
+     return `<div class="prow ed2"><span class="pav">${esc(ini(nmv)||'?')}</span><span class="pin"><input data-pn="${f.id}" value="${esc(nmv)}" placeholder="Name" aria-label="Name der Person"><span class="pfr"><input class="pf" data-pf="${f.id}" value="${esc(f.name)}" placeholder="Fach, z. B. Familienrecht" aria-label="Fach"><input class="pw" data-pw="${f.id}" value="${esc(pp.words||'')}" placeholder="Stichwörter, mit Komma" aria-label="Stichwörter für die Zuordnung"></span></span><button type="button" class="pdel" data-pdel="${f.id}" aria-label="${esc(nmv)} entfernen" title="Entfernen">×</button></div>`};
+   const card=(title,color,sub,figs,zid)=>`<section class="pcard" style="--zc:${color}"><div class="ph"><i></i><div><b>${esc(title)}</b><small>${esc(sub)}</small></div></div>${figs.map(row).join('')}${zid?`<button type="button" class="padd" data-padd="${zid}" ${figs.length>=MAX_PER_ZONE?'disabled':''}>+ Person hinzufügen</button>`:''}</section>`;
+   h+=`<h3>Personen</h3><p class="lead">Bis zu ${MAX_PER_ZONE} Personen pro Rechtsgebiet. Das Fach und die Stichwörter bestimmen, welche Vorlesungen, Skripte und Termine bei ihr landen. Ein leerer Name setzt ihn zurück.</p><div class="pcards">${LAW.map(z=>{const fs=FIGS.filter(f=>f.zone===z.id);return card(z.name,z.c,fs.length+' von '+MAX_PER_ZONE+' Plätzen',fs,z.id)}).join('')}${card('Kanzlei','#ca8a04','Leitung und Empfang',FIGS.filter(f=>f.special))}</div>`}
   h+='</div><div data-sec="vorl">';{
     const semOpt=v=>`<option value="">Automatisch</option>${[...Array(FLOORS)].map((_,k)=>`<option value="${k+1}" ${+v===k+1?'selected':''}>${k+1}. Semester · ${esc(semLabel(k+1))}</option>`).join('')}`;
     const figOpt=v=>`<option value="">Automatisch</option>${LAW.map(z=>`<optgroup label="${esc(z.name)}">${FIGS.filter(f=>f.zone===z.id).map(f=>`<option value="${f.id}" ${v===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</optgroup>`).join('')}`;
@@ -126,6 +128,14 @@ tags: [strafrecht]
   $('notionF')&&($('notionF').onsubmit=e=>{e.preventDefault();cfg.notionToken=new FormData(e.target).get('t').trim();saveCfg();setupMsgs.notion='';renderSetup();syncNotion(true)});
   $('notionSync')&&($('notionSync').onclick=()=>syncNotion(true));
   $('notionOff')&&($('notionOff').onclick=()=>{delete cfg.notionToken;saveCfg();store.set('kanzlei.notion',{});notionNotes=[];reassignAll();setupMsgs.notion='';renderSetup()});
+  const editPeople=fn=>{cfg.people=(cfg.people||DEF_PEOPLE).map(p=>({...p}));fn(cfg.people);saveCfg();rebuildPeople();refreshAll()};
+  $('setB').querySelectorAll('[data-pf]').forEach(i=>i.onchange=()=>editPeople(ps=>{const p=ps.find(x=>x.id===i.dataset.pf);if(p)p.name=i.value.trim()||p.name}));
+  $('setB').querySelectorAll('[data-pw]').forEach(i=>i.onchange=()=>editPeople(ps=>{const p=ps.find(x=>x.id===i.dataset.pw);if(p)p.words=i.value.trim()}));
+  $('setB').querySelectorAll('[data-padd]').forEach(b=>b.onclick=()=>{const zid=b.dataset.padd;if(FIGS.filter(f=>f.zone===zid).length>=MAX_PER_ZONE)return;const id='p'+Date.now().toString(36);
+    cfg.names={...(cfg.names||{}),[id]:'Neue Person'};editPeople(ps=>ps.push({id,zone:zid,name:'Neues Fach',role:'',words:''}));renderSetup();setTimeout(()=>{const x=document.querySelector(`[data-pf="${id}"]`);if(x){x.focus();x.select()}},30)});
+  $('setB').querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{const id=b.dataset.pdel,f=figOf(id);if(FIGS.filter(x=>x.zone===f.zone).length<=1){toast('Ein Gebiet braucht mindestens eine Person');return}
+    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sicher?';b.classList.add('sure');setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='×';b.classList.remove('sure')}},2500);return}
+    editPeople(ps=>{const k=ps.findIndex(x=>x.id===id);if(k>=0)ps.splice(k,1)});renderSetup()});
   $('setB').querySelectorAll('[data-pn]').forEach(i=>i.onchange=()=>{cfg.names=cfg.names||{};const v=i.value.trim();if(v)cfg.names[i.dataset.pn]=v;else delete cfg.names[i.dataset.pn];saveCfg();refreshLabels();renderSide();toast('Name gespeichert')});
   $('icsBtn').onclick=()=>$('icsIn').click();
   $('unhide')&&($('unhide').onclick=()=>{restoreHidden();renderSetup();toast('Alle Termine wieder sichtbar')});
@@ -167,7 +177,7 @@ function walkStep(dt,t){const w=walker,f=w.f,speed=1.7;
   let k=0,r=d;while(k<w.segs.length-1&&r>w.segs[k]){r-=w.segs[k];k++}
   const a=w.path[k],b=w.path[k+1],P=new THREE.Vector3().lerpVectors(a,b,Math.min(1,r/w.segs[k]));
   const dir=w.phase==='hin'?new THREE.Vector3().subVectors(b,a):new THREE.Vector3().subVectors(a,b);
-  f.p.position.set(P.x-f.pos.x,Math.abs(Math.sin(t*9))*.06,P.z-f.pos.z);f.p.rotation.y=Math.atan2(dir.x,dir.z);
+  f.p.position.set((P.x-f.pos.x)*WS,Math.abs(Math.sin(t*9))*.06,(P.z-f.pos.z)*WS);f.p.rotation.y=Math.atan2(dir.x,dir.z);
   f.arms[0].rotation.x=Math.sin(t*9)*.6;f.arms[1].rotation.x=-Math.sin(t*9)*.6;f.head.rotation.set(0,0,0);dirtyShadow();
   if(w.t>=w.L){if(w.phase==='hin'){w.phase='warte';w.wait=3.5;f.p.rotation.y=Math.PI}else stopWalk()}}
 
@@ -197,7 +207,7 @@ function frame(){
     if(walker)walkStep(dt,t);else if(typeof nextWalk!=="undefined"&&nowMs>nextWalk&&!switching&&floor<=curSem)startWalk();
     plants.forEach((g,i)=>g.rotation.z=Math.sin(t*.8+i)*.025);
     steam.forEach((m,i)=>{const ph=(t*.45+i/steam.length)%1;m.position.set(.5+Math.sin(ph*6+i)*.05,1.48+ph*.9,-14.2);m.scale.setScalar(.6+ph*1.6);m.material.opacity=.45*Math.sin(ph*Math.PI)});
-    if(snowPts.visible){const a=snowPts.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*2.2;if(y<-12)y=28;a.setY(i,y);let x=a.getX(i)+Math.sin(t+i)*dt*.3;if(Math.abs(x)<17.5&&Math.abs(a.getZ(i))<17.5)x=Math.sign(x||1)*17.6;a.setX(i,x)}a.needsUpdate=true}
+    if(snowPts.visible){const a=snowPts.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*2.2;if(y<-12)y=28;a.setY(i,y);let x=a.getX(i)+Math.sin(t+i)*dt*.3;if(Math.abs(x)<17.5*WS&&Math.abs(a.getZ(i))<17.5*WS)x=Math.sign(x||1)*17.6*WS;a.setX(i,x)}a.needsUpdate=true}
   }
   for(let i=pulses.length-1;i>=0;i--){const p=pulses[i];p.t+=dt;if(p.t>=1){furn.remove(p.m);p.m.material.dispose();pulses.splice(i,1);continue}
     p.m.position.lerpVectors(p.a,p.b,p.t);p.m.position.y+=Math.sin(Math.PI*p.t)*3}
@@ -206,8 +216,8 @@ function frame(){
   const r0=performance.now();composer.render();if(active)adaptQuality(performance.now()-r0+(dt*1000>40?20:0));
   const w=stage.clientWidth,h=stage.clientHeight,oy=topF.position.y,ty=tower.position.y;
   const put=(el,x,y,z)=>{V.set(x,y,z).project(cam);const l=Math.round((V.x+1)/2*w),tp=Math.round((1-V.y)/2*h);if(el._l!==l){el._l=l;el.style.left=l+'px'}if(el._t!==tp){el._t=tp;el.style.top=tp+'px'}};
-  FIGS.forEach(f=>put(f.el,f.pos.x,2.4+oy,f.pos.z-.55));
-  LAW.forEach((z,i)=>put(zEls[i],z.x,3.3+oy,z.z));
+  FIGS.forEach(f=>put(f.el,f.wpos.x,2.4+oy,f.wpos.z-.55));
+  LAW.forEach((z,i)=>put(zEls[i],z.x*WS,3.3+oy,z.z*WS));
   // Detailstufen: weit weg nur Gebiete, näher die Personen eines Raums, ganz nah alles
   const zm=cam.zoom,near=zm>1.75,full=zm>2.8;
   FIGS.forEach(f=>{const want=near||f.special||f.id===focused||(f.zone&&(f.zone===hoverZone||focused==='zone:'+f.zone));
@@ -218,6 +228,6 @@ function frame(){
   ZONES.forEach(z=>{const on=z.id===hoverZone;z.floorMat.emissive.copy(z.col).multiplyScalar(on?.14:0);
     if(z.rimMat){if(z.off)z.rimMat.color.set(0xcfcbc5);else{z.rimMat.color.copy(z.col);if(on)z.rimMat.color.lerp(new THREE.Color(0xffffff),.25)}}
     if(z.glass)z.glass.opacity=hoverZone&&!on?.18:on?.42:.3});
-  floorEls.forEach(f=>put(f.el,-15.3,f.y+ty,15.3));
+  floorEls.forEach(f=>put(f.el,-15.3*WS,f.y+ty,15.3*WS));
 }
 

@@ -7,7 +7,7 @@ function flyTo(t,z){const t0=performance.now(),fromT=target.clone(),fromZ=cam.zo
   cancelAnimationFrame(camAnim);const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1,e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;
     target.lerpVectors(fromT,t,e);cam.zoom=fromZ+(z-fromZ)*e;cam.updateProjectionMatrix();placeCam();poke();if(k<1)camAnim=requestAnimationFrame(step)};camAnim=requestAnimationFrame(step)}
 function select(id){FIGS.forEach(f=>{f.el.classList.toggle('sel',f.id===id);f.sel.material.opacity=f.id===id?.9:0});
-  if(id&&id!==focused){const f=figOf(id);focused=id;flyTo(new THREE.Vector3(f.pos.x,1.1,f.pos.z),3.4)}
+  if(id&&id!==focused){const f=figOf(id);focused=id;flyTo(new THREE.Vector3(f.wpos.x,1.1,f.wpos.z),3.4*WS)}
   else if(!id&&focused){focused=null;flyTo(HOME_T,1)}}
 const PI={file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',pdf:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M8.5 15.5h1.2a1.2 1.2 0 0 0 0-2.4H8.5V17M13 13.1V17h.8a1.9 1.9 0 0 0 0-3.9Z"/>'};
 const pic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PI[k]}</svg>`;

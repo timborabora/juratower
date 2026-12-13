@@ -43,6 +43,15 @@ document.addEventListener('keydown',e=>{
 
 /* ================= Laden ================= */
 let vaultNotes=[],notionNotes=[];
+// Baut die Personen nach den Einstellungen neu auf (3D, Schilder, Zuordnung)
+function rebuildPeople(initial){
+  FIGS.filter(f=>!f.special).forEach(f=>{if(f.g){furn.remove(f.g);f.g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}if(f.el)f.el.remove()});
+  const zone=peopleList().filter(p=>zoneMap[p.zone]).map(figFromPerson);
+  FIGS.splice(0,FIGS.length,...zone,...FIGS.filter(f=>f.special));
+  zone.forEach(f=>{buildFig(f);makeLabel(f)});
+  if(walker&&!FIGS.includes(walker.f))walker=null;if(focused&&!figOf(focused)&&!String(focused).startsWith('zone:'))focused=null;
+  dirtyShadow();if(!initial&&notesAll.length)rebuildNotes()}
+if(cfg.people)rebuildPeople(true);
 function setNotes(list){notesAll=list;hasAk=list.some(n=>n.src!=='notion'&&inAk(n.path));byTitle=new Map(list.map(n=>[n.title.toLowerCase(),n]));
   assignSem();list.forEach(n=>{const L=lectOf(n.lect);n.fig=(L&&L.fig&&figOf(L.fig))?L.fig:classify(n)});applyFloor()}
 function rebuildNotes(){setNotes([...vaultNotes,...notionNotes])}

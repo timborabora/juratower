@@ -73,8 +73,14 @@ const FIGS=[
  {id:'chef',name:CHEF,zone:'chef',role:'Kanzleichef · fragt dich ab, kennt deine Akte',kw:/gutachten|klausurtechnik|subsumtion|methodik|obersatz|anspruchsaufbau/g,special:true},
  {id:'sek',name:'Sekretariat',zone:null,role:'Posteingang, Termine, Noten, Ablage',kw:null,special:true}
 ];
-const figOf=id=>FIGS.find(f=>f.id===id);
-const zoneOfFig=id=>figOf(id).zone;
+const figOf=id=>FIGS.find(f=>f.id===id)||(id&&id!=='sek'?FIGS.find(f=>f.id==='sek'):undefined);
+const zoneOfFig=id=>(figOf(id)||{}).zone;
+// Standard-Besetzung; in den Einstellungen lassen sich bis zu 8 Personen pro Gebiet anlegen
+const DEF_PEOPLE=FIGS.filter(f=>!f.special).map(f=>({id:f.id,zone:f.zone,name:f.name,role:f.role,words:''})),DEF_KW=Object.fromEntries(FIGS.filter(f=>f.kw).map(f=>[f.id,f.kw.source]));
+const escRe=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function peopleList(){return (typeof cfg!=='undefined'&&cfg.people)||DEF_PEOPLE}
+function figFromPerson(p){const words=[p.name,...String(p.words||'').split(',')].map(w=>w.trim().toLowerCase()).filter(w=>w.length>2).map(escRe);
+  const src=[DEF_KW[p.id],...words].filter(Boolean).join('|');return {id:p.id,name:p.name||'Fach',zone:p.zone,role:p.role||'',kw:src?new RegExp(src,'g'):null}}
 const STATUS=[{k:'sitzt',v:1,c:'#16a34a'},{k:'gelernt',v:.66,c:'#84cc16'},{k:'gelesen',v:.33,c:'#f59e0b'},{k:'neu',v:0,c:'#d4d4d4'}];
 const stInfo=s=>STATUS.find(x=>x.k===s)||STATUS[3];
 const pillFor=s=>{const i=stInfo(s);return `<span class="pill" style="background:${i.c}1f;color:${i.k==='neu'?'#525252':i.k==='gelernt'?'#4d7c0f':i.k==='gelesen'?'#b45309':i.c}">${esc(i.k)}</span>`};
