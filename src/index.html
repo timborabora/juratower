@@ -147,10 +147,11 @@ body.tauri header{margin-left:74px}
 #pf:empty{display:none}
 
 /* Bausteine (werden auch vom Skript erzeugt) */
-.tabs{display:inline-flex;gap:2px;margin:0 0 14px;padding:3px;border-radius:999px;background:var(--muted);flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.tabs{display:inline-flex;gap:2px;margin:0 0 14px;padding:0;border-radius:999px;background:none;flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{height:28px;padding:0 9px;white-space:nowrap;flex:none;border-radius:999px;font-size:12.5px!important;border:0;background:none;cursor:pointer;font-size:13px;font-weight:500;color:var(--mute)}
-.tabs button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.tabs button{height:30px;padding:0 10px;white-space:nowrap;flex:none;border-radius:999px;border:1px solid transparent!important;font-size:12.5px!important;border:0;background:none;cursor:pointer;font-size:13px;font-weight:500;color:var(--mute)}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow);border:1px solid var(--input)!important}
+.tabs button:not(.on):hover{color:var(--ink)}
 .item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;cursor:pointer}
 .item:hover strong{text-decoration:underline;text-underline-offset:3px}
 .item strong{display:block;font-size:14px;font-weight:500}
@@ -249,6 +250,11 @@ body.tauri .web{display:none}
 .names label span{color:var(--mute)}
 .names input{flex:1;height:34px;border-radius:999px;border:1px solid var(--input);padding:0 12px;font-size:14px}
 #calH h2,#setH h2{margin:0;font-size:17px;font-weight:600;flex:1}
+#setH{flex-direction:column;align-items:flex-start;gap:10px;padding-bottom:12px}
+.shh .tabs button{background:none;box-shadow:none;min-width:0;padding:0 10px}
+.shh .tabs button.on{background:#fff;box-shadow:var(--shadow)}
+.shh .tabs button:hover{background:none}
+#setH h2{flex:none}
 </style>
 </head>
 <body>
@@ -265,17 +271,6 @@ body.tauri .web{display:none}
 <section class="view on" id="viewKanzlei">
   <nav id="tl" class="scroll" aria-label="Semester"><div id="tlIn"><div id="years"></div><div id="segs"></div><div id="nowMark"></div></div></nav>
   <div class="row">
-    <main id="stage">
-      <div id="labels"></div>
-      <div id="veil"><div><svg></svg><h3 id="vt"></h3><p id="vp"></p></div></div>
-      <p id="ftitle"></p>
-      <div class="zoom">
-        <button id="zin" aria-label="Hineinzoomen"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
-        <button id="zout" aria-label="Herauszoomen"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-        <button id="zreset" aria-label="Ansicht zurücksetzen"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
-      </div>
-      <p class="hint" id="hint"></p>
-    </main>
     <aside id="ctx">
       <div id="hud">
         <section class="hc" id="next"></section>
@@ -288,6 +283,17 @@ body.tauri .web{display:none}
         <div id="pf"></div>
       </div>
     </aside>
+    <main id="stage">
+      <div id="labels"></div>
+      <div id="veil"><div><svg></svg><h3 id="vt"></h3><p id="vp"></p></div></div>
+      <p id="ftitle"></p>
+      <div class="zoom">
+        <button id="zin" aria-label="Hineinzoomen"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button id="zout" aria-label="Herauszoomen"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button id="zreset" aria-label="Ansicht zurücksetzen"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+      </div>
+      <p class="hint" id="hint"></p>
+    </main>
   </div>
 </section>
 
@@ -1178,7 +1184,7 @@ function trainFilterSel(){const ex=exams()[0];
 function openTrain(tab,item){if(tab)trTab=tab;trItem=item||null;trDone=null;openSheet('train')}
 function renderTrain(){
   const tabs=[['schema','Schemata'],['def','Definitionen'],['fehler',`Fehlerakte · ${fehler.length}`]];
-  $('sheetH').innerHTML=`<h2>Training</h2><div class="tabs" style="margin:0">${tabs.map(([k,l])=>`<button data-tt="${k}" class="${k===trTab?'on':''}" style="border:0;height:28px">${esc(l)}</button>`).join('')}</div><button data-close aria-label="Schließen">✕</button>`;
+  $('sheetH').innerHTML=`<h2>Training</h2><div class="tabs" style="margin:0">${tabs.map(([k,l])=>`<button data-tt="${k}" class="${k===trTab?'on':''}">${esc(l)}</button>`).join('')}</div><button data-close aria-label="Schließen">✕</button>`;
   $('sheetH').querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{trTab=b.dataset.tt;trItem=null;trDone=null;renderTrain()});
   $('sheetH').querySelector('[data-close]').onclick=closeSheet;
   const B_=$('sheetB');
