@@ -242,6 +242,11 @@ body.tauri .web{display:none}
 .swb i{width:36px;height:36px;border-radius:50%;border:1px solid rgb(0 0 0/.1);box-shadow:var(--shadow);display:grid;place-items:center}
 .swb.on{color:var(--ink);font-weight:500}
 .swb.on i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--primary)}
+.swb i{position:relative;overflow:hidden}
+.swb input[type=color]{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);opacity:0;cursor:pointer;border:0;padding:0}
+.swc{display:flex;align-items:flex-start;gap:8px;padding-left:10px;margin-left:4px;border-left:1px solid var(--line)}
+.hexin{width:92px;height:36px;border-radius:999px;border:1px solid var(--input);padding:0 12px;font-size:13px;font-variant-numeric:tabular-nums;text-transform:lowercase;box-shadow:var(--shadow)}
+.hexin.bad{border-color:#f87171!important;color:#b91c1c}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;max-width:900px}
 .fld{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--mute)}
 .fld input,.fld select{height:38px;border-radius:999px;border:1px solid var(--input);background:#fff;padding:0 14px;font-size:14px;color:var(--ink);box-shadow:var(--shadow)}
@@ -1253,8 +1258,18 @@ function examPlan(ex){
 /* ================= Einrichtung ================= */
 const ACCENTS=[['graphit','Graphit','#171717'],['marine','Marine','#1e3a8a'],['wald','Wald','#166534'],['petrol','Petrol','#115e59'],['aubergine','Aubergine','#5b21b6'],['bordeaux','Bordeaux','#9f1239'],['kupfer','Kupfer','#9a3412']];
 const BGS=[['neutral','Neutral','#f1f1f0','linear-gradient(180deg,#eceae6 0%,#e2dfda 100%)'],['warm','Warm','#f4efe7','linear-gradient(180deg,#efe8dd 0%,#e3d9ca 100%)'],['kuehl','Kühl','#eef1f6','linear-gradient(180deg,#e7ebf1 0%,#d9e0ea 100%)'],['salbei','Salbei','#eef2ed','linear-gradient(180deg,#e6ece4 0%,#d8e1d5 100%)'],['rose','Rosé','#f6eff0','linear-gradient(180deg,#f0e6e7 0%,#e5d6d8 100%)']];
-function applyTheme(){const th=cfg.theme||{};const a=(ACCENTS.find(x=>x[0]===th.accent)||ACCENTS[0])[2],b=BGS.find(x=>x[0]===th.bg)||BGS[0];
-  const r=document.documentElement.style;r.setProperty('--primary',a);r.setProperty('--canvas',b[2]);r.setProperty('--stagebg',b[3])}
+const HEX=/^#?([0-9a-f]{6})$/i;
+const normHex=v=>{const m=String(v||'').trim().match(HEX);return m?'#'+m[1].toLowerCase():null};
+function shade(hex,f){const n=parseInt(hex.slice(1),16),c=[n>>16,(n>>8)&255,n&255].map(x=>Math.max(0,Math.min(255,Math.round(f<0?x*(1+f):x+(255-x)*f))));return '#'+c.map(x=>x.toString(16).padStart(2,'0')).join('')}
+function lum(hex){const n=parseInt(hex.slice(1),16);return [n>>16,(n>>8)&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
+function themeColors(){const th=cfg.theme||{};
+  const a=th.accent==='custom'&&normHex(th.accentHex)?normHex(th.accentHex):(ACCENTS.find(x=>x[0]===th.accent)||ACCENTS[0])[2];
+  let canvas,stage;if(th.bg==='custom'&&normHex(th.bgHex)){canvas=normHex(th.bgHex);stage=`linear-gradient(180deg,${shade(canvas,-.04)} 0%,${shade(canvas,-.1)} 100%)`}
+  else{const b=BGS.find(x=>x[0]===th.bg)||BGS[0];canvas=b[2];stage=b[3]}
+  return {a,canvas,stage}}
+function applyTheme(){const {a,canvas,stage}=themeColors(),r=document.documentElement.style;
+  r.setProperty('--primary',a);r.setProperty('--primary-fg',lum(a)>.45?'#0a0a0a':'#fafafa');r.setProperty('--canvas',canvas);r.setProperty('--stagebg',stage)}
+const customSw=(kind,on,hex)=>`<div class="swc${on?' on':''}"><label class="swb${on?' on':''}"><i style="background:${hex}"><input type="color" data-c${kind} value="${hex}" aria-label="Eigene Farbe wählen"></i>Eigene</label><input class="hexin" data-h${kind} value="${hex}" maxlength="7" spellcheck="false" aria-label="Hex-Code"></div>`;
 let setTab='allg';
 function renderSetup(){
   const tabs=[['allg','Allgemein'],['personen','Personen'],['daten','Daten'],['anki','Anki'],['hilfe','Hilfe']];
@@ -1263,8 +1278,8 @@ function renderSetup(){
   const inApp=!!(D&&D.fs);let h='<div data-sec="allg">';
   h+=`<h3 style="margin:0 0 6px">Kanzlei</h3><div class="fields"><label class="fld"><span>Name der Kanzlei</span><input id="officeIn" value="${esc(officeName())}"></label><label class="fld"><span>Dein Name</span><input id="nameIn" value="${esc(nm())}"></label><label class="fld"><span>Studienbeginn</span><select id="startSel"></select></label></div>`;
   const th=cfg.theme||{};
-  h+=`<h3 style="margin:22px 0 6px">Darstellung</h3><p style="margin:0 0 4px;font-size:12.5px;color:var(--mute)">Akzentfarbe</p><div class="sw">${ACCENTS.map(([k,l,c])=>`<button class="swb${(th.accent||'graphit')===k?' on':''}" data-acc="${k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div>
-  <p style="margin:10px 0 4px;font-size:12.5px;color:var(--mute)">Hintergrund</p><div class="sw">${BGS.map(([k,l,c])=>`<button class="swb${(th.bg||'neutral')===k?' on':''}" data-bg="${k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div>`;
+  h+=`<h3 style="margin:22px 0 6px">Darstellung</h3><p style="margin:0 0 4px;font-size:12.5px;color:var(--mute)">Akzentfarbe</p><div class="sw">${ACCENTS.map(([k,l,c])=>`<button class="swb${(th.accent||'graphit')===k?' on':''}" data-acc="${k}"><i style="background:${c}"></i>${l}</button>`).join('')}${customSw('acc',th.accent==='custom',normHex(th.accentHex)||'#3b82f6')}</div>
+  <p style="margin:10px 0 4px;font-size:12.5px;color:var(--mute)">Hintergrund</p><div class="sw">${BGS.map(([k,l,c])=>`<button class="swb${(th.bg||'neutral')===k?' on':''}" data-bg="${k}"><i style="background:${c}"></i>${l}</button>`).join('')}${customSw('bg',th.bg==='custom',normHex(th.bgHex)||'#f5f5f4')}</div>`;
   h+=`<h3 style="margin:22px 0 6px">Juratower${appVersion?' '+esc(appVersion):''}</h3>`;
   if(!inApp)h+=`<p>Diese Ansicht läuft im Browser. Vault und PDFs unten laden, Anki gibt es nur in der App.</p>`;
   else h+=`<p style="margin:0 0 6px">Updates kommen automatisch über GitHub. <button class="ghost" id="updChk">Jetzt nach Updates suchen</button> <span style="font-size:14px;color:var(--mute)">${esc(setupMsgs.upd||'')}</span></p>`;
@@ -1298,6 +1313,12 @@ tags: [strafrecht]
   <p style="color:var(--mute)">Noten, Fehlerakte und Lernzeiten liegen in „daten.json“ unter ~/Library/Application Support/de.timborabora.juratower. Time Machine sichert sie mit.</p></details></div>`;
   $('setB').innerHTML=h;
   $('setB').querySelectorAll('[data-sec]').forEach(d=>d.hidden=!(d.dataset.sec===setTab||(setTab==='daten'&&d.dataset.sec==='daten2')));
+  const setCustom=(kind,v,rerender)=>{const h=normHex(v);if(!h)return false;cfg.theme=cfg.theme||{};if(kind==='acc'){cfg.theme.accent='custom';cfg.theme.accentHex=h}else{cfg.theme.bg='custom';cfg.theme.bgHex=h}saveCfg();applyTheme();
+    const w=$('setB').querySelector(`[data-c${kind}]`);if(w){w.value=h;w.parentElement.style.background=h;w.closest('.swc').classList.add('on');w.closest('.swb').classList.add('on');w.closest('.sw').querySelectorAll(':scope>.swb').forEach(b=>b.classList.remove('on'))}
+    const t=$('setB').querySelector(`[data-h${kind}]`);if(t&&document.activeElement!==t)t.value=h;if(rerender)renderSetup();return true};
+  ['acc','bg'].forEach(k=>{const c=$('setB').querySelector(`[data-c${k}]`),t=$('setB').querySelector(`[data-h${k}]`);
+    if(c)c.oninput=()=>{setCustom(k,c.value);t.value=c.value};
+    if(t){t.oninput=()=>{t.classList.toggle('bad',!normHex(t.value));setCustom(k,t.value)};t.onblur=()=>{const h=normHex(t.value);t.value=h||c.value;t.classList.remove('bad')}}});
   $('setB').querySelectorAll('[data-acc],[data-bg]').forEach(b=>b.onclick=()=>{cfg.theme=cfg.theme||{};if(b.dataset.acc)cfg.theme.accent=b.dataset.acc;if(b.dataset.bg)cfg.theme.bg=b.dataset.bg;saveCfg();applyTheme();renderSetup()});
   $('officeIn').onchange=e=>{cfg.office=e.target.value.trim();saveCfg();renderSide();applyCrumb()};
   $('setB').querySelectorAll('[data-pn]').forEach(i=>i.onchange=()=>{cfg.names=cfg.names||{};const v=i.value.trim();if(v)cfg.names[i.dataset.pn]=v;else delete cfg.names[i.dataset.pn];saveCfg();refreshLabels();renderSide();toast('Name gespeichert')});
