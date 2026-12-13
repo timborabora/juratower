@@ -58,6 +58,8 @@ const ZONES=[
 ];
 const zoneMap=Object.fromEntries(ZONES.map(z=>[z.id,z]));
 const LAW=ZONES.slice(0,3);
+// Welche Rechtsgebiete es in einem Semester gab (in den Einstellungen festlegbar, sonst alle)
+const zoneOn=(zid,sem)=>{if(zid==='chef'||!zid)return true;const s=(typeof cfg!=='undefined'&&cfg.semZones||{})[sem==null?floor:sem];return !s||s.includes(zid)};
 const FIGS=[
  {id:'bgbat',name:'BGB AT',zone:'zivil',d:[-2.4,-2.4],role:'Willenserklärungen, Anfechtung, Stellvertretung',kw:/willenserkl|anfecht|geschäftsfähig|stellvertret|vertragsschluss|bgb at|§\s?1[0-9]{2}\b/g},
  {id:'schuld',name:'Schuldrecht',zone:'zivil',d:[2.6,-2.0],role:'Kaufrecht, Leistungsstörungen, Delikt',kw:/schuldrecht|kaufvertrag|kaufrecht|kaufpreis|käufer|verkäufer|mangel|mängel|§\s?4[3-9][0-9]|leistungsstör|rücktritt|werkvertrag|§\s?823|schadensersatz/g},

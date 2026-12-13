@@ -63,6 +63,7 @@ function renderSetup(){
     h+=`<h3>Vorlesungen</h3><p class="lead">Hier legst du fest, in welches Semester und zu welcher Person eine Vorlesung gehört. „Automatisch“ nimmt Ordnernamen und Inhalt. Als Akten zählen Notizen im Ordner „${esc(cfg.akDir||'Vorlesungen')}“, Seiten aus Notion und PDFs in „${esc(skDir())}“.</p>`;
     h+=rows.length?`<div class="lrows">${rows.map(g=>{const L=(cfg.lect||{})[g.key]||{};return `<div class="lrow"><div class="ln"><b>${esc(g.key)}</b><small>${[...g.src].map(x=>`<span class="src s-${x.toLowerCase()}">${x}</span>`).join('')} ${g.notes?g.notes+' Notiz'+(g.notes===1?'':'en'):''}${g.notes&&g.pdfs?' · ':''}${g.pdfs?g.pdfs+' PDF'+(g.pdfs===1?'':'s'):''}</small></div><select data-ls="${esc(g.key)}" aria-label="Semester für ${esc(g.key)}">${semOpt(L.sem)}</select><select data-lf="${esc(g.key)}" aria-label="Person für ${esc(g.key)}">${figOpt(L.fig)}</select></div>`}).join('')}</div>`
       :`<p class="note">Noch keine Vorlesungen gefunden. Lege im Vault einen Ordner „${esc(cfg.akDir||'Vorlesungen')}“ an oder verbinde Notion unter „Daten“.</p>`;
+    h+=`<h3>Rechtsgebiete pro Semester</h3><p class="lead">Welche Gebiete es im jeweiligen Semester gab. Ausgeschaltete Räume bleiben auf dieser Etage leer.</p><div class="szrows">${[...Array(FLOORS)].map((_,k)=>{const sem=k+1;return `<div class="szrow${sem===curSem?' cur':''}"><div class="sn"><b>${sem}. Semester</b><small>${esc(semLabel(sem))}${sem===curSem?' · aktuell':sem>curSem?' · kommt noch':''}</small></div><div class="szc">${LAW.map(z=>`<button type="button" class="szb${zoneOn(z.id,sem)?' on':''}" style="--zc:${z.c}" data-sz="${sem}:${z.id}" aria-pressed="${zoneOn(z.id,sem)}"><i></i>${esc(z.name)}</button>`).join('')}</div></div>`}).join('')}</div>`;
     h+=`<h3>Ordner im Vault</h3><div class="fields"><label class="fld"><span>Vorlesungen</span><input id="akIn" value="${esc(cfg.akDir||'Vorlesungen')}"></label><label class="fld"><span>PDF-Skripte</span><input id="skIn" value="${esc(skDir())}"></label></div>`}
   h+='</div><div data-sec="daten2">';{const fileN=store.get('kanzlei.ics',[]).length;
   h+=`<h3>Notion</h3><p class="lead">Deine Vorlesungsmitschriften aus Notion erscheinen als Akten. Die Kanzlei liest sie nur und gleicht alle 30 Minuten ab.</p>`;
@@ -115,6 +116,9 @@ tags: [strafrecht]
   $('setB').querySelectorAll('[data-acc],[data-bg],[data-card]').forEach(b=>b.onclick=()=>{cfg.theme=cfg.theme||{};if(b.dataset.acc)cfg.theme.accent=b.dataset.acc;if(b.dataset.bg)cfg.theme.bg=b.dataset.bg;if(b.dataset.card)cfg.theme.card=b.dataset.card;saveCfg();applyTheme();renderSetup()});
   $('officeIn').onchange=e=>{cfg.office=e.target.value.trim();saveCfg();renderSide();applyCrumb()};
   const setL=(k,f,v)=>{const L={...((cfg.lect||{})[k]||{})};if(v)L[f]=f==='sem'?+v:v;else delete L[f];cfg.lect={...(cfg.lect||{})};if(Object.keys(L).length)cfg.lect[k]=L;else delete cfg.lect[k];saveCfg();reassignAll()};
+  $('setB').querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{const [sem,zid]=b.dataset.sz.split(':');const cur=LAW.map(z=>z.id).filter(id=>zoneOn(id,+sem));
+    const next=cur.includes(zid)?cur.filter(x=>x!==zid):[...cur,zid];if(!next.length){toast('Mindestens ein Gebiet muss bleiben');return}
+    cfg.semZones={...(cfg.semZones||{})};if(next.length===LAW.length)delete cfg.semZones[sem];else cfg.semZones[sem]=next;saveCfg();applyZonesOn();refreshAll();renderSetup()});
   $('setB').querySelectorAll('[data-ls]').forEach(x=>x.onchange=()=>setL(x.dataset.ls,'sem',x.value));
   $('setB').querySelectorAll('[data-lf]').forEach(x=>x.onchange=()=>setL(x.dataset.lf,'fig',x.value));
   $('akIn')&&($('akIn').onchange=()=>{cfg.akDir=$('akIn').value.trim()||'Vorlesungen';saveCfg();reassignAll();renderSetup()});
@@ -212,7 +216,7 @@ function frame(){
     if(f._show!==show){f._show=show;f.el.classList.toggle('hid',!show)}f.el.classList.toggle('full',full||f.id===focused);f.el.classList.toggle('mini',!!f.special&&!near&&f.id!==focused&&!(f.zone&&f.zone===hoverZone))});
   zEls.forEach((e,i)=>{e.classList.toggle('hid',zm>1.9||focused==='zone:'+LAW[i].id);e.classList.toggle('on',LAW[i].id===hoverZone)});
   ZONES.forEach(z=>{const on=z.id===hoverZone;z.floorMat.emissive.copy(z.col).multiplyScalar(on?.14:0);
-    if(z.rimMat){z.rimMat.color.copy(z.col);if(on)z.rimMat.color.lerp(new THREE.Color(0xffffff),.25)}
+    if(z.rimMat){if(z.off)z.rimMat.color.set(0xcfcbc5);else{z.rimMat.color.copy(z.col);if(on)z.rimMat.color.lerp(new THREE.Color(0xffffff),.25)}}
     if(z.glass)z.glass.opacity=hoverZone&&!on?.18:on?.42:.3});
   floorEls.forEach(f=>put(f.el,-15.3,f.y+ty,15.3));
 }

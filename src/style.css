@@ -494,3 +494,13 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 .ankic .ease{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
 .ankic .ease button{margin:0;padding:0 6px}
 .ankic .e1{color:#dc2626}.ankic .e2{color:#c2410c}.ankic .e4{color:#15803d}
+
+.szrows{display:flex;flex-direction:column;gap:6px;max-width:1000px}
+.szrow{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.szrow.cur{border-color:color-mix(in srgb,var(--primary) 40%,var(--line))}
+.szrow .sn{flex:1;min-width:0}.szrow .sn b{display:block;font-size:14px;font-weight:500}.szrow .sn small{color:var(--mute);font-size:12px}
+.szc{display:flex;gap:6px;flex-wrap:wrap}
+.szb{display:flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:13px;font-weight:500;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.szb i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--zc);transition:background .2s}
+.szb.on{color:var(--ink);background:color-mix(in srgb,var(--zc) 10%,var(--card));border-color:color-mix(in srgb,var(--zc) 35%,var(--line))}
+.szb.on i{background:var(--zc)}

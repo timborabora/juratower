@@ -84,7 +84,7 @@ ZONES.forEach(z=>{const sx=Math.sign(z.x),sz=Math.sign(z.z);
   wallX(sx*3,sz<0?-H:3,sz<0?-3:H,true,z.glass);wallZ(sz*3,sx<0?-H:3,sx<0?-3:H,true,z.glass);
   [-1.2,1.2].forEach(o=>{box(.14,2.6,.14,frameM,sx*3,1.3,sz*9+o);box(.14,2.6,.14,frameM,sx*9+o,1.3,sz*3)});
   box(.18,.12,2.54,frameM,sx*3,2.6,sz*9);box(2.54,.12,.18,frameM,sx*9,2.6,sz*3);
-  if(z.id!=='chef')rrFlat(8.6,8.6,.03,(a,b)=>a===sx&&b===sz?1.6:1.1,M(z.col.clone().lerp(new THREE.Color(0xe9e6e1),.25)),z.x,.09,z.z)});
+  if(z.id!=='chef'){z.carpetMat=M(z.col.clone().lerp(new THREE.Color(0xe9e6e1),.25));rrFlat(8.6,8.6,.03,(a,b)=>a===sx&&b===sz?1.6:1.1,z.carpetMat,z.x,.09,z.z)}});
 
 /* --- Gebietsmarkierung: leuchtender Rand, Schriftzug am Boden, Lernstand-Balken --- */
 function floorText(txt,col){const c=document.createElement('canvas');c.width=1024;c.height=200;const x=c.getContext('2d');
@@ -231,7 +231,7 @@ LAW.forEach(z=>{const sx=Math.sign(z.x),sz=Math.sign(z.z);cabinet(z.x+sx*4.9,z.z
 furn.traverse(o=>{if(!o.userData.core)o.userData.core=false});
 FIGS.forEach(f=>f.g.traverse(o=>o.userData.fig=f.id));
 
-DYN.add(bulbM);DYN.add(winGlow);DYN.add(GL);DYN.add(coreLight.material);DYN.add(calHead.material);ZONES.forEach(z=>{DYN.add(z.floorMat);z.glass&&DYN.add(z.glass);z.rimMat&&DYN.add(z.rimMat)});
+ZONES.forEach(z=>{if(z.carpetMat)DYN.add(z.carpetMat)});DYN.add(bulbM);DYN.add(winGlow);DYN.add(GL);DYN.add(coreLight.material);DYN.add(calHead.material);ZONES.forEach(z=>{DYN.add(z.floorMat);z.glass&&DYN.add(z.glass);z.rimMat&&DYN.add(z.rimMat)});
 FIGS.forEach(f=>{(f.pile||[]).forEach(m=>m.userData.keep=true);mergeGroup(f.g)});
 furn.children.forEach(c=>{if(c.isGroup&&!c.userData.fig&&c!==undefined)mergeGroup(c)});
 mergeGroup(furn,7);mergeGroup(site,8);

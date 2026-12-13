@@ -54,7 +54,7 @@ function renderHud(){
     if(d>0&&!reduce&&lastTick!==d){lastTick=d;const t0=performance.now(),el2=$('tick');const st=now=>{const k=Math.min(1,(now-t0)/700),v=Math.round(d*(1-(1-k)**3));if(el2)el2.textContent=v;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}}
   $('lsTitle').textContent='Lernstand';
   const m0=monday(T0);
-  $('progress').innerHTML=locked?'<p style="margin:0;font-size:13px;color:var(--mute)">Noch im Bau.</p>':LAW.map(z=>{const zn=zoneNotes(z.id),c=s=>zn.filter(n=>n.status===s).length;
+  $('progress').innerHTML=locked?'<p style="margin:0;font-size:13px;color:var(--mute)">Noch im Bau.</p>':LAW.filter(z=>zoneOn(z.id)).map(z=>{const zn=zoneNotes(z.id),c=s=>zn.filter(n=>n.status===s).length;
     return `<div class="zrow" style="--c:${z.c}"><div class="top"><span>${esc(z.name)}${ankiOk&&floor===curSem&&dueZone[z.id]?` <small style="color:var(--mute)">· ${dueZone[z.id]} Karten</small>`:''}</span><span>${pct(zn)} %</span></div><div class="stk">${STATUS.slice(0,3).map(s=>`<i style="width:${zn.length?c(s.k)/zn.length*100:0}%;background:${s.c}"></i>`).join('')}</div></div>`}).join('')+
 
     (floor===curSem?`<p style="margin:10px 0 0;font-size:12.5px;color:var(--mute)">${fNum(actualHours(m0,addD(m0,7)))} von ${fNum(lernHours(null,m0,addD(m0,7)))} h diese Woche</p>`:'');
@@ -91,13 +91,18 @@ function applyFloor(){
   $('veil').classList.toggle('show',locked);
   if(locked){const d=semStart(floor);$('vt').textContent=`Etage ${floor} ist im Bau`;$('vp').textContent=`Ab ${fLong(d)}`}
   $('ftitle').innerHTML='';applyCrumb();
-  buildTower(floor);refreshAll();
+  applyZonesOn();buildTower(floor);refreshAll();
 }
+function applyZonesOn(){const grey=new THREE.Color(0xdedbd6);
+  LAW.forEach((z,i)=>{const on=zoneOn(z.id);z.off=!on;z.floorBase=z.floorBase||z.floorMat.color.clone();z.floorMat.color.copy(on?z.floorBase:grey);if(z.carpetMat){z.carpetBase=z.carpetBase||z.carpetMat.color.clone();z.carpetMat.color.copy(on?z.carpetBase:new THREE.Color(0xe8e5e0))}if(z.glass){z.glassBase=z.glassBase||z.glass.color.clone();z.glass.color.copy(on?z.glassBase:new THREE.Color(0xffffff))}
+    z.textMesh.visible=on;z.bar.userData.off=!on;if(!on)z.bar.visible=false;zEls[i].style.display=(locked||!on)?'none':'';
+    FIGS.filter(f=>f.zone===z.id).forEach(f=>{f.g.visible=on;f.el.style.display=(locked||!on)?'none':''})});
+  if(hoverZone&&!zoneOn(hoverZone))hoverZone=null;dirtyShadow();poke()}
 let switching=false;
 const clamp01=x=>Math.max(0,Math.min(1,x)),easeBack=x=>{const c=1.5;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},easeIO=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2;
 const tween=(dur,fn)=>new Promise(r=>{const t0=performance.now(),st=now=>{const k=Math.min(1,(now-t0)/dur);fn(k);k<1?requestAnimationFrame(st):r()};requestAnimationFrame(st)});
 // Baut die Einrichtung gestaffelt auf (p von 0 nach 1) oder ab: erst Böden, dann Wände, Möbel, zuletzt die Personen
-function setBuild(p,out){dirtyShadow();poke();(furn.visible?furn:site).children.forEach(c=>{if(c.isLight)return;if(c.userData.nob){c.visible=p>.55&&(c!==undefined);return}let b=c.userData.b;
+function setBuild(p,out){dirtyShadow();poke();(furn.visible?furn:site).children.forEach(c=>{if(c.isLight)return;if(c.userData.nob){c.visible=p>.55&&!c.userData.off;return}let b=c.userData.b;
   if(!b){const layer=c.userData.layer!==undefined?c.userData.layer:c.isGroup?(c.userData.fig?3:2):(c.position.y<.13?0:1);b=c.userData.b={y:c.position.y,s:c.scale.clone(),d:(layer*.17+Math.hypot(c.position.x,c.position.z)/21*.2)*.78,layer}}
   const l=clamp01((p-b.d)/.4),e=out?l*l:(b.layer?easeBack(l):easeIO(l)),k=Math.max(e,.0001);c.visible=l>0;
   if(b.layer===0)c.scale.set(b.s.x*k,b.s.y,b.s.z*k);
@@ -131,7 +136,7 @@ const ro=new ResizeObserver(resize);ro.observe(stage);resize();placeCam();
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null,moved=0,hoverZone=null;
 const groundPl=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
 function zoneAt(cx,cy){const rc=renderer.domElement.getBoundingClientRect();mv.set((cx-rc.left)/rc.width*2-1,-(cy-rc.top)/rc.height*2+1);ray.setFromCamera(mv,cam);
-  groundPl.constant=-topF.position.y;if(!ray.ray.intersectPlane(groundPl,hitP))return null;const z=ZONES.find(z=>Math.abs(hitP.x-z.x)<6&&Math.abs(hitP.z-z.z)<6);return z?z.id:null}
+  groundPl.constant=-topF.position.y;if(!ray.ray.intersectPlane(groundPl,hitP))return null;const z=ZONES.find(z=>Math.abs(hitP.x-z.x)<6&&Math.abs(hitP.z-z.z)<6);return z&&!z.off?z.id:null}
 // Hover mit kurzer Verzögerung beim Verlassen, damit Schilder nicht an- und ausspringen
 let hoverOff=0;function setHover(h){if(h){clearTimeout(hoverOff);hoverOff=0;if(h!==hoverZone){hoverZone=h;poke()}}
   else if(hoverZone&&!hoverOff)hoverOff=setTimeout(()=>{hoverOff=0;hoverZone=null;poke()},220)}
