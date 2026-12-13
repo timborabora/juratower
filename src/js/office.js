@@ -4,7 +4,7 @@ const zoneNotes=(zid,list=notes)=>list.filter(n=>zoneOfFig(n.fig)===zid);
 const pct=list=>list.length?Math.round(list.reduce((a,n)=>a+stInfo(n.status).v,0)/list.length*100):0;
 const isDue=n=>n.status!=='neu'&&(!n.rep||daysTo(n.rep)<=-14);
 const todayEv=()=>EV.filter(e=>sod(e.start).getTime()===T0.getTime());
-const lernHours=(zid,a,b)=>EV.filter(e=>e.kind==='lern'&&(!zid||e.zone===zid)&&e.start>=a&&e.start<b).reduce((s,e)=>s+(e.end-e.start)/36e5,0);
+const lernHours=(zid,a,b)=>EV.filter(e=>(e.kind==='lern'||e.kind==='anki')&&(!zid||e.zone===zid)&&e.start>=a&&e.start<b).reduce((s,e)=>s+(e.end-e.start)/36e5,0);
 const semPdfs=i=>pdfs.filter(p=>(p.sem||curSem)===i);
 
 function refreshLabels(){

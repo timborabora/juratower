@@ -132,7 +132,7 @@ function scoreFig(hay,strong){let best=null,score=0;
 function classify(n){const b=scoreFig((n.path+' '+n.title+' '+n.tags.join(' ')+' '+n.body.slice(0,3000)).toLowerCase(),(n.path+' '+n.title).toLowerCase());return b?b.id:'sek'}
 function assignSem(){notesAll.forEach(n=>{const p=n.fmSem||semFromPath(n.path);n.sem=p||curSem;n.noSem=!p})}
 
-function kindOf(t){return /lern|wiederhol|anki|repetitor/i.test(t)?'lern':/klausur(?!technik)|prüfung|examen|exam\b/i.test(t)?'exam':/vorlesung|\bvl\b|\bag\b|arbeitsgemeinschaft|tutorium|übung|seminar/i.test(t)?'vl':'other'}
+function kindOf(t){return /anki|karteikarte/i.test(t)?'anki':/lern|wiederhol|repetitor/i.test(t)?'lern':/klausur(?!technik)|prüfung|examen|exam\b/i.test(t)?'exam':/vorlesung|\bvl\b|\bag\b|arbeitsgemeinschaft|tutorium|übung|seminar/i.test(t)?'vl':'other'}
 function tagEvent(e){e.kind=kindOf(e.title);const f=scoreFig(e.title.toLowerCase(),e.title.toLowerCase());
   e.fig=f&&!f.special?f.id:null;e.zone=f&&f.zone!=='chef'?f.zone:(LAW.find(z=>z.kw.test(e.title))||{}).id||null;e.sem=semOfDate(e.start);return e}
 function buildSampleEvents(){

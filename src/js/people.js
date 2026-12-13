@@ -248,6 +248,9 @@ function setView(v){if(v!=='kanzlei'&&typeof closeReader==='function')closeReade
   document.querySelectorAll('#dock .db').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='cal')renderWeek();if(v==='set')renderSetup();if(v==='kanzlei')requestAnimationFrame(resize)}
 document.querySelectorAll('#dock .db').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+/* Farben der Kalenderkarten je Kategorie (in den Einstellungen änderbar) */
+const CAL_KINDS=[['lern','Lernen','#c7d2fe'],['anki','Anki','#fbcfe8'],['vl','Vorlesung, AG','#bbf7d0'],['exam','Klausur',null],['other','Sonstiges','#e5e7eb']];
+function kindColor(k){const c=(cfg.calCols||{})[k];if(c&&normHex(c))return normHex(c);const d=(CAL_KINDS.find(x=>x[0]===k)||CAL_KINDS[4])[2];return d||themeColors().a}
 function renderWeek(){
   const days=[...Array(7)].map((_,i)=>addD(wk,i)),end=addD(wk,7),evs=EV.filter(e=>e.start<end&&e.end>wk),now=new Date();
   $('calH').innerHTML=`<h2>${esc(days[0].toLocaleDateString('de-DE',{day:'numeric',month:'short'}))} – ${esc(days[6].toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'}))}</h2><button data-w="-7" aria-label="Vorige Woche">‹</button><button data-w="0">Heute</button><button data-w="7" aria-label="Nächste Woche">›</button>`;
@@ -255,11 +258,12 @@ function renderWeek(){
   h+=`<div class="hcol" style="height:${(H1-H0)*PX}px">${[...Array(H1-H0)].map((_,i)=>i?`<span style="top:${i*PX}px">${H0+i}</span>`:'').join('')}</div>`;
   h+=days.map(d=>{const is=d.getTime()===T0.getTime(),de=evs.filter(e=>sod(e.start).getTime()===d.getTime());
     const bl=de.map(e=>{const z=zoneMap[e.zone];let s=e.allDay?H0:e.start.getHours()+e.start.getMinutes()/60,en=e.allDay?H0+.6:s+(e.end-e.start)/36e5;s=Math.max(H0,s);en=Math.min(H1,Math.max(en,s+.55));
-      return `<div class="blk ${e.kind}" data-ev="${EV.indexOf(e)}" tabindex="0" role="button" style="--c:${z?z.c:'#8b8f98'};top:${(s-H0)*PX+3}px;height:${(en-s)*PX-6}px" title="${esc(e.title)}"><b>${esc(e.title)}</b><small>${e.allDay?'ganztägig':esc(fTime(e.start))+' – '+esc(fTime(e.end))}</small></div>`}).join('');
+      const bg=kindColor(e.kind),fg=lum(bg)>.45?'#1f2328':'#fafafa';return `<div class="blk ${e.kind}" data-ev="${EV.indexOf(e)}" tabindex="0" role="button" style="--bg:${bg};--fg:${fg};top:${(s-H0)*PX+3}px;height:${(en-s)*PX-6}px" title="${esc(e.title)}"><b>${esc(e.title)}</b><small>${z?`<i class="zd" style="background:${z.c}" title="${esc(z.name)}"></i>`:''}${e.allDay?'ganztägig':esc(fTime(e.start))+' – '+esc(fTime(e.end))}</small></div>`}).join('');
     const nl=is&&now.getHours()>=H0&&now.getHours()<H1?`<div class="nowline" style="top:${(now.getHours()+now.getMinutes()/60-H0)*PX}px"></div>`:'';
     return `<div class="dcol${is?' is':''}" style="height:${(H1-H0)*PX}px">${bl}${nl}</div>`}).join('');
-  $('calB').innerHTML=`<div class="scroll"><div id="week">${h}</div></div><div class="wlg">${LAW.map(z=>`<span><i style="background:${z.c}"></i>${esc(z.name)}</span>`).join('')}<span><i style="background:var(--exam)"></i>Klausur</span><span><i style="border:1px dashed #aaa"></i>Vorlesung, AG</span></div>`;
+  $('calB').innerHTML=`<div class="scroll"><div id="week">${h}</div></div><div class="wlg">${CAL_KINDS.map(([k,l])=>`<span><i style="background:${kindColor(k)}"></i>${l}</span>`).join('')}<span class="sepl"></span>${LAW.map(z=>`<span><i class="zd" style="background:${z.c}"></i>${esc(z.name)}</span>`).join('')}<a href="#" id="calCols">Farben ändern</a></div>`;
   $('calH').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const v=+b.dataset.w;wk=v?addD(wk,v):monday(T0);renderWeek()});
+  $('calCols').onclick=e=>{e.preventDefault();setView('set');setTimeout(()=>{const t=document.querySelector('[data-st=allg]');t&&t.click();const x=$('calColSec');x&&x.scrollIntoView({block:'center'})},40)};
   $('calB').querySelectorAll('[data-ev]').forEach(b=>{const o=()=>openEvPop(EV[+b.dataset.ev],b);b.onclick=o;b.onkeydown=k=>{if(k.key==='Enter')o()}});
   renderCalSide();
 }

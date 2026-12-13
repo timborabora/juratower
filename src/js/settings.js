@@ -30,6 +30,7 @@ function renderSetup(){
   <p style="margin:10px 0 4px;font-size:12.5px;color:var(--mute)">Hintergrund</p><div class="sw">${BGS.map(([k,l,c])=>`<button class="swb${(th.bg||'neutral')===k?' on':''}" data-bg="${k}"><i style="background:${c}"></i>${l}</button>`).join('')}${customSw('bg',th.bg==='custom',normHex(th.bgHex)||'#f5f5f4')}</div>
   <p style="margin:10px 0 4px;font-size:12.5px;color:var(--mute)">Karten und Flächen mit Text</p><div class="sw">${CARDS.map(([k,l,c])=>`<button class="swb${(th.card||'weiss')===k?' on':''}" data-card="${k}"><i style="background:${c}"></i>${l}</button>`).join('')}${customSw('card',th.card==='custom',normHex(th.cardHex)||'#fafaf9')}</div>
   <h3 style="margin:22px 0 6px">3D-Modell</h3><p style="margin:0 0 4px;font-size:12.5px;color:var(--mute)">Tageszeit</p><div class="tabs">${[['auto','Automatisch nach Uhrzeit'],['tag','Tag'],['abend','Abend'],['nacht','Nacht']].map(([k,l])=>`<button data-sky="${k}" class="${(cfg.sky||'auto')===k?'on':''}">${l}</button>`).join('')}</div>
+  <div id="calColSec"><p style="margin:12px 0 6px;font-size:12.5px;color:var(--mute)">Farben im Kalender</p><div class="kcols">${CAL_KINDS.map(([k,l])=>{const c=kindColor(k),own=!!(cfg.calCols||{})[k];return `<label class="kcol"><i style="background:${c}"><input type="color" data-kc="${k}" value="${c}" aria-label="Farbe für ${l}"></i><span>${l}</span>${own?`<button type="button" class="kreset" data-kr="${k}" aria-label="Farbe für ${l} zurücksetzen">↺</button>`:''}</label>`}).join('')}</div></div>
   <p style="margin:2px 0 4px;font-size:12.5px;color:var(--mute)">Schnee im Winter</p><div class="tabs"><button data-snow="1" class="${cfg.snow!==false?'on':''}">An</button><button data-snow="0" class="${cfg.snow===false?'on':''}">Aus</button></div>
   <p style="margin:2px 0 4px;font-size:12.5px;color:var(--mute)">Effekte (Leuchten, Vignette)</p><div class="tabs">${[['an','An'],['aus','Aus']].map(([k,l])=>`<button data-fx="${k}" class="${(cfg.fx!==false)===(k==='an')?'on':''}">${l}</button>`).join('')}</div>`;
   h+=`<h3 style="margin:22px 0 6px">Juratower${appVersion?' '+esc(appVersion):''}</h3>`;
@@ -88,6 +89,8 @@ tags: [strafrecht]
   ['acc','bg','card'].forEach(k=>{const c=$('setB').querySelector(`[data-c${k}]`),t=$('setB').querySelector(`[data-h${k}]`);
     if(c)c.oninput=()=>{setCustom(k,c.value);t.value=c.value};
     if(t){t.oninput=()=>{t.classList.toggle('bad',!normHex(t.value));setCustom(k,t.value)};t.onblur=()=>{const h=normHex(t.value);t.value=h||c.value;t.classList.remove('bad')}}});
+  $('setB').querySelectorAll('[data-kc]').forEach(i=>{i.oninput=()=>{i.parentElement.style.background=i.value};i.onchange=()=>{cfg.calCols={...(cfg.calCols||{}),[i.dataset.kc]:i.value};saveCfg();renderSetup()}});
+  $('setB').querySelectorAll('[data-kr]').forEach(b=>b.onclick=e=>{e.preventDefault();const c={...(cfg.calCols||{})};delete c[b.dataset.kr];cfg.calCols=c;saveCfg();renderSetup()});
   $('setB').querySelectorAll('[data-snow]').forEach(b=>b.onclick=()=>{cfg.snow=b.dataset.snow==='1';saveCfg();applySeason();renderSetup()});
   $('setB').querySelectorAll('[data-sky]').forEach(b=>b.onclick=()=>{cfg.sky=b.dataset.sky;saveCfg();applySky();renderSetup()});
   $('setB').querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{cfg.fx=b.dataset.fx==='an';saveCfg();applySky();renderSetup()});
