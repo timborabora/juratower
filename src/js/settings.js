@@ -230,7 +230,7 @@ function walkStep(dt,t){const w=walker,f=w.f,speed=1.7;
 
 /* ================= Anwälte im Flur, Aufzug ================= */
 const npcs=[];
-const NG={E:[-12.4,0],I:[-14.3,0],W:[-7,.6],R0:[-2.5,-2.5],R1:[-2.5,2.5],R2:[2.5,2.5],R3:[2.5,-2.5],N:[-.8,-9.5],S:[.9,9.6],O:[9.8,-.9],C:[-1.4,-12.6]};
+const NG={E:[-12.5,0],I:[-14.2,0],W:[-7,.6],R0:[-2.5,-2.5],R1:[-2.5,2.5],R2:[2.5,2.5],R3:[2.5,-2.5],N:[-.8,-9.5],S:[.9,9.6],O:[9.8,-.9],C:[-1.4,-12.6]};
 const NE={E:['W','I'],I:['E'],W:['E','R0','R1'],R0:['W','R1','R3','N'],R1:['W','R0','R2','S'],R2:['R1','R3','S','O'],R3:['R0','R2','O','N'],N:['R0','R3','C'],S:['R1','R2'],O:['R2','R3'],C:['N']};
 function npath(a,b){const prev={[a]:null},q=[a];while(q.length){const x=q.shift();if(x===b)break;for(const y of NE[x])if(!(y in prev)){prev[y]=x;q.push(y)}}const out=[];for(let x=b;x;x=prev[x])out.unshift(x);return out}
 const SUITS=[0x252b36,0x1f2a44,0x3b4150,0x2f2a26,0x44474f];
@@ -253,10 +253,10 @@ function npcStep(n,dt,t){
 function elevStep(dt){elev.t+=dt;
   if(elev.state==='closed'&&elev.t>elev.next){elev.state='opening';elev.t=0;if(npcs.length<4&&Math.random()<.85)elev.spawn=true}
   else if(elev.state==='opening'){elev.open=Math.min(1,elev.t/1.1);if(elev.open>=1){elev.state='open';elev.t=0;if(elev.spawn){spawnNpc();elev.spawn=false}}}
-  else if(elev.state==='open'&&elev.t>3.6&&!npcs.some(n=>n.state==='in'||(n.route[n.seg]==='I'&&n.state==='out'))){elev.state='closing';elev.t=0}
+  else if(elev.state==='open'&&elev.t>3.6&&!npcs.some(n=>!n.done&&(n.state==='in'||(n.route[n.seg]==='I'&&n.state==='out')))){elev.state='closing';elev.t=0}
   else if(elev.state==='closing'){elev.open=Math.max(0,1-elev.t/1.1);if(elev.open<=0){elev.state='closed';elev.t=0;elev.next=7+Math.random()*9;
     for(let i=npcs.length-1;i>=0;i--)if(npcs[i].done){topF.remove(npcs[i].g);npcs.splice(i,1)}}}
-  elev.doors.forEach(d=>{d.position.z=d.userData.sd*(.52+elev.open*.98)});elev.lamp.material.color.setHex(elev.state==='closed'?0xf2c94c:0x86efac)}
+  elev.doors.forEach(d=>{d.position.z=d.userData.sd*(.53+elev.open*.96)});elev.lamp.material.color.setHex(elev.state==='closed'?0xf2c94c:0x86efac)}
 
 /* ================= Impulse & Schleife ================= */
 const pulses=[],pg=new THREE.SphereGeometry(.18,10,10);
@@ -281,7 +281,9 @@ function frame(){
       else if(busyF){f.arms[0].rotation.x=-1.15+Math.sin(t*14*hurry+i)*.12;f.arms[1].rotation.x=-1.15+Math.cos(t*13*hurry+i)*.12;f.head.rotation.y=Math.sin(t*.7+i*2)*.25;f.head.rotation.x=0}
       else{f.head.rotation.x=.35;f.head.rotation.y=0;f.arms[0].rotation.x=f.arms[1].rotation.x=-.9}});
     if(t-lastAmb>2.4&&notes.length&&!switching){lastAmb=t;const b=FIGS.filter(f=>figNotes(f.id).length);if(b.length)pulse(null,b[Math.floor(Math.random()*b.length)].id)}
-    if(!locked&&!switching){elevStep(dt);npcs.forEach(n=>npcStep(n,dt,t))}npcs.forEach(n=>n.g.visible=!locked&&!switching);
+    if(!locked&&!switching){elevStep(dt);npcs.forEach(n=>npcStep(n,dt,t))}
+    {const wp=walker?new THREE.Vector3().setFromMatrixPosition(walker.f.p.matrixWorld).divide(new THREE.Vector3(WS,1,WS)):null;let moved=false;
+     doors.forEach(d=>{const near=wp&&Math.hypot(wp.x-d.x,wp.z-d.z)<2.2;const k=Math.max(0,Math.min(1,d.k+(near?dt*2.5:-dt*1.6)));if(k!==d.k){d.k=k;d.g.rotation.y=d.r0+(d.r1-d.r0)*(k*k*(3-2*k));moved=true}});if(moved)dirtyShadow()}npcs.forEach(n=>n.g.visible=!locked&&!switching);
     if(walker)walkStep(dt,t);else if(typeof nextWalk!=="undefined"&&nowMs>nextWalk&&!switching&&floor<=curSem)startWalk();
     plants.forEach((g,i)=>g.rotation.z=Math.sin(t*.8+i)*.025);
     steam.forEach((m,i)=>{const ph=(t*.45+i/steam.length)%1;m.position.set(.5+Math.sin(ph*6+i)*.05,1.48+ph*.9,-14.2);m.scale.setScalar(.6+ph*1.6);m.material.opacity=.45*Math.sin(ph*Math.PI)});
@@ -302,7 +304,7 @@ function frame(){
     // Einblenden sofort, Ausblenden erst nach kurzer Ruhe
     if(want)f._seen=nowMs;const show=want||nowMs-(f._seen||0)<260;
     if(f._show!==show){f._show=show;f.el.classList.toggle('hid',!show)}f.el.classList.toggle('full',full||f.id===focused);f.el.classList.toggle('mini',!!f.special&&!near&&f.id!==focused&&!(f.zone&&f.zone===hoverZone))});
-  zEls.forEach((e,i)=>{e.classList.toggle('hid',zm>1.9||focused==='zone:'+LAW[i].id);e.classList.toggle('on',LAW[i].id===hoverZone)});
+  zEls.forEach((e,i)=>{e.classList.toggle('hid',zm>1.9||focused==='zone:'+LAW[i].id||LAW[i].id===hoverZone);e.classList.toggle('on',LAW[i].id===hoverZone)});
   ZONES.forEach(z=>{const on=z.id===hoverZone;z.floorMat.emissive.copy(z.col).multiplyScalar(on?.14:0);
     if(z.rimMat){if(z.off)z.rimMat.color.set(0xcfcbc5);else{z.rimMat.color.copy(z.col);if(on)z.rimMat.color.lerp(new THREE.Color(0xffffff),.25)}}
     if(z.glass)z.glass.opacity=hoverZone&&!on?.18:on?.42:.3});

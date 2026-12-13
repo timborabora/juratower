@@ -82,15 +82,16 @@ function wallZ(z,x0,x1,door,gm=GL){
   segs.forEach(([a,b])=>{const L=b-a,c=(a+b)/2;box(L,.35,.16,frameM,c,.2,z);box(L,2.1,.06,gm,c,1.4,z,furn,false);box(L,.1,.16,frameM,c,2.5,z)})}
 // Glastür-Flügel: Rahmen, Glas und Griffstange, leicht geöffnet zum Flur hin
 const doorGlass=new THREE.MeshLambertMaterial({color:0xdbeafe,transparent:true,opacity:.34,depthWrite:false}),doorFrame=M(0x8f8a84),doorBar=M(0xb8bcc4);
-function doorLeaf(x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;g.userData.arch=true;furn.add(g);
+const doors=[];
+function doorLeaf(x,z,ry,rOpen){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;g.userData.arch=true;furn.add(g);doors.push({g,x,z,r0:ry,r1:rOpen,k:0});
   box(.05,2.2,1.12,doorGlass,0,1.25,.58,g,false);box(.08,2.26,.06,doorFrame,0,1.25,.04,g);box(.08,2.26,.06,doorFrame,0,1.25,1.12,g);box(.08,.06,1.14,doorFrame,0,2.36,.58,g);box(.08,.12,1.14,doorFrame,0,.16,.58,g);
   box(.04,.9,.04,doorBar,.07,1.2,.95,g);box(.04,.9,.04,doorBar,-.07,1.2,.95,g);return g}
 const OPEN=1.05;
 ZONES.forEach(z=>{const sx=Math.sign(z.x),sz=Math.sign(z.z);
   z.glass=GL.clone();z.glass.color=z.col.clone().lerp(new THREE.Color(0xffffff),.35);z.glass.opacity=.3;
   wallX(sx*3,sz<0?-H:3,sz<0?-3:H,true,z.glass);wallZ(sz*3,sx<0?-H:3,sx<0?-3:H,true,z.glass);
-  {const cz=sz*9,cx=sx*9;doorLeaf(sx*3,cz-1.2,-sx*OPEN);{const d=doorLeaf(sx*3,cz+1.2,Math.PI+sx*OPEN)}
-   doorLeaf(cx-1.2,sz*3,Math.PI/2+sz*OPEN);doorLeaf(cx+1.2,sz*3,-Math.PI/2-sz*OPEN)}
+  {const cz=sz*9,cx=sx*9;doorLeaf(sx*3,cz-1.2,0,-sx*OPEN);doorLeaf(sx*3,cz+1.2,Math.PI,Math.PI+sx*OPEN);
+   doorLeaf(cx-1.2,sz*3,Math.PI/2,Math.PI/2+sz*OPEN);doorLeaf(cx+1.2,sz*3,-Math.PI/2,-Math.PI/2-sz*OPEN)}
   [-1.2,1.2].forEach(o=>{box(.14,2.6,.14,frameM,sx*3,1.3,sz*9+o);box(.14,2.6,.14,frameM,sx*9+o,1.3,sz*3)});
   box(.18,.12,2.54,frameM,sx*3,2.6,sz*9);box(2.54,.12,.18,frameM,sx*9,2.6,sz*3);
   if(z.id!=='chef'){z.carpetMat=M(z.col.clone().lerp(new THREE.Color(0xe9e6e1),.25));rrFlat(8.6,8.6,.03,(a,b)=>a===sx&&b===sz?1.6:1.1,z.carpetMat,z.x,.09,z.z)}});
@@ -143,7 +144,7 @@ rrFlat(7.4,7.4,.03,()=>1.6,M(0xe7ded3),0,.085,0);
 /* --- Pflanzen, Wasserspender, Wandkalender --- */
 const plants=[];function plant(x,z,s=1,p=furn){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);p.add(g);plants.push(g);blob(0,0,1.7,1.7,g,.096/s);box(.6,.6,.6,M(0x6d5c4a),0,.3,0,g);
   const lm=M(0x5fa86a);box(1,.6,1,lm,0,.9,0,g);box(.7,.5,.7,lm,0,1.4,0,g);box(.4,.4,.4,lm,0,1.8,0,g)}
-[[-14,-4.4],[-14,4.4],[1.8,-14],[-1.8,-14],[14,1.8],[1.8,14.2],[-4.2,4.2],[4.2,-4.2]].forEach(p=>plant(p[0],p[1],.8));
+[[-14,-4.4],[-14,4.4],[2.5,-10.6],[-2.5,-10.6],[14,2.2],[14,-2.2]].forEach(p=>plant(p[0],p[1],.8));
 box(.5,1.3,.5,M(0xdfe6ee),-1.9,.65,-13.8);box(.42,.5,.42,M(0x8fc3ff,{transparent:true,opacity:.8}),-1.9,1.55,-13.8);
 const calBoard=box(2.6,1.7,.06,M(0xe8e4da),1.2,2.2,-14.96);
 const calHead=box(2.6,.35,.08,B(0xf97316),1.2,2.9,-14.94);
@@ -216,13 +217,14 @@ FIGS.filter(f=>!f.special).forEach(buildFig);
 }
 /* --- Aufzug im linken Flur --- */
 const elev={doors:[],t:0,state:'closed',open:0,next:6};
-{const g=new THREE.Group();g.position.set(-14.55,0,0);g.userData.arch=true;furn.add(g);const st=M(0xb9bec6),dk=M(0x2a2f38);
-  rbox(.7,3.4,4.4,.12,M(0xcfcbc5),-.1,1.7,0,g);box(.08,2.7,2.1,M(0x3b4250),.26,1.35,0,g);
-  box(.12,2.9,.14,st,.3,1.45,-1.12,g);box(.12,2.9,.14,st,.3,1.45,1.12,g);box(.12,.14,2.38,st,.3,2.86,0,g);
-  const lamp=box(.06,.14,.6,B(0xf2c94c),.33,3.08,0,g,false);lamp.userData.keep=true;elev.lamp=lamp;
-  box(.06,.3,.18,dk,.33,1.25,1.42,g);box(.03,.06,.06,B(0x9fd3ff),.37,1.3,1.42,g,false);
-  [-1,1].forEach(sd=>{const d=box(.06,2.62,1.02,M(0xc9ced6),.31,1.33,sd*.52,g);d.userData.keep=true;d.userData.sd=sd;elev.doors.push(d)});
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.4),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.18,depthWrite:false}));fl.rotation.x=-Math.PI/2;fl.position.set(1.2,.1,0);g.add(fl)}
+{const g=new THREE.Group();g.position.set(-14.55,0,0);g.userData.arch=true;furn.add(g);const st=M(0xb9bec6),dk=M(0x2a2f38),wall=M(0xcfcbc5),cab=M(0x9aa3b0);
+  box(.16,3.3,3.2,wall,-.5,1.65,0,g);box(1.4,3.3,.16,wall,.2,1.65,-1.52,g);box(1.4,3.3,.16,wall,.2,1.65,1.52,g);box(1.56,.16,3.2,wall,.2,3.38,0,g);
+  box(1.2,.04,2.8,M(0x6b7280),.18,.03,0,g,false);box(.06,2.4,2.6,cab,-.4,1.3,0,g,false);box(.06,.05,2.4,M(0xd6c48a),-.36,1.05,0,g,false);
+  const inner=new THREE.PointLight(0xfff1d6,.0,4);inner.position.set(.1,2.6,0);g.add(inner);
+  box(.14,2.9,.16,st,.92,1.45,-1.14,g);box(.14,2.9,.16,st,.92,1.45,1.14,g);box(.14,.16,2.44,st,.92,2.88,0,g);
+  const lamp=box(.06,.14,.6,B(0xf2c94c),.98,3.1,0,g,false);lamp.userData.keep=true;elev.lamp=lamp;
+  box(.06,.3,.18,dk,.98,1.25,1.46,g);box(.03,.06,.06,B(0x9fd3ff),1.02,1.3,1.46,g,false);
+  [-1,1].forEach(sd=>{const d=box(.06,2.62,1.06,M(0xc9ced6),.9,1.33,sd*.53,g);d.userData.keep=true;d.userData.sd=sd;elev.doors.push(d)})}
 /* --- Büro des Kanzleichefs: Lounge, Plattenregal, Bar, Ausstellungsstücke --- */
 {const lea=M(0x2b2420),leaD=M(0x221c19),wood=M(0x5a3b26),brass=M(0xc8a24a),glass=new THREE.MeshLambertMaterial({color:0xe8f1ff,transparent:true,opacity:.45,depthWrite:false});
  const grp=(x,z,ry=0)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;furn.add(g);return g};
@@ -244,7 +246,7 @@ const elev={doors:[],t:0,state:'closed',open:0,next:6};
  {const g=grp(13.4,11.2);rbox(.5,1.05,.5,.06,M(0xece8e1),0,.52,0,g);const ball=new THREE.Mesh(new THREE.SphereGeometry(.17,20,14),M(0xd9772b));ball.position.set(0,1.22,0);ball.castShadow=true;g.add(ball);
   box(.42,.02,.42,glass,0,1.07,0,g,false);blob(0,0,.9,.9,g)}
  {const g=grp(13.4,9.6);rbox(.5,.95,.5,.06,M(0xece8e1),0,.47,0,g);box(.12,.28,.12,brass,0,1.09,0,g);box(.26,.05,.18,brass,0,.97,0,g);blob(0,0,.9,.9,g)}
- plant(6.9,4.4,1.15);plant(3.9,14.4,.9)}
+ plant(5.3,4.7,1.1);plant(3.9,14.5,.9)}
 /* --- Sekretariat am Empfang --- */
 {const f=figOf('sek');const x=0,zz=0;f.pos=new THREE.Vector3(x,0,zz);const g=new THREE.Group();g.position.set(x,0,zz);furn.add(g);f.g=g;
   box(4.2,1.15,.5,M(0xd9d4c7),0,.58,1.25,g);box(4.4,.08,.7,M(0xf2efe8),0,1.18,1.25,g);box(.5,1.15,1.5,M(0xd9d4c7),-1.85,.58,.5,g);
@@ -270,7 +272,7 @@ LAW.forEach(z=>{const sx=Math.sign(z.x),sz=Math.sign(z.z);cabinet(z.x+sx*4.9,z.z
 {box(2.6,.9,.62,M(0xcfc9c0),1.2,.45,-14.3);box(2.7,.06,.7,M(0x6b635b),1.2,.93,-14.3);box(.5,.55,.42,M(0x23262d),.5,1.23,-14.35);box(.3,.08,.3,M(0x8f8a84),.5,1.0,-14.2);box(.12,.1,.12,B(0xf2c94c),.5,1.42,-14.13);
  [0,1,2].forEach(i=>box(.1,.13,.1,M(0xf2efe8),1.3+i*.2,1.02,-14.25));box(.5,.3,.36,M(0xb9c4cf),2.1,1.1,-14.35)}
 // Drucker am Empfang, Parkett beim Chef
-{box(.9,.7,.7,M(0xcfc9c0),3.4,.35,8.4);box(.8,.22,.6,M(0xe9e6e1),3.4,.82,8.4);box(.5,.02,.3,M(0xf7f5ef),3.4,.94,8.5,furn,false);
+{box(.9,.7,.7,M(0xcfc9c0),2.3,.35,6.2);box(.8,.22,.6,M(0xe9e6e1),2.3,.82,6.2);box(.5,.02,.3,M(0xf7f5ef),2.3,.94,6.3,furn,false);
  {const c=document.createElement('canvas');c.width=4;c.height=64;const x=c.getContext('2d');x.fillStyle='#cdb188';x.fillRect(0,0,4,32);x.fillStyle='#d9bf97';x.fillRect(0,32,4,32);x.fillStyle='rgba(0,0,0,.08)';x.fillRect(0,31,4,1);x.fillRect(0,63,4,1);
    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,1/2.28);t.offset.y=.27;t.magFilter=THREE.LinearFilter;t.anisotropy=4;
    rrFlat(11.4,11.36,.02,(a,b)=>a===1&&b===1?2.05:.3,new THREE.MeshLambertMaterial({map:t}),9,.085,9.03)}floorLamp(13.6,4.6)}
@@ -382,5 +384,5 @@ function applySky(){
 function makeLabel(f){const el=document.createElement('div');el.className='lb'+(f.special?' big':'');el.style.setProperty('--c',f.c);labelsEl.appendChild(el);f.el=el;el.onclick=()=>openFig(f.id)}
 FIGS.forEach(makeLabel);
 const coreEl=document.createElement('div');coreEl.className='lb big';labelsEl.appendChild(coreEl);coreEl.onclick=()=>openVault();
-const zEls=LAW.map(z=>{const d=document.createElement('button');d.className='zs';d.style.setProperty('--c',z.c);labelsEl.appendChild(d);d.onclick=()=>{focused='zone:'+z.id;flyTo(new THREE.Vector3(z.x*WS,.6,z.z*WS),2.1)};d.onmouseenter=()=>setHover(z.id);return d});
+const zEls=LAW.map(z=>{const d=document.createElement('button');d.className='zs';d.style.setProperty('--c',z.c);labelsEl.appendChild(d);d.onclick=()=>{select(null);focused='zone:'+z.id;flyTo(new THREE.Vector3(z.x*WS,.6,z.z*WS),2.1);openZone(z.id)};d.onmouseenter=()=>setHover(z.id);return d});
 

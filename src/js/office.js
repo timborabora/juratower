@@ -159,7 +159,7 @@ stage.addEventListener('pointerup',e=>{if(!down)return;stage.classList.remove('d
   if(moved<=4&&!locked){const rc=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);
     ray.setFromCamera(mv,cam);const shown=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};const hit=ray.intersectObjects([furn],true).find(h=>(h.object.userData.fig||h.object.userData.core)&&shown(h.object));
     if(hit)hit.object.userData.fig?openFig(hit.object.userData.fig):openVault();
-    else{const zid=zoneAt(e.clientX,e.clientY),z=zid&&zoneMap[zid];if(z&&zid!=='chef'){focused='zone:'+zid;flyTo(new THREE.Vector3(z.x*WS,.6,z.z*WS),2.1)}else if(focused&&!$('ctx').classList.contains('detail')){focused=null;flyTo(HOME_T,1)}}}
+    else{const zid=zoneAt(e.clientX,e.clientY),z=zid&&zoneMap[zid];if(z&&zid!=='chef'){select(null);focused='zone:'+zid;flyTo(new THREE.Vector3(z.x*WS,.6,z.z*WS),2.1);openZone(zid)}else if(focused&&!$('ctx').classList.contains('detail')){focused=null;flyTo(HOME_T,1)}}}
   down=null});
 stage.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoomBy(e.deltaY<0?1.08:1/1.08)},{passive:false});
 function zoomBy(k){poke();cam.zoom=Math.min(3.5,Math.max(.5,cam.zoom*k));cam.updateProjectionMatrix()}
