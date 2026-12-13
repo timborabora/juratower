@@ -1512,7 +1512,7 @@ function frame(){
     f.el.classList.toggle('hid',!show);f.el.classList.toggle('full',full||f.id===focused);f.el.classList.toggle('mini',f.special&&!near&&f.id!==focused&&!(f.zone&&f.zone===hoverZone))});
   zEls.forEach((e,i)=>{e.classList.toggle('hid',zm>1.9||focused==='zone:'+LAW[i].id);e.classList.toggle('on',LAW[i].id===hoverZone)});
   ZONES.forEach(z=>{const on=z.id===hoverZone;z.floorMat.emissive.copy(z.col).multiplyScalar(on?.14:0);
-    if(z.rimMat){const k=z.examSoon&&!reduce?(Math.sin(t*3)+1)/2:0;z.rimMat.color.copy(z.col).lerp(new THREE.Color(0xf97316),k*.85);if(on)z.rimMat.color.lerp(new THREE.Color(0xffffff),.25)}
+    if(z.rimMat){z.rimMat.color.copy(z.col);if(on)z.rimMat.color.lerp(new THREE.Color(0xffffff),.25)}
     if(z.glass)z.glass.opacity=hoverZone&&!on?.18:on?.42:.3});
   floorEls.forEach(f=>put(f.el,-15.3,f.y+ty,15.3));
   const mi=new Date().getMinutes();if(mi!==lastMin){if(lastMin>=0){refreshLabels();renderHud();applySky()}renderTimerBtn();lastMin=mi}
