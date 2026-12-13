@@ -82,7 +82,7 @@ body.tauri header{margin-left:74px}
 .xd{position:absolute;bottom:-5px;width:9px;height:9px;border-radius:50%;background:var(--exam);border:2px solid var(--bg);transform:translateX(-50%);z-index:2;cursor:pointer;padding:0}
 
 /* Bühne */
-#stage{position:relative;flex:1;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);background:linear-gradient(180deg,#eceae6 0%,#e2dfda 100%);touch-action:none;cursor:grab}
+#stage{position:relative;flex:1;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);background:var(--stagebg,linear-gradient(180deg,#eceae6 0%,#e2dfda 100%));touch-action:none;cursor:grab}
 #stage.drag{cursor:grabbing}
 #stage canvas{display:block}
 #labels{position:absolute;inset:0;pointer-events:none;transition:opacity .2s}
@@ -187,7 +187,7 @@ body.tauri header{margin-left:74px}
 .f2 input,.f2 select{height:38px;border-radius:999px;padding:0 14px!important;border:1px solid var(--input);background:#fff;padding:0 10px;font-size:14px;box-shadow:var(--shadow)}
 .f2 .w{grid-column:1/-1}
 .f2 button,.act{height:38px;border-radius:999px;border:1px solid var(--primary);background:var(--primary);color:var(--primary-fg);font-weight:500;cursor:pointer;padding:0 18px;font-size:14px}
-.f2 button:hover,.act:hover{background:#262626}
+.f2 button:hover,.act:hover{filter:brightness(1.15)}
 .f2 button.red{background:var(--primary);border-color:var(--primary)}
 .f2 button[type=button]{background:#fff;color:var(--ink);border-color:var(--input)}
 .ghost{height:34px;border-radius:999px;border:1px solid var(--input);background:#fff;cursor:pointer;padding:0 14px;font-weight:500;font-size:13px;margin:0 6px 6px 0;box-shadow:var(--shadow)}
@@ -237,6 +237,11 @@ pre{background:var(--muted);border-radius:14px;padding:12px;font-size:13px;overf
 #updBtn{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
 body.tauri .web{display:none}
 [hidden]{display:none!important}
+.sw{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 6px}
+.swb{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;cursor:pointer;font-size:12px;color:var(--mute);padding:0}
+.swb i{width:36px;height:36px;border-radius:50%;border:1px solid rgb(0 0 0/.1);box-shadow:var(--shadow);display:grid;place-items:center}
+.swb.on{color:var(--ink);font-weight:500}
+.swb.on i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--primary)}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;max-width:900px}
 .fld{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--mute)}
 .fld input,.fld select{height:38px;border-radius:999px;border:1px solid var(--input);background:#fff;padding:0 14px;font-size:14px;color:var(--ink);box-shadow:var(--shadow)}
@@ -1246,6 +1251,10 @@ function examPlan(ex){
     ` Geplant: ${fNum(lernHours(ex.zone,T0,ex.start))} h, gelernt seit Montag: ${fNum(actualHours(monday(T0),addD(T0,1),ex.zone))} h.`}
 
 /* ================= Einrichtung ================= */
+const ACCENTS=[['graphit','Graphit','#171717'],['marine','Marine','#1e3a8a'],['wald','Wald','#166534'],['petrol','Petrol','#115e59'],['aubergine','Aubergine','#5b21b6'],['bordeaux','Bordeaux','#9f1239'],['kupfer','Kupfer','#9a3412']];
+const BGS=[['neutral','Neutral','#f1f1f0','linear-gradient(180deg,#eceae6 0%,#e2dfda 100%)'],['warm','Warm','#f4efe7','linear-gradient(180deg,#efe8dd 0%,#e3d9ca 100%)'],['kuehl','Kühl','#eef1f6','linear-gradient(180deg,#e7ebf1 0%,#d9e0ea 100%)'],['salbei','Salbei','#eef2ed','linear-gradient(180deg,#e6ece4 0%,#d8e1d5 100%)'],['rose','Rosé','#f6eff0','linear-gradient(180deg,#f0e6e7 0%,#e5d6d8 100%)']];
+function applyTheme(){const th=cfg.theme||{};const a=(ACCENTS.find(x=>x[0]===th.accent)||ACCENTS[0])[2],b=BGS.find(x=>x[0]===th.bg)||BGS[0];
+  const r=document.documentElement.style;r.setProperty('--primary',a);r.setProperty('--canvas',b[2]);r.setProperty('--stagebg',b[3])}
 let setTab='allg';
 function renderSetup(){
   const tabs=[['allg','Allgemein'],['personen','Personen'],['daten','Daten'],['anki','Anki'],['hilfe','Hilfe']];
@@ -1253,6 +1262,9 @@ function renderSetup(){
   $('setH').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{setTab=b.dataset.st;renderSetup()});
   const inApp=!!(D&&D.fs);let h='<div data-sec="allg">';
   h+=`<h3 style="margin:0 0 6px">Kanzlei</h3><div class="fields"><label class="fld"><span>Name der Kanzlei</span><input id="officeIn" value="${esc(officeName())}"></label><label class="fld"><span>Dein Name</span><input id="nameIn" value="${esc(nm())}"></label><label class="fld"><span>Studienbeginn</span><select id="startSel"></select></label></div>`;
+  const th=cfg.theme||{};
+  h+=`<h3 style="margin:22px 0 6px">Darstellung</h3><p style="margin:0 0 4px;font-size:12.5px;color:var(--mute)">Akzentfarbe</p><div class="sw">${ACCENTS.map(([k,l,c])=>`<button class="swb${(th.accent||'graphit')===k?' on':''}" data-acc="${k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div>
+  <p style="margin:10px 0 4px;font-size:12.5px;color:var(--mute)">Hintergrund</p><div class="sw">${BGS.map(([k,l,c])=>`<button class="swb${(th.bg||'neutral')===k?' on':''}" data-bg="${k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div>`;
   h+=`<h3 style="margin:22px 0 6px">Juratower${appVersion?' '+esc(appVersion):''}</h3>`;
   if(!inApp)h+=`<p>Diese Ansicht läuft im Browser. Vault und PDFs unten laden, Anki gibt es nur in der App.</p>`;
   else h+=`<p style="margin:0 0 6px">Updates kommen automatisch über GitHub. <button class="ghost" id="updChk">Jetzt nach Updates suchen</button> <span style="font-size:14px;color:var(--mute)">${esc(setupMsgs.upd||'')}</span></p>`;
@@ -1286,6 +1298,7 @@ tags: [strafrecht]
   <p style="color:var(--mute)">Noten, Fehlerakte und Lernzeiten liegen in „daten.json“ unter ~/Library/Application Support/de.timborabora.juratower. Time Machine sichert sie mit.</p></details></div>`;
   $('setB').innerHTML=h;
   $('setB').querySelectorAll('[data-sec]').forEach(d=>d.hidden=!(d.dataset.sec===setTab||(setTab==='daten'&&d.dataset.sec==='daten2')));
+  $('setB').querySelectorAll('[data-acc],[data-bg]').forEach(b=>b.onclick=()=>{cfg.theme=cfg.theme||{};if(b.dataset.acc)cfg.theme.accent=b.dataset.acc;if(b.dataset.bg)cfg.theme.bg=b.dataset.bg;saveCfg();applyTheme();renderSetup()});
   $('officeIn').onchange=e=>{cfg.office=e.target.value.trim();saveCfg();renderSide();applyCrumb()};
   $('setB').querySelectorAll('[data-pn]').forEach(i=>i.onchange=()=>{cfg.names=cfg.names||{};const v=i.value.trim();if(v)cfg.names[i.dataset.pn]=v;else delete cfg.names[i.dataset.pn];saveCfg();refreshLabels();renderSide();toast('Name gespeichert')});
   $('icsBtn').onclick=()=>$('icsIn').click();$('vBtn')&&($('vBtn').onclick=()=>$('vaultIn').click());$('pBtn')&&($('pBtn').onclick=()=>$('pdfIn').click());
@@ -1358,6 +1371,7 @@ $('icsIn').addEventListener('change',async e=>{
 const savedIcs=store.get('kanzlei.ics',null);
 if(savedIcs&&savedIcs.length){events=savedIcs.map(x=>({title:x.t,start:new Date(x.s),end:new Date(x.e),allDay:x.a}));sampleCal=false}else events=buildSampleEvents();
 pdfs=SAMPLE_PDFS.map(([name,mb,sem])=>({name,dir:'',mb,sem}));
+applyTheme();
 floor=curSem;
 setNotes(SAMPLE.map(([t,folder,st,ago,sem,b])=>parseNote(t,`${sem}. Semester/`+(folder?folder+'/':'')+t+'.md',`---\nstatus: ${st}\n${ago!=null?'wiederholt: '+iso(addD(T0,-ago))+'\n':''}---\n`+b)));
 frame();
