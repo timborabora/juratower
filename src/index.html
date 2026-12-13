@@ -10,7 +10,7 @@
 /* Tokens nach shadcn/ui (neutral, hell) */
 :root{color-scheme:light;
   --bg:#ffffff;--ink:#0a0a0a;--card:#ffffff;--muted:#f5f5f5;--mute:#737373;--line:#e5e5e5;--input:#e5e5e5;--ring:#a3a3a3;
-  --primary:#171717;--primary-fg:#fafafa;--acc:#b45309;--exam:#dc2626;--ok:#16a34a;--r:10px;
+  --primary:#171717;--primary-fg:#fafafa;--acc:#b45309;--exam:#ea580c;--ok:#16a34a;--r:10px;
   --side:#ffffff;--canvas:#f1f1f0;--shadow:0 1px 2px rgb(0 0 0/.05);--shadow-lg:0 10px 30px -12px rgb(0 0 0/.18)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -41,7 +41,7 @@ body.tauri header{padding-left:84px}
 .btn{position:relative;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;border-radius:999px;border:1px solid var(--input);background:var(--bg);cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap;box-shadow:var(--shadow)}
 .btn:hover{background:var(--muted)}
 .btn.icon{width:36px;padding:0}
-#timerChip{color:var(--exam);border-color:#fecaca;background:#fef2f2}
+#timerChip{color:#b91c1c;border-color:#fecaca;background:#fef2f2}
 #stats{display:none}
 .view{display:none;flex:1;min-height:0;flex-direction:column;gap:10px;padding-bottom:78px}
 .view.on{display:flex}
@@ -222,7 +222,7 @@ textarea{border-radius:16px!important;border:1px solid var(--input)!important;ba
 .blk{position:absolute;left:4px;right:4px;border-radius:10px;padding:3px 6px;font-size:11.5px;line-height:1.25;overflow:hidden;background:color-mix(in srgb,var(--c) 14%,#fff);border-left:3px solid var(--c);color:#262626}
 .blk b{display:block;font-size:12px;font-weight:500;overflow-wrap:anywhere;hyphens:auto}
 .blk.vl{background:#fff;border:1px dashed color-mix(in srgb,var(--c) 60%,#fff);border-left:3px solid var(--c)}
-.blk.exam{background:#fef2f2;border-left-color:var(--exam);color:#7f1d1d}
+.blk.exam{background:#fff7ed;border-left-color:var(--exam);color:#7c2d12}
 .nowline{position:absolute;left:0;right:0;height:2px;background:var(--acc);z-index:2}
 .wlg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--mute)}
 .wlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -369,9 +369,9 @@ const CHEF='Dr. Brandt';
 
 /* ================= Räume & Figuren ================= */
 const ZONES=[
- {id:'zivil',name:'Zivilrecht',c:'#ea580c',x:-9,z:-9,kw:/zivil|bgb|privatrecht|schuldrecht|sachenrecht/i,sign:[-12.4,3.2,-12.4]},
- {id:'straf',name:'Strafrecht',c:'#4f46e5',x:9,z:-9,kw:/straf|stgb|stpo/i,sign:[12.4,3.2,-12.4]},
- {id:'oeff',name:'Öffentliches Recht',c:'#0d9488',x:-9,z:9,kw:/öffentlich|oeff|öff\.? ?recht|grundrecht|staats|verwaltung|verfassung|vwgo/i,sign:[-12.4,3.2,12.4]},
+ {id:'zivil',name:'Zivilrecht',c:'#16a34a',x:-9,z:-9,kw:/zivil|bgb|privatrecht|schuldrecht|sachenrecht/i,sign:[-12.4,3.2,-12.4]},
+ {id:'straf',name:'Strafrecht',c:'#dc2626',x:9,z:-9,kw:/straf|stgb|stpo/i,sign:[12.4,3.2,-12.4]},
+ {id:'oeff',name:'Öffentliches Recht',c:'#2563eb',x:-9,z:9,kw:/öffentlich|oeff|öff\.? ?recht|grundrecht|staats|verwaltung|verfassung|vwgo/i,sign:[-12.4,3.2,12.4]},
  {id:'chef',name:'Kanzleichef',c:'#ca8a04',x:9,z:9,kw:/methodik|klausurtechnik|gutachten/i}
 ];
 const zoneMap=Object.fromEntries(ZONES.map(z=>[z.id,z]));
@@ -522,7 +522,7 @@ const RC=2.6; // Eckenradius der Etage
 /* --- Boden der obersten Etage --- */
 rbox(30.6,.5,30.6,RC,M(0xcfcbc5),0,-.25,0,top);
 rbox(30,.04,30,RC-.3,M(0xe4e1dc),0,.02,0,furn,false);
-ZONES.forEach(z=>{z.col=new THREE.Color(z.c);rbox(11.8,.05,11.8,1.2,M(z.id==='chef'?0xefe4d2:z.col.clone().lerp(new THREE.Color(0xe9e6e1),.78)),z.x,.05,z.z,furn,false)});
+ZONES.forEach(z=>{z.col=new THREE.Color(z.c);rbox(11.8,.05,11.8,1.2,M(z.id==='chef'?0xefe4d2:z.col.clone().lerp(new THREE.Color(0xe9e6e1),.5)),z.x,.05,z.z,furn,false)});
 
 /* --- Außenwände: hinten Glasfassade, vorne Brüstung --- */
 const facM=M(0xd3cfc9),winGlow=B(0xb7cbe0),frameM=M(0x8f8a84);
@@ -559,7 +559,7 @@ function plant(x,z,s=1,p=furn){const g=new THREE.Group();g.position.set(x,0,z);g
 [[-14,-1.8],[-14,1.8],[1.8,-14],[-1.8,-14],[14,1.8],[1.8,14.2],[-4.2,4.2],[4.2,-4.2]].forEach(p=>plant(p[0],p[1],.8));
 box(.5,1.3,.5,M(0xdfe6ee),-1.9,.65,-13.8);box(.42,.5,.42,M(0x8fc3ff,{transparent:true,opacity:.8}),-1.9,1.55,-13.8);
 const calBoard=box(2.6,1.7,.06,M(0xe8e4da),1.2,2.2,-14.96);
-const calHead=box(2.6,.35,.08,B(0xff6363),1.2,2.9,-14.94);
+const calHead=box(2.6,.35,.08,B(0xf97316),1.2,2.9,-14.94);
 
 /* --- Personen --- */
 const SKIN=[0xf1c9a5,0xd9a577,0xa8724a,0x7a4e30,0xf5d6b8],HAIR=[0x2b1d14,0x5a3a22,0xe2c06a,0x141414,0x8a4b2a,0xb0b0b0];
@@ -690,7 +690,7 @@ function refreshLabels(){
   coreEl.innerHTML=`<b>Etage ${floor}</b><span>${notes.length} Akten · ${pct(notes)} %</span>`;
   LAW.forEach((z,i)=>{const ex=floor===curSem?exams().find(e=>e.zone===z.id):null;z.examSoon=!!ex&&daysTo(ex.start)<=14;
     zEls[i].innerHTML=`${esc(z.name)}<small>${pct(zoneNotes(z.id))} %${ex?` · <span style="color:var(--exam)">Klausur in ${daysTo(ex.start)} T.</span>`:''}</small>`});
-  calHead.material.color.set(exams().length&&daysTo(exams()[0].start)<=14?0xff6363:0x8592ff);
+  calHead.material.color.set(exams().length&&daysTo(exams()[0].start)<=14?0xf97316:0x8592ff);
 }
 
 /* ================= Zeitstrahl ================= */
