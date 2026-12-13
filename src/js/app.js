@@ -59,7 +59,7 @@ if(T&&T.event){let t=null;T.event.listen('vault-changed',()=>{clearTimeout(t);t=
 let usbPdfs=[],vaultPdfs=[];
 function pdfFrom(f,src){const parts=f.rel.split('/');return {name:f.name,rel:f.rel,dir:parts.length>1?parts.slice(0,-1).join(' / ')+' · ':'',mb:f.size/1048576,full:f.full,src,key:parts.length>1?parts[0]:f.name.replace(/\.pdf$/i,'')}}
 function assignPdfs(){const all=[...vaultPdfs,...usbPdfs];all.forEach(p=>{const L=lectOf(p.key);p.sem=(L&&+L.sem)||semFromPath(p.rel||'')||curSem;
-  const g=L&&L.fig&&figOf(L.fig)?figOf(L.fig):scoreFig((p.rel||p.name).toLowerCase(),p.name.toLowerCase(),p.sem);p.fig=g&&!g.special?g.id:null});
+  const o=folderOwner(p.key),g=o?figOf(o):L&&L.fig&&figOf(L.fig)?figOf(L.fig):scoreFig((p.rel||p.name).toLowerCase(),p.name.toLowerCase(),p.sem);p.fig=g&&!g.special?g.id:null});
   if(all.length||!sampleNotes)pdfs=all}
 async function loadVaultPdfs(){if(!T||!cfg.vault)return;try{const files=await inv('scan_pdfs',{path:cfg.vault.replace(/\/+$/,'')+'/'+skDir()});vaultPdfs=files.map(f=>pdfFrom(f,'vault'))}catch(e){vaultPdfs=[]}assignPdfs();refreshAll()}
 async function loadPdfPath(){

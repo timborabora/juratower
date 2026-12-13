@@ -148,6 +148,8 @@ const isAkte=n=>n.src==='notion'||!hasAk||inAk(n.path);
 function lectureKey(n){if(n.src==='notion')return n.course||n.title;if(!inAk(n.path))return null;
   const seg=n.path.split('/'),i=seg.findIndex(x=>x.trim().toLowerCase()===akDir()),rest=seg.slice(i+1);return rest.length>1?rest[0]:n.title}
 const lectOf=k=>k&&typeof cfg!=='undefined'&&cfg.lect?cfg.lect[k]:null;
+// Wem ein Ordner (Vorlesung, Skriptordner, Notion-Oberseite) fest zugeordnet ist
+const folderOwner=k=>{if(!k)return null;const p=peopleList().find(p=>(p.folders||[]).includes(k));return p&&FIGS.find(f=>f.id===p.id)?p.id:null};
 function assignSem(){notesAll.forEach(n=>{n.lect=lectureKey(n);const L=lectOf(n.lect);const p=(L&&+L.sem)||n.fmSem||semFromPath(n.path);n.sem=p||curSem;n.noSem=!p})}
 
 // Vorlesungen heißen im Kalender oft nur wie das Fach („Strafverfahrensrecht“), deshalb auch Fachnamen erkennen
