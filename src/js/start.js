@@ -51,6 +51,7 @@ function rebuildPeople(initial){
   zone.forEach(f=>{buildFig(f);makeLabel(f)});
   if(walker&&!FIGS.includes(walker.f))walker=null;if(focused&&!figOf(focused)&&!String(focused).startsWith('zone:'))focused=null;
   dirtyShadow();if(!initial&&notesAll.length)rebuildNotes()}
+if(cfg.semZones){delete cfg.semZones;saveCfg()}
 if(cfg.people)rebuildPeople(true);
 function setNotes(list){notesAll=list;hasAk=list.some(n=>n.src!=='notion'&&inAk(n.path));byTitle=new Map(list.map(n=>[n.title.toLowerCase(),n]));
   assignSem();list.forEach(n=>{const L=lectOf(n.lect),o=folderOwner(n.lect);n.fig=o||((L&&L.fig&&FIGS.find(f=>f.id===L.fig))?L.fig:classify(n))});applyFloor()}
