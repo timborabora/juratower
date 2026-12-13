@@ -5,241 +5,298 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Juratower</title>
 <style>
-@font-face{font-family:Manrope;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Manrope;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/manrope-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:Manrope;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/manrope-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Manrope;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/manrope-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:Manrope;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Manrope;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/manrope-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:Manrope;font-style:normal;font-weight:800;font-display:swap;src:url(fonts/manrope-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:Manrope;font-style:normal;font-weight:800;font-display:swap;src:url(fonts/manrope-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-:root{color-scheme:dark;--bg:#0c0f14;--bar:#141820;--ink:#e9ecf1;--mute:#8d96a5;--line:#262c36;--card:#1a1f28;--glass:#141922ee;--acc:#f2c94c;--exam:#ff6363}
+@font-face{font-family:Geist;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/geist-latin-wght-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Geist;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/geist-latin-ext-wght-normal.woff2) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* Tokens nach shadcn/ui (neutral, hell) */
+:root{color-scheme:light;
+  --bg:#ffffff;--ink:#0a0a0a;--card:#ffffff;--muted:#f5f5f5;--mute:#737373;--line:#e5e5e5;--input:#e5e5e5;--ring:#a3a3a3;
+  --primary:#171717;--primary-fg:#fafafa;--acc:#b45309;--exam:#dc2626;--ok:#16a34a;--r:10px;
+  --side:#fafafa;--shadow:0 1px 2px rgb(0 0 0/.05);--shadow-lg:0 10px 30px -12px rgb(0 0 0/.18)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Geist,ui-sans-serif,system-ui,sans-serif;font-feature-settings:"tnum" 0;overflow:hidden;display:flex;height:100dvh;-webkit-font-smoothing:antialiased}
 button,input,select,textarea,label.btn{font:inherit;color:inherit}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label.btn:focus-within,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+:focus-visible{outline:none;box-shadow:0 0 0 3px rgb(163 163 163/.5)!important;border-color:var(--ring)!important}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .scroll{overflow-x:auto}
+kbd{font:500 11px Geist,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 5px;background:var(--muted)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
 
-<style>
-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 14px;background:var(--bar);border-bottom:1px solid var(--line)}
-header h1{font-size:22px;line-height:1.05;margin:0;font-weight:800}
-body.tauri header{padding-left:86px;padding-top:10px;-webkit-user-select:none;user-select:none}
-body.tauri .web{display:none}
-#updBtn{background:#5fd39a;color:#06210f;border-color:#5fd39a}
-header .stats{color:var(--mute);font-size:13px}
-header .sp{flex:1}
-#q{height:40px;width:min(220px,100%);border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
-.btn{position:relative;height:40px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap}
-.btn.main{background:var(--acc);color:#1a1503;border-color:var(--acc)}
+/* Seitenleiste */
+#side{width:236px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:12px 10px}
+body.tauri #side{padding-top:44px}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 14px}
+.brand img{width:32px;height:32px;border-radius:8px}
+.brand b{display:block;font-size:14px;font-weight:600;line-height:1.2}
+.brand small{display:block;color:var(--mute);font-size:12px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav .lbl{font-size:12px;color:var(--mute);font-weight:500;padding:14px 8px 6px}
+.nb{display:flex;align-items:center;gap:10px;height:34px;padding:0 8px;border-radius:8px;border:0;background:none;cursor:pointer;text-align:left;font-size:14px;color:#404040;position:relative;width:100%}
+.nb:hover{background:#f0f0f0;color:var(--ink)}
+.nb.on{background:#ececec;color:var(--ink);font-weight:500}
+.nb .n{margin-left:auto;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.nb.run{color:var(--exam)}
+.nb input{position:absolute;width:1px;height:1px;opacity:0}
+.sp{flex:1}
+#me{display:flex;align-items:center;gap:10px;padding:10px 8px 4px;border-top:1px solid var(--line);margin-top:8px}
+#me .av{width:32px;height:32px;border-radius:50%;background:var(--primary);color:var(--primary-fg);display:grid;place-items:center;font-weight:600;font-size:13px;flex:none}
+#me b{display:block;font-size:14px;font-weight:600;line-height:1.2}
+#me small{display:block;font-size:12px;color:var(--mute)}
+@media(max-width:1100px){#side{width:60px}#side .brand div,#side .nav .lbl,#side .nb span,#side .nb .n,#me div{display:none}.nb{justify-content:center;padding:0}}
+
+/* Hauptbereich */
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{display:flex;align-items:center;gap:8px;height:52px;padding:0 14px 0 18px;border-bottom:1px solid var(--line);-webkit-user-select:none;user-select:none}
+#crumb{font-size:14px;color:var(--mute);white-space:nowrap}
+#crumb b{color:var(--ink);font-weight:500}
+.srch{position:relative;width:min(280px,100%)}
+.srch svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.srch kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%)}
+#q{width:100%;height:34px;border-radius:8px;border:1px solid var(--input);background:var(--bg);padding:0 44px 0 32px;font-size:14px;box-shadow:var(--shadow)}
+#q::placeholder{color:var(--mute)}
+.btn{position:relative;height:34px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border-radius:8px;border:1px solid var(--input);background:var(--bg);cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap;box-shadow:var(--shadow)}
+.btn:hover{background:var(--muted)}
+.btn.icon{width:34px;padding:0}
+.btn.prim{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
+.btn.prim:hover{background:#262626}
 .btn input{position:absolute;width:1px;height:1px;opacity:0}
-</style>
-<header data-tauri-drag-region>
-  <h1 data-tauri-drag-region>Juratower</h1>
-  <span class="stats" id="stats">Lade …</span>
-  <span class="sp" data-tauri-drag-region></span>
-  <button class="btn" id="updBtn" hidden></button>
-  <button class="btn" id="reloadBtn" hidden>Neu einlesen</button>
-  <input id="q" type="search" placeholder="Notizen durchsuchen" aria-label="Notizen durchsuchen">
-  <label class="btn main web">Vault laden<input id="vaultIn" type="file" webkitdirectory multiple></label>
-  <label class="btn web">PDF-Ordner<input id="pdfIn" type="file" webkitdirectory multiple></label>
-  <label class="btn">Kalender (.ics)<input id="icsIn" type="file" accept=".ics,text/calendar" multiple></label>
-</header>
+#stats{display:none}
 
-<style>
-#tl{background:var(--bar);border-bottom:1px solid var(--line);padding:6px 14px 10px}
-#tlIn{position:relative;min-width:880px}
-#years{position:relative;height:20px;font-size:12px;color:var(--mute)}
-#years span{position:absolute;top:0;transform:translateX(-50%);font-weight:700}
-#years i{position:absolute;top:16px;width:1px;height:62px;background:#ffffff14}
-#segs{display:flex;gap:3px;position:relative}
-.sg{flex:1;height:50px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:left;padding:5px 9px;line-height:1.2;display:flex;gap:8px;align-items:center;position:relative;overflow:hidden}
-.sg b{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:#2a313d;font-size:13px}
-.sg span{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sg small{display:block;font-size:11.5px;color:var(--mute);font-weight:600}
-.sg.past{background:#1d232d}
-.sg.cur b{background:var(--acc);color:#1a1503}
-.sg.lock{background:repeating-linear-gradient(135deg,#161a21 0 6px,#1a1f27 6px 12px);color:#7d8696}
-.sg.lock b{background:none;border:1px dashed #4a5262}
-.sg.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
-.sg .pr{position:absolute;left:0;bottom:0;height:3px;background:var(--acc);opacity:.7}
-#nowMark{position:absolute;top:14px;bottom:-4px;width:2px;background:var(--acc);pointer-events:none;z-index:2}
+/* Zeitstrahl */
+#tl{padding:10px 18px 12px;border-bottom:1px solid var(--line)}
+#tlIn{position:relative;min-width:860px}
+#years{position:relative;height:18px;font-size:12px;color:var(--mute)}
+#years span{position:absolute;top:0;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+#years i{position:absolute;top:16px;width:1px;height:46px;background:var(--line)}
+#segs{display:flex;gap:4px;position:relative}
+.sg{flex:1;height:42px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;text-align:left;padding:0 10px;display:flex;gap:8px;align-items:center;position:relative;overflow:hidden;color:#404040}
+.sg:hover{background:var(--muted)}
+.sg b{flex:none;font-size:12px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.sg span{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg small{display:none}
+.sg.lock{color:#a3a3a3;background:repeating-linear-gradient(135deg,#fff 0 6px,#fafafa 6px 12px)}
+.sg.cur b{color:var(--acc)}
+.sg.on{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary);color:var(--ink)}
+.sg .pr{position:absolute;left:0;bottom:0;height:2px;background:var(--primary);opacity:.8}
+#nowMark{position:absolute;top:13px;height:9px;width:2px;border-radius:1px;background:var(--acc);pointer-events:none;z-index:2}
+.xd{position:absolute;bottom:-5px;width:9px;height:9px;border-radius:50%;background:var(--exam);border:2px solid var(--bg);transform:translateX(-50%);z-index:2;cursor:pointer;padding:0}
 
-.xd{position:absolute;bottom:-6px;width:11px;height:11px;border-radius:50%;background:var(--exam);border:2px solid var(--bar);transform:translateX(-50%);z-index:2;cursor:pointer;padding:0}
-</style>
-<nav id="tl" class="scroll" aria-label="Semester"><div id="tlIn"><div id="years"></div><div id="segs"></div><div id="nowMark"></div></div></nav>
-
-<style>
-#stage{position:relative;flex:1;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#1b2233 0%,#0c0f14 70%);touch-action:none;cursor:grab}
+/* Bühne */
+#stage{position:relative;flex:1;overflow:hidden;background:linear-gradient(180deg,#f7f7f6 0%,#eeeeec 100%);touch-action:none;cursor:grab}
 #stage.drag{cursor:grabbing}
 #stage canvas{display:block}
 #labels{position:absolute;inset:0;pointer-events:none;transition:opacity .2s}
-.lb{position:absolute;transform:translate(-50%,-100%);background:#11151bee;border:1px solid #2c3340;border-radius:9px;padding:3px 9px 4px;font-size:13px;line-height:1.25;white-space:nowrap;pointer-events:auto;cursor:pointer;transition:opacity .2s,border-color .2s}
-.lb b{display:flex;align-items:center;gap:6px;font-weight:700}
-.lb b::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
-.lb span{color:var(--mute);font-size:12px}
-.lb.sel{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
-.lb.dim{opacity:.25}
-.lb.idle b::before{background:#6b7280}
-.lb.today{border-color:var(--c)}.lb.today span{color:var(--ink)}
-.lb.big{background:#f4f5f7;color:#111;border-color:#fff;padding:5px 12px}
-.lb.big span{color:#555}
+.lb{position:absolute;transform:translate(-50%,-100%);background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12px;line-height:1.3;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:var(--shadow);transition:opacity .2s,box-shadow .2s}
+.lb b{display:flex;align-items:center;gap:6px;font-weight:500;font-size:12.5px}
+.lb b::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c)}
+.lb span{color:var(--mute);font-size:11.5px;font-variant-numeric:tabular-nums}
+.lb.sel{box-shadow:0 0 0 2px var(--c)}
+.lb.dim{opacity:.2}
+.lb.idle b::before{background:#d4d4d4}
+.lb.today span{color:var(--ink)}
+.lb.big{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
+.lb.big span{color:#a3a3a3}
 .lb.big b::before{display:none}
-.zs{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:16px;color:var(--c);pointer-events:none;white-space:nowrap;text-shadow:0 2px 8px #000;text-align:center;line-height:1.2}
-.zs small{display:block;font-size:12px;font-weight:600;color:#c9ced8}
-.zs em{display:block;font-style:normal;font-size:12px;color:var(--exam)}
-.fl{position:absolute;transform:translate(-100%,-50%);font-size:12px;color:#7d8696;white-space:nowrap;pointer-events:auto;cursor:pointer;background:none;border:0;padding:4px 6px;text-align:right}
+.zs{position:absolute;transform:translate(-50%,-50%);font-weight:600;font-size:13px;color:var(--c);pointer-events:none;white-space:nowrap;text-align:center;line-height:1.25;background:#ffffffd9;padding:2px 8px;border-radius:6px}
+.zs small{display:block;font-size:11.5px;font-weight:500;color:var(--mute)}
+.zs em{display:block;font-style:normal;font-size:11.5px;color:var(--exam)}
+.fl{position:absolute;transform:translate(-100%,-50%);font-size:12px;color:var(--mute);white-space:nowrap;pointer-events:auto;cursor:pointer;background:none;border:0;padding:4px 6px;text-align:right}
 .fl:hover{color:var(--ink)}
-.fl b{color:#aeb6c4}
-#ftitle{position:absolute;right:16px;top:12px;text-align:right;pointer-events:none;margin:0;font-size:30px;font-weight:800;line-height:1.05}
-#ftitle small{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+.fl b{color:var(--ink);font-weight:500}
+#ftitle{display:none}
 #veil{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .3s}
 #veil.show{opacity:1}
-#veil div{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:20px 24px;text-align:center;max-width:340px;margin-top:-80px}
-#veil h3{margin:8px 0 4px;font-size:22px;line-height:1.15}
-#veil p{margin:0;color:var(--mute);font-size:15px}
-.hint{position:absolute;right:16px;bottom:14px;font-size:12px;color:var(--mute);pointer-events:none;margin:0}
-.zoom{position:absolute;right:16px;bottom:38px;display:flex;gap:6px}
-.zoom button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:18px}
-</style>
-<main id="stage">
-  <div id="labels"></div>
-  <div id="veil"><div><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#e9c24e" stroke-width="2"><path d="M3 21h18M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg><h3 id="vt"></h3><p id="vp"></p></div></div>
-  <p id="ftitle"></p>
+#veil div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 22px;text-align:center;box-shadow:var(--shadow-lg);margin-top:-80px}
+#veil h3{margin:0 0 2px;font-size:16px;font-weight:600}
+#veil p{margin:0;color:var(--mute);font-size:14px}
+#veil svg{display:none}
+.hint{display:none}
+.zoom{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:var(--shadow);overflow:hidden;z-index:2}
+.zoom button{width:34px;height:34px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:#404040}
+.zoom button+button{border-top:1px solid var(--line)}
+.zoom button:hover{background:var(--muted)}
 
-<style>
-#hud{position:absolute;left:14px;top:14px;width:260px;display:flex;flex-direction:column;gap:10px;cursor:default;z-index:2}
-.hc{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.hc h3{margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:700}
-#next{border-color:#5a2427;background:#2a1416ee;cursor:pointer}
-#next .big{font-size:38px;font-weight:800;line-height:1;color:var(--exam)}
-#next .big small{font-size:16px}
-#next .what{font-size:15px;font-weight:700;margin-top:4px;line-height:1.25}
-#next .when{color:#d9b3b3;font-size:13px}
-.zrow{margin-bottom:9px;font-size:13px}
-.zrow .top{display:flex;justify-content:space-between;font-weight:600}
-.zrow .top span:last-child{color:var(--c);font-weight:800}
-.stk{display:flex;height:7px;border-radius:4px;overflow:hidden;background:#262c36;margin-top:4px}
+/* Karten über der Szene */
+#hud{position:absolute;left:14px;top:14px;width:248px;display:flex;flex-direction:column;gap:10px;cursor:default;z-index:2}
+.hc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+.hc h3{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:500}
+#next{cursor:pointer}
+#next:hover{border-color:#d4d4d4}
+#next .big{font-size:36px;font-weight:600;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#next .big small{font-size:14px;font-weight:500;color:var(--mute);letter-spacing:0}
+#next .what{font-size:14px;font-weight:500;margin-top:8px;line-height:1.3}
+#next .when{color:var(--mute);font-size:13px}
+.zrow{margin-bottom:10px;font-size:13px}
+.zrow .top{display:flex;justify-content:space-between}
+.zrow .top span:last-child{font-weight:600;font-variant-numeric:tabular-nums}
+.stk{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--muted);margin-top:5px}
 .stk i{display:block;height:100%}
 .lgd{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;color:var(--mute)}
-.lgd i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.lgd i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px}
 @media(max-width:900px){#hud{display:none}}
-#dock{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:6px;z-index:2;cursor:default}
-#dock button{height:44px;padding:0 14px;border-radius:10px;border:0;background:none;cursor:pointer;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;white-space:nowrap}
-#dock button:hover{background:#ffffff0d}
-#dock i{width:9px;height:9px;border-radius:50%;background:var(--c)}
-@media(max-width:1100px){#dock{left:290px;right:14px;transform:none;overflow-x:auto}}
-@media(max-width:900px){#dock{left:8px;right:8px}}
-@media(max-width:600px){#dock{left:8px;right:8px;transform:none;overflow-x:auto}#dock button{padding:0 10px}.zoom,.hint{display:none}}
-</style>
-  <aside id="hud">
-    <section class="hc" id="next"></section>
-    <section class="hc"><h3 id="lsTitle">Lernstand</h3><div id="progress"></div></section>
-  </aside>
-  <nav id="dock" aria-label="Kanzlei">
-    <button id="dSek" style="--c:#f08fb6"><i></i>Sekretariat</button>
-    <button id="dChef" style="--c:#e9c24e"><i></i>Anwalt</button>
-    <button id="dTrain" style="--c:#3cc8a8"><i></i>Training</button>
-    <button id="dWeek" style="--c:#8592ff"><i></i>Wochenplan</button>
-    <button id="dTimer" style="--c:#5fd39a"><i></i>Lernzeit starten</button>
-    <button id="dHelp" style="--c:#8d96a5"><i></i>Einrichtung</button>
-  </nav>
-  <div class="zoom"><button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button><button id="zreset" aria-label="Ansicht zurücksetzen">⌂</button></div>
-  <p class="hint" id="hint">Beispieldaten · Ziehen verschiebt · Strg + Mausrad zoomt</p>
 
-<style>
-#panel{position:absolute;top:12px;right:12px;bottom:12px;width:min(440px,calc(100% - 24px));background:#131820f8;border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;transform:translateX(calc(100% + 24px));transition:transform .25s ease;cursor:default;z-index:3}
+/* Seitenblatt rechts (Sheet) */
+#panel{position:absolute;top:0;right:0;bottom:0;width:min(420px,100%);background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease;cursor:default;z-index:3;box-shadow:var(--shadow-lg)}
 #panel.open{transform:none}
-#ph{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+#ph{display:flex;align-items:flex-start;gap:10px;padding:18px 18px 12px}
 #ph .t{flex:1}
-#ph h2{margin:0;font-size:22px;line-height:1.1}
-#ph p{margin:4px 0 0;color:var(--mute);font-size:14px}
-#ph button{width:44px;height:44px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:18px}
-#pb{overflow-y:auto;padding:12px 16px 18px;flex:1}
-#pf{border-top:1px solid var(--line);padding:10px 12px}
+#ph h2{margin:0;font-size:17px;font-weight:600;line-height:1.3}
+#ph p{margin:2px 0 0;color:var(--mute);font-size:13px}
+#ph button{width:30px;height:30px;flex:none;border-radius:6px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:var(--mute)}
+#ph button:hover{background:var(--muted);color:var(--ink)}
+#pb{overflow-y:auto;padding:4px 18px 18px;flex:1}
+#pf{border-top:1px solid var(--line);padding:12px 18px}
 #pf:empty{display:none}
-.tabs{display:flex;gap:4px;margin:0 0 12px;flex-wrap:wrap}
-.tabs button{height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:none;cursor:pointer;font-size:13px;font-weight:700}
-.tabs button.on{background:var(--ink);color:#111;border-color:var(--ink)}
-.item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:7px;cursor:pointer;min-height:44px}
-.item:hover{border-color:#3a4352}
-.item strong{display:block;font-size:15px}
-.item small{color:var(--mute);font-size:13px}
-.back{background:none;border:0;color:var(--mute);cursor:pointer;padding:6px 0;min-height:44px;font-size:14px}
-.md h1,.md h2,.md h3{line-height:1.2;margin:16px 0 6px}
-.md h1{font-size:20px}.md h2{font-size:17px}.md h3{font-size:15px}
-.md p,.md li{font-size:15px}
+
+/* Bausteine (werden auch vom Skript erzeugt) */
+.tabs{display:inline-flex;gap:2px;margin:0 0 14px;padding:3px;border-radius:9px;background:var(--muted);flex-wrap:wrap}
+.tabs button{height:28px;padding:0 10px;border-radius:6px;border:0;background:none;cursor:pointer;font-size:13px;font-weight:500;color:var(--mute)}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;cursor:pointer}
+.item:hover strong{text-decoration:underline;text-underline-offset:3px}
+.item strong{display:block;font-size:14px;font-weight:500}
+.item small{color:var(--mute);font-size:12.5px}
+.back{background:none;border:0;color:var(--mute);cursor:pointer;padding:4px 0 10px;font-size:13px}
+.back:hover{color:var(--ink)}
+.md{font-size:14px;line-height:1.65}
+.md h1,.md h2,.md h3{line-height:1.3;margin:18px 0 6px;font-weight:600}
+.md h1{font-size:17px}.md h2{font-size:15px}.md h3{font-size:14px}
 .md p{margin:0 0 8px}
 .md ul,.md ol{padding-left:20px;margin:0 0 8px}
-.md code{background:#0c0f14;padding:1px 5px;border-radius:5px;font-size:14px}
-.wl{color:var(--acc);cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.md code{background:var(--muted);padding:1px 5px;border-radius:5px;font-size:13px}
+.wl{color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:#a3a3a3;text-underline-offset:3px}
+.wl:hover{text-decoration-color:var(--ink)}
 .wl.miss{color:var(--mute);cursor:default;text-decoration-style:dotted}
-.tg{color:#9fb4ff;font-size:14px}
-.sec{font-size:13px;color:var(--mute);margin:16px 0 8px;font-weight:700}
-.note{background:#1f1a0b;border:1px solid #4a3c12;color:#f1dfa4;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 10px}
-.pill{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:20px;background:#262c36;color:var(--ink);margin-right:6px}
-.ev{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
-.ev:first-child{border-top:0}
-.ev time{flex:none;width:96px;color:var(--mute);font-variant-numeric:tabular-nums}
-.ev .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c);margin-top:7px}
+.tg{color:var(--mute)}
+.sec{font-size:12px;color:var(--mute);margin:20px 0 4px;font-weight:500}
+.note{background:var(--muted);border-radius:8px;padding:10px 12px;font-size:13px;margin:0 0 10px;color:#404040}
+.pill{display:inline-block;font-size:11.5px;font-weight:500;padding:0 7px;border-radius:999px;line-height:18px;background:var(--muted);color:#404040;margin-right:6px;border:1px solid transparent}
+.ev{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ev time{flex:none;width:92px;color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px}
+.ev .dot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--c);transform:translateY(-2px)}
+.ev strong{font-weight:500}
 .ev.exam strong{color:var(--exam)}
-.grow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
-.grow .x{flex:1}.grow .x small{display:block;color:var(--mute);font-size:13px}
-.grow input{width:76px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 8px;font-size:16px;text-align:center}
-.bigstat{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 12px}
-.bigstat div{font-size:13px;color:var(--mute)}
-.bigstat b{display:block;font-size:28px;line-height:1.1;color:var(--ink)}
+.grow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.grow .x{flex:1}.grow .x small{display:block;color:var(--mute);font-size:12.5px}
+.grow input,.grow select{width:72px;height:34px;border-radius:8px;border:1px solid var(--input);background:#fff;padding:0 8px;font-size:14px;text-align:center}
+.grow select{width:auto;text-align:left}
+.bigstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:1px;margin:0 0 16px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.bigstat div{font-size:12px;color:var(--mute);background:#fff;padding:10px 12px}
+.bigstat b{display:block;font-size:20px;font-weight:600;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
 .f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
-.f2 input,.f2 select{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.f2 input,.f2 select{height:36px;border-radius:8px;border:1px solid var(--input);background:#fff;padding:0 10px;font-size:14px;box-shadow:var(--shadow)}
 .f2 .w{grid-column:1/-1}
-.f2 button,.act{height:44px;border-radius:10px;border:0;background:var(--acc);color:#1a1503;font-weight:800;cursor:pointer;padding:0 14px}
-.f2 button.red{background:var(--exam);color:#2a0b0b}
-.ghost{height:40px;border-radius:10px;border:1px solid var(--line);background:none;cursor:pointer;padding:0 12px;font-weight:700;font-size:13px;margin:0 6px 6px 0}
-.msg{border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:15px}
-.msg.a{background:var(--card);border:1px solid var(--line)}
-.msg.u{background:#2a2410;border:1px solid #4a3c12;margin-left:28px;white-space:pre-wrap}
-.msg .who{font-size:12px;font-weight:800;color:var(--acc);margin-bottom:4px}
-#ask{display:flex;gap:8px}
-#ask textarea{flex:1;min-height:44px;max-height:140px;resize:vertical;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px;font-size:16px}
-</style>
-  <aside id="panel" aria-live="polite">
-    <div id="ph"><div class="t"><h2 id="pt"></h2><p id="ps"></p></div><button id="pc" aria-label="Schließen">✕</button></div>
-    <div id="pb"></div>
-    <div id="pf"></div>
-  </aside>
-</main>
+.f2 button,.act{height:36px;border-radius:8px;border:1px solid var(--primary);background:var(--primary);color:var(--primary-fg);font-weight:500;cursor:pointer;padding:0 14px;font-size:14px}
+.f2 button:hover,.act:hover{background:#262626}
+.f2 button.red{background:var(--primary);border-color:var(--primary)}
+.f2 button[type=button]{background:#fff;color:var(--ink);border-color:var(--input)}
+.ghost{height:32px;border-radius:8px;border:1px solid var(--input);background:#fff;cursor:pointer;padding:0 12px;font-weight:500;font-size:13px;margin:0 6px 6px 0;box-shadow:var(--shadow)}
+.ghost:hover{background:var(--muted)}
+.ghost:disabled,.act:disabled{opacity:.5;cursor:default}
+.msg{border-radius:10px;padding:14px;margin-bottom:10px;font-size:14px}
+.msg.a{background:#fff;border:1px solid var(--line)}
+.msg .who{font-size:12px;font-weight:500;color:var(--mute);margin-bottom:4px}
+ol{padding-left:20px}
+textarea{border-radius:8px!important;border:1px solid var(--input)!important;background:#fff!important;box-shadow:var(--shadow);font-size:14px!important;line-height:1.5}
 
-<style>
-#sheet{position:fixed;inset:0;background:#05070acc;display:none;place-items:center;z-index:10;padding:16px}
+/* Modal (Training, Wochenplan, Einrichtung) */
+#sheet{position:fixed;inset:0;background:rgb(0 0 0/.35);display:none;place-items:center;z-index:10;padding:24px}
 #sheet.open{display:grid}
-#sheetIn{background:var(--bar);border:1px solid var(--line);border-radius:18px;width:min(1200px,100%);max-height:100%;display:flex;flex-direction:column}
-.shh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
-.shh h2{margin:0;font-size:26px;line-height:1.1;flex:1}
-.shh button{height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
-#sheetB{overflow:auto;padding:14px 16px 18px}
+#sheetIn{background:#fff;border:1px solid var(--line);border-radius:14px;width:min(1080px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:var(--shadow-lg)}
+.shh{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.shh h2{margin:0;font-size:17px;font-weight:600;line-height:1.3;flex:1}
+.shh button{height:32px;min-width:32px;padding:0 10px;border-radius:8px;border:1px solid var(--input);background:#fff;cursor:pointer;font-weight:500;font-size:13px}
+.shh button:hover{background:var(--muted)}
+.shh button[data-close]{border:0;color:var(--mute)}
+#sheetB{overflow:auto;padding:16px 18px 20px}
+#sheetB h3{font-size:15px;font-weight:600}
 #sheetB p,#sheetB li{max-width:72ch}
-#week{display:grid;grid-template-columns:44px repeat(7,minmax(110px,1fr));min-width:820px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.wd{padding:8px;border-bottom:1px solid var(--line);border-left:1px solid var(--line);font-size:14px;font-weight:700}
-.wd small{display:block;color:var(--mute);font-weight:600;font-size:12px}
-.wd.is{background:#f2c94c18;color:var(--acc)}
+#sheetB details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+#sheetB summary{cursor:pointer;font-weight:500}
+#week{display:grid;grid-template-columns:44px repeat(7,minmax(108px,1fr));min-width:820px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.wd{padding:8px;border-bottom:1px solid var(--line);border-left:1px solid var(--line);font-size:13px;font-weight:500}
+.wd small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.wd.is{color:var(--acc)}
 .hcol{position:relative}
-.hcol span{position:absolute;right:6px;font-size:12px;color:var(--mute);transform:translateY(-50%)}
-.dcol{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(#0000 0 37px,#262c3680 37px 38px)}
-.dcol.is{background-color:#f2c94c08}
-.blk{position:absolute;left:4px;right:4px;border-radius:8px;padding:3px 7px;font-size:12px;line-height:1.25;overflow:hidden;background:color-mix(in srgb,var(--c) 26%,#1a1f28);border-left:3px solid var(--c)}
-.blk b{display:block;font-size:13px;overflow-wrap:anywhere;hyphens:auto}
-.blk.vl{background:transparent;border:1px dashed color-mix(in srgb,var(--c) 70%,#0000);border-left:3px solid var(--c)}
-.blk.exam{background:var(--exam);border-color:#fff;color:#2a0b0b}
+.hcol span{position:absolute;right:6px;font-size:11px;color:var(--mute);transform:translateY(-50%);font-variant-numeric:tabular-nums}
+.dcol{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(#0000 0 37px,#f0f0f0 37px 38px)}
+.dcol.is{background-color:#fffbeb}
+.blk{position:absolute;left:3px;right:3px;border-radius:6px;padding:3px 6px;font-size:11.5px;line-height:1.25;overflow:hidden;background:color-mix(in srgb,var(--c) 14%,#fff);border-left:3px solid var(--c);color:#262626}
+.blk b{display:block;font-size:12px;font-weight:500;overflow-wrap:anywhere;hyphens:auto}
+.blk.vl{background:#fff;border:1px dashed color-mix(in srgb,var(--c) 60%,#fff);border-left:3px solid var(--c)}
+.blk.exam{background:#fef2f2;border-left-color:var(--exam);color:#7f1d1d}
 .nowline{position:absolute;left:0;right:0;height:2px;background:var(--acc);z-index:2}
-.wlg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:var(--mute)}
-.wlg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
-pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;overflow-x:auto}
+.wlg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--mute)}
+.wlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+pre{background:var(--muted);border-radius:8px;padding:12px;font-size:13px;overflow-x:auto}
+
+/* Hinweise unten rechts (Toaster) */
+#toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:20;pointer-events:none}
+.toast{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:13.5px;box-shadow:var(--shadow-lg);max-width:340px;animation:tin .2s ease}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}}
+#updBtn{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
+body.tauri .web{display:none}
+[hidden]{display:none!important}
 </style>
+</head>
+<body>
+<aside id="side">
+  <div class="brand"><img src="icon.png" alt=""><div><b>Juratower</b><small id="brandSub">Ninas Kanzlei</small></div></div>
+  <nav class="nav" aria-label="Bereiche">
+    <button class="nb on" id="dHome"><svg class="i" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/></svg><span>Kanzlei</span></button>
+    <button class="nb" id="dSek"><svg class="i" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span>Sekretariat</span><em class="n" id="nSek"></em></button>
+    <button class="nb" id="dChef"><svg class="i" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg><span>Abfrage</span></button>
+    <button class="nb" id="dTrain"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Training</span><em class="n" id="nTrain"></em></button>
+    <button class="nb" id="dWeek"><svg class="i" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>Wochenplan</span></button>
+    <div class="lbl">Heute</div>
+    <button class="nb" id="dTimer"><svg class="i" viewBox="0 0 24 24"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg><span>Lernzeit starten</span></button>
+  </nav>
+  <div class="sp"></div>
+  <nav class="nav" aria-label="Daten">
+    <label class="nb web"><svg class="i" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>Vault laden</span><input id="vaultIn" type="file" webkitdirectory multiple></label>
+    <label class="nb web"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg><span>PDF-Ordner</span><input id="pdfIn" type="file" webkitdirectory multiple></label>
+    <label class="nb"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg><span>Kalender laden</span><input id="icsIn" type="file" accept=".ics,text/calendar" multiple></label>
+    <button class="nb" id="dHelp"><svg class="i" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span>Einrichtung</span></button>
+  </nav>
+  <div id="me"><span class="av" id="meAv">N</span><div><b id="meName">Nina</b><small id="meSub"></small></div></div>
+</aside>
+
+<div id="main">
+  <header data-tauri-drag-region>
+    <div id="crumb" data-tauri-drag-region>Kanzlei</div>
+    <span class="sp" data-tauri-drag-region></span>
+    <span id="stats"></span>
+    <button class="btn" id="updBtn" hidden></button>
+    <button class="btn icon" id="reloadBtn" hidden title="Notizen neu einlesen" aria-label="Notizen neu einlesen"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
+    <div class="srch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="q" type="search" placeholder="Suchen" aria-label="Notizen durchsuchen"><kbd>⌘K</kbd></div>
+  </header>
+
+  <nav id="tl" class="scroll" aria-label="Semester"><div id="tlIn"><div id="years"></div><div id="segs"></div><div id="nowMark"></div></div></nav>
+
+  <main id="stage">
+    <div id="labels"></div>
+    <div id="veil"><div><svg></svg><h3 id="vt"></h3><p id="vp"></p></div></div>
+    <p id="ftitle"></p>
+    <aside id="hud">
+      <section class="hc" id="next"></section>
+      <section class="hc"><h3 id="lsTitle">Lernstand</h3><div id="progress"></div></section>
+    </aside>
+    <div class="zoom">
+      <button id="zin" aria-label="Hineinzoomen"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button id="zout" aria-label="Herauszoomen"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button id="zreset" aria-label="Ansicht zurücksetzen"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+    </div>
+    <p class="hint" id="hint"></p>
+    <aside id="panel" aria-live="polite">
+      <div id="ph"><div class="t"><h2 id="pt"></h2><p id="ps"></p></div><button id="pc" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+      <div id="pb"></div>
+      <div id="pf"></div>
+    </aside>
+  </main>
+</div>
+
 <div id="sheet" role="dialog" aria-modal="true"><div id="sheetIn"><div class="shh" id="sheetH"></div><div id="sheetB"></div></div></div>
+<div id="toasts" aria-live="polite"></div>
 
 <script src="three.min.js"></script>
 <script>
@@ -294,10 +351,10 @@ const CHEF='Dr. Brandt';
 
 /* ================= Räume & Figuren ================= */
 const ZONES=[
- {id:'zivil',name:'Zivilrecht',c:'#ec8a4f',x:-9,z:-9,kw:/zivil|bgb|privatrecht|schuldrecht|sachenrecht/i,sign:[-12.4,3.2,-12.4]},
- {id:'straf',name:'Strafrecht',c:'#8592ff',x:9,z:-9,kw:/straf|stgb|stpo/i,sign:[12.4,3.2,-12.4]},
- {id:'oeff',name:'Öffentliches Recht',c:'#3cc8a8',x:-9,z:9,kw:/öffentlich|oeff|öff\.? ?recht|grundrecht|staats|verwaltung|verfassung|vwgo/i,sign:[-12.4,3.2,12.4]},
- {id:'chef',name:'Kanzleichef',c:'#e9c24e',x:9,z:9,kw:/methodik|klausurtechnik|gutachten/i}
+ {id:'zivil',name:'Zivilrecht',c:'#ea580c',x:-9,z:-9,kw:/zivil|bgb|privatrecht|schuldrecht|sachenrecht/i,sign:[-12.4,3.2,-12.4]},
+ {id:'straf',name:'Strafrecht',c:'#4f46e5',x:9,z:-9,kw:/straf|stgb|stpo/i,sign:[12.4,3.2,-12.4]},
+ {id:'oeff',name:'Öffentliches Recht',c:'#0d9488',x:-9,z:9,kw:/öffentlich|oeff|öff\.? ?recht|grundrecht|staats|verwaltung|verfassung|vwgo/i,sign:[-12.4,3.2,12.4]},
+ {id:'chef',name:'Kanzleichef',c:'#ca8a04',x:9,z:9,kw:/methodik|klausurtechnik|gutachten/i}
 ];
 const zoneMap=Object.fromEntries(ZONES.map(z=>[z.id,z]));
 const LAW=ZONES.slice(0,3);
@@ -316,9 +373,9 @@ const FIGS=[
 ];
 const figOf=id=>FIGS.find(f=>f.id===id);
 const zoneOfFig=id=>figOf(id).zone;
-const STATUS=[{k:'sitzt',v:1,c:'#5fd39a'},{k:'gelernt',v:.66,c:'#a3d977'},{k:'gelesen',v:.33,c:'#e9c24e'},{k:'neu',v:0,c:'#3a4250'}];
+const STATUS=[{k:'sitzt',v:1,c:'#16a34a'},{k:'gelernt',v:.66,c:'#84cc16'},{k:'gelesen',v:.33,c:'#f59e0b'},{k:'neu',v:0,c:'#d4d4d4'}];
 const stInfo=s=>STATUS.find(x=>x.k===s)||STATUS[3];
-const pillFor=s=>{const i=stInfo(s);return `<span class="pill" style="background:${i.c}33;color:${i.c==='#3a4250'?'#c9ced8':i.c}">${esc(i.k)}</span>`};
+const pillFor=s=>{const i=stInfo(s);return `<span class="pill" style="background:${i.c}1f;color:${i.k==='neu'?'#525252':i.k==='gelernt'?'#4d7c0f':i.k==='gelesen'?'#b45309':i.c}">${esc(i.k)}</span>`};
 
 /* ================= Beispieldaten ================= */
 const SAMPLE=[
@@ -422,8 +479,8 @@ const scene=new THREE.Scene();
 const FR=33,cam=new THREE.OrthographicCamera(-1,1,1,-1,-300,400);
 const target=new THREE.Vector3(0,-3,0),camOff=new THREE.Vector3(30,30,30);
 const placeCam=()=>{cam.position.copy(target).add(camOff);cam.lookAt(target)};
-scene.add(new THREE.HemisphereLight(0xc4ceff,0x1a1408,.72));
-const sun=new THREE.DirectionalLight(0xfff1dc,.75);sun.position.set(14,30,8);sun.castShadow=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0xcfcac4,1.0));
+const sun=new THREE.DirectionalLight(0xfff7ec,.62);sun.position.set(14,30,8);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22});scene.add(sun);scene.add(sun.target);
 const top=new THREE.Group();scene.add(top);          // oberste, aktive Etage
 const furn=new THREE.Group();top.add(furn);           // Einrichtung
@@ -431,17 +488,17 @@ const site=new THREE.Group();top.add(site);           // Rohbau für gesperrte E
 const tower=new THREE.Group();scene.add(tower);       // dunkle Etagen darunter
 const M=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o});
 const B=c=>new THREE.MeshBasicMaterial({color:c});
-const GL=new THREE.MeshLambertMaterial({color:0x9fc3ff,transparent:true,opacity:.14,depthWrite:false});
+const GL=new THREE.MeshLambertMaterial({color:0xb9d3ee,transparent:true,opacity:.26,depthWrite:false});
 function box(w,h,d,mat,x,y,z,p=furn,shadow=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=shadow;p.add(m);return m}
 const H=15; // halbe Kantenlänge der Etage
 
 /* --- Boden der obersten Etage --- */
-box(30.6,.5,30.6,M(0x20252e),0,-.25,0,top);
-box(30,.04,30,M(0x2b313b),0,.02,0,furn,false);
-ZONES.forEach(z=>{z.col=new THREE.Color(z.c);box(11.8,.05,11.8,M(z.id==='chef'?0x3a2c1c:z.col.clone().multiplyScalar(.2)),z.x,.05,z.z,furn,false)});
+box(30.6,.5,30.6,M(0xe7e5e4),0,-.25,0,top);
+box(30,.04,30,M(0xfafaf9),0,.02,0,furn,false);
+ZONES.forEach(z=>{z.col=new THREE.Color(z.c);box(11.8,.05,11.8,M(z.id==='chef'?0xefe4d2:z.col.clone().lerp(new THREE.Color(0xffffff),.86)),z.x,.05,z.z,furn,false)});
 
 /* --- Außenwände: hinten Glasfassade, vorne Brüstung --- */
-const facM=M(0x1b2333),winGlow=B(0x2c4170),frameM=M(0x3a4352);
+const facM=M(0xe7e5e4),winGlow=B(0xd3e3f4),frameM=M(0xa8a29e);
 box(30.6,4,.4,facM,0,2,-H-.2);box(.4,4,30.6,facM,-H-.2,2,0);
 for(let i=-13;i<=13;i+=2.6){box(2.1,2.6,.06,winGlow,i,2.1,-H+.02,furn,false);box(.06,2.6,2.1,winGlow,-H+.02,2.1,i,furn,false)}
 box(30.6,.18,.4,frameM,0,4.05,-H-.2);box(.4,.18,30.6,frameM,-H-.2,4.05,0);
@@ -460,7 +517,7 @@ ZONES.forEach(z=>{const sx=Math.sign(z.x),sz=Math.sign(z.z);
   wallX(sx*3,sz<0?-H:3,sz<0?-3:H,true);wallZ(sz*3,sx<0?-H:3,sx<0?-3:H,true)});
 
 /* --- Kern mit Aufzug und Akten --- */
-box(5,3.6,5,M(0x2f3644),0,1.8,0);
+box(5,3.6,5,M(0xd6d3d1),0,1.8,0);
 box(1.8,2.6,.08,M(0x9aa3b2),0,1.3,2.52);box(.04,2.6,.1,B(0x20252e),0,1.3,2.55);
 box(.08,2.6,1.8,M(0x9aa3b2),2.52,1.3,0);box(.1,2.6,.04,B(0x20252e),2.55,1.3,0);
 const coreLight=box(5.1,.12,5.1,B(0x9cc0ff),0,3.65,0);
@@ -493,7 +550,7 @@ function person(parent,o){
   return {p,head,arms};
 }
 function desk(g,col,big){
-  const top=big?M(0x5a3b26):M(0x7c8596),leg=big?M(0x3e2a1c):M(0x5b6372);
+  const top=big?M(0x7c5236):M(0xf1f0ee),leg=big?M(0x5a3b26):M(0xa8a29e);
   const w=big?2.6:1.9;box(w,.1,big?1.3:1,top,0,.78,.35,g);[[-w/2+.1,-.05],[w/2-.1,-.05],[-w/2+.1,.75],[w/2-.1,.75]].forEach(p=>box(.08,.75,.08,leg,p[0],.38,p[1],g));
   box(.62,.04,.42,M(0x2a2f38),.05,.85,.35,g);
   box(.62,.42,.04,M(0x3a4150),.05,1.06,.58,g).rotation.x=-.18;
@@ -531,7 +588,7 @@ FIGS.filter(f=>!f.special).forEach((f,i)=>{
 /* --- Sekretariat am Empfang --- */
 {const f=figOf('sek');const x=0,zz=9.2;f.pos=new THREE.Vector3(x,0,zz);const g=new THREE.Group();g.position.set(x,0,zz);furn.add(g);f.g=g;
   box(4.2,1.15,.5,M(0xd9d4c7),0,.58,1.25,g);box(4.4,.08,.7,M(0xf2efe8),0,1.18,1.25,g);box(.5,1.15,1.5,M(0xd9d4c7),-1.85,.58,.5,g);
-  desk(g,'#f08fb6');
+  desk(g,'#db2777');
   for(let k=0;k<4;k++){box(.9,1.4,.7,M(0x8792a3),-1.6+k*1.05,.7,-1.9,g);box(.3,.05,.05,M(0xdfe6ee),-1.6+k*1.05,1.1,-1.53,g);box(.3,.05,.05,M(0xdfe6ee),-1.6+k*1.05,.6,-1.53,g)}
   f.pile=[];for(let k=0;k<6;k++){const s=box(.4,.05,.3,M(0xf1ede2),.75,.86+k*.055,.2,g);s.visible=false;f.pile.push(s)}
   box(.3,.25,.2,M(0x222222),-.7,.9,.3,g);
@@ -542,7 +599,7 @@ furn.traverse(o=>{if(!o.userData.core)o.userData.core=false});
 FIGS.forEach(f=>f.g.traverse(o=>o.userData.fig=f.id));
 
 /* --- Auswahlringe --- */
-FIGS.forEach(f=>{const c=f.zone?zoneMap[f.zone].c:'#f08fb6';f.c=c;
+FIGS.forEach(f=>{const c=f.zone?zoneMap[f.zone].c:'#db2777';f.c=c;
   f.sel=new THREE.Mesh(new THREE.RingGeometry(1.05,1.2,40),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide,transparent:true,opacity:0}));
   f.sel.rotation.x=-Math.PI/2;f.sel.position.set(0,.12,-.2);f.g.add(f.sel)});
 
@@ -561,12 +618,12 @@ function buildTower(n){
   floorEls.forEach(e=>e.remove());floorEls=[];
   for(let k=1;k<n;k++){const i=n-k,y=-.5-4*(k-1),dk=Math.pow(.82,k-1);
     const g=new THREE.Group();g.position.y=y;tower.add(g);
-    box(30.4,3.5,30.4,M(new THREE.Color(0x1a1f29).multiplyScalar(dk)),0,-2.25,0,g,false);
-    box(30.6,.5,30.6,M(new THREE.Color(0x2a303a).multiplyScalar(dk)),0,-4.25,0,g,false);
-    box(30.42,2.1,30.42,M(new THREE.Color(0x12182a).multiplyScalar(dk)),0,-2.2,0,g,false);
-    for(let w=0;w<11;w++){const lit=((i*7+w*13)%5)===0;if(!lit)continue;const c=new THREE.Color(0xffd28a).multiplyScalar(.45*dk);
+    box(30.4,3.5,30.4,M(new THREE.Color(0xd2cfcb).multiplyScalar(dk)),0,-2.25,0,g,false);
+    box(30.6,.5,30.6,M(new THREE.Color(0xbab6b1).multiplyScalar(dk)),0,-4.25,0,g,false);
+    box(30.42,2.1,30.42,M(new THREE.Color(0x9fb1c4).multiplyScalar(dk)),0,-2.2,0,g,false);
+    for(let w=0;w<11;w++){const lit=((i*7+w*13)%5)===0;if(!lit)continue;const c=new THREE.Color(0xeef3f8).multiplyScalar(dk);
       box(1.8,1.4,.05,B(c),-13+w*2.6,-2.2,15.23,g,false)}
-    for(let w=0;w<11;w++){const lit=((i*11+w*5)%6)===0;if(!lit)continue;const c=new THREE.Color(0xffd28a).multiplyScalar(.45*dk);
+    for(let w=0;w<11;w++){const lit=((i*11+w*5)%6)===0;if(!lit)continue;const c=new THREE.Color(0xeef3f8).multiplyScalar(dk);
       box(.05,1.4,1.8,B(c),15.23,-2.2,-13+w*2.6,g,false)}
     const el=document.createElement('button');el.className='fl';el.innerHTML=`<b>${i}</b> · ${esc(semLabel(i))}`;el.onclick=()=>goFloor(i);
     labelsEl.appendChild(el);floorEls.push({el,i,y:y-2.2,remove(){el.remove()}});
@@ -592,18 +649,18 @@ function refreshLabels(){
   FIGS.forEach(f=>{
     const n=figNotes(f.id).length;let st,today=false,title=f.name;
     const te=tev.find(e=>e.fig===f.id&&e.end>=now&&e.kind!=='exam');
-    if(f.id==='sek'){title=sekName(floor);st=n?`Sekretariat · ${n} im Posteingang`:'Sekretariat · Termine, Noten, Ablage'}
-    else if(f.id==='chef'){st='Anwalt · fragt dich ab'}
+    if(f.id==='sek'){title=sekName(floor);st=n?`Sekretariat · ${n} offen`:'Sekretariat'}
+    else if(f.id==='chef'){st='Abfrage'}
     else if(te){st=`heute dran · ${fTime(te.start)}`;today=true}
-    else st=n?`${pct(figNotes(f.id))} % · ${n} Notiz${n===1?'':'en'}`:'wartet auf Notizen';
-    if(!f.special&&floor===curSem&&dueFig[f.id])st+=` · ${dueFig[f.id]} Karten fällig`;
+    else st=n?`${pct(figNotes(f.id))} % · ${n} ${n===1?'Akte':'Akten'}`:'leer';
+    if(!f.special&&floor===curSem&&dueFig[f.id])st+=` · ${dueFig[f.id]} Karten`;
     f.el.innerHTML=`<b>${esc(title)}</b><span>${esc(st)}</span>`;
     f.el.classList.toggle('today',today);f.el.classList.toggle('idle',!f.special&&!n&&!today);
     const load=n+(floor===curSem?Math.ceil((dueFig[f.id]||0)/8):0);(f.pile||[]).forEach((s,k)=>s.visible=k<Math.min(6,Math.ceil(load/2)));
   });
-  coreEl.innerHTML=`<b>Aufzug · Etage ${floor}</b><span>${notes.length} Akten · ${pct(notes)} % gelernt</span>`;
+  coreEl.innerHTML=`<b>Etage ${floor}</b><span>${notes.length} Akten · ${pct(notes)} %</span>`;
   LAW.forEach((z,i)=>{const ex=floor===curSem?exams().find(e=>e.zone===z.id):null;z.examSoon=!!ex&&daysTo(ex.start)<=14;
-    zEls[i].innerHTML=`${esc(z.name)}<small>${pct(zoneNotes(z.id))} % gelernt</small>${ex?`<em>Klausur in ${daysTo(ex.start)} Tagen</em>`:''}`});
+    zEls[i].innerHTML=`${esc(z.name)}<small>${pct(zoneNotes(z.id))} %${ex?` · <span style="color:var(--exam)">Klausur in ${daysTo(ex.start)} T.</span>`:''}</small>`});
   calHead.material.color.set(exams().length&&daysTo(exams()[0].start)<=14?0xff6363:0x8592ff);
 }
 
@@ -625,21 +682,31 @@ function renderTimeline(){
 }
 
 /* ================= HUD ================= */
+let lastTick=null;
 function renderHud(){
   const el=$('next'),ex=exams()[0];
   if(!ex)el.innerHTML='<h3>Nächste Klausur</h3><p style="margin:0;font-size:14px">Keine Klausur eingetragen.</p>';
   else{const d=daysTo(ex.start);
-    el.innerHTML=`<h3 style="color:#d9b3b3">Nächste Klausur</h3><div class="big">${d<=0?'Heute':d}${d>0?` <small>${d===1?'Tag':'Tage'}</small>`:''}</div><div class="what">${esc(ex.title)}</div><div class="when">${esc(fDate(ex.start))}, ${esc(fTime(ex.start))} Uhr</div>`}
-  $('lsTitle').textContent=`Lernstand · ${floor}. Semester`;
+    el.innerHTML=`<h3>Nächste Klausur</h3><div class="big"><span id="tick">${d<=0?'Heute':d}</span>${d>0?` <small>${d===1?'Tag':'Tage'}</small>`:''}</div><div class="what">${esc(ex.title)}</div><div class="when">${esc(fDate(ex.start))}, ${esc(fTime(ex.start))} Uhr</div>`;
+    if(d>0&&!reduce&&lastTick!==d){lastTick=d;const t0=performance.now(),el2=$('tick');const st=now=>{const k=Math.min(1,(now-t0)/700),v=Math.round(d*(1-(1-k)**3));if(el2)el2.textContent=v;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}}
+  $('lsTitle').textContent='Lernstand';
   const m0=monday(T0);
-  $('progress').innerHTML=locked?'<p style="margin:0;font-size:13px;color:var(--mute)">Diese Etage ist noch im Bau.</p>':LAW.map(z=>{const zn=zoneNotes(z.id),c=s=>zn.filter(n=>n.status===s).length;
-    return `<div class="zrow" style="--c:${z.c}"><div class="top"><span>${esc(z.name)}${ankiOk&&floor===curSem&&dueZone[z.id]?` <small style="color:var(--mute);font-weight:600">· ${dueZone[z.id]} Karten</small>`:''}</span><span>${pct(zn)} %</span></div><div class="stk">${STATUS.slice(0,3).map(s=>`<i style="width:${zn.length?c(s.k)/zn.length*100:0}%;background:${s.c}"></i>`).join('')}</div></div>`}).join('')+
-    `<div class="lgd">${STATUS.map(s=>`<span><i style="background:${s.c}"></i>${s.k}</span>`).join('')}</div>`+
-    (floor===curSem?`<p style="margin:8px 0 0;font-size:13px;color:var(--mute)">Diese Woche ${fNum(actualHours(m0,addD(m0,7)))} von ${fNum(lernHours(null,m0,addD(m0,7)))} h gelernt · Serie ${tage(streak())}${fehler.length?` · <a href="#" id="hudF" style="color:var(--exam)">${fehler.length} in der Fehlerakte</a>`:''}</p>`:'');
+  $('progress').innerHTML=locked?'<p style="margin:0;font-size:13px;color:var(--mute)">Noch im Bau.</p>':LAW.map(z=>{const zn=zoneNotes(z.id),c=s=>zn.filter(n=>n.status===s).length;
+    return `<div class="zrow" style="--c:${z.c}"><div class="top"><span>${esc(z.name)}${ankiOk&&floor===curSem&&dueZone[z.id]?` <small style="color:var(--mute)">· ${dueZone[z.id]} Karten</small>`:''}</span><span>${pct(zn)} %</span></div><div class="stk">${STATUS.slice(0,3).map(s=>`<i style="width:${zn.length?c(s.k)/zn.length*100:0}%;background:${s.c}"></i>`).join('')}</div></div>`}).join('')+
+
+    (floor===curSem?`<p style="margin:10px 0 0;font-size:12.5px;color:var(--mute)">${fNum(actualHours(m0,addD(m0,7)))} von ${fNum(lernHours(null,m0,addD(m0,7)))} h diese Woche</p>`:'');
+  renderSide();
 }
 document.addEventListener('click',e=>{if(e.target.id==='hudF'){e.preventDefault();openTrain('fehler')}});
 $('next').onclick=()=>{const ex=exams()[0];if(ex){goFloor(ex.sem);openSek('termine')}};
 
+const nm=()=>(typeof cfg!=='undefined'&&cfg.name)||'Nina';
+function renderSide(){
+  $('meName').textContent=nm();$('meAv').textContent=nm().slice(0,1).toUpperCase();$('brandSub').textContent=nm()+(/s$/i.test(nm())?'’':'s')+' Kanzlei';
+  $('meSub').textContent=`${curSem}. Semester · Serie ${tage(streak())}`;
+  const post=notesAll.filter(n=>n.sem===curSem&&n.fig==='sek').length,dueN=notesAll.filter(isDue).length;
+  $('nSek').textContent=dueN||post?String(dueN+post):'';$('nTrain').textContent=fehler.length?String(fehler.length):''}
+function setNav(id){document.querySelectorAll('#side .nb').forEach(b=>b.classList.toggle('on',b.id===id))}
 function updateStats(){$('stats').textContent=`${notesAll.length} Notizen · ${pdfs.length} PDFs · ${exams().length} Klausuren offen`+(sampleNotes?' · Beispieldaten':'')}
 function refreshAll(){EV=allEvents();updateStats();refreshLabels();renderHud();renderTimeline();if(sheetMode==='week')renderWeek();if(panelMode)panelMode()}
 
@@ -649,8 +716,8 @@ function applyFloor(){
   furn.visible=!locked;site.visible=locked;
   FIGS.forEach(f=>f.el.style.display=locked?'none':'');zEls.forEach(e=>e.style.display=locked?'none':'');coreEl.style.display=locked?'none':'';
   $('veil').classList.toggle('show',locked);
-  if(locked){const d=semStart(floor);$('vt').textContent=`Etage ${floor} ist im Bau`;$('vp').textContent=`${semLabel(floor)} beginnt am ${fLong(d)}, in ${daysTo(d)} Tagen. Dann zieht die Kanzlei hier ein.`}
-  $('ftitle').innerHTML=`${floor}. Semester<small>${esc(semLabel(floor))} · ${floor===curSem?'aktuell':floor<curSem?'abgeschlossen':'gesperrt'}</small>`;
+  if(locked){const d=semStart(floor);$('vt').textContent=`Etage ${floor} ist im Bau`;$('vp').textContent=`Ab ${fLong(d)}`}
+  $('ftitle').innerHTML='';$('crumb').innerHTML=`Kanzlei &nbsp;/&nbsp; <b>${floor}. Semester</b> &nbsp;<span style="color:var(--mute)">${esc(semLabel(floor))}${floor===curSem?' · aktuell':floor>curSem?' · gesperrt':''}</span>`;
   buildTower(floor);refreshAll();
 }
 let switching=false;
@@ -670,7 +737,7 @@ function goFloor(n){
 }
 
 /* ================= Kamera & Eingabe ================= */
-function resize(){const w=stage.clientWidth,h=stage.clientHeight,a=w/h,s=w<700?FR*1.3:FR,sh=(w>900?120:0)/w*s*a;
+function resize(){const w=stage.clientWidth,h=stage.clientHeight,a=w/h,s=w<700?FR*1.3:FR,sh=(w>900?150:0)/w*s*a;
   cam.left=-s*a/2-sh;cam.right=s*a/2-sh;cam.top=s/2;cam.bottom=-s/2;cam.updateProjectionMatrix();renderer.setSize(w,h)}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();placeCam();
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null,moved=0;
@@ -691,11 +758,11 @@ $('zreset').onclick=()=>{target.set(0,-3,0);cam.zoom=1;cam.updateProjectionMatri
 
 /* ================= Panel ================= */
 const panel=$('panel'),pt=$('pt'),ps=$('ps'),pb=$('pb'),pf=$('pf');let panelMode=null;
-$('pc').onclick=()=>{panel.classList.remove('open');panelMode=null;select(null)};
+$('pc').onclick=()=>{panel.classList.remove('open');panelMode=null;select(null);setNav('dHome')};
 function select(id){FIGS.forEach(f=>{f.el.classList.toggle('sel',f.id===id);f.sel.material.opacity=f.id===id?.9:0})}
 function noteItem(n){return `<button class="item" data-n="${esc(n.title)}"><strong>${esc(n.title)}</strong><small>${pillFor(n.status)}${esc(n.fig==='sek'?'Posteingang':figOf(n.fig).name)}${n.sem!==floor?' · '+n.sem+'. Sem.':''}${isDue(n)?' · Wiederholung fällig':''}</small></button>`}
 function bind(){pb.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>openNote(b.dataset.n))}
-function show(t,s,h,foot=''){pt.textContent=t;ps.textContent=s;pb.innerHTML=h;pf.innerHTML=foot;bind();panel.classList.add('open');pb.scrollTop=0}
+function show(t,s,h,foot=''){setNav(panelMode===chefMode?'dChef':panelMode&&panelMode.name==='bound openSek'?'dSek':pt.dataset.nav||'dHome');pt.textContent=t;ps.textContent=s;pb.innerHTML=h;pf.innerHTML=foot;bind();panel.classList.add('open');pb.scrollTop=0}
 function openFig(id){
   if(locked)return;if(id==='sek')return openSek();if(id==='chef')return openChef();
   const f=figOf(id),z=zoneMap[f.zone];select(id);panelMode=null;
@@ -760,17 +827,17 @@ function openSek(tab){
     const ex=exams()[0],due=notesAll.filter(isDue),post=figNotes('sek');
     if(floor===curSem){
       const tl=todayEv();
-      h+=`<p style="margin:0 0 10px">${greet}! Hier ist Ihr Überblick für ${esc(T0.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}.</p>`;
-      h+=`<div class="sec">Heute</div>`+(tl.length?tl.map(evRow).join(''):'<p style="margin:0;font-size:14px;color:var(--mute)">Heute ist nichts eingetragen.</p>');
+      h+=`<p style="margin:0 0 2px;font-size:20px;font-weight:600;letter-spacing:-.01em">${greet}, ${esc(nm())}.</p><p style="margin:0 0 6px;color:var(--mute)">${esc(T0.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}</p>`;
+      h+=`<div class="sec">Heute</div>`+(tl.length?tl.map(evRow).join(''):'<p style="margin:0;color:var(--mute)">Nichts eingetragen.</p>');
       if(ex)h+=`<div class="sec">Nächste Klausur</div><p style="margin:0;font-size:15px"><strong style="color:var(--exam)">${esc(ex.title)}</strong> in ${daysTo(ex.start)} Tagen. ${ex.zone?examPlan(ex):''}</p>`;
-      h+=`<div class="sec">Heute erledigen</div><div>${ankiOk?`<button class="ghost" id="sAnki">${ankiDueTotal()} Anki-Karten</button>`:''}<button class="ghost" id="sTrain">Schema-Training</button>${fehler.length?`<button class="ghost" id="sFehler">Fehlerakte (${fehler.length})</button>`:''}<button class="ghost" id="sTimer">${running?'Lernzeit läuft':'Lernzeit starten'}</button></div><p style="margin:4px 0 0;font-size:13px;color:var(--mute)">Serie: ${tage(streak())} am Stück gelernt.</p>`;
+      h+=`<div class="sec">Erledigen</div><div>${ankiOk?`<button class="ghost" id="sAnki">${ankiDueTotal()} Anki-Karten</button>`:''}<button class="ghost" id="sTrain">Schema-Training</button>${fehler.length?`<button class="ghost" id="sFehler">Fehlerakte (${fehler.length})</button>`:''}<button class="ghost" id="sTimer">${running?'Lernzeit läuft':'Lernzeit starten'}</button></div>`;
     }else h+=`<p style="margin:0 0 10px">Archiv des ${floor}. Semesters (${esc(semLabel(floor))}). ${notes.length} Akten, ${pct(notes)} % gelernt.</p>`;
-    h+=`<div class="sec">Wiederholung fällig · ${due.length}</div>`+(due.length?due.slice(0,6).map(noteItem).join(''):'<p style="margin:0;font-size:14px;color:var(--mute)">Alles frisch wiederholt.</p>');
-    if(post.length)h+=`<p class="note" style="margin-top:12px">${post.length} Akte${post.length===1?'':'n'} im Posteingang konnte ich keinem Rechtsgebiet zuordnen.</p>`;
+    h+=`<div class="sec">Wiederholung fällig · ${due.length}</div>`+(due.length?due.slice(0,6).map(noteItem).join(''):'<p style="margin:0;color:var(--mute)">Alles frisch wiederholt.</p>');
+    if(post.length)h+=`<p class="note" style="margin-top:14px">${post.length} ${post.length===1?'Akte':'Akten'} im Posteingang, ohne Rechtsgebiet.</p>`;
   }
   if(sekTab==='timer'){
-    const m0=monday(T0);h+=`<p style="margin:0 0 10px">Woran arbeitest du jetzt? Die Zeit läuft unten in der Leiste weiter und wird beim Stoppen gespeichert.</p>`+(running?`<p class="note">Läuft seit ${esc(fTime(new Date(running.start)))} Uhr: ${esc(figOf(running.fig).name)}</p><button class="act" id="tStop">Stoppen und speichern</button>`:`<div class="f2"><select class="w" id="tFig" aria-label="Thema">${FIGS.filter(f=>!f.special).map(f=>`<option value="${f.id}">${esc(zoneMap[f.zone].name)} · ${esc(f.name)}</option>`).join('')}</select><button class="w" id="tStart">Lernzeit starten</button></div>`);
-    h+=`<div class="sec">Diese Woche</div>`+LAW.map(z=>`<div class="zrow" style="--c:${z.c}"><div class="top"><span>${esc(z.name)}</span><span>${fNum(actualHours(m0,addD(m0,7),z.id))} / ${fNum(lernHours(z.id,m0,addD(m0,7)))} h</span></div><div class="stk"><i style="width:${Math.min(100,actualHours(m0,addD(m0,7),z.id)/Math.max(.01,lernHours(z.id,m0,addD(m0,7)))*100)}%;background:${z.c}"></i></div></div>`).join('')+`<p style="font-size:13px;color:var(--mute)">gelernt / geplant laut Kalender</p>`;
+    const m0=monday(T0);h+=`<p style="margin:0 0 10px">Woran arbeitest du, ${esc(nm())}?</p>`+(running?`<p class="note">Läuft seit ${esc(fTime(new Date(running.start)))} Uhr: ${esc(figOf(running.fig).name)}</p><button class="act" id="tStop">Stoppen und speichern</button>`:`<div class="f2"><select class="w" id="tFig" aria-label="Thema">${FIGS.filter(f=>!f.special).map(f=>`<option value="${f.id}">${esc(zoneMap[f.zone].name)} · ${esc(f.name)}</option>`).join('')}</select><button class="w" id="tStart">Lernzeit starten</button></div>`);
+    h+=`<div class="sec">Diese Woche</div>`+LAW.map(z=>`<div class="zrow" style="--c:${z.c}"><div class="top"><span>${esc(z.name)}</span><span>${fNum(actualHours(m0,addD(m0,7),z.id))} / ${fNum(lernHours(z.id,m0,addD(m0,7)))} h</span></div><div class="stk"><i style="width:${Math.min(100,actualHours(m0,addD(m0,7),z.id)/Math.max(.01,lernHours(z.id,m0,addD(m0,7)))*100)}%;background:${z.c}"></i></div></div>`).join('')+`<p style="font-size:12.5px;color:var(--mute)">gelernt / geplant</p>`;
   }
   if(sekTab==='termine'){
     const xs=semExams(floor);
@@ -790,14 +857,13 @@ function openSek(tab){
   if(sekTab==='ablage'){
     const ps_=semPdfs(floor);
     h+=ps_.length?`<div class="sec">${ps_.length} PDFs in diesem Semester</div>`+ps_.map((p,i)=>`<button class="item" data-pdf="${pdfs.indexOf(p)}" style="${p.full?'':'cursor:default'}"><strong>${esc(p.name)}</strong><small>${esc(p.dir)}${esc(fNum(p.mb))} MB${p.full?' · öffnen':''}</small></button>`).join('')
-      :'<p class="note">Für dieses Semester liegen keine PDFs vor. Oben „PDF-Ordner“ wählen; Ordner wie „3. Semester“ werden automatisch zugeordnet.</p>';
-    if(sampleNotes)h+='<p style="font-size:13px;color:var(--mute)">Beispiel-PDFs. Das Öffnen im Programm folgt in einer späteren Version.</p>';
+      :'<p style="margin:0;color:var(--mute)">Keine PDFs für dieses Semester.</p>';
   }
   if(sekTab==='post'){
     const post=figNotes('sek');
-    h+=post.length?`<p style="margin:0 0 10px;font-size:14px">Diese Akten passen zu keinem Rechtsgebiet. Ein Tag wie #strafrecht oder ein passender Ordnername hilft mir beim Einsortieren.</p>`+post.map(noteItem).join(''):'<p style="margin:0;font-size:14px;color:var(--mute)">Der Posteingang ist leer.</p>';
+    h+=post.length?`<p class="note">Ein Tag wie #strafrecht oder ein passender Ordner sortiert sie ein.</p>`+post.map(noteItem).join(''):'<p style="margin:0;color:var(--mute)">Leer.</p>';
   }
-  show(name,`Sekretariat · ${floor}. Semester`,h);
+  show(name,`Sekretariat · ${floor}. Semester`,h);setNav('dSek');
   pb.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openSek(b.dataset.t));
   const fm=$('exForm');if(fm)fm.onsubmit=e=>{e.preventDefault();const f=new FormData(fm);manualExams.push({id:String(Date.now()),t:f.get('t').trim(),d:f.get('d'),h:f.get('h')||'09:00'});store.set('kanzlei.exams',manualExams);refreshAll()};
   pb.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{manualExams=manualExams.filter(x=>x.id!==b.dataset.x);store.set('kanzlei.exams',manualExams);refreshAll()});
@@ -845,20 +911,20 @@ function openChef(topic,startQuiz){
   let h=`<div class="bigstat"><div><b>${pct(notesAll)} %</b>alles gelernt</div><div><b>${notesAll.filter(isDue).length}</b>fällig</div><div><b>${fehler.length}</b>Fehlerakte</div><div><b>${ex?daysTo(ex.start):'–'}</b>Tage bis Klausur</div></div>`;
   if(card){const n=card.n,f=figOf(n.fig);
     h+=`<p style="margin:0 0 8px;font-size:13px;color:var(--mute)">Karteikarten · ${esc(topicName(chatTopic))} · heute ${cardCount.ok} saßen, ${cardCount.part} teilweise, ${cardCount.bad} nicht · <button class="back" id="endCards" style="min-height:0;padding:0">beenden</button></p>`;
-    h+=`<div class="msg a"><div class="who">${esc(f.name)} · ${esc(n.sem)}. Semester</div><p style="margin:0 0 8px;font-size:22px;font-weight:800;line-height:1.2">${esc(n.title)}</p>`;
-    if(!card.shown)h+=`<p style="margin:0 0 10px;font-size:15px;color:var(--mute)">Erklär mir laut, was du dazu weißt: Definition, Schema, Normen, Probleme. Dann deck auf.</p><button class="act" id="reveal">Aufdecken</button>`;
-    else h+=`<div class="md" style="border-top:1px solid var(--line);padding-top:10px">${md(n.body)}</div><p style="margin:10px 0 8px;font-weight:700">Wie war's?</p><button class="act" data-r="ok">Saß</button> <button class="ghost" data-r="part">Teilweise</button> <button class="ghost" data-r="bad" style="border-color:#5a2427">Saß nicht</button>`;
+    h+=`<div class="msg a"><div class="who">${esc(f.name)} · ${esc(n.sem)}. Semester</div><p style="margin:0 0 8px;font-size:20px;font-weight:600;line-height:1.25;letter-spacing:-.01em">${esc(n.title)}</p>`;
+    if(!card.shown)h+=`<p style="margin:0 0 12px;color:var(--mute)">Erst laut erklären, dann aufdecken.</p><button class="act" id="reveal">Aufdecken</button>`;
+    else h+=`<div class="md" style="border-top:1px solid var(--line);padding-top:10px">${md(n.body)}</div><p style="margin:10px 0 8px;font-weight:700">Wie war's?</p><button class="act" data-r="ok">Saß</button> <button class="ghost" data-r="part">Teilweise</button> <button class="ghost" data-r="bad">Saß nicht</button>`;
     h+=`</div>`;
   }else{
-    h+=`<p style="margin:0 0 10px;font-size:15px">Setz dich. Ich kenne deine Akte: ${cur.length} Akten in diesem Semester${ex?`, und in ${daysTo(ex.start)} Tagen schreibst du ${esc(ex.title)}`:''}. Mein Rat für heute:</p>`;
-    const adv=todayAdvice();h+=adv.length?`<ol style="padding-left:20px;margin:0 0 12px">${adv.map(a=>`<li style="font-size:15px;margin-bottom:4px">${a}</li>`).join('')}</ol>`:'<p style="color:var(--mute)">Nichts Dringendes. Gut gemacht.</p>';
+    h+=`<p style="margin:0 0 8px;font-size:20px;font-weight:600;letter-spacing:-.01em">Setz dich, ${esc(nm())}.</p><div class="sec" style="margin-top:4px">Heute dran</div>`;
+    const adv=todayAdvice();h+=adv.length?`<ol style="padding-left:20px;margin:0 0 12px">${adv.map(a=>`<li style="font-size:15px;margin-bottom:4px">${a}</li>`).join('')}</ol>`:`<p style="color:var(--mute)">Nichts Dringendes, ${esc(nm())}.</p>`;
     const weakFig=FIGS.filter(f=>!f.special&&cardPool({fig:f.id}).length).map(f=>({f,p:pct(cardPool({fig:f.id}))})).sort((a,b)=>a.p-b.p)[0];
     h+=`<div class="sec">Abfragen</div><div>${weakFig?`<button class="ghost" data-q="fig:${weakFig.f.id}">Karteikarten ${esc(weakFig.f.name)}</button>`:''}${ex&&ex.zone?`<button class="ghost" data-q="exam">Für ${esc(ex.title)}</button>`:''}<button class="ghost" data-q="mix">Gemischt</button>${fehler.some(f=>f.type==='abfrage')?`<button class="ghost" data-q="fehler">Fehlerakte</button>`:''}</div>`;
     h+=`<div class="f2"><select id="topicSel" class="w" aria-label="Thema">${FIGS.filter(f=>!f.special).map(f=>`<option value="${f.id}">${esc(zoneMap[f.zone].name)} · ${esc(f.name)} (${cardPool({fig:f.id}).length} Akten)</option>`).join('')}</select><button class="w" id="startQ">Karteikarten zu diesem Thema</button></div>`;
     h+=`<div class="sec">Training</div><div><button class="ghost" id="cSchema">Schemata${ex&&ex.zone?' für die Klausur':''}</button><button class="ghost" id="cDef">Definitionen</button>${ankiOk?`<button class="ghost" id="cAnki">Anki öffnen</button>`:''}</div>`;
     if(weakFig&&!chatTopic)setTimeout(()=>{const s=$('topicSel');if(s)s.value=weakFig.f.id},0);
   }
-  show(CHEF,'Kanzleichef · fragt dich mit Karteikarten aus deinen Akten ab',h);
+  show(CHEF,'Abfrage',h);setNav('dChef');
   pb.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;
     chatTopic=q.startsWith('fig:')?{fig:q.slice(4)}:q==='exam'?{zone:ex.zone}:q==='fehler'?{fehler:true}:null;card=null;drawCard();openChef()});
   $('startQ')&&($('startQ').onclick=()=>{chatTopic={fig:$('topicSel').value};card=null;drawCard();openChef()});
@@ -875,8 +941,8 @@ function openChef(topic,startQuiz){
 
 /* ================= Sheet: Wochenplan & Anleitung ================= */
 let sheetMode=null,wk=monday(T0);const H0=7,H1=21,PX=38;
-function openSheet(mode){sheetMode=mode;$('sheet').classList.add('open');if(mode==='week')renderWeek();else if(mode==='train')renderTrain();else renderSetup();const c=$('sheetH').querySelector('[data-close]');c&&c.focus()}
-function closeSheet(){sheetMode=null;$('sheet').classList.remove('open')}
+function openSheet(mode){sheetMode=mode;setNav({week:'dWeek',train:'dTrain',setup:'dHelp'}[mode]);$('sheet').classList.add('open');if(mode==='week')renderWeek();else if(mode==='train')renderTrain();else renderSetup();const c=$('sheetH').querySelector('[data-close]');c&&c.focus()}
+function closeSheet(){sheetMode=null;$('sheet').classList.remove('open');setNav(panel.classList.contains('open')?(panelMode===chefMode?'dChef':'dSek'):'dHome')}
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetMode)closeSheet()});
 function openWeek(){openSheet('week')}
@@ -890,16 +956,18 @@ function renderWeek(){
       return `<div class="blk ${e.kind}" style="--c:${z?z.c:'#6b7280'};top:${(s-H0)*PX+1}px;height:${(en-s)*PX-3}px" title="${esc(e.title)}"><b>${esc(e.title)}</b>${e.allDay?'ganztägig':esc(fTime(e.start))+'–'+esc(fTime(e.end))}</div>`}).join('');
     const nl=is&&now.getHours()>=H0&&now.getHours()<H1?`<div class="nowline" style="top:${(now.getHours()+now.getMinutes()/60-H0)*PX}px"></div>`:'';
     return `<div class="dcol${is?' is':''}" style="height:${(H1-H0)*PX}px">${bl}${nl}</div>`}).join('');
-  $('sheetB').innerHTML=`<p style="margin:0 0 10px;color:var(--mute);font-size:14px">${sampleCal?'Beispielkalender · lade oben deinen Kalender als .ics-Datei':`Dein Kalender · ${events.length} Termine importiert`}</p><div class="scroll"><div id="week">${h}</div></div><div class="wlg">${LAW.map(z=>`<span><i style="background:${z.c}"></i>${esc(z.name)}</span>`).join('')}<span><i style="background:var(--exam)"></i>Klausur</span><span><i style="border:1px dashed #aaa"></i>Vorlesung, AG</span></div>`;
+  $('sheetB').innerHTML=`${sampleCal?'<p style="margin:0 0 10px;color:var(--mute)">Beispielkalender</p>':''}<div class="scroll"><div id="week">${h}</div></div><div class="wlg">${LAW.map(z=>`<span><i style="background:${z.c}"></i>${esc(z.name)}</span>`).join('')}<span><i style="background:var(--exam)"></i>Klausur</span><span><i style="border:1px dashed #aaa"></i>Vorlesung, AG</span></div>`;
   $('sheetH').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const v=+b.dataset.w;wk=v?addD(wk,v):monday(T0);renderWeek()});
   $('sheetH').querySelector('[data-close]').onclick=closeSheet;
 }
+$('dHome').onclick=()=>{closeSheet();panel.classList.remove('open');panelMode=null;select(null);setNav('dHome');if(floor!==curSem)goFloor(curSem)};
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('q').focus();$('q').select()}});
 $('dSek').onclick=()=>openSek('brief');$('dChef').onclick=()=>openChef();$('dWeek').onclick=openWeek;$('dHelp').onclick=()=>openSheet('setup');
 $('dTrain').onclick=()=>openTrain();$('dTimer').onclick=()=>{if(running)stopTimer();else openSek('timer')};
 
 /* ================= Mac-App (desktop) ================= */
 let D=null,fullAccess='unavailable';
-let cfg=store.get('kanzlei.cfg',{vault:'',pdf:'',deckMap:{},defaultDeck:''});
+let cfg=store.get('kanzlei.cfg',{vault:'',pdf:'',deckMap:{},defaultDeck:'',name:'Nina'});
 const saveCfg=()=>store.set('kanzlei.cfg',cfg);
 const expandHome=async p=>p&&p.startsWith('~')?(await T.path.homeDir()).replace(/\/$/,'')+p.slice(1):p;
 if(T&&T.fs){
@@ -947,7 +1015,7 @@ async function loadVaultPath(){
   for(const f of files){const txt=await D.fs.readFile(f.full,'utf8').catch(()=>null);if(txt!=null)list.push(parseNote(f.name.replace(/\.md$/i,''),f.rel,txt))}
   if(!list.length)throw new Error('keine .md-Dateien gefunden');
   if(sampleNotes)pdfs=pdfs.filter(p=>p.full);sampleNotes=false;$('hint').textContent='Dein Vault · nur gelesen · Strg + Mausrad zoomt';
-  setNotes(list);setupMsgs.vault=`${list.length} Notizen gelesen`;
+  setNotes(list);setupMsgs.vault=`${list.length} Notizen gelesen`;toast(`${list.length} Notizen eingelesen`);
 }
 async function loadPdfPath(){
   const files=await walk(cfg.pdf,'.pdf');
@@ -956,7 +1024,8 @@ async function loadPdfPath(){
   setupMsgs.pdf=`${pdfs.length} PDFs gefunden`;refreshAll();
 }
 function openPdf(p){if(D&&D.shell&&p.full)D.shell.openPath(p.full).catch(e=>alertLine('PDF ließ sich nicht öffnen: '+e.message))}
-function alertLine(t){$('stats').textContent=t}
+function alertLine(t){toast(t)}
+function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;$('toasts').appendChild(el);setTimeout(()=>el.remove(),3800)}
 
 /* ================= Anki ================= */
 let ankiOk=false,ankiErr='',decks=[],deckStats={},reviewsByDay=[],dueFig={},dueZone={},ankiModel=null;
@@ -1008,8 +1077,8 @@ let sessions=store.get('kanzlei.sessions',[]),running=store.get('kanzlei.running
 function actualHours(a,b,zid){return sessions.filter(s=>s.start>=+a&&s.start<+b&&(!zid||s.zone===zid)).reduce((x,s)=>x+(s.end-s.start)/36e5,0)}
 function startTimer(fid){const f=figOf(fid);running={fig:fid,zone:f.zone,start:Date.now()};store.set('kanzlei.running',running);renderTimerBtn()}
 function stopTimer(){if(!running)return;const s={...running,end:Date.now()};if(s.end-s.start>60000)sessions.push(s);store.set('kanzlei.sessions',sessions);running=null;store.set('kanzlei.running',null);renderTimerBtn();refreshAll()}
-function renderTimerBtn(){const b=$('dTimer');if(!running){b.innerHTML='<i></i>Lernzeit starten';b.style.setProperty('--c','#5fd39a');return}
-  const m=Math.floor((Date.now()-running.start)/60000);b.innerHTML=`<i></i>${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} · ${esc(figOf(running.fig).name)} · Stopp`;b.style.setProperty('--c','#ff6363')}
+function renderTimerBtn(){const b=$('dTimer'),sp=b.querySelector('span');b.classList.toggle('run',!!running);if(!running){sp.textContent='Lernzeit starten';return}
+  const m=Math.floor((Date.now()-running.start)/60000);sp.textContent=`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} ${figOf(running.fig).name} · Stopp`}
 
 /* ================= Fehlerakte ================= */
 let fehler=store.get('kanzlei.fehler',[]);
@@ -1054,19 +1123,19 @@ const pool=(kind,filter)=>{
 /* ================= Training: Oberfläche ================= */
 let trTab='schema',trFilter='mix',trItem=null,trDone=null;
 function trainFilterSel(){const ex=exams()[0];
-  return `<select id="trF" aria-label="Auswahl" style="height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px">
+  return `<select id="trF" aria-label="Auswahl" style="height:34px;border-radius:8px;border:1px solid var(--input);background:#fff;padding:0 10px">
   <option value="mix">Gemischt aus allen Gebieten</option>${ex&&ex.zone?`<option value="exam">Für ${esc(ex.title)}</option>`:''}${LAW.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('')}<option value="fehler">Nur aus der Fehlerakte</option></select>`}
 function openTrain(tab,item){if(tab)trTab=tab;trItem=item||null;trDone=null;openSheet('train')}
 function renderTrain(){
   const tabs=[['schema','Schemata'],['def','Definitionen'],['fehler',`Fehlerakte · ${fehler.length}`]];
-  $('sheetH').innerHTML=`<h2>Training</h2>${tabs.map(([k,l])=>`<button data-tt="${k}" style="${k===trTab?'background:var(--ink);color:#111':''}">${esc(l)}</button>`).join('')}<button data-close aria-label="Schließen">✕</button>`;
+  $('sheetH').innerHTML=`<h2>Training</h2><div class="tabs" style="margin:0">${tabs.map(([k,l])=>`<button data-tt="${k}" class="${k===trTab?'on':''}" style="border:0;height:28px">${esc(l)}</button>`).join('')}</div><button data-close aria-label="Schließen">✕</button>`;
   $('sheetH').querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{trTab=b.dataset.tt;trItem=null;trDone=null;renderTrain()});
   $('sheetH').querySelector('[data-close]').onclick=closeSheet;
   const B_=$('sheetB');
   if(trTab==='fehler'){
-    B_.innerHTML=`<p style="margin:0 0 12px;color:var(--mute)">Alles, was beim Training oder in der Abfrage nicht saß. Vor jeder Klausur genau diese Liste durchgehen.</p>`+
+    B_.innerHTML=
       (fehler.length?fehler.map((f,i)=>`<div class="grow"><div class="x"><strong>${esc(f.key||f.note)}</strong><small>${esc({schema:'Schema',def:'Definition',abfrage:'Abfrage'}[f.type])} · ${esc(f.note)} · ${f.n>1?f.n+'× daneben · ':''}${esc(new Date(f.date).toLocaleDateString('de-DE'))}${f.detail?' · '+esc(f.detail):''}</small></div><button class="ghost" data-fp="${i}">Üben</button><button class="ghost" data-fx="${i}">Erledigt</button></div>`).join('')
-       :'<p class="note">Die Fehlerakte ist leer. Gut so.</p>');
+       :`<p style="color:var(--mute)">Leer. Stark, ${esc(nm())}.</p>`);
     B_.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{fehler.splice(+b.dataset.fx,1);saveF();renderTrain();refreshAll()});
     B_.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{const f=fehler[+b.dataset.fp];
       if(f.type==='abfrage'){closeSheet();const n=byTitle.get(f.note.toLowerCase());openChef(n?{note:n}:undefined,true);return}
@@ -1074,22 +1143,22 @@ function renderTrain(){
     return}
   const items=pool(trTab,trFilter);
   if(!trItem||!items.some(x=>x.note===trItem.note&&x.key===trItem.key))trItem=items.length?items[Math.floor(Math.random()*items.length)]:null;
-  let h=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px">${trainFilterSel()}<span style="color:var(--mute);font-size:14px">${items.length} ${trTab==='schema'?'Schemata':'Definitionen'} in deinen Notizen</span></div>`;
+  let h=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px">${trainFilterSel()}<span style="color:var(--mute);font-size:13px">${items.length}</span></div>`;
   if(!trItem){B_.innerHTML=h+`<p class="note">${trTab==='schema'?'Keine Schemata gefunden. Nummerierte Listen (1. 2. 3.) oder Aufzählungen unter einer Überschrift werden erkannt.':'Keine Definitionen gefunden. Erkannt werden Zeilen wie „Wegnahme: Bruch fremden …“ und erste Sätze wie „Die Willenserklärung ist …“.'}</p>`;bindTrF();return}
   const z=zoneMap[trItem.zone];
   h+=`<p style="margin:0;color:${z?z.c:'var(--mute)'};font-weight:700;font-size:14px">${esc(z?z.name:'')} · ${esc(trItem.note)}</p>`;
   if(trTab==='schema'){
-    h+=`<h3 style="font-size:24px;line-height:1.15;margin:4px 0 4px">${esc(trItem.key)}</h3><p style="margin:0 0 10px;color:var(--mute)">Schreib die ${trItem.items.length} Prüfungspunkte aus dem Kopf auf, einen pro Zeile, in der richtigen Reihenfolge.</p>`;
+    h+=`<h3 style="font-size:20px;font-weight:600;line-height:1.25;margin:4px 0 4px;letter-spacing:-.01em">${esc(trItem.key)}</h3><p style="margin:0 0 10px;color:var(--mute)">${trItem.items.length} Punkte, einer pro Zeile.</p>`;
     if(!trDone)h+=`<textarea id="trIn" rows="${Math.max(5,trItem.items.length+1)}" style="width:100%;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:12px;font-size:16px" placeholder="1. …"></textarea><div style="margin-top:10px"><button class="act" id="trCheck">Prüfen</button> <button class="ghost" id="trSkip">Anderes Schema</button></div>`;
-    else{const r=trDone;h+=`<p style="font-size:20px;font-weight:800;margin:6px 0 10px">${r.hit}/${trItem.items.length} Punkte${r.order?'':' · Reihenfolge prüfen'}</p>`+
-      trItem.items.map((it,i)=>`<div class="ev" style="--c:${r.res[i]==='ok'?'#5fd39a':r.res[i]==='order'?'#e9c24e':'#ff6363'}"><time>${i+1}.</time><span class="dot"></span><span>${esc(it)}${r.res[i]==='miss'?' <span class="pill">fehlte</span>':r.res[i]==='order'?' <span class="pill">falsche Stelle</span>':''}</span></div>`).join('')+
+    else{const r=trDone;h+=`<p style="font-size:16px;font-weight:600;margin:6px 0 10px">${r.hit}/${trItem.items.length} Punkte${r.order?'':' · Reihenfolge prüfen'}</p>`+
+      trItem.items.map((it,i)=>`<div class="ev" style="--c:${r.res[i]==='ok'?'#16a34a':r.res[i]==='order'?'#e9c24e':'#ff6363'}"><time>${i+1}.</time><span class="dot"></span><span>${esc(it)}${r.res[i]==='miss'?' <span class="pill">fehlte</span>':r.res[i]==='order'?' <span class="pill">falsche Stelle</span>':''}</span></div>`).join('')+
       `<div style="margin-top:12px"><button class="act" id="trNext">Nächstes Schema</button> <button class="ghost" id="trAgain">Nochmal</button></div>`}
   }else{
-    h+=`<h3 style="font-size:26px;line-height:1.15;margin:4px 0 10px">${esc(trItem.term)}</h3>`;
+    h+=`<h3 style="font-size:20px;font-weight:600;line-height:1.25;margin:4px 0 10px;letter-spacing:-.01em">${esc(trItem.term)}</h3>`;
     if(!trDone)h+=`<textarea id="trIn" rows="4" style="width:100%;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:12px;font-size:16px" placeholder="Definition aus dem Kopf …"></textarea><div style="margin-top:10px"><button class="act" id="trCheck">Aufdecken und vergleichen</button> <button class="ghost" id="trSkip">Andere Definition</button></div>`;
     else{const ks=[...new Set(toks(trItem.def))],U=toks(trDone.txt);
-      h+=`<p style="margin:0 0 6px;color:var(--mute);font-size:14px">Deine Notiz · grün hast du genannt, rot fehlt</p><p style="font-size:17px;margin:0 0 12px">${esc(clean(trItem.def)).replace(/[\p{L}\d§]+/gu,w=>{const t=w.toLowerCase();if(!ks.includes(t))return w;return U.some(u=>tokMatch(t,u))?`<span style="color:#5fd39a;font-weight:700">${w}</span>`:`<span style="color:#ff8a8a;font-weight:700;text-decoration:underline">${w}</span>`})}</p>`+
-       `<p style="margin:0 0 12px">${Math.round(trDone.score*100)} % der Schlüsselbegriffe getroffen. Wie war's?</p><button class="act" id="trOk">Saß</button> <button class="ghost" id="trBad" style="border-color:#5a2427">Saß nicht</button>`+
+      h+=`<p style="margin:0 0 6px;color:var(--mute);font-size:13px">Aus deiner Notiz</p><p style="font-size:17px;margin:0 0 12px">${esc(clean(trItem.def)).replace(/[\p{L}\d§]+/gu,w=>{const t=w.toLowerCase();if(!ks.includes(t))return w;return U.some(u=>tokMatch(t,u))?`<span style="color:#16a34a;font-weight:700">${w}</span>`:`<span style="color:#dc2626;font-weight:700;text-decoration:underline">${w}</span>`})}</p>`+
+       `<p style="margin:0 0 12px">${Math.round(trDone.score*100)} % der Schlüsselbegriffe getroffen. Wie war's?</p><button class="act" id="trOk">Saß</button> <button class="ghost" id="trBad">Saß nicht</button>`+
        (ankiOk?` <button class="ghost" id="trAnki">Als Anki-Karte anlegen</button><span id="trAnkiMsg" style="font-size:13px;color:var(--mute)"></span>`:'')}
   }
   B_.innerHTML=h;bindTrF();
@@ -1108,7 +1177,7 @@ function renderTrain(){
     renderTrain()});
   $('trOk')&&($('trOk').onclick=()=>{clearFehler('def',trItem.note,trItem.key);refreshAll();nx()});
   $('trBad')&&($('trBad').onclick=()=>{addFehler({type:'def',note:trItem.note,key:trItem.key});refreshAll();nx()});
-  $('trAnki')&&($('trAnki').onclick=async()=>{const b=$('trAnki');b.disabled=true;try{const d=await addCard(trItem.term,clean(trItem.def)+`<br><small>${esc(trItem.note)}</small>`,trItem.zone);$('trAnkiMsg').textContent=' angelegt in „'+d+'“'}catch(e){$('trAnkiMsg').textContent=' '+(/duplicate/i.test(e.message)?'Karte gibt es schon':e.message);b.disabled=false}});
+  $('trAnki')&&($('trAnki').onclick=async()=>{const b=$('trAnki');b.disabled=true;try{const d=await addCard(trItem.term,clean(trItem.def)+`<br><small>${esc(trItem.note)}</small>`,trItem.zone);$('trAnkiMsg').textContent='';toast('Karte in „'+d+'“ angelegt')}catch(e){$('trAnkiMsg').textContent=' '+(/duplicate/i.test(e.message)?'Karte gibt es schon':e.message);b.disabled=false}});
 }
 function bindTrF(){const s=$('trF');if(!s)return;s.value=trFilter;s.onchange=()=>{trFilter=s.value;trItem=null;trDone=null;renderTrain()}}
 
@@ -1125,21 +1194,21 @@ function renderSetup(){
   $('sheetH').innerHTML=`<h2>Einrichtung</h2><button data-close aria-label="Schließen">✕</button>`;$('sheetH').querySelector('[data-close]').onclick=closeSheet;
   const inApp=!!(D&&D.fs);let h='';
   h+=`<h3 style="margin:0 0 6px">Juratower${appVersion?' '+esc(appVersion):''}</h3>`;
-  if(!inApp)h+=`<p>Diese Ansicht läuft im Browser. Vault und PDFs lassen sich oben über die Knöpfe laden; Anki gibt es nur in der App.</p>`;
+  if(!inApp)h+=`<p>Diese Ansicht läuft im Browser. Vault und PDFs links laden. Anki gibt es nur in der App.</p>`;
   else h+=`<p style="margin:0 0 6px">Updates kommen automatisch über GitHub. <button class="ghost" id="updChk">Jetzt nach Updates suchen</button> <span style="font-size:14px;color:var(--mute)">${esc(setupMsgs.upd||'')}</span></p>`;
-  if(inApp)h+=`<h3 style="margin:22px 0 6px">Ordner</h3><p style="margin:0 0 6px;font-size:14px;color:var(--mute)">Die App liest diese Ordner nur und ändert nichts darin.</p>`;
+  if(inApp)h+=`<h3 style="margin:22px 0 6px">Ordner</h3>`;
   if(inApp){
     h+=`<div class="f2" style="max-width:720px"><input class="w" id="vPath" placeholder="Vault-Ordner, z. B. ~/Documents/Obsidian/Jura" value="${esc(cfg.vault)}" aria-label="Vault-Ordner"><input class="w" id="pPath" placeholder="PDF-Ordner, z. B. /Volumes/USB-STICK/Jura" value="${esc(cfg.pdf)}" aria-label="PDF-Ordner"><button id="pickV" type="button">Vault wählen …</button><button id="pickP" type="button">PDF-Ordner wählen …</button><button class="w" id="savePaths">Speichern und einlesen</button></div>
     <p style="font-size:14px;color:var(--mute)">${esc(setupMsgs.vault||'')}${setupMsgs.pdf?' · '+esc(setupMsgs.pdf):''} <button class="ghost" id="vols">USB-Sticks anzeigen</button> <span id="volList"></span></p>`;
     h+=`<h3 style="margin:22px 0 6px">Anki</h3>`;
-    if(ankiOk){h+=`<p style="color:#5fd39a">Verbunden · ${decks.length} Stapel · ${ankiDueTotal()} Karten heute fällig · Serie ${tage(streak())} <button class="ghost" id="ankiR">Aktualisieren</button></p>
-      <p style="font-size:14px;color:var(--mute)">Welcher Stapel gehört wohin? Erkannt wird über den Namen; hier kannst du es ändern.</p>`+
+    if(ankiOk){h+=`<p style="color:#16a34a">Verbunden · ${decks.length} Stapel · ${ankiDueTotal()} Karten heute fällig · Serie ${tage(streak())} <button class="ghost" id="ankiR">Aktualisieren</button></p>
+      `+
       decks.map(d=>{const t=deckTarget(d),s=deckStats[d]||{};return `<div class="grow"><div class="x">${esc(d)}<small>${(s.review_count||0)+(s.learn_count||0)} fällig · ${s.new_count||0} neu · ${s.total_in_deck||0} Karten</small></div><select data-dk="${esc(d)}" style="height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 8px;max-width:220px"><option value="">nicht zugeordnet</option>${LAW.map(z=>`<option value="zone:${z.id}" ${t==='zone:'+z.id?'selected':''}>${esc(z.name)} (ganzer Raum)</option>`).join('')}${FIGS.filter(f=>!f.special).map(f=>`<option value="fig:${f.id}" ${t==='fig:'+f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select></div>`}).join('')+
       `<div class="f2" style="max-width:720px"><select class="w" id="defDeck" aria-label="Stapel für neue Karten"><option value="">Neue Karten: Stapel des Rechtsgebiets</option>${decks.map(d=>`<option ${cfg.defaultDeck===d?'selected':''}>${esc(d)}</option>`).join('')}</select></div>`}
     else h+=`<p>${esc(ankiErr||'Noch nicht verbunden.')}</p><ol style="font-size:15px"><li>Anki öffnen, Extras → Erweiterungen → Erweiterungen herunterladen, Code <code>2055492159</code> (AnkiConnect) eingeben.</li><li>Anki neu starten und geöffnet lassen.</li><li>Hier auf „Verbinden“ klicken.</li></ol><button class="act" id="ankiR">Verbinden</button>`;
   }
-  h+=`<h3 style="margin:22px 0 6px">Studium</h3><p>Studienbeginn: <select id="startSel" style="height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 8px"></select></p>`;
-  h+=`<h3 style="margin:22px 0 6px">So kommt alles in die Kanzlei</h3>
+  h+=`<h3 style="margin:22px 0 6px">Studium</h3><div class="f2" style="max-width:720px"><input id="nameIn" value="${esc(nm())}" aria-label="Name" placeholder="Name"><select id="startSel" aria-label="Studienbeginn"></select></div>`;
+  h+=`<details><summary>So kommt alles in die Kanzlei</summary>
   <p><strong>Etagen:</strong> Eine Notiz kommt auf die richtige Etage, wenn ihr Ordner wie „3. Semester“, „Semester 3“, „WiSe 26-27“ oder „SoSe 2026“ heißt oder sie die Eigenschaft <code>semester</code> hat. Den Raum bestimmen Ordner, Titel, Tags und Inhalt.</p>
   <p><strong>Lernstand:</strong> Eigenschaften oben in der Notiz: <code>status</code> (neu, gelesen, gelernt, sitzt) und <code>wiederholt</code> (Datum).</p>
   <pre id="fmEx">---
@@ -1150,8 +1219,9 @@ tags: [strafrecht]
 ---</pre><button class="ghost" id="copyFm">Vorlage kopieren</button>
   <p><strong>Training:</strong> Schemata werden aus nummerierten Listen und Aufzählungen unter Überschriften erkannt, Definitionen aus Zeilen wie „Wegnahme: Bruch fremden …“ und ersten Sätzen wie „Die Willenserklärung ist …“.</p>
   <p><strong>Kalender:</strong> Als .ics exportieren und oben laden. Apple Kalender: Ablage → Exportieren. Google Kalender: Einstellungen → Importieren &amp; exportieren. „Klausur“ im Titel wird zur Klausur, „Lernen“, „Wiederholung“ oder „Anki“ zum Lernblock, „Vorlesung“, „AG“ oder „Tutorium“ zur Veranstaltung.</p>
-  <p style="color:var(--mute);font-size:14px">Noten, Fehlerakte, Lernzeiten und eingetragene Klausuren speichert die App in „daten.json“ im eigenen App-Ordner (~/Library/Application Support/de.timborabora.juratower). Time Machine sichert sie mit. Nichts davon verlässt den Mac.</p>`;
+  <p style="color:var(--mute)">Noten, Fehlerakte und Lernzeiten liegen in „daten.json“ unter ~/Library/Application Support/de.timborabora.juratower. Time Machine sichert sie mit.</p></details>`;
   $('sheetB').innerHTML=h;
+  $('nameIn').onchange=e=>{cfg.name=e.target.value.trim()||'Nina';saveCfg();renderSide();refreshLabels()};
   const sel=$('startSel');let o='';for(let y=2019;y<=2027;y++)o+=`<option value="S${y}">SoSe ${y}</option><option value="W${y}">WiSe ${String(y).slice(2)}/${String(y+1).slice(2)}</option>`;
   sel.innerHTML=o;sel.value=start;sel.onchange=()=>{start=sel.value;store.set('kanzlei.start',start);calcSem();assignSem();floor=curSem;applyFloor()};
   $('copyFm').onclick=async e=>{try{await navigator.clipboard.writeText($('fmEx').textContent);e.target.textContent='Kopiert'}catch(x){e.target.textContent='Kopieren nicht möglich'}};
