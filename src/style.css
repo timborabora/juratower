@@ -556,3 +556,19 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 .aqi.cur{box-shadow:inset 0 0 0 1.5px var(--primary)}.aqi .r.now{background:var(--primary);color:var(--primary-fg)}
 .aqmore{text-align:center;font-size:12px;color:var(--mute);padding:6px}
 #reader[data-mode=anki] .rsep{display:none}
+
+.prow.pv{align-items:center;cursor:default}
+.prow.pv .pin b{font-size:14.5px;font-weight:500}
+.prow.pv .pin small.pkw{font-size:11px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pico{flex:none;width:28px;height:28px;border-radius:999px;border:0;background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer;transition:background .15s,color .15s}
+.pico svg{width:14px;height:14px}.pico:hover{background:var(--muted);color:var(--ink)}
+.prow.pedit{flex-direction:column;align-items:stretch;gap:10px;padding:12px;border-color:color-mix(in srgb,var(--zc) 55%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--zc) 12%,transparent);cursor:default}
+.pfl{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--mute)}
+.pfl em{font-style:normal;margin-left:4px}
+.pfl input{height:34px;border-radius:10px;border:1px solid var(--input);background:var(--card);padding:0 10px;font:inherit;font-size:13.5px;color:var(--ink);outline:none}
+.pfl input:focus{border-color:var(--zc);box-shadow:0 0 0 3px color-mix(in srgb,var(--zc) 15%,transparent)!important}
+.pedit .psem button{width:22px;height:22px;font-size:11px}
+.pact{display:flex;gap:6px}
+.pok{flex:1;height:34px;border-radius:999px;border:0;background:var(--primary);color:var(--primary-fg);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.pok:hover{filter:brightness(1.1)}
+.pcan{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}

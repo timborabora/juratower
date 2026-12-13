@@ -19,7 +19,23 @@ function applyTheme(){const {a,canvas,stage,card}=themeColors(),r=document.docum
 const CARDS=[['weiss','Weiß','#ffffff'],['creme','Creme','#fbf7ef'],['nebel','Nebel','#f2f4f7'],['dunkel','Dunkel','#1d2027']];
 const customSw=(kind,on,hex)=>`<div class="swc${on?' on':''}"><label class="swb${on?' on':''}"><i style="background:${hex}"><input type="color" data-c${kind} value="${hex}" aria-label="Eigene Farbe wählen"></i>Eigene</label><input class="hexin" data-h${kind} value="${hex}" maxlength="7" spellcheck="false" aria-label="Hex-Code"></div>`;
 let setTab='allg';
+let pEdit=null,setupPending=false;
+function peditRow(zid,d){return `<div class="prow pedit" style="--zc:${zoneMap[zid].c}"><label class="pfl"><span>Name</span><input name="pn" value="${esc(d.name)}" placeholder="${esc(d.ph||'Name')}" autocomplete="off"></label>
+  <label class="pfl"><span>Fach oder Vorlesung</span><input name="pf" value="${esc(d.fach)}" placeholder="z. B. Besonderes VerwR" autocomplete="off"></label>
+  <label class="pfl"><span>Stichwörter für die Zuordnung, mit Komma</span><input name="pw" value="${esc(d.words)}" placeholder="z. B. Baurecht, Polizeirecht, Kommunalrecht" autocomplete="off"></label>
+  <div class="pfl"><span>Semester <em class="psum">${d.sems.length?'':'alle Semester'}</em></span><span class="psem">${[...Array(FLOORS)].map((_,k)=>`<button type="button" class="${d.sems.includes(k+1)?'on':''}" data-dsem="${k+1}" title="${k+1}. Semester · ${esc(semLabel(k+1))}">${k+1}</button>`).join('')}</span></div>
+  <div class="pact"><button type="button" class="pok" data-pok>✓ Übernehmen</button><button type="button" class="pcan" data-pcancel>Abbrechen</button></div></div>`}
+function commitPerson(){const E=pEdit;if(!E)return;const d=E.d,fach=d.fach.trim(),name=d.name.trim();
+  if(!fach){toast('Bitte ein Fach eintragen');const x=document.querySelector('.pedit [name=pf]');x&&x.focus();return}
+  for(const n of d.sems){if(FIGS.filter(o=>o.zone===E.zone&&o.id!==E.id&&figInSem(o,n)).length>=MAX_PER_ZONE){toast(`Im ${n}. Semester sind im Gebiet schon ${MAX_PER_ZONE} Plätze belegt`);return}}
+  cfg.names={...(cfg.names||{})};if(name)cfg.names[E.id]=name;else if(E.isNew)cfg.names[E.id]='Neue Person';else delete cfg.names[E.id];
+  cfg.people=(cfg.people||DEF_PEOPLE).map(p=>({...p}));
+  if(E.isNew)cfg.people.push({id:E.id,zone:E.zone,name:fach,role:'',words:d.words.trim(),sems:d.sems});
+  else{const p=cfg.people.find(x=>x.id===E.id);if(p)Object.assign(p,{name:fach,words:d.words.trim(),sems:d.sems})}
+  pEdit=null;saveCfg();rebuildPeople();refreshAll();renderSetup();toast(E.isNew?'Person angelegt':'Gespeichert')}
 function renderSetup(){
+  // Während jemand eine Person bearbeitet, nicht von außen neu zeichnen
+  if(pEdit&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.pedit')&&!renderSetup.force){if(!setupPending){setupPending=true;document.addEventListener('focusout',function f(){setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest||!document.activeElement.closest('.pedit')){document.removeEventListener('focusout',f);setupPending=false;renderSetup()}},0)})}return}
   const tabs=[['allg','Allgemein'],['personen','Personen'],['vorl','Vorlesungen'],['daten','Daten'],['anki','Anki'],['hilfe','Hilfe']];
   $('setH').innerHTML=`<h2>Einstellungen</h2><div class="tabs" style="margin:0">${tabs.map(([k,l])=>`<button data-st="${k}" class="${k===setTab?'on':''}">${l}</button>`).join('')}</div>`;
   $('setH').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{setTab=b.dataset.st;renderSetup()});
@@ -54,8 +70,8 @@ function renderSetup(){
   {const ini=s=>s.split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
    const row=f=>{const nmv=personName(f.id),pp=peopleList().find(p=>p.id===f.id)||{};
      if(f.special)return `<label class="prow"><span class="pav">${esc(ini(nmv)||'?')}</span><span class="pin"><small>${f.id==='chef'?'Kanzleichef, fragt dich ab':'Sekretariat'}</small><input data-pn="${f.id}" value="${esc(nmv)}" placeholder="${esc(DEFNAMES[f.id]||'')}" aria-label="Name"></span></label>`;
-     return `<div class="prow ed2"><span class="pav">${esc(ini(nmv)||'?')}</span><span class="pin"><input data-pn="${f.id}" value="${esc(nmv)}" placeholder="Name" aria-label="Name der Person"><span class="pfr"><input class="pf" data-pf="${f.id}" value="${esc(f.name)}" placeholder="Fach, z. B. Familienrecht" aria-label="Fach"><input class="pw" data-pw="${f.id}" value="${esc(pp.words||'')}" placeholder="Stichwörter, mit Komma" aria-label="Stichwörter für die Zuordnung"></span><span class="psem" role="group" aria-label="Semester">${[...Array(FLOORS)].map((_,k)=>`<button type="button" class="${(pp.sems||[]).includes(k+1)?'on':''}" data-psem="${f.id}:${k+1}" title="${k+1}. Semester · ${esc(semLabel(k+1))}">${k+1}</button>`).join('')}<small>${(pp.sems||[]).length?'':'alle Semester'}</small></span></span><button type="button" class="pdel" data-pdel="${f.id}" aria-label="${esc(nmv)} entfernen" title="Entfernen">×</button></div>`};
-   const card=(title,color,sub,figs,zid)=>`<section class="pcard" style="--zc:${color}"><div class="ph"><i></i><div><b>${esc(title)}</b><small>${esc(sub)}</small></div></div>${figs.map(row).join('')}${zid?`<button type="button" class="padd" data-padd="${zid}" ${figs.length>=40?'disabled':''}>+ Person hinzufügen</button>`:''}</section>`;
+     return pEdit&&pEdit.id===f.id?peditRow(f.zone,pEdit.d):`<div class="prow pv"><span class="pav">${esc(ini(nmv)||'?')}</span><span class="pin"><b>${esc(nmv)}</b><small>${esc(f.name)}${(pp.sems||[]).length?' · '+(pp.sems.length===1?pp.sems[0]+'. Semester':'Semester '+pp.sems.join(', ')):' · alle Semester'}</small>${pp.words?`<small class="pkw">${esc(pp.words)}</small>`:''}</span><button type="button" class="pico" data-pedit="${f.id}" aria-label="${esc(nmv)} bearbeiten" title="Bearbeiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="pdel" data-pdel="${f.id}" aria-label="${esc(nmv)} entfernen" title="Entfernen">×</button></div>`};
+   const card=(title,color,sub,figs,zid)=>`<section class="pcard" style="--zc:${color}"><div class="ph"><i></i><div><b>${esc(title)}</b><small>${esc(sub)}</small></div></div>${figs.map(row).join('')}${zid&&pEdit&&pEdit.isNew&&pEdit.zone===zid?peditRow(zid,pEdit.d):''}${zid&&!(pEdit&&pEdit.isNew&&pEdit.zone===zid)?`<button type="button" class="padd" data-padd="${zid}" ${figs.length>=40?'disabled':''}>+ Person hinzufügen</button>`:''}</section>`;
    h+=`<h3>Personen</h3><p class="lead">Pro Semester haben bis zu ${MAX_PER_ZONE} Personen je Rechtsgebiet einen Platz. Unter den Semesterzahlen legst du fest, wann es die Vorlesung gab; ohne Auswahl sitzt die Person in jedem Semester. Das Fach und die Stichwörter bestimmen, welche Vorlesungen, Skripte und Termine bei ihr landen. Ein leerer Name setzt ihn zurück.</p><div class="pcards">${LAW.map(z=>{const fs=FIGS.filter(f=>f.zone===z.id);return card(z.name,z.c,fs.length+' Person'+(fs.length===1?'':'en')+' · '+FIGS.filter(f=>f.zone===z.id&&figInSem(f,floor)).length+' von '+MAX_PER_ZONE+' im '+floor+'. Semester',fs,z.id)}).join('')}${card('Kanzlei','#ca8a04','Leitung und Empfang',FIGS.filter(f=>f.special))}</div>`}
   h+='</div><div data-sec="vorl">';{
     const semOpt=v=>`<option value="">Automatisch</option>${[...Array(FLOORS)].map((_,k)=>`<option value="${k+1}" ${+v===k+1?'selected':''}>${k+1}. Semester · ${esc(semLabel(k+1))}</option>`).join('')}`;
@@ -130,14 +146,18 @@ tags: [strafrecht]
   $('notionSync')&&($('notionSync').onclick=()=>syncNotion(true));
   $('notionOff')&&($('notionOff').onclick=()=>{delete cfg.notionToken;saveCfg();store.set('kanzlei.notion',{});notionNotes=[];reassignAll();setupMsgs.notion='';renderSetup()});
   const editPeople=fn=>{cfg.people=(cfg.people||DEF_PEOPLE).map(p=>({...p}));fn(cfg.people);saveCfg();rebuildPeople();refreshAll()};
-  $('setB').querySelectorAll('[data-pf]').forEach(i=>i.onchange=()=>editPeople(ps=>{const p=ps.find(x=>x.id===i.dataset.pf);if(p)p.name=i.value.trim()||p.name}));
-  $('setB').querySelectorAll('[data-pw]').forEach(i=>i.onchange=()=>editPeople(ps=>{const p=ps.find(x=>x.id===i.dataset.pw);if(p)p.words=i.value.trim()}));
-  $('setB').querySelectorAll('[data-psem]').forEach(b=>b.onclick=()=>{const [id,sem]=b.dataset.psem.split(':');const n=+sem,f=figOf(id);
-    const p=peopleList().find(x=>x.id===id)||{},cur=(p.sems||[]).map(Number),adding=!cur.includes(n);
-    if(adding&&FIGS.filter(o=>o.zone===f.zone&&o.id!==id&&figInSem(o,n)).length>=MAX_PER_ZONE){toast(`Im ${n}. Semester sind schon ${MAX_PER_ZONE} Plätze belegt`);return}
-    editPeople(ps=>{const q=ps.find(x=>x.id===id);if(q)q.sems=adding?[...cur,n].sort((a,b)=>a-b):cur.filter(x=>x!==n)});renderSetup()});
-  $('setB').querySelectorAll('[data-padd]').forEach(b=>b.onclick=()=>{const zid=b.dataset.padd;if(FIGS.filter(f=>f.zone===zid).length>=40)return;const id='p'+Date.now().toString(36);
-    cfg.names={...(cfg.names||{}),[id]:'Neue Person'};editPeople(ps=>ps.push({id,zone:zid,name:'Neues Fach',role:'',words:'',sems:floor<=curSem?[floor]:[]}));renderSetup();setTimeout(()=>{const x=document.querySelector(`[data-pf="${id}"]`);if(x){x.focus();x.select()}},30)});
+  // Personen: erst bearbeiten, dann mit ✓ übernehmen
+  const pe=document.querySelector('.pedit');
+  if(pe){const rd_=()=>{pEdit.d.name=pe.querySelector('[name=pn]').value;pEdit.d.fach=pe.querySelector('[name=pf]').value;pEdit.d.words=pe.querySelector('[name=pw]').value};
+    pe.querySelectorAll('input').forEach(x=>x.oninput=rd_);
+    pe.querySelectorAll('[data-dsem]').forEach(b=>b.onclick=()=>{rd_();const n=+b.dataset.dsem,c=pEdit.d.sems;pEdit.d.sems=c.includes(n)?c.filter(x=>x!==n):[...c,n].sort((a,b)=>a-b);b.classList.toggle('on');pe.querySelector('.psum').textContent=pEdit.d.sems.length?'':'alle Semester'});
+    pe.querySelector('[data-pok]').onclick=()=>{rd_();commitPerson()};pe.querySelector('[data-pcancel]').onclick=()=>{pEdit=null;renderSetup()};
+    pe.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rd_();commitPerson()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();pEdit=null;renderSetup()}};
+    if(!pe.contains(document.activeElement)){const f0=pe.querySelector(pEdit.focus||'[name=pf]');if(f0){f0.focus();if(f0.select)f0.select()}pEdit.focus=null}}
+  $('setB').querySelectorAll('[data-pedit]').forEach(b=>b.onclick=()=>{const id=b.dataset.pedit,f=figOf(id),pp=peopleList().find(p=>p.id===id)||{};
+    pEdit={id,zone:f.zone,d:{name:(cfg.names||{})[id]||'',ph:personName(id),fach:f.name,words:pp.words||'',sems:[...(pp.sems||[])]}};renderSetup()});
+  $('setB').querySelectorAll('[data-padd]').forEach(b=>b.onclick=()=>{const zid=b.dataset.padd;if(FIGS.filter(f=>f.zone===zid).length>=40)return;
+    pEdit={id:'p'+Date.now().toString(36),zone:zid,isNew:true,focus:'[name=pn]',d:{name:'',ph:'Name der Person',fach:'',words:'',sems:floor<=curSem?[floor]:[]}};renderSetup()});
   $('setB').querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{const id=b.dataset.pdel,f=figOf(id);if(FIGS.filter(x=>x.zone===f.zone).length<=1){toast('Ein Gebiet braucht mindestens eine Person');return}
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sicher?';b.classList.add('sure');setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='×';b.classList.remove('sure')}},2500);return}
     editPeople(ps=>{const k=ps.findIndex(x=>x.id===id);if(k>=0)ps.splice(k,1)});renderSetup()});
