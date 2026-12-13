@@ -189,7 +189,7 @@ function alertLine(t){toast(t)}
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;$('toasts').appendChild(el);setTimeout(()=>el.remove(),3800)}
 
 /* ================= Anki ================= */
-let ankiOk=false,ankiErr='',decks=[],deckStats={},reviewsByDay=[],dueFig={},dueZone={},ankiModel=null;
+let ankiRootFound=false,ankiOk=false,ankiErr='',decks=[],deckStats={},reviewsByDay=[],dueFig={},dueZone={},ankiModel=null;
 async function anki(action,params={}){
   if(!T)throw new Error('Anki ist nur in der App erreichbar.');
   try{return await inv('anki',{action,params})}catch(e){throw new Error(String(e))}}
@@ -202,7 +202,10 @@ function deckTarget(name){
 async function refreshAnki(){
   try{
     const names=await anki('deckNames');
-    decks=names.filter(n=>!names.some(o=>o.startsWith(n+'::'))&&n!=='Default'&&n!=='Standard');
+    // Nur Stapel unter dem Oberstapel (Standard „Rechtswissenschaft“), nie etwas aus „ALT“
+    const root=(cfg.ankiRoot||'Rechtswissenschaft').trim(),hasRoot=root&&names.some(n=>n===root||n.startsWith(root+'::'));
+    const usable=names.filter(n=>!n.split('::').some(x=>x.trim().toUpperCase()==='ALT')&&(!hasRoot||n===root||n.startsWith(root+'::')));
+    decks=usable.filter(n=>!usable.some(o=>o.startsWith(n+'::'))&&n!=='Default'&&n!=='Standard');ankiRootFound=hasRoot;
     const st=await anki('getDeckStats',{decks:names});const ids=await anki('deckNamesAndIds').catch(()=>({}));const byId=Object.fromEntries(Object.entries(ids).map(([n,i])=>[String(i),n]));
     deckStats={};Object.entries(st).forEach(([k,s])=>{const full=byId[String(s.deck_id||k)]||s.name;deckStats[full]=s});
     reviewsByDay=await anki('getNumCardsReviewedByDay').catch(()=>[]);

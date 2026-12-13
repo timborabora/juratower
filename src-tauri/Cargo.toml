@@ -1,6 +1,6 @@
 [package]
 name = "juratower"
-version = "0.8.1"
+version = "0.8.2"
 description = "Juratower – Lern-Kanzlei für Obsidian, Anki und den Studienkalender"
 authors = ["timborabora"]
 edition = "2021"
