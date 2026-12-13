@@ -42,13 +42,22 @@ function roundedBoxGeo(w,h,d,r,seg=16){const key=[w,h,d,r,seg].join('|');if(rgeo
   g.computeBoundingSphere();rgeoCache.set(key,g);return g}
 function rbox(w,h,d,r,mat,x,y,z,p=furn,shadow=true){
   const m=new THREE.Mesh(roundedBoxGeo(w,h,d,r,r>1.5?20:12),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=shadow;p.add(m);return m}
+// Flache Platte mit eigenem Radius je Ecke; rad(sx,sz) liefert den Radius der Ecke in Richtung (sx,sz)
+function rrPath(P,w,d,rad){const u0=-w/2,u1=w/2,v0=-d/2,v1=d/2,q=(sx,sz)=>Math.max(.02,Math.min(rad(sx,sz),w/2-.01,d/2-.01));
+  const bl=q(-1,1),br=q(1,1),tr=q(1,-1),tl=q(-1,-1);
+  P.moveTo(u0+bl,v0);P.lineTo(u1-br,v0);P.absarc(u1-br,v0+br,br,-Math.PI/2,0,false);P.lineTo(u1,v1-tr);P.absarc(u1-tr,v1-tr,tr,0,Math.PI/2,false);
+  P.lineTo(u0+tl,v1);P.absarc(u0+tl,v1-tl,tl,Math.PI/2,Math.PI,false);P.lineTo(u0,v0+bl);P.absarc(u0+bl,v0+bl,bl,Math.PI,Math.PI*1.5,false);return P}
+function rrFlat(w,d,h,rad,mat,x,y,z,p=furn,hole=null){const sh=rrPath(new THREE.Shape(),w,d,rad);
+  if(hole)sh.holes.push(rrPath(new THREE.Path(),hole.w,hole.d,hole.rad));
+  const g=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:14});g.rotateX(-Math.PI/2);
+  const m=new THREE.Mesh(g,mat);m.position.set(x,y-h/2,z);m.receiveShadow=true;p.add(m);return m}
 function arc(r,h,mat,cx,y,cz,theta,p=furn){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,32,1,true,theta,Math.PI/2),mat);m.position.set(cx,y,cz);p.add(m);return m}
 const RC=2.6; // Eckenradius der Etage
 
 /* --- Boden der obersten Etage --- */
 rbox(30.6,.5,30.6,RC,M(0xcfcbc5),0,-.25,0,topF);
 rbox(30,.04,30,RC-.3,M(0xe4e1dc),0,.02,0,furn,false);
-ZONES.forEach(z=>{z.col=new THREE.Color(z.c);z.floorMat=M(z.id==='chef'?0xefe4d2:z.col.clone().lerp(new THREE.Color(0xe9e6e1),.34),{emissive:0x000000});rbox(11.8,.05,11.8,1.2,z.floorMat,z.x,.05,z.z,furn,false)});
+ZONES.forEach(z=>{z.col=new THREE.Color(z.c);z.floorMat=M(z.id==='chef'?0xefe4d2:z.col.clone().lerp(new THREE.Color(0xe9e6e1),.34),{emissive:0x000000});const sx=Math.sign(z.x),sz=Math.sign(z.z);rrFlat(11.8,11.8,.05,(a,b)=>a===sx&&b===sz?2.2:1.2,z.floorMat,z.x,.05,z.z)});
 
 /* --- Außenwände: hinten Glasfassade, vorne Brüstung --- */
 const facM=M(0xd3cfc9),winGlow=B(0xb7cbe0),frameM=M(0x8f8a84);
@@ -75,7 +84,7 @@ ZONES.forEach(z=>{const sx=Math.sign(z.x),sz=Math.sign(z.z);
   wallX(sx*3,sz<0?-H:3,sz<0?-3:H,true,z.glass);wallZ(sz*3,sx<0?-H:3,sx<0?-3:H,true,z.glass);
   [-1.2,1.2].forEach(o=>{box(.14,2.6,.14,frameM,sx*3,1.3,sz*9+o);box(.14,2.6,.14,frameM,sx*9+o,1.3,sz*3)});
   box(.18,.12,2.54,frameM,sx*3,2.6,sz*9);box(2.54,.12,.18,frameM,sx*9,2.6,sz*3);
-  if(z.id!=='chef')rbox(8.6,.03,8.6,1.4,M(z.col.clone().lerp(new THREE.Color(0xe9e6e1),.25)),z.x,.09,z.z,furn,false)});
+  if(z.id!=='chef')rrFlat(8.6,8.6,.03,(a,b)=>a===sx&&b===sz?1.6:1.1,M(z.col.clone().lerp(new THREE.Color(0xe9e6e1),.25)),z.x,.09,z.z)});
 
 /* --- Gebietsmarkierung: leuchtender Rand, Schriftzug am Boden, Lernstand-Balken --- */
 function floorText(txt,col){const c=document.createElement('canvas');c.width=1024;c.height=200;const x=c.getContext('2d');
@@ -84,8 +93,7 @@ function floorText(txt,col){const c=document.createElement('canvas');c.width=102
   const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
 LAW.forEach(z=>{const sx=Math.sign(z.x),sz=Math.sign(z.z),e=5.75;
   z.rimMat=new THREE.MeshBasicMaterial({color:z.col.clone()});
-  box(11.5,.04,.12,z.rimMat,z.x,.1,z.z-e,furn,false);box(11.5,.04,.12,z.rimMat,z.x,.1,z.z+e,furn,false);
-  box(.12,.04,11.5,z.rimMat,z.x-e,.1,z.z,furn,false);box(.12,.04,11.5,z.rimMat,z.x+e,.1,z.z,furn,false);
+  rrFlat(2*e+.12,2*e+.12,.04,(a,b)=>a===sx&&b===sz?2.11:.9,z.rimMat,z.x,.1,z.z,furn,{w:2*e-.12,d:2*e-.12,rad:(a,b)=>a===sx&&b===sz?1.99:.78});
   const tx=floorText(z.name==='Öffentliches Recht'?'Öff. Recht':z.name,'#'+z.col.clone().multiplyScalar(.62).getHexString());
   const tm=new THREE.Mesh(new THREE.PlaneGeometry(7.4,1.45),new THREE.MeshBasicMaterial({map:tx,transparent:true,opacity:.62,depthWrite:false}));
   tm.rotation.set(-Math.PI/2,0,Math.PI/4);tm.position.set(z.x+sx*.4,.11,z.z+sz*.4);furn.add(tm);z.textMesh=tm;
@@ -217,7 +225,9 @@ LAW.forEach(z=>{const sx=Math.sign(z.x),sz=Math.sign(z.z);cabinet(z.x+sx*4.9,z.z
  [0,1,2].forEach(i=>box(.1,.13,.1,M(0xf2efe8),1.3+i*.2,1.02,-14.25));box(.5,.3,.36,M(0xb9c4cf),2.1,1.1,-14.35)}
 // Drucker am Empfang, Parkett beim Chef
 {box(.9,.7,.7,M(0xcfc9c0),3.4,.35,8.4);box(.8,.22,.6,M(0xe9e6e1),3.4,.82,8.4);box(.5,.02,.3,M(0xf7f5ef),3.4,.94,8.5,furn,false);
- for(let i=0;i<10;i++)box(11.4,.02,1.1,M(i%2?0xd9bf97:0xcdb188),9,.085,3.9+i*1.14,furn,false);floorLamp(13.6,4.6)}
+ {const c=document.createElement('canvas');c.width=4;c.height=64;const x=c.getContext('2d');x.fillStyle='#cdb188';x.fillRect(0,0,4,32);x.fillStyle='#d9bf97';x.fillRect(0,32,4,32);x.fillStyle='rgba(0,0,0,.08)';x.fillRect(0,31,4,1);x.fillRect(0,63,4,1);
+   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,1/2.28);t.offset.y=.27;t.magFilter=THREE.LinearFilter;t.anisotropy=4;
+   rrFlat(11.4,11.36,.02,(a,b)=>a===1&&b===1?2.05:.3,new THREE.MeshLambertMaterial({map:t}),9,.085,9.03)}floorLamp(13.6,4.6)}
 furn.traverse(o=>{if(!o.userData.core)o.userData.core=false});
 FIGS.forEach(f=>f.g.traverse(o=>o.userData.fig=f.id));
 

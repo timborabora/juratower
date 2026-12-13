@@ -33,19 +33,12 @@ function refreshLabels(){
 
 /* ================= Zeitstrahl ================= */
 function renderTimeline(){
-  const a=semStart(1),b=semStart(FLOORS+1),span=b-a,pos=d=>(d-a)/span*100;
-  let y='';for(let yr=a.getFullYear()+1;yr<=b.getFullYear();yr++){const d=new Date(yr,0,1);if(d>a&&d<b)y+=`<span style="left:${pos(d)}%">${yr}</span><i style="left:${pos(d)}%"></i>`}
-  $('years').innerHTML=y;
-  let s='';for(let i=1;i<=FLOORS;i++){const lk=i>curSem,ns=notesAll.filter(n=>n.sem===i),avg=semAvg(i);
-    const sub=lk?`ab ${semStart(i).toLocaleDateString('de-DE',{month:'short',year:'numeric'})}`:(i===curSem?'aktuell · ':'')+(ns.length?pct(ns)+' %':'leer')+(avg!=null?` · Ø ${fNum(avg)} P.`:'');
-    s+=`<button class="sg${i<curSem?' past':''}${i===curSem?' cur':''}${lk?' lock':''}${i===floor?' on':''}" data-f="${i}" aria-current="${i===floor}" title="${i}. Semester · ${esc(semLabel(i))}"><b>${i}</b><span>${esc(semLabel(i))}<small>${esc(sub)}</small></span>${!lk&&ns.length?`<i class="pr" style="width:${pct(ns)}%"></i>`:''}</button>`}
+  let s='';for(let i=1;i<=FLOORS;i++){const lk=i>curSem,ns=notesAll.filter(n=>n.sem===i),ex=EV.some(e=>e.kind==='exam'&&e.sem===i&&e.start>=T0);
+    const sub=lk?`ab ${semStart(i).toLocaleDateString('de-DE',{month:'short',year:'numeric'})}`:(ns.length?pct(ns)+' % gelernt':'noch leer');
+    s+=`<button class="sg${i<curSem?' past':''}${i===curSem?' cur':''}${lk?' lock':''}${i===floor?' on':''}" data-f="${i}" aria-current="${i===floor}" title="${i}. Semester · ${esc(semLabel(i))} · ${esc(sub)}"><b>${i}</b><span>${esc(semLabel(i))}</span>${!lk&&ns.length&&i!==floor?`<i class="pr" style="width:${pct(ns)}%"></i>`:''}${ex?'<i class="xdot"></i>':''}</button>`}
   $('segs').innerHTML=s;
   $('segs').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>goFloor(+b.dataset.f));
-  $('nowMark').style.left=pos(new Date())+'%';
-  const xs=EV.filter(e=>e.kind==='exam'&&e.start>=a&&e.start<b);
-  $('tlIn').querySelectorAll('.xd').forEach(x=>x.remove());
-  xs.forEach(e=>{const d=document.createElement('button');d.className='xd';d.style.left=pos(e.start)+'%';d.title=`${e.title} · ${fDate(e.start)}`;d.setAttribute('aria-label',d.title);d.onclick=()=>{goFloor(e.sem);openSek('termine')};$('tlIn').appendChild(d)});
-  $('tl').querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'});
+  {const o=$('tl').querySelector('.on');if(o)$('tl').scrollLeft=o.offsetLeft-$('tl').clientWidth/2+o.offsetWidth/2}
 }
 
 /* ================= HUD ================= */
@@ -69,7 +62,7 @@ $('next').onclick=()=>{const ex=exams()[0];if(ex){goFloor(ex.sem);openSek('termi
 
 const nm=()=>(typeof cfg!=='undefined'&&cfg.name)||'Nina';
 const officeName=()=>(cfg&&cfg.office)||nm()+(/s$/i.test(nm())?'’':'s')+' Kanzlei';
-function applyCrumb(){$('crumb').innerHTML=`<b>${esc(officeName())}</b> &nbsp;/&nbsp; ${floor}. Semester &nbsp;<span style="color:var(--mute)">${esc(semLabel(floor))}${floor===curSem?' · aktuell':floor>curSem?' · gesperrt':''}</span>`}
+function applyCrumb(){$('crumb').innerHTML=`<b>${esc(officeName())}</b> &nbsp;<span style="color:var(--mute)">${floor}. Semester${floor===curSem?' · aktuell':floor>curSem?' · gesperrt':''}</span>`}
 function renderSide(){
   applyCrumb();
   const post=notesAll.filter(n=>n.sem===curSem&&n.fig==='sek').length,dueN=notesAll.filter(isDue).length;
@@ -136,11 +129,14 @@ const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null,moved=0,hov
 const groundPl=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
 function zoneAt(cx,cy){const rc=renderer.domElement.getBoundingClientRect();mv.set((cx-rc.left)/rc.width*2-1,-(cy-rc.top)/rc.height*2+1);ray.setFromCamera(mv,cam);
   groundPl.constant=-top.position.y;if(!ray.ray.intersectPlane(groundPl,hitP))return null;const z=ZONES.find(z=>Math.abs(hitP.x-z.x)<6&&Math.abs(hitP.z-z.z)<6);return z?z.id:null}
+// Hover mit kurzer Verzögerung beim Verlassen, damit Schilder nicht an- und ausspringen
+let hoverOff=0;function setHover(h){if(h){clearTimeout(hoverOff);hoverOff=0;if(h!==hoverZone){hoverZone=h;poke()}}
+  else if(hoverZone&&!hoverOff)hoverOff=setTimeout(()=>{hoverOff=0;hoverZone=null;poke()},220)}
 stage.addEventListener('pointermove',e=>{if(down||locked||switching)return;
   // Über Schildern bleibt der Raum hervorgehoben, sonst entscheidet die Position auf dem Boden
-  if(e.target!==renderer.domElement){if(e.target.closest&&e.target.closest('.lb,.zs'))return;hoverZone=null;return}
-  const h=zoneAt(e.clientX,e.clientY);if(h!==hoverZone)hoverZone=h;stage.style.cursor=h?'pointer':''});
-stage.addEventListener('pointerleave',()=>{hoverZone=null});
+  if(e.target!==renderer.domElement){if(e.target.closest&&e.target.closest('.lb,.zs')){clearTimeout(hoverOff);return}setHover(null);return}
+  const h=zoneAt(e.clientX,e.clientY);setHover(h);stage.style.cursor=h?'pointer':''});
+stage.addEventListener('pointerleave',()=>setHover(null));
 ['pointermove','pointerdown','wheel'].forEach(ev=>stage.addEventListener(ev,poke,{passive:true}));
 stage.addEventListener('pointerdown',e=>{if(e.target!==renderer.domElement)return;down={x:e.clientX,y:e.clientY};moved=0;stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;moved+=Math.abs(dx)+Math.abs(dy);down={x:e.clientX,y:e.clientY};

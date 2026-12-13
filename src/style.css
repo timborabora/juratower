@@ -17,8 +17,13 @@ kbd{font:500 11px Geist,sans-serif;color:var(--mute);border:1px solid var(--line
 
 /* Grundlayout: Kopfzeile, Ansichten, schwebende Leiste */
 body{flex-direction:column}
-header{display:flex;align-items:center;gap:10px;height:46px;padding:0 6px 0 16px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);flex:none;-webkit-user-select:none;user-select:none}
-body.tauri header{margin-left:74px}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;height:48px;padding:0 7px 0 18px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);flex:none;-webkit-user-select:none;user-select:none}
+/* Freier Streifen oben für die Fensterknöpfe, die Kopfzeile sitzt darunter */
+#winbar{display:none}
+body.tauri{padding-top:38px}
+body.tauri #winbar{display:block;position:fixed;top:0;left:0;right:0;height:38px;z-index:30}
+header .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+#crumb{overflow:hidden;text-overflow:ellipsis}
 .brand{display:flex;align-items:center;gap:10px;padding-right:12px;margin-right:4px;border-right:1px solid var(--line)}
 .brand img{width:32px;height:32px;border-radius:10px}
 .brand b{display:block;font-size:14px;font-weight:600;line-height:1.2}
@@ -36,7 +41,9 @@ body.tauri header{margin-left:74px}
 .btn.icon{width:32px;padding:0}
 #timerChip{color:#b91c1c;border-color:#fecaca;background:#fef2f2}
 #stats{display:none}
-.view{display:none;flex:1;min-height:0;flex-direction:column;gap:10px;padding-bottom:78px}
+.view{display:none;flex:1;min-height:0;flex-direction:column;gap:10px}
+/* Die Leiste unten schwebt über allem; Listen bekommen unten Platz zum Ausrollen */
+#viewCal .cbody,#viewSet .cbody{padding-bottom:84px}
 .view.on{display:flex}
 .row{flex:1;min-height:0;display:flex;gap:10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -56,21 +63,23 @@ body.tauri header{margin-left:74px}
 .db.on span{display:inline}
 @media(max-width:1200px){#ctx{width:380px}}
 /* Zeitstrahl */
-#tl{padding:10px 16px 14px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);flex:none}
-#tlIn{position:relative;min-width:860px}
-#years{position:relative;height:18px;font-size:12px;color:var(--mute)}
-#years span{position:absolute;top:0;transform:translateX(-50%);font-variant-numeric:tabular-nums}
-#years i{position:absolute;top:16px;width:1px;height:46px;background:var(--line)}
-#segs{display:flex;gap:4px;position:relative}
-.sg{flex:1;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--bg);cursor:pointer;text-align:left;padding:0 10px;display:flex;gap:8px;align-items:center;position:relative;overflow:hidden;color:var(--ink2)}
+#tl{max-width:min(720px,52vw);overflow-x:auto;scrollbar-width:none}
+#tl::-webkit-scrollbar{display:none}
+#tlIn{position:relative}
+#segs{display:flex;gap:3px;position:relative;padding:2px}
+.sg{flex:none;height:30px;min-width:30px;border-radius:999px;border:1px solid transparent;background:transparent;cursor:pointer;padding:0 10px;display:flex;gap:6px;align-items:center;justify-content:center;font:inherit;position:relative;overflow:hidden;color:var(--ink2)}
 .sg:hover{background:var(--muted)}
 .sg b{flex:none;font-size:12px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
-.sg span{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg span{display:none;font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sg small{display:none}
-.sg.lock{color:#a3a3a3;background:repeating-linear-gradient(135deg,var(--card) 0 6px,var(--muted) 6px 12px)}
+.sg.lock{color:#a3a3a3}
 .sg.cur b{color:var(--acc)}
-.sg.on{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary);color:var(--ink)}
-.sg .pr{position:absolute;left:0;bottom:0;height:2px;background:var(--primary);opacity:.8}
+.sg.on{border-color:var(--primary);color:var(--ink);background:var(--card)}
+.sg.on span{display:inline}
+.sg.on b{color:var(--ink)}
+.sg.lock{opacity:.6}
+.sg .xdot{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--exam)}
+.sg .pr{position:absolute;left:9px;bottom:3px;height:2px;border-radius:2px;background:var(--primary);opacity:.55;max-width:calc(100% - 18px)}
 #nowMark{position:absolute;top:13px;height:9px;width:2px;border-radius:1px;background:var(--acc);pointer-events:none;z-index:2}
 .xd{position:absolute;bottom:-5px;width:9px;height:9px;border-radius:50%;background:var(--exam);border:2px solid var(--bg);transform:translateX(-50%);z-index:2;cursor:pointer;padding:0}
 
@@ -79,7 +88,7 @@ body.tauri header{margin-left:74px}
 #stage.drag{cursor:grabbing}
 #stage canvas{display:block}
 #labels{position:absolute;inset:0;pointer-events:none;transition:opacity .2s}
-.lb{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 8px;font-size:12px;line-height:1.3;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:var(--shadow);transition:opacity .25s,transform .25s,box-shadow .2s}
+.lb{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 8px;font-size:12px;line-height:1.3;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:var(--shadow);transition:opacity .2s,box-shadow .2s;will-change:opacity}
 .lb b{display:flex;align-items:center;gap:6px;font-weight:500;font-size:12.5px}
 .lb b::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
 .lb span{display:none;color:var(--mute);font-size:11.5px;font-variant-numeric:tabular-nums}
@@ -95,7 +104,7 @@ body.tauri header{margin-left:74px}
 .lb.big b::before{display:none}
 .lb svg.i{width:14px;height:14px}
 .lb.mini{padding:6px;gap:0}.lb.mini b,.lb.mini span{display:none}
-.zs{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;padding:7px 14px 7px 12px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 18px -8px rgb(0 0 0/.3);white-space:nowrap;cursor:pointer;font:inherit;color:var(--ink);transition:opacity .3s,transform .25s,box-shadow .2s}
+.zs{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;padding:7px 14px 7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);box-shadow:0 6px 18px -8px rgb(0 0 0/.3);white-space:nowrap;cursor:pointer;font:inherit;color:var(--ink);transition:opacity .3s,transform .25s,box-shadow .2s}
 .zs::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
 .zs b{font-size:14px;font-weight:600}
 .zs span{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
