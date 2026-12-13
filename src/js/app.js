@@ -10,19 +10,29 @@ if(T){
 }
 /* --- Updates über GitHub Releases --- */
 let upd=null,appVersion='';
-if(T&&T.app)T.app.getVersion().then(v=>{appVersion=v}).catch(()=>{});
+/* Updates: kleine Anzeige oben rechts in der Fensterleiste */
+let updState='idle',updPct=0,updMsgT=0;
+const IC={ref:'<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/>',dl:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',ok:'<path d="M20 6 9 17l-5-5"/>',go:'<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',err:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>'};
+const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+function renderUpd(){const b=$('updPill');if(!b)return;const v=appVersion?'v'+appVersion:'';b.className='st-'+updState;b.disabled=updState==='checking'||updState==='loading';b.style.setProperty('--p',updPct+'%');
+  b.innerHTML={idle:`${ic('ref')}<span>${v||'Updates'}</span>`,checking:`<i class="spin"></i><span>Suche …</span>`,latest:`${ic('ok')}<span>Aktuell ${v}</span>`,
+    avail:`${ic('dl')}<span>Update ${upd?esc(upd.version):''} laden</span>`,loading:`<i class="spin"></i><span>Lädt … ${updPct} %</span>`,ready:`${ic('go')}<span>Neu starten</span>`,error:`${ic('err')}<span>Fehlgeschlagen · nochmal</span>`}[updState];
+  b.title={idle:'Nach Updates suchen',avail:'Update herunterladen und installieren',ready:'Juratower neu starten, um das Update zu nutzen',error:'Erneut versuchen'}[updState]||''}
 async function checkUpdate(manual){
-  if(!T||!T.updater)return;
+  if(!T||!T.updater||updState==='loading'||updState==='ready')return;
+  if(manual){updState='checking';renderUpd()}
   try{upd=await T.updater.check();
-    const b=$('updBtn');
-    if(upd){b.hidden=false;b.textContent=`Update ${upd.version} installieren`;b.onclick=installUpdate;setupMsgs.upd=`Version ${upd.version} ist verfügbar.`}
-    else{b.hidden=true;if(manual)setupMsgs.upd='Du hast die neueste Version.'}
-  }catch(e){if(manual)setupMsgs.upd='Update-Prüfung fehlgeschlagen: '+e}
-  if(view==='set')renderSetup()}
-async function installUpdate(){if(!upd)return;const b=$('updBtn');b.disabled=true;b.textContent='Lade Update …';
-  try{let got=0,total=0;await upd.downloadAndInstall(ev=>{if(ev.event==='Started')total=ev.data.contentLength||0;else if(ev.event==='Progress'){got+=ev.data.chunkLength;if(total)b.textContent=`Lade Update … ${Math.round(got/total*100)} %`}});
-    b.textContent='Starte neu …';await T.process.relaunch()}
-  catch(e){b.disabled=false;b.textContent='Update fehlgeschlagen, nochmal';console.error(e)}}
+    if(upd){updState='avail';setupMsgs.upd=`Version ${upd.version} ist verfügbar.`}
+    else{updState=manual?'latest':'idle';if(manual){setupMsgs.upd='Du hast die neueste Version.';clearTimeout(updMsgT);updMsgT=setTimeout(()=>{if(updState==='latest'){updState='idle';renderUpd()}},3500)}}
+  }catch(e){if(manual){updState='error';setupMsgs.upd='Update-Prüfung fehlgeschlagen: '+e}else updState='idle'}
+  renderUpd();if(view==='set')renderSetup()}
+async function installUpdate(){if(!upd)return;updState='loading';updPct=0;renderUpd();
+  try{let got=0,total=0;await upd.downloadAndInstall(ev=>{if(ev.event==='Started')total=ev.data.contentLength||0;else if(ev.event==='Progress'){got+=ev.data.chunkLength;if(total){updPct=Math.min(100,Math.round(got/total*100));renderUpd()}}});
+    updState='ready';renderUpd()}
+  catch(e){updState='error';renderUpd();console.error(e)}}
+$('updPill').onclick=()=>{if(updState==='avail')installUpdate();else if(updState==='ready')T.process.relaunch();else checkUpdate(true)};
+if(T&&T.app)T.app.getVersion().then(v=>{appVersion=v;renderUpd()}).catch(()=>{});
+renderUpd();
 $('reloadBtn').hidden=!T;$('reloadBtn').onclick=()=>connectAll(false);
 async function connectAll(fromClick){
   if(!D||!D.fs)return;
@@ -55,13 +65,14 @@ function openPdfExternal(p){if(D&&D.shell&&p.full)D.shell.openPath(p.full).catch
 function openPdf(p){if(T&&p.full)openReader(p);else openPdfExternal(p)}
 
 /* ================= PDF-Leser (pdf.js, lokal) ================= */
-let pdfLib=null,rd={doc:null,p:null,zoom:1,obs:null,token:0};
+let pdfLib=null,rd={doc:null,p:null,note:null,zoom:1,obs:null,token:0};
+function readerMode(m){$('reader').dataset.mode=m;$('rdIn').hidden=$('rdOut').hidden=m!=='pdf';$('rdQuiz').hidden=m!=='note';$('rdOpen').textContent=m==='pdf'?'In Vorschau öffnen':'In Obsidian öffnen'}
 async function loadPdfLib(){if(!pdfLib){pdfLib=await import('../pdfjs/pdf.min.mjs');pdfLib.GlobalWorkerOptions.workerSrc=new URL('pdfjs/pdf.worker.min.mjs',location.href).href}return pdfLib}
-function closeReader(){const r=$('reader');if(r.hidden)return;r.classList.remove('in');setTimeout(()=>{r.hidden=true;$('rdB').innerHTML=''},200);if(rd.obs)rd.obs.disconnect();if(rd.doc)rd.doc.destroy();rd.doc=null;rd.p=null;
+function closeReader(){const r=$('reader');if(r.hidden)return;rd.note=null;document.querySelectorAll('[data-n].on').forEach(b=>b.classList.remove('on'));r.classList.remove('in');setTimeout(()=>{r.hidden=true;$('rdB').innerHTML=''},200);if(rd.obs)rd.obs.disconnect();if(rd.doc)rd.doc.destroy();rd.doc=null;rd.p=null;
   document.querySelectorAll('[data-pdf].on').forEach(b=>b.classList.remove('on'));poke()}
 async function openReader(p){const r=$('reader'),tok=++rd.token;
   if(rd.obs)rd.obs.disconnect();if(rd.doc){rd.doc.destroy();rd.doc=null}
-  rd.p=p;rd.zoom=1;$('rdT').textContent=p.name.replace(/\.pdf$/i,'');$('rdP').textContent='Wird geöffnet …';$('rdB').innerHTML='';
+  rd.p=p;rd.note=null;rd.zoom=1;readerMode('pdf');document.querySelectorAll('[data-n].on').forEach(b=>b.classList.remove('on'));$('rdT').textContent=p.name.replace(/\.pdf$/i,'');$('rdP').textContent='Wird geöffnet …';$('rdB').innerHTML='';
   r.hidden=false;void r.offsetWidth;r.classList.add('in');
   document.querySelectorAll('[data-pdf]').forEach(b=>b.classList.toggle('on',pdfs[+b.dataset.pdf]===p));
   try{const [lib,buf]=await Promise.all([loadPdfLib(),inv('read_pdf',{path:p.full})]);if(tok!==rd.token)return;
@@ -81,7 +92,21 @@ async function renderPage(d,tok){d.dataset.done='1';const pg=await rd.doc.getPag
   await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;if(tok!==rd.token)return;d.innerHTML='';d.appendChild(c);d.classList.add('ok')}
 function zoomReader(k){if(!rd.doc)return;const B=$('rdB'),rel=B.scrollTop/(B.scrollHeight||1);rd.zoom=Math.max(.5,Math.min(3,rd.zoom*k));rd.obs&&rd.obs.disconnect();
   layoutPages(rd.token).then(()=>{B.scrollTop=rel*B.scrollHeight})}
-$('rdX').onclick=closeReader;$('rdOpen').onclick=()=>rd.p&&openPdfExternal(rd.p);$('rdIn').onclick=()=>zoomReader(1.2);$('rdOut').onclick=()=>zoomReader(1/1.2);
+function openNoteReader(n){const r=$('reader'),tok=++rd.token;if(rd.obs)rd.obs.disconnect();if(rd.doc){rd.doc.destroy();rd.doc=null}
+  rd.p=null;rd.note=n;readerMode('note');const f=figOf(n.fig);
+  $('rdT').textContent=n.title;$('rdP').textContent=`${n.sem}. Semester · ${n.fig==='sek'?'Posteingang':f.name}`;
+  const back=notesAll.filter(o=>o.links.some(l=>l.toLowerCase()===n.title.toLowerCase()));
+  const B=$('rdB');B.onscroll=null;
+  B.innerHTML=`<article class="md doc"><p class="meta">${pillFor(n.status)}${n.rep?'zuletzt wiederholt '+esc(fDate(n.rep)):'noch nicht wiederholt'}${n.tags.length?' · '+n.tags.slice(0,6).map(t=>'<span class="tg">#'+esc(t)+'</span>').join(' '):''}</p>${md(n.body)||'<p style="color:var(--mute)">Diese Notiz ist leer.</p>'}${back.length?`<div class="backl"><small>Verlinkt von</small>${back.map(o=>`<span class="wl" data-l="${esc(o.title)}">${esc(o.title)}</span>`).join('')}</div>`:''}</article>`;
+  B.scrollTop=0;r.hidden=false;void r.offsetWidth;r.classList.add('in');
+  B.querySelectorAll('.wl[data-l]').forEach(x=>x.onclick=()=>openNote(x.dataset.l,n.fig));
+  B.querySelectorAll('.xl[data-u]').forEach(x=>x.onclick=e=>{e.preventDefault();if(T&&T.opener&&T.opener.openUrl)T.opener.openUrl(x.dataset.u).catch(()=>{})});
+  document.querySelectorAll('[data-pdf].on').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',b.dataset.n===n.title))}
+function openInObsidian(n){if(!T||!cfg.vault)return;const vault=cfg.vault.replace(/\/+$/,'').split('/').pop(),file=n.path.replace(/\.md$/i,'');
+  T.opener.openUrl(`obsidian://open?vault=${encodeURIComponent(vault)}&file=${encodeURIComponent(file)}`).catch(()=>toast('Obsidian ließ sich nicht öffnen'))}
+$('rdX').onclick=closeReader;$('rdOpen').onclick=()=>{if(rd.p)openPdfExternal(rd.p);else if(rd.note)openInObsidian(rd.note)};
+$('rdQuiz').onclick=()=>{if(rd.note&&rd.note.fig!=='sek')openChef({note:rd.note},true)};$('rdIn').onclick=()=>zoomReader(1.2);$('rdOut').onclick=()=>zoomReader(1/1.2);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('reader').hidden){closeReader();e.stopPropagation();e.preventDefault()}},true);
 function alertLine(t){toast(t)}
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;$('toasts').appendChild(el);setTimeout(()=>el.remove(),3800)}

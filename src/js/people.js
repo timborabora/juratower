@@ -10,7 +10,7 @@ function select(id){FIGS.forEach(f=>{f.el.classList.toggle('sel',f.id===id);f.se
   if(id&&id!==focused){const f=figOf(id);focused=id;flyTo(new THREE.Vector3(f.pos.x,1.1,f.pos.z),3.4)}
   else if(!id&&focused){focused=null;flyTo(HOME_T,1)}}
 function noteItem(n){return `<button class="item" data-n="${esc(n.title)}"><strong>${esc(n.title)}</strong><small>${pillFor(n.status)}${esc(n.fig==='sek'?'Posteingang':figOf(n.fig).name)}${n.sem!==floor?' · '+n.sem+'. Sem.':''}${isDue(n)?' · Wiederholung fällig':''}</small></button>`}
-function bind(){pb.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>openNote(b.dataset.n))}
+function bind(){pb.querySelectorAll('[data-n]').forEach(b=>{b.onclick=()=>openNote(b.dataset.n);b.classList.toggle('on',!!(typeof rd!=='undefined'&&rd.note&&rd.note.title===b.dataset.n))})}
 function show(t,s,h,foot=''){
   const tmp=document.createElement('div');tmp.innerHTML=h;const nt=tmp.querySelector(':scope > .tabs'),old=pb.querySelector(':scope > .tabs'),wasOpen=$('ctx').classList.contains('detail');
   const lab=el=>[...el.querySelectorAll('button')].map(b=>b.textContent).join('|');
@@ -39,34 +39,72 @@ function openFig(id){
 function openVault(){if(locked)return;select(null);panelMode=null;
   show(`Akten · ${floor}. Semester`,sampleNotes?'Beispielnotizen · lade deinen Vault oben':'Dein Obsidian-Vault, nur gelesen',
     FIGS.filter(f=>figNotes(f.id).length).map(f=>`<div class="sec">${esc(f.id==='sek'?'Posteingang':f.name)}</div>`+figNotes(f.id).map(noteItem).join('')).join('')||'<p class="note">Keine Notizen in diesem Semester.</p>')}
+/* ---------- Markdown wie in Obsidian: Callouts, Aufgaben, Tabellen, Code, Links ---------- */
+const CO={note:['note','Notiz'],abstract:['abstract','Zusammenfassung'],summary:['abstract','Zusammenfassung'],tldr:['abstract','Kurz gesagt'],info:['note','Info'],todo:['note','Aufgabe'],
+  tip:['tip','Tipp'],hint:['tip','Hinweis'],important:['tip','Wichtig'],success:['success','Erledigt'],check:['success','Erledigt'],done:['success','Erledigt'],
+  question:['question','Frage'],help:['question','Frage'],faq:['question','Frage'],warning:['warning','Achtung'],caution:['warning','Vorsicht'],attention:['warning','Achtung'],
+  failure:['danger','Fehlgeschlagen'],fail:['danger','Fehlgeschlagen'],missing:['danger','Fehlt'],danger:['danger','Gefahr'],error:['danger','Fehler'],bug:['danger','Fehler'],
+  example:['example','Beispiel'],quote:['quote','Zitat'],cite:['quote','Zitat'],definition:['example','Definition'],def:['example','Definition'],merke:['tip','Merke'],schema:['abstract','Schema'],
+  problem:['question','Problem'],fall:['example','Fall'],beispiel:['example','Beispiel'],achtung:['warning','Achtung'],wichtig:['tip','Wichtig']};
+const COI={note:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',abstract:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',tip:'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z"/>',
+  success:'<path d="M20 6 9 17l-5-5"/>',question:'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',warning:'<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3ZM12 9v4M12 17h.01"/>',
+  danger:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',example:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5Z"/>',quote:'<path d="M3 21c3 0 7-1 7-8V5H3v7h4c0 4-2 6-4 6M14 21c3 0 7-1 7-8V5h-7v7h4c0 4-2 6-4 6"/>'};
+const coIcon=k=>`<svg class="coi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${COI[k]||COI.note}</svg>`;
+function mdInline(s){const keep=[],K=h=>{keep.push(h);return '\u0000'+(keep.length-1)+'\u0000'};
+  s=s.replace(/`([^`]+)`/g,(m,c)=>K(`<code>${esc(c)}</code>`));
+  s=s.replace(/\$([^$\n]+)\$/g,(m,c)=>K(`<span class="math">${esc(c)}</span>`));
+  s=s.replace(/!\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g,(m,t)=>{t=t.trim();const ok=byTitle.has(t.toLowerCase());return K(ok?`<span class="wl emb" data-l="${esc(t)}">↳ ${esc(t)}</span>`:`<span class="emb">${/\.(png|jpe?g|gif|webp|svg)$/i.test(t)?'Bild':'Anhang'}: ${esc(t)}</span>`)});
+  s=s.replace(/\[\[([^\]|#]+)(#[^\]|]*)?(?:\|([^\]]*))?\]\]/g,(m,t,h,al)=>{t=t.trim();const ok=byTitle.has(t.toLowerCase()),lab=al||(t+(h?' › '+h.slice(1):''));return K(`<span class="wl${ok?'':' miss'}"${ok?` data-l="${esc(t)}"`:''}>${esc(lab)}</span>`)});
+  s=s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g,(m,al)=>K(`<span class="emb">Bild${al?': '+esc(al):''}</span>`));
+  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,(m,al,u)=>K(`<a class="xl" href="#" data-u="${esc(u)}">${esc(al)}</a>`));
+  s=s.replace(/(^|\s)(https?:\/\/[^\s<]+)/g,(m,pre,u)=>pre+K(`<a class="xl" href="#" data-u="${esc(u)}">${esc(u.replace(/^https?:\/\//,''))}</a>`));
+  s=esc(s)
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/__([^_]+)__/g,'<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<em>$2</em>').replace(/(^|[\s(])_([^_\s][^_]*)_(?=[\s.,;:!?)]|$)/g,'$1<em>$2</em>')
+    .replace(/~~([^~]+)~~/g,'<del>$1</del>').replace(/==([^=]+)==/g,'<mark>$1</mark>')
+    .replace(/(^|\s)#([\p{L}\d_\/-]*\p{L}[\p{L}\d_\/-]*)/gu,'$1<span class="tg">#$2</span>');
+  return s.replace(/\u0000(\d+)\u0000/g,(m,i)=>keep[+i])}
 function md(src){
-  const out=[];let list=null,para=[];
-  const inline=s=>esc(s)
-    .replace(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]/g,(m,t,a)=>{const ok=byTitle.has(t.trim().toLowerCase());return `<span class="wl${ok?'':' miss'}" ${ok?`data-l="${t.trim()}"`:''}>${a||t}</span>`})
-    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<em>$2</em>')
-    .replace(/`([^`]+)`/g,'<code>$1</code>').replace(/(^|\s)#([\p{L}\d_\/-]+)/gu,'$1<span class="tg">#$2</span>');
-  const close=()=>{if(list){out.push(`</${list}>`);list=null}},flush=()=>{if(para.length){out.push('<p>'+para.join('<br>')+'</p>');para=[]}};
-  for(const raw of src.split('\n')){const l=raw.trimEnd();let m;
-    if(m=l.match(/^(#{1,4})\s+(.*)/)){flush();close();const n=Math.min(3,m[1].length);out.push(`<h${n}>${inline(m[2])}</h${n}>`)}
-    else if(m=l.match(/^\s*[-*•]\s+(.*)/)){flush();if(list!=='ul'){close();out.push('<ul>');list='ul'}out.push(`<li>${inline(m[1])}</li>`)}
-    else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){flush();if(list!=='ol'){close();out.push('<ol>');list='ol'}out.push(`<li>${inline(m[1])}</li>`)}
-    else if(!l.trim()){flush();close()}else{close();para.push(inline(l))}}
-  flush();close();return out.join('');
-}
+  src=String(src||'').replace(/%%[\s\S]*?%%/g,'').replace(/\r/g,'');
+  const L=src.split('\n'),out=[];let i=0;
+  const isList=l=>/^\s*([-*+•]|\d+[.)])\s+/.test(l),isBlock=l=>/^\s*(#{1,6}\s|>|```|~~~)/.test(l)||isList(l)||/^\s*\|.*\|\s*$/.test(l);
+  while(i<L.length){const l=L[i];let m;
+    if(/^\s*(```|~~~)/.test(l)){const f=l.trim().slice(0,3);const buf=[];i++;while(i<L.length&&!L[i].trim().startsWith(f)){buf.push(L[i]);i++}i++;out.push(`<pre><code>${esc(buf.join('\n'))}</code></pre>`);continue}
+    if(!l.trim()){i++;continue}
+    if(/^\s*>/.test(l)){const buf=[];while(i<L.length&&/^\s*>/.test(L[i])){buf.push(L[i].replace(/^\s*> ?/,''));i++}
+      const c=buf[0].match(/^\[!([\w-]+)\]([+-])?\s*(.*)$/);
+      if(c){const ty=c[1].toLowerCase(),[k,def]=CO[ty]||['note',ty.charAt(0).toUpperCase()+ty.slice(1)],title=c[3].trim()||def,body=md(buf.slice(1).join('\n'));
+        const head=`${coIcon(k)}<b>${mdInline(title)}</b>`;
+        out.push(c[2]?`<details class="co co-${k}"${c[2]==='+'?' open':''}><summary class="cot">${head}<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></summary>${body?`<div class="cob">${body}</div>`:''}</details>`
+          :`<div class="co co-${k}"><div class="cot">${head}</div>${body?`<div class="cob">${body}</div>`:''}</div>`)}
+      else out.push(`<blockquote>${md(buf.join('\n'))}</blockquote>`);continue}
+    if(m=l.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/)){const n=Math.min(4,m[1].length);out.push(`<h${n}>${mdInline(m[2])}</h${n}>`);i++;continue}
+    if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)){out.push('<hr>');i++;continue}
+    if(/^\s*\|.*\|\s*$/.test(l)&&i+1<L.length&&/^\s*\|?\s*:?-{2,}/.test(L[i+1])){
+      const cells=r=>r.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(x=>x.trim());const hd=cells(l);i+=2;const rows=[];
+      while(i<L.length&&/^\s*\|.*\|\s*$/.test(L[i])){rows.push(cells(L[i]));i++}
+      out.push(`<div class="tw"><table><thead><tr>${hd.map(x=>`<th>${mdInline(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${hd.map((_,j)=>`<td>${mdInline(r[j]||'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);continue}
+    if(isList(l)){const buf=[];while(i<L.length&&(isList(L[i])||(buf.length&&/^\s{2,}\S/.test(L[i])&&!/^\s*>/.test(L[i])))){buf.push(L[i]);i++}out.push(mdListTree(buf));continue}
+    const buf=[];while(i<L.length&&L[i].trim()&&!(buf.length&&isBlock(L[i]))){buf.push(mdInline(L[i].trim()));i++}
+    out.push('<p>'+buf.join('<br>')+'</p>')}
+  return out.join('')}
+// Verschachtelte Listen mit richtigem Typ je Ebene
+function mdListTree(lines){let h='';const st=[];
+  for(const raw of lines){const m=raw.match(/^(\s*)([-*+•]|\d+[.)])\s+(.*)$/);
+    if(!m){h+=' '+mdInline(raw.trim());continue}
+    const ind=m[1].replace(/\t/g,'    ').length,type=/\d/.test(m[2])?'ol':'ul';
+    while(st.length&&ind<st[st.length-1].ind)h+=`</li></${st.pop().type}>`;
+    if(!st.length||ind>st[st.length-1].ind){st.push({ind,type});h+=`<${type}>`}else h+='</li>';
+    const t=m[3].match(/^\[([ xX\/-])\]\s*(.*)$/);
+    h+=t?`<li class="task${t[1]!==' '?' done':''}"><span class="cb" aria-hidden="true"></span>${mdInline(t[2])}`:`<li>${mdInline(m[3])}`}
+  while(st.length)h+=`</li></${st.pop().type}>`;return h}
+
 function openNote(title,from){
   const n=byTitle.get(title.toLowerCase());if(!n)return;
-  if(n.sem!==floor&&n.sem<=curSem){goFloor(n.sem);from=null;setTimeout(()=>openNote(title),800);return}
-  const f=figOf(n.fig);if(from&&from!==n.fig)pulse(from,n.fig);
-  select(n.fig);panelMode=null;
-  const back=notesAll.filter(o=>o.links.some(l=>l.toLowerCase()===n.title.toLowerCase()));
-  show(n.title,`${n.sem}. Semester · ${n.fig==='sek'?'Posteingang':f.name} · ${n.path}`,
-    `<button class="back" id="bk">← ${esc(n.fig==='sek'?'Sekretariat':f.name)}</button><p style="margin:0 0 6px;font-size:14px">${pillFor(n.status)}${n.rep?'zuletzt wiederholt '+esc(fDate(n.rep)):'noch nicht wiederholt'}</p><div class="md">${md(n.body)}</div>`+
-    (back.length?`<div class="sec">Verlinkt von</div>`+back.map(noteItem).join(''):'')+
-    (n.fig!=='sek'?`<button class="ghost" id="quizNote">Zu dieser Akte abfragen lassen</button>`:''));
-  $('bk').onclick=()=>openFig(n.fig);
-  pb.querySelectorAll('.wl[data-l]').forEach(x=>x.onclick=()=>openNote(x.dataset.l,n.fig));
-  $('quizNote')&&($('quizNote').onclick=()=>openChef({note:n},true));
-}
+  if(n.sem!==floor&&n.sem<=curSem){goFloor(n.sem);setTimeout(()=>openNote(title),800);return}
+  if(from&&from!==n.fig)pulse(from,n.fig);
+  if(!$('ctx').classList.contains('detail')){if(n.fig==='sek')openSek('post');else openFig(n.fig)}
+  openNoteReader(n)}
 $('q').addEventListener('input',e=>{
   const q=e.target.value.trim().toLowerCase();if(!q){FIGS.forEach(f=>f.el.classList.remove('dim'));return}
   const hits=notesAll.filter(n=>(n.title+' '+n.body+' '+n.tags.join(' ')).toLowerCase().includes(q));

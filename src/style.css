@@ -357,3 +357,52 @@ body.tauri .web{display:none}
 /* Alle Bedienelemente in Geist, Code in Geist Mono */
 button,input,select,textarea,optgroup{font-family:inherit}
 code,pre,.kbd{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+
+/* Notizen im Leser */
+#reader[data-mode=note] #rdB{background:var(--card);display:block;padding:36px 40px 120px}
+.md.doc{max-width:720px;margin:0 auto;font-size:15.5px;line-height:1.7;color:var(--ink)}
+.md.doc .meta{font-size:13px;color:var(--mute);margin:0 0 22px}
+.md h1,.md h2,.md h3,.md h4{letter-spacing:-.01em}
+.md.doc h1{font-size:26px;margin:28px 0 10px}.md.doc h2{font-size:21px;margin:28px 0 8px}.md.doc h3{font-size:17px;margin:22px 0 6px}.md.doc h4{font-size:15.5px;margin:18px 0 4px}
+.md.doc>:first-child{margin-top:0}
+.md li{margin:2px 0}.md li>ul,.md li>ol{margin:2px 0 4px}
+.md li.task{list-style:none;margin-left:-20px;display:flex;gap:8px;align-items:baseline}
+.md li.task .cb{flex:none;width:14px;height:14px;border:1.5px solid var(--input);border-radius:4px;transform:translateY(2px)}
+.md li.task.done{color:var(--mute);text-decoration:line-through}
+.md li.task.done .cb{background:var(--primary);border-color:var(--primary)}
+.md mark{background:color-mix(in srgb,#facc15 45%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+.md del{color:var(--mute)}
+.md hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.md blockquote{margin:10px 0;padding:2px 0 2px 16px;border-left:3px solid var(--line);color:var(--ink2)}
+.md pre{background:var(--muted);border-radius:12px;padding:12px 14px;overflow:auto;font-size:13px;line-height:1.5}
+.md pre code{background:none;padding:0}
+.md .math{font-style:italic;font-family:"Geist Mono",monospace;font-size:.92em}
+.md .emb{display:inline-block;font-size:12.5px;color:var(--mute);border:1px dashed var(--input);border-radius:999px;padding:0 10px}
+.md .xl{color:var(--primary);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.md .tw{overflow-x:auto;margin:10px 0}.md table{border-collapse:collapse;font-size:14px;min-width:60%}
+.md th,.md td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}.md th{background:var(--muted);font-weight:600}
+.backl{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.backl small{width:100%;color:var(--mute);font-size:12.5px}
+.backl .wl{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;text-decoration:none}
+.item[data-n].on{background:var(--muted);box-shadow:inset 0 0 0 1px var(--input)}
+/* Callouts */
+.co{--cc:#2563eb;margin:12px 0;border-radius:14px;background:color-mix(in srgb,var(--cc) 8%,var(--card));border:1px solid color-mix(in srgb,var(--cc) 22%,transparent);padding:10px 14px}
+.co .cot{display:flex;align-items:center;gap:8px;color:var(--cc);font-size:14.5px;list-style:none;cursor:default}
+.co .cot b{font-weight:600}
+.co .coi{width:17px;height:17px;flex:none}
+details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{display:none}
+.co .chev{width:15px;height:15px;margin-left:auto;transition:transform .2s;opacity:.7}details.co[open] .chev{transform:rotate(90deg)}
+.co .cob{margin-top:6px;color:var(--ink)}.co .cob>:last-child{margin-bottom:0}
+.co-abstract{--cc:#0891b2}.co-tip{--cc:#0d9488}.co-success{--cc:#16a34a}.co-question{--cc:#ca8a04}.co-warning{--cc:#ea580c}.co-danger{--cc:#dc2626}.co-example{--cc:#7c3aed}.co-quote{--cc:#6b7280}
+
+/* Update-Anzeige in der Fensterleiste */
+#updPill{position:absolute;right:14px;top:50%;transform:translateY(-50%);height:24px;display:flex;align-items:center;gap:6px;padding:0 10px 0 8px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);color:var(--mute);font-size:12px;font-weight:500;cursor:pointer;transition:background .2s,color .2s,border-color .2s;overflow:hidden}
+#updPill svg{width:13px;height:13px;flex:none}
+#updPill:hover:not(:disabled){color:var(--ink);background:var(--card)}
+#updPill.st-avail,#updPill.st-ready{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
+#updPill.st-avail:hover,#updPill.st-ready:hover{background:var(--primary);color:var(--primary-fg);filter:brightness(1.1)}
+#updPill.st-loading{color:var(--ink);background:linear-gradient(90deg,color-mix(in srgb,var(--primary) 18%,var(--card)) var(--p),var(--card) var(--p))}
+#updPill.st-latest{color:var(--ok)}#updPill.st-error{color:#dc2626}
+#updPill .spin{width:11px;height:11px;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.md.doc ul,.md.doc ol{padding-left:26px}
