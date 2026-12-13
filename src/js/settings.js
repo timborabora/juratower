@@ -284,7 +284,7 @@ function frame(){
     if(!locked&&!switching){elevStep(dt);npcs.forEach(n=>npcStep(n,dt,t))}
     {const wp=walker?new THREE.Vector3().setFromMatrixPosition(walker.f.p.matrixWorld).divide(new THREE.Vector3(WS,1,WS)):null;let moved=false;
      doors.forEach(d=>{const near=wp&&Math.hypot(wp.x-d.x,wp.z-d.z)<2.2;const k=Math.max(0,Math.min(1,d.k+(near?dt*2.5:-dt*1.6)));if(k!==d.k){d.k=k;d.g.rotation.y=d.r0+(d.r1-d.r0)*(k*k*(3-2*k));moved=true}});if(moved)dirtyShadow()}npcs.forEach(n=>n.g.visible=!locked&&!switching);
-    if(walker)walkStep(dt,t);else if(typeof nextWalk!=="undefined"&&nowMs>nextWalk&&!switching&&floor<=curSem)startWalk();
+    if(walker)stopWalk(); // Personen im Raum bleiben am Platz
     plants.forEach((g,i)=>g.rotation.z=Math.sin(t*.8+i)*.025);
     steam.forEach((m,i)=>{const ph=(t*.45+i/steam.length)%1;m.position.set(.5+Math.sin(ph*6+i)*.05,1.48+ph*.9,-14.2);m.scale.setScalar(.6+ph*1.6);m.material.opacity=.45*Math.sin(ph*Math.PI)});
     if(snowPts.visible){const a=snowPts.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*2.2;if(y<-12)y=28;a.setY(i,y);let x=a.getX(i)+Math.sin(t+i)*dt*.3;if(Math.abs(x)<17.5*WS&&Math.abs(a.getZ(i))<17.5*WS)x=Math.sign(x||1)*17.6*WS;a.setX(i,x)}a.needsUpdate=true}
@@ -300,11 +300,12 @@ function frame(){
   LAW.forEach((z,i)=>put(zEls[i],z.x*WS,3.3+oy,z.z*WS));
   // Detailstufen: weit weg nur Gebiete, näher die Personen eines Raums, ganz nah alles
   const zm=cam.zoom,near=zm>1.75,full=zm>2.8;
+  LAW.forEach(z=>{if(z.id===hoverZone)z._seen=nowMs});
   FIGS.forEach(f=>{if(f.hidden)return;const want=near||f.special||f.id===focused||(f.zone&&(f.zone===hoverZone||focused==='zone:'+f.zone));
     // Einblenden sofort, Ausblenden erst nach kurzer Ruhe
-    if(want)f._seen=nowMs;const show=want||nowMs-(f._seen||0)<260;
+    if(want)f._seen=nowMs;const zz=f.zone&&zoneMap[f.zone],show=want||nowMs-(f._seen||0)<260||(zz&&!near&&nowMs-(zz._seen||0)<260);
     if(f._show!==show){f._show=show;f.el.classList.toggle('hid',!show)}f.el.classList.toggle('full',full||f.id===focused);f.el.classList.toggle('mini',!!f.special&&!near&&f.id!==focused&&!(f.zone&&f.zone===hoverZone))});
-  zEls.forEach((e,i)=>{e.classList.toggle('hid',zm>1.9||focused==='zone:'+LAW[i].id||LAW[i].id===hoverZone);e.classList.toggle('on',LAW[i].id===hoverZone)});
+  zEls.forEach((e,i)=>{const z=LAW[i];if(z.id===hoverZone)z._seen=nowMs;const hov=nowMs-(z._seen||0)<260;e.classList.toggle('hid',zm>1.9||focused==='zone:'+z.id||hov);e.classList.toggle('on',LAW[i].id===hoverZone)});
   ZONES.forEach(z=>{const on=z.id===hoverZone;z.floorMat.emissive.copy(z.col).multiplyScalar(on?.14:0);
     if(z.rimMat){if(z.off)z.rimMat.color.set(0xcfcbc5);else{z.rimMat.color.copy(z.col);if(on)z.rimMat.color.lerp(new THREE.Color(0xffffff),.25)}}
     if(z.glass)z.glass.opacity=hoverZone&&!on?.18:on?.42:.3});
