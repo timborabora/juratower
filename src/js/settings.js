@@ -146,12 +146,12 @@ const pulses=[],pg=new THREE.SphereGeometry(.18,10,10);
 function pulse(a,b){const pa=a?figOf(a).pos:new THREE.Vector3(0,0,0),pb_=figOf(b).pos;
   const m=new THREE.Mesh(pg,B(new THREE.Color(figOf(b).c).lerp(new THREE.Color(0xffffff),.5)));furn.add(m);
   pulses.push({m,a:new THREE.Vector3(pa.x,a?2.2:3.8,pa.z),b:new THREE.Vector3(pb_.x,2.2,pb_.z),t:0})}
-let lastAmb=0,lastMin=-1,lastDraw=0,lastT=performance.now();const clock=new THREE.Clock(),V=new THREE.Vector3();
+const readerEl=document.getElementById('reader');let lastAmb=0,lastMin=-1,lastDraw=0,lastT=performance.now();const clock=new THREE.Clock(),V=new THREE.Vector3();
 function frame(){
   requestAnimationFrame(frame);
   const nowMs=performance.now(),mi=new Date().getMinutes();
   if(mi!==lastMin){if(lastMin>=0){refreshLabels();renderHud();applySky();applySeason()}renderTimerBtn();lastMin=mi}
-  if(view!=='kanzlei'||document.hidden)return;
+  if(view!=='kanzlei'||document.hidden||readerEl.classList.contains('in'))return;
   // Bildrate: 60 bei Interaktion und Animation, 30 beim Kaffeegang, sonst 15
   const active=nowMs-lastAct<1400||switching,fps=active?60:(walker||pulses.length?30:15);
   if(nowMs-lastDraw<1000/fps-2)return;

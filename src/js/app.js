@@ -66,7 +66,7 @@ function openPdf(p){if(T&&p.full)openReader(p);else openPdfExternal(p)}
 
 /* ================= PDF-Leser (pdf.js, lokal) ================= */
 let pdfLib=null,rd={doc:null,p:null,note:null,zoom:1,obs:null,token:0};
-function readerMode(m){$('reader').dataset.mode=m;$('rdIn').hidden=$('rdOut').hidden=m!=='pdf';$('rdQuiz').hidden=m!=='note';$('rdOpen').textContent=m==='pdf'?'In Vorschau öffnen':'In Obsidian öffnen'}
+function readerMode(m){$('reader').dataset.mode=m;document.querySelector('#reader .zg').hidden=m!=='pdf';$('rdQuiz').hidden=m!=='note';$('rdOpen').textContent=m==='pdf'?'In Vorschau öffnen':'In Obsidian öffnen'}
 async function loadPdfLib(){if(!pdfLib){pdfLib=await import('../pdfjs/pdf.min.mjs');pdfLib.GlobalWorkerOptions.workerSrc=new URL('pdfjs/pdf.worker.min.mjs',location.href).href}return pdfLib}
 function closeReader(){const r=$('reader');if(r.hidden)return;rd.note=null;document.querySelectorAll('[data-n].on').forEach(b=>b.classList.remove('on'));r.classList.remove('in');setTimeout(()=>{r.hidden=true;$('rdB').innerHTML=''},200);if(rd.obs)rd.obs.disconnect();if(rd.doc)rd.doc.destroy();rd.doc=null;rd.p=null;
   document.querySelectorAll('[data-pdf].on').forEach(b=>b.classList.remove('on'));poke()}

@@ -9,7 +9,11 @@ function flyTo(t,z){const t0=performance.now(),fromT=target.clone(),fromZ=cam.zo
 function select(id){FIGS.forEach(f=>{f.el.classList.toggle('sel',f.id===id);f.sel.material.opacity=f.id===id?.9:0});
   if(id&&id!==focused){const f=figOf(id);focused=id;flyTo(new THREE.Vector3(f.pos.x,1.1,f.pos.z),3.4)}
   else if(!id&&focused){focused=null;flyTo(HOME_T,1)}}
-function noteItem(n){return `<button class="item" data-n="${esc(n.title)}"><strong>${esc(n.title)}</strong><small>${pillFor(n.status)}${esc(n.fig==='sek'?'Posteingang':figOf(n.fig).name)}${n.sem!==floor?' · '+n.sem+'. Sem.':''}${isDue(n)?' · Wiederholung fällig':''}</small></button>`}
+const PI={file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+const pic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PI[k]}</svg>`;
+function grp(icon,title,count,inner){return `<section class="grp"><div class="gh">${pic(icon)}<span>${esc(title)}</span>${count!=null?`<em>${count}</em>`:''}</div>${inner}</section>`}
+function evItem(e){const z=zoneMap[e.zone];return `<div class="item evi"><span class="ii" style="--ic:${z?z.c:'var(--mute)'}">${pic('cal')}</span><span class="it"><strong>${esc(e.title)}</strong><small>${esc(fDate(e.start))} · ${e.allDay?'ganztägig':esc(fTime(e.start))+' Uhr'}</small></span></div>`}
+function noteItem(n){return `<button class="item ni" data-n="${esc(n.title)}"><span class="ii">${pic('file')}</span><span class="it"><strong>${esc(n.title)}</strong><small>${pillFor(n.status)}${esc(n.fig==='sek'?'Posteingang':figOf(n.fig).name)}${n.sem!==floor?' · '+n.sem+'. Sem.':''}${isDue(n)?' · Wiederholung fällig':''}</small></span></button>`}
 function bind(){pb.querySelectorAll('[data-n]').forEach(b=>{b.onclick=()=>openNote(b.dataset.n);b.classList.toggle('on',!!(typeof rd!=='undefined'&&rd.note&&rd.note.title===b.dataset.n))})}
 function show(t,s,h,foot=''){
   const tmp=document.createElement('div');tmp.innerHTML=h;const nt=tmp.querySelector(':scope > .tabs'),old=pb.querySelector(':scope > .tabs'),wasOpen=$('ctx').classList.contains('detail');
@@ -27,8 +31,8 @@ function openFig(id){
   const f=figOf(id),z=zoneMap[f.zone];select(id);panelMode=null;
   const list=figNotes(id),up=floor===curSem?EV.filter(e=>e.fig===id&&e.end>=new Date()).slice(0,3):[];
   let h=list.length?`<p style="margin:0 0 8px;font-size:14px"><strong style="font-size:24px">${pct(list)} %</strong> gelernt</p>`:'';
-  if(up.length)h+=`<div class="sec">Als Nächstes geplant</div>`+up.map(e=>`<div class="item" style="cursor:default"><strong>${esc(e.title)}</strong><small>${esc(fDate(e.start))}, ${esc(fTime(e.start))} Uhr</small></div>`).join('');
-  h+=list.length?`<div class="sec">${list.length} Akte${list.length===1?'':'n'} auf dem Tisch</div>`+list.map(noteItem).join(''):'<p class="note">Hier liegt in diesem Semester nichts.</p>';
+  if(up.length)h+=grp('clock','Als Nächstes geplant',null,up.map(evItem).join(''));
+  h+=list.length?grp('folder','Akten auf dem Tisch',list.length,list.map(noteItem).join('')):'<p class="note">Hier liegt in diesem Semester nichts.</p>';
   h+=`<div style="margin-top:6px">${list.length?`<button class="ghost" id="quizHere">Abfragen lassen</button>`:''}${ankiOk&&decksFor(f.zone,id).length?`<button class="ghost" id="ankiHere">In Anki lernen${dueFig[id]?' ('+dueFig[id]+')':''}</button>`:''}<button class="ghost" id="timeHere">${running&&running.fig===id?'Lernzeit stoppen':'Lernzeit starten'}</button><button class="ghost" id="trainHere">Schemata üben</button></div>`;
   show(personName(id),`${f.name} · ${z.name}`,h);
   $('quizHere')&&($('quizHere').onclick=()=>openChef(id,true));
@@ -38,7 +42,7 @@ function openFig(id){
 }
 function openVault(){if(locked)return;select(null);panelMode=null;
   show(`Akten · ${floor}. Semester`,sampleNotes?'Beispielnotizen · lade deinen Vault oben':'Dein Obsidian-Vault, nur gelesen',
-    FIGS.filter(f=>figNotes(f.id).length).map(f=>`<div class="sec">${esc(f.id==='sek'?'Posteingang':f.name)}</div>`+figNotes(f.id).map(noteItem).join('')).join('')||'<p class="note">Keine Notizen in diesem Semester.</p>')}
+    FIGS.filter(f=>figNotes(f.id).length).map(f=>grp('folder',f.id==='sek'?'Posteingang':f.name,figNotes(f.id).length,figNotes(f.id).map(noteItem).join(''))).join('')||'<p class="note">Keine Notizen in diesem Semester.</p>')}
 /* ---------- Markdown wie in Obsidian: Callouts, Aufgaben, Tabellen, Code, Links ---------- */
 const CO={note:['note','Notiz'],abstract:['abstract','Zusammenfassung'],summary:['abstract','Zusammenfassung'],tldr:['abstract','Kurz gesagt'],info:['note','Info'],todo:['note','Aufgabe'],
   tip:['tip','Tipp'],hint:['tip','Hinweis'],important:['tip','Wichtig'],success:['success','Erledigt'],check:['success','Erledigt'],done:['success','Erledigt'],
@@ -244,7 +248,7 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetMode)closeSheet()});
 function openWeek(){setView('cal')}
 let view='kanzlei';
-function setView(v){if(v!=='kanzlei'&&typeof closeReader==='function')closeReader();view=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==={kanzlei:'viewKanzlei',cal:'viewCal',set:'viewSet'}[v]));
+function setView(v){view=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==={kanzlei:'viewKanzlei',cal:'viewCal',set:'viewSet'}[v]));
   document.querySelectorAll('#dock .db').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='cal')renderWeek();if(v==='set')renderSetup();if(v==='kanzlei')requestAnimationFrame(resize)}
 document.querySelectorAll('#dock .db').forEach(b=>b.onclick=()=>setView(b.dataset.v));
