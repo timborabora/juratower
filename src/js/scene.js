@@ -153,7 +153,13 @@ const SKIN=[0xf1c9a5,0xd9a577,0xa8724a,0x7a4e30,0xf5d6b8],HAIR=[0x2b1d14,0x5a3a2
 function person(parent,o){
   const p=new THREE.Group();parent.add(p);
   const shirt=M(o.shirt),skin=M(o.skin),hair=M(o.hair),pants=M(o.pants||0x2c3240);
-  box(.24,.5,.24,pants,-.14,.25,.25,p);box(.24,.5,.24,pants,.14,.25,.25,p);box(.25,.1,.36,M(0x1b1b1b),-.14,.05,.32,p);box(.25,.1,.36,M(0x1b1b1b),.14,.05,.32,p);box(.5,.08,.3,M(0xf4f4f2),0,1.36,.08,p);box(.6,.12,.5,pants,0,.6,.05,p);
+  // Sitzend: Unterschenkel nach unten, Oberschenkel nach vorn; stehend: zwei Beine, die beim Gehen schwingen
+  const sit=new THREE.Group();p.add(sit);const shoe=M(0x1b1b1b);
+  box(.24,.5,.24,pants,-.14,.25,.25,sit);box(.24,.5,.24,pants,.14,.25,.25,sit);box(.25,.1,.36,shoe,-.14,.05,.32,sit);box(.25,.1,.36,shoe,.14,.05,.32,sit);box(.6,.12,.5,pants,0,.6,.05,sit);
+  const stand=new THREE.Group();p.add(stand);
+  const legs=[-1,1].map(s=>{const l=new THREE.Group();l.position.set(s*.15,.74,0);stand.add(l);box(.25,.7,.27,pants,0,-.35,0,l);box(.27,.1,.38,shoe,0,-.69,.05,l);return l});
+  box(.62,.16,.4,pants,0,.72,0,stand);
+  sit.visible=!o.stand;stand.visible=!!o.stand;box(.5,.08,.3,M(0xf4f4f2),0,1.36,.08,p);
   box(.66,.72,.42,shirt,0,1.02,0,p);
   if(o.tie){box(.22,.5,.02,M(0xf2f2f2),0,1.12,.215,p);box(.08,.42,.03,M(0xc0392b),0,1.08,.225,p)}
   const head=box(.52,.52,.52,skin,0,1.68,0,p);
@@ -162,9 +168,10 @@ function person(parent,o){
   box(.07,.07,.02,M(0x111111),-.12,1.72,.265,p);box(.07,.07,.02,M(0x111111),.12,1.72,.265,p);
   if(o.headset){box(.06,.3,.3,M(0x222222),-.29,1.72,0,p);box(.04,.04,.25,M(0x222222),-.29,1.6,.15,p)}
   if(o.glasses){box(.44,.06,.02,M(0x222222),0,1.74,.27,p)}
-  const arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.42,1.3,0);p.add(a);box(.17,.55,.17,shirt,0,-.25,0,a);box(.15,.12,.15,skin,0,-.56,0,a);a.rotation.x=-1.15;return a});
-  return {p,head,arms};
+  const arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.42,1.3,0);p.add(a);box(.17,.55,.17,shirt,0,-.25,0,a);box(.15,.12,.15,skin,0,-.56,0,a);a.rotation.x=o.stand?0:-1.15;return a});
+  return {p,head,arms,legs,sit,stand};
 }
+function setPose(f,standing){if(!f.sit)return;f.sit.visible=!standing;f.stand.visible=standing;if(!standing&&f.legs)f.legs.forEach(l=>l.rotation.x=0)}
 function desk(g,col,big){
   const topF=big?M(0x7c5236):M(0xd9d5cf),leg=big?M(0x5a3b26):M(0x8f8a84);
   const w=big?2.6:1.9;rbox(w,.1,big?1.3:1,.12,topF,0,.78,.35,g);[[-w/2+.1,-.05],[w/2-.1,-.05],[-w/2+.1,.75],[w/2-.1,.75]].forEach(p=>box(.08,.75,.08,leg,p[0],.38,p[1],g));

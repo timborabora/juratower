@@ -214,18 +214,18 @@ const steam=[];{const sm=new THREE.MeshBasicMaterial({color:0xffffff,transparent
 let walker=null,nextWalk=performance.now()+20000;
 function walkPath(f){const z=zoneMap[f.zone],sx=Math.sign(z.x),S=new THREE.Vector3(f.pos.x,0,f.pos.z-.55);
   return [S,new THREE.Vector3(S.x-1.1,0,S.z),new THREE.Vector3(z.x,0,z.z-sx*0+0),new THREE.Vector3(sx*4.2,0,-9),new THREE.Vector3(sx*1.7,0,-9),new THREE.Vector3(sx*1.7,0,-12.6),new THREE.Vector3(1.2+sx*.4,0,-13.35)]}
-function startWalk(){const c=FIGS.filter(f=>!f.special&&(f.zone==='zivil'||f.zone==='straf')&&f.id!==focused);if(!c.length)return;
+function startWalk(){const c=FIGS.filter(f=>!f.special&&!f.hidden&&(f.zone==='zivil'||f.zone==='straf')&&f.id!==focused);if(!c.length)return;
   const f=c[Math.floor(Math.random()*c.length)],path=walkPath(f),segs=[];let L=0;for(let i=1;i<path.length;i++){const d=path[i].distanceTo(path[i-1]);segs.push(d);L+=d}
-  walker={f,path,segs,L,t:0,phase:'hin',wait:0}}
-function stopWalk(){if(!walker)return;const f=walker.f;f.p.position.set(0,0,-.55);f.p.rotation.y=0;walker=null;nextWalk=performance.now()+30000+Math.random()*25000}
+  walker={f,path,segs,L,t:0,phase:'hin',wait:0};setPose(f,true);f.p.position.z=0}
+function stopWalk(){if(!walker)return;const f=walker.f;setPose(f,false);f.p.position.set(0,0,-.55);f.p.rotation.y=0;walker=null;nextWalk=performance.now()+30000+Math.random()*25000}
 function walkStep(dt,t){const w=walker,f=w.f,speed=1.7;
-  if(w.phase==='warte'){w.wait-=dt;f.head.rotation.y=Math.sin(t*1.5)*.4;if(w.wait<=0){w.phase='zurueck';w.t=0}return}
+  if(w.phase==='warte'){w.wait-=dt;f.head.rotation.y=Math.sin(t*1.5)*.4;f.legs.forEach(l=>l.rotation.x=0);f.arms[0].rotation.x=f.arms[1].rotation.x=-.1;if(w.wait<=0){w.phase='zurueck';w.t=0}return}
   w.t+=dt*speed;const along=Math.min(w.t,w.L),d=w.phase==='hin'?along:w.L-along;
   let k=0,r=d;while(k<w.segs.length-1&&r>w.segs[k]){r-=w.segs[k];k++}
   const a=w.path[k],b=w.path[k+1],P=new THREE.Vector3().lerpVectors(a,b,Math.min(1,r/w.segs[k]));
   const dir=w.phase==='hin'?new THREE.Vector3().subVectors(b,a):new THREE.Vector3().subVectors(a,b);
   f.p.position.set((P.x-f.pos.x)*WS,Math.abs(Math.sin(t*9))*.06,(P.z-f.pos.z)*WS);f.p.rotation.y=Math.atan2(dir.x,dir.z);
-  f.arms[0].rotation.x=Math.sin(t*9)*.6;f.arms[1].rotation.x=-Math.sin(t*9)*.6;f.head.rotation.set(0,0,0);dirtyShadow();
+  f.arms[0].rotation.x=Math.sin(t*9)*.6;f.arms[1].rotation.x=-Math.sin(t*9)*.6;f.legs[0].rotation.x=-Math.sin(t*9)*.6;f.legs[1].rotation.x=Math.sin(t*9)*.6;f.head.rotation.set(0,0,0);dirtyShadow();
   if(w.t>=w.L){if(w.phase==='hin'){w.phase='warte';w.wait=3.5;f.p.rotation.y=Math.PI}else stopWalk()}}
 
 /* ================= Anwälte im Flur, Aufzug ================= */
@@ -235,12 +235,12 @@ const NE={E:['W','I'],I:['E'],W:['E','R0','R1'],R0:['W','R1','R3','N'],R1:['W','
 function npath(a,b){const prev={[a]:null},q=[a];while(q.length){const x=q.shift();if(x===b)break;for(const y of NE[x])if(!(y in prev)){prev[y]=x;q.push(y)}}const out=[];for(let x=b;x;x=prev[x])out.unshift(x);return out}
 const SUITS=[0x252b36,0x1f2a44,0x3b4150,0x2f2a26,0x44474f];
 function spawnNpc(){const g=new THREE.Group();g.scale.set(1/WS,1,1/WS);topF.add(g);const k=npcs.length+Math.floor(Math.random()*10);
-  const P=person(g,{shirt:SUITS[k%5],pants:SUITS[k%5],tie:k%3!==1,skin:[0xf1c9a5,0xd9a577,0xa8724a,0x7a4e30,0xf5d6b8][k%5],hair:[0x2b1d14,0x5a3a22,0x141414,0xb0b0b0,0x8a4b2a][(k*3)%5],long:k%4===2,glasses:k%5===3});
+  const P=person(g,{stand:true,shirt:SUITS[k%5],pants:SUITS[k%5],tie:k%3!==1,skin:[0xf1c9a5,0xd9a577,0xa8724a,0x7a4e30,0xf5d6b8][k%5],hair:[0x2b1d14,0x5a3a22,0x141414,0xb0b0b0,0x8a4b2a][(k*3)%5],long:k%4===2,glasses:k%5===3});
   g.traverse(o=>{if(o.isMesh)o.castShadow=false});blob(0,0,1.1,1.1,g);
   const goal=['N','S','O','C','R2'][Math.floor(Math.random()*5)],n={g,...P,state:'out',route:['I','E',...npath('E',goal).slice(1)],seg:0,u:0,wait:0,goal,stops:1+Math.floor(Math.random()*2)};
   g.position.set(NG.I[0],0,NG.I[1]);npcs.push(n);return n}
 function npcStep(n,dt,t){
-  if(n.state==='idle'){n.wait-=dt;n.head.rotation.y=Math.sin(t*.9+n.seg)*.5;n.arms[0].rotation.x=n.arms[1].rotation.x=-.1;
+  if(n.state==='idle'){n.wait-=dt;n.head.rotation.y=Math.sin(t*.9+n.seg)*.5;n.arms[0].rotation.x=n.arms[1].rotation.x=-.08;n.legs.forEach(l=>l.rotation.x=0);
     if(n.wait<=0){n.stops--;const from=n.route[n.route.length-1];const to=n.stops>0?['N','S','O','C','R1','R3'].filter(x=>x!==from)[Math.floor(Math.random()*5)]:'E';n.route=npath(from,to);if(to==='E')n.route.push('I');n.seg=0;n.u=0;n.state=to==='E'?'home':'walk'}return}
   if(n.state==='wait'){n.head.rotation.y=Math.sin(t*.6)*.3;if(elev.open>.95){n.state='in'}return}
   const a=NG[n.route[n.seg]],b=NG[n.route[n.seg+1]];if(!b){if(n.state==='in'||n.route[n.seg]==='I'){n.done=true}else{n.state='idle';n.wait=3+Math.random()*6}return}
@@ -248,7 +248,7 @@ function npcStep(n,dt,t){
   if(n.route[n.seg+1]==='I'&&elev.open<.95){n.state='wait';n.g.rotation.y=-Math.PI/2;return}
   const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1;n.u+=dt*1.25/WS/L;
   const k=Math.min(1,n.u);n.g.position.set(a[0]+dx*k,Math.abs(Math.sin(t*8+n.seg))*.04/WS,a[1]+dz*k);n.g.rotation.y=Math.atan2(dx,dz);
-  n.arms[0].rotation.x=Math.sin(t*8)*.5;n.arms[1].rotation.x=-Math.sin(t*8)*.5;n.head.rotation.y=0;
+  n.arms[0].rotation.x=Math.sin(t*8)*.5;n.arms[1].rotation.x=-Math.sin(t*8)*.5;n.legs[0].rotation.x=-Math.sin(t*8)*.55;n.legs[1].rotation.x=Math.sin(t*8)*.55;n.head.rotation.y=0;
   if(n.u>=1){n.seg++;n.u=0;if(n.state==='in'&&n.route[n.seg]==='I')n.done=true}}
 function elevStep(dt){elev.t+=dt;
   if(elev.state==='closed'&&elev.t>elev.next){elev.state='opening';elev.t=0;if(npcs.length<4&&Math.random()<.85)elev.spawn=true}
