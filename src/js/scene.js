@@ -62,12 +62,19 @@ ZONES.forEach(z=>{z.col=new THREE.Color(z.c);z.floorMat=M(z.id==='chef'?0xefe4d2
 
 /* --- Außenwände: hinten Glasfassade, vorne Brüstung --- */
 const facM=M(0xd3cfc9),winGlow=B(0xb7cbe0),frameM=M(0x8f8a84);
-box(25.6,4,.4,facM,0,2,-H-.2);box(.4,4,25.6,facM,-H-.2,2,0);
-{const fm=facM.clone();fm.side=THREE.DoubleSide;arc(RC+.1,4,fm,-H+RC-.3,2,-H+RC-.3,Math.PI)}
-for(let i=-10.4;i<=10.4;i+=2.6){box(2.1,2.6,.06,winGlow,i,2.1,-H+.02,furn,false);box(.06,2.6,2.1,winGlow,-H+.02,2.1,i,furn,false)}
-box(25.6,.18,.4,frameM,0,4.05,-H-.2);box(.4,.18,25.6,frameM,-H-.2,4.05,0);
-for(let i=-11.7;i<=11.8;i+=2.6){box(.12,2.9,.12,frameM,i,2.1,-H+.08);box(.12,2.9,.12,frameM,-H+.08,2.1,i)}
-box(25.6,.1,.34,frameM,0,.72,-H+.14);box(.34,.1,25.6,frameM,-H+.14,.72,0);box(25.6,.06,.1,frameM,0,2.1,-H+.07);box(.1,.06,25.6,frameM,-H+.07,2.1,0);
+// Gleiche Höhe wie die Glaswände innen (Oberkante 2,55); links eine Öffnung für den Aufzug
+const WH=2.55,DG=1.15;
+box(25.6,WH,.4,facM,0,WH/2,-H-.2);
+[[-12.8,-DG],[DG,12.8]].forEach(([a,b])=>{box(.4,WH,b-a,facM,-H-.2,WH/2,(a+b)/2)});box(.4,.25,DG*2,facM,-H-.2,WH-.125,0);
+{const fm=facM.clone();fm.side=THREE.DoubleSide;const cx=-H+RC-.3;
+ // Rundung mit Fenster: Brüstung unten, Glas in der Mitte, Sturz oben, dazu zwei Sprossen
+ arc(RC+.1,.5,fm,cx,.25,cx,Math.PI);arc(RC+.1,.17,fm,cx,WH-.085,cx,Math.PI);
+ const wg=winGlow.clone();wg.side=THREE.DoubleSide;arc(RC+.06,1.88,wg,cx,1.44,cx,Math.PI);
+ [Math.PI*1.17,Math.PI*1.33].forEach(t=>{box(.12,1.9,.12,frameM,cx+Math.sin(t)*(RC+.02),1.44,cx+Math.cos(t)*(RC+.02))})}
+for(let i=-10.4;i<=10.4;i+=2.6){box(2.1,1.88,.06,winGlow,i,1.44,-H+.02,furn,false);if(Math.abs(i)>1)box(.06,1.88,2.1,winGlow,-H+.02,1.44,i,furn,false)}
+box(25.6,.14,.42,frameM,0,WH+.07,-H-.2);box(.42,.14,25.6,frameM,-H-.2,WH+.07,0);
+for(let i=-11.7;i<=11.8;i+=2.6){box(.12,1.98,.12,frameM,i,1.44,-H+.08);box(.12,1.98,.12,frameM,-H+.08,1.44,i)}
+box(25.6,.1,.34,frameM,0,.48,-H+.14);[[-12.8,-DG],[DG,12.8]].forEach(([a,b])=>box(.34,.1,b-a,frameM,-H+.14,.48,(a+b)/2));
 const rail=new THREE.MeshLambertMaterial({color:0xbfd6ff,transparent:true,opacity:.18,depthWrite:false});
 box(25.6,.9,.06,rail,0,.5,H,furn,false);box(.06,.9,25.6,rail,H,.5,0,furn,false);
 {const rm=rail.clone();rm.side=THREE.DoubleSide;arc(RC-.2,.9,rm,H-RC+.2,.5,H-RC+.2,0);arc(RC-.2,.9,rm,H-RC+.2,.5,-H+RC-.2,Math.PI/2);arc(RC-.2,.9,rm,-H+RC-.2,.5,H-RC+.2,Math.PI*1.5)}
@@ -84,7 +91,7 @@ function wallZ(z,x0,x1,door,gm=GL){
 const doorGlass=new THREE.MeshLambertMaterial({color:0xdbeafe,transparent:true,opacity:.34,depthWrite:false}),doorFrame=M(0x8f8a84),doorBar=M(0xb8bcc4);
 const doors=[];
 function doorLeaf(x,z,ry,rOpen){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;g.userData.arch=true;furn.add(g);doors.push({g,x,z,r0:ry,r1:rOpen,k:0});
-  box(.05,2.2,1.12,doorGlass,0,1.25,.58,g,false);box(.08,2.26,.06,doorFrame,0,1.25,.04,g);box(.08,2.26,.06,doorFrame,0,1.25,1.12,g);box(.08,.06,1.14,doorFrame,0,2.36,.58,g);box(.08,.12,1.14,doorFrame,0,.16,.58,g);
+  box(.05,2.1,1.12,doorGlass,0,1.35,.58,g,false);box(.08,2.35,.06,doorFrame,0,1.27,.04,g);box(.08,2.35,.06,doorFrame,0,1.27,1.12,g);box(.08,.06,1.14,doorFrame,0,2.42,.58,g);box(.08,.12,1.14,doorFrame,0,.24,.58,g);
   box(.04,.9,.04,doorBar,.07,1.2,.95,g);box(.04,.9,.04,doorBar,-.07,1.2,.95,g);return g}
 const OPEN=1.05;
 ZONES.forEach(z=>{const sx=Math.sign(z.x),sz=Math.sign(z.z);
@@ -92,8 +99,8 @@ ZONES.forEach(z=>{const sx=Math.sign(z.x),sz=Math.sign(z.z);
   wallX(sx*3,sz<0?-H:3,sz<0?-3:H,true,z.glass);wallZ(sz*3,sx<0?-H:3,sx<0?-3:H,true,z.glass);
   {const cz=sz*9,cx=sx*9;doorLeaf(sx*3,cz-1.2,0,-sx*OPEN);doorLeaf(sx*3,cz+1.2,Math.PI,Math.PI+sx*OPEN);
    doorLeaf(cx-1.2,sz*3,Math.PI/2,Math.PI/2+sz*OPEN);doorLeaf(cx+1.2,sz*3,-Math.PI/2,-Math.PI/2-sz*OPEN)}
-  [-1.2,1.2].forEach(o=>{box(.14,2.6,.14,frameM,sx*3,1.3,sz*9+o);box(.14,2.6,.14,frameM,sx*9+o,1.3,sz*3)});
-  box(.18,.12,2.54,frameM,sx*3,2.6,sz*9);box(2.54,.12,.18,frameM,sx*9,2.6,sz*3);
+  [-1.2,1.2].forEach(o=>{box(.14,2.55,.14,frameM,sx*3,1.275,sz*9+o);box(.14,2.55,.14,frameM,sx*9+o,1.275,sz*3)});
+  box(.18,.1,2.54,frameM,sx*3,2.5,sz*9);box(2.54,.1,.18,frameM,sx*9,2.5,sz*3);
   if(z.id!=='chef'){z.carpetMat=M(z.col.clone().lerp(new THREE.Color(0xe9e6e1),.25));rrFlat(8.6,8.6,.03,(a,b)=>a===sx&&b===sz?1.6:1.1,z.carpetMat,z.x,.09,z.z)}});
 
 /* --- Gebietsmarkierung: leuchtender Rand, Schriftzug am Boden, Lernstand-Balken --- */
@@ -220,14 +227,16 @@ FIGS.filter(f=>!f.special).forEach(buildFig);
 }
 /* --- Aufzug im linken Flur --- */
 const elev={doors:[],t:0,state:'closed',open:0,next:6};
-{const g=new THREE.Group();g.position.set(-14.55,0,0);g.userData.arch=true;furn.add(g);const st=M(0xb9bec6),dk=M(0x2a2f38),wall=M(0xcfcbc5),cab=M(0x9aa3b0);
-  box(.16,3.3,3.2,wall,-.5,1.65,0,g);box(1.4,3.3,.16,wall,.2,1.65,-1.52,g);box(1.4,3.3,.16,wall,.2,1.65,1.52,g);box(1.56,.16,3.2,wall,.2,3.38,0,g);
-  box(1.2,.04,2.8,M(0x6b7280),.18,.03,0,g,false);box(.06,2.4,2.6,cab,-.4,1.3,0,g,false);box(.06,.05,2.4,M(0xd6c48a),-.36,1.05,0,g,false);
-  const inner=new THREE.PointLight(0xfff1d6,.0,4);inner.position.set(.1,2.6,0);g.add(inner);
-  box(.14,2.9,.16,st,.92,1.45,-1.14,g);box(.14,2.9,.16,st,.92,1.45,1.14,g);box(.14,.16,2.44,st,.92,2.88,0,g);
-  const lamp=box(.06,.14,.6,B(0xf2c94c),.98,3.1,0,g,false);lamp.userData.keep=true;elev.lamp=lamp;
-  box(.06,.3,.18,dk,.98,1.25,1.46,g);box(.03,.06,.06,B(0x9fd3ff),1.02,1.3,1.46,g,false);
-  [-1,1].forEach(sd=>{const d=box(.06,2.62,1.06,M(0xc9ced6),.9,1.33,sd*.53,g);d.userData.keep=true;d.userData.sd=sd;elev.doors.push(d)})}
+{const g=new THREE.Group();g.userData.arch=true;furn.add(g);const st=M(0xb9bec6),dk=M(0x2a2f38),wall=M(0xcfcbc5),cab=M(0x9aa3b0);const X=-H-.2;
+  // Kabine hinter der Wand
+  box(1.7,.06,2.6,M(0x6b7280),X-1.05,.03,0,g,false);box(.12,2.4,2.6,cab,X-1.9,1.2,0,g);box(1.7,2.4,.12,cab,X-1.05,1.2,-1.3,g);box(1.7,2.4,.12,cab,X-1.05,1.2,1.3,g);box(1.7,.1,2.6,wall,X-1.05,2.42,0,g);
+  box(.04,.05,2.2,M(0xd6c48a),X-1.82,1.0,0,g,false);box(.5,.03,1.2,B(0xfff1d6),X-1.05,2.36,0,g,false);
+  // Zarge auf der Innenseite
+  box(.1,2.36,.14,st,-H+.02,1.18,-DG-.05,g);box(.1,2.36,.14,st,-H+.02,1.18,DG+.05,g);box(.1,.14,DG*2+.24,st,-H+.02,2.3,0,g);
+  const lamp=box(.05,.1,.5,B(0xf2c94c),-H+.06,2.45,0,g,false);lamp.userData.keep=true;elev.lamp=lamp;
+  box(.05,.3,.16,dk,-H+.04,1.25,DG+.45,g);box(.03,.06,.06,B(0x9fd3ff),-H+.07,1.3,DG+.45,g,false);
+  // Schiebetüren in der Wandebene, sie verschwinden in der Fassade
+  [-1,1].forEach(sd=>{const d=box(.06,2.24,DG+.02,M(0xc9ced6),X,1.12,sd*(DG/2),g);d.userData.keep=true;d.userData.sd=sd;elev.doors.push(d)})}
 /* --- Büro des Kanzleichefs: Lounge, Plattenregal, Bar, Ausstellungsstücke --- */
 {const lea=M(0x2b2420),leaD=M(0x221c19),wood=M(0x5a3b26),brass=M(0xc8a24a),glass=new THREE.MeshLambertMaterial({color:0xe8f1ff,transparent:true,opacity:.45,depthWrite:false});
  const grp=(x,z,ry=0)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;furn.add(g);return g};

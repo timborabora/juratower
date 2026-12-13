@@ -230,7 +230,7 @@ function walkStep(dt,t){const w=walker,f=w.f,speed=1.7;
 
 /* ================= Anwälte im Flur, Aufzug ================= */
 const npcs=[];
-const NG={E:[-12.5,0],I:[-14.2,0],W:[-7,.6],R0:[-2.5,-2.5],R1:[-2.5,2.5],R2:[2.5,2.5],R3:[2.5,-2.5],N:[-.8,-9.5],S:[.9,9.6],O:[9.8,-.9],C:[-1.4,-12.6]};
+const NG={E:[-13.4,0],I:[-16.3,0],W:[-7,.6],R0:[-2.5,-2.5],R1:[-2.5,2.5],R2:[2.5,2.5],R3:[2.5,-2.5],N:[-.8,-9.5],S:[.9,9.6],O:[9.8,-.9],C:[-1.4,-12.6]};
 const NE={E:['W','I'],I:['E'],W:['E','R0','R1'],R0:['W','R1','R3','N'],R1:['W','R0','R2','S'],R2:['R1','R3','S','O'],R3:['R0','R2','O','N'],N:['R0','R3','C'],S:['R1','R2'],O:['R2','R3'],C:['N']};
 function npath(a,b){const prev={[a]:null},q=[a];while(q.length){const x=q.shift();if(x===b)break;for(const y of NE[x])if(!(y in prev)){prev[y]=x;q.push(y)}}const out=[];for(let x=b;x;x=prev[x])out.unshift(x);return out}
 const SUITS=[0x252b36,0x1f2a44,0x3b4150,0x2f2a26,0x44474f];
@@ -256,7 +256,7 @@ function elevStep(dt){elev.t+=dt;
   else if(elev.state==='open'&&elev.t>3.6&&!npcs.some(n=>!n.done&&(n.state==='in'||(n.route[n.seg]==='I'&&n.state==='out')))){elev.state='closing';elev.t=0}
   else if(elev.state==='closing'){elev.open=Math.max(0,1-elev.t/1.1);if(elev.open<=0){elev.state='closed';elev.t=0;elev.next=7+Math.random()*9;
     for(let i=npcs.length-1;i>=0;i--)if(npcs[i].done){topF.remove(npcs[i].g);npcs.splice(i,1)}}}
-  elev.doors.forEach(d=>{d.position.z=d.userData.sd*(.53+elev.open*.96)});elev.lamp.material.color.setHex(elev.state==='closed'?0xf2c94c:0x86efac)}
+  elev.doors.forEach(d=>{d.position.z=d.userData.sd*(DG/2+elev.open*(DG+.05))});elev.lamp.material.color.setHex(elev.state==='closed'?0xf2c94c:0x86efac)}
 
 /* ================= Impulse & Schleife ================= */
 const pulses=[],pg=new THREE.SphereGeometry(.18,10,10);
