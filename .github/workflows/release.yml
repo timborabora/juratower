@@ -36,19 +36,21 @@ jobs:
 
       - run: npm ci
 
-      - name: Prüfen, ob der Signaturschlüssel hinterlegt ist
+      - name: Signaturschlüssel prüfen und bereinigen
         env:
-          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          RAW: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: |
+          KEY=$(printf '%s' "$RAW" | tr -d '\r\n\t ')
           if [ -z "$KEY" ]; then
             echo "::error::Secret TAURI_SIGNING_PRIVATE_KEY fehlt (Settings → Secrets and variables → Actions). Ohne ihn funktionieren keine Auto-Updates."
             exit 1
           fi
+          echo "::add-mask::$KEY"
+          echo "TAURI_SIGNING_PRIVATE_KEY=$KEY" >> "$GITHUB_ENV"
 
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: v__VERSION__
