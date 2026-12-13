@@ -5,7 +5,7 @@ die Rechtsgebiete sind Räume, und die Figuren arbeiten mit den eigenen Obsidian
 Dazu kommen Anki, der Studienkalender, ein Trainingsraum für Schemata und Definitionen,
 eine Fehlerakte, ein Lernzeit-Timer und ein Sekretariat für Klausuren, Noten und PDFs.
 
-Die App liest den Vault und den PDF-Ordner nur. Eigene Daten (Noten, Fehlerakte,
+Die App liest den Vault und den PDF-Ordner. Schreiben tut sie nur in Notizen, die du in der App bearbeitest und speicherst. Eigene Daten (Noten, Fehlerakte,
 Lernzeiten) liegen in `~/Library/Application Support/de.timborabora.juratower/daten.json`.
 
 ## Installieren (Mac mit Apple Silicon)
