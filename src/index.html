@@ -24,8 +24,8 @@ kbd{font:500 11px Geist,sans-serif;color:var(--mute);border:1px solid var(--line
 
 /* Grundlayout: Kopfzeile, Ansichten, schwebende Leiste */
 body{flex-direction:column}
-header{display:flex;align-items:center;gap:10px;height:56px;padding:0 10px 0 14px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);flex:none;-webkit-user-select:none;user-select:none}
-body.tauri header{padding-left:84px}
+header{display:flex;align-items:center;gap:10px;height:46px;padding:0 6px 0 16px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);flex:none;-webkit-user-select:none;user-select:none}
+body.tauri header{margin-left:74px}
 .brand{display:flex;align-items:center;gap:10px;padding-right:12px;margin-right:4px;border-right:1px solid var(--line)}
 .brand img{width:32px;height:32px;border-radius:10px}
 .brand b{display:block;font-size:14px;font-weight:600;line-height:1.2}
@@ -36,11 +36,11 @@ body.tauri header{padding-left:84px}
 .srch{position:relative;width:min(260px,100%)}
 .srch svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute)}
 .srch kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);border-radius:999px}
-#q{width:100%;height:36px;border-radius:999px;border:1px solid var(--input);background:var(--bg);padding:0 48px 0 34px;font-size:14px;box-shadow:var(--shadow)}
+#q{width:100%;height:32px;border-radius:999px;border:1px solid var(--input);background:var(--bg);padding:0 48px 0 34px;font-size:14px;box-shadow:var(--shadow)}
 #q::placeholder{color:var(--mute)}
-.btn{position:relative;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;border-radius:999px;border:1px solid var(--input);background:var(--bg);cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap;box-shadow:var(--shadow)}
+.btn{position:relative;height:32px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;border-radius:999px;border:1px solid var(--input);background:var(--bg);cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap;box-shadow:var(--shadow)}
 .btn:hover{background:var(--muted)}
-.btn.icon{width:36px;padding:0}
+.btn.icon{width:32px;padding:0}
 #timerChip{color:#b91c1c;border-color:#fecaca;background:#fef2f2}
 #stats{display:none}
 .view{display:none;flex:1;min-height:0;flex-direction:column;gap:10px;padding-bottom:78px}
@@ -50,8 +50,8 @@ body.tauri header{padding-left:84px}
 .grow1{flex:1}
 .card.side{width:320px;flex:none;padding:16px;overflow-y:auto}
 .cbody{overflow:auto;padding:16px 18px 20px;flex:1}
-.setcard{flex:1;max-width:980px;width:100%;margin:0 auto}
-#ctx{width:360px;flex:none;display:flex;flex-direction:column;min-height:0}
+.setcard{flex:1;width:100%}
+#ctx{width:440px;flex:none;display:flex;flex-direction:column;min-height:0}
 #hud{display:flex;flex-direction:column;gap:10px;overflow-y:auto}
 #ctx.detail #hud{display:none}
 #dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:999px;box-shadow:0 12px 32px -10px rgb(0 0 0/.25),var(--shadow);z-index:8}
@@ -61,7 +61,7 @@ body.tauri header{padding-left:84px}
 .db:hover{background:var(--muted);color:var(--ink)}
 .db.on{background:var(--primary);color:var(--primary-fg);padding:0 18px 0 16px}
 .db.on span{display:inline}
-@media(max-width:1100px){#ctx{width:310px}.brand div{display:none}}
+@media(max-width:1200px){#ctx{width:380px}}
 /* Zeitstrahl */
 #tl{padding:10px 16px 14px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);flex:none}
 #tlIn{position:relative;min-width:860px}
@@ -147,8 +147,9 @@ body.tauri header{padding-left:84px}
 #pf:empty{display:none}
 
 /* Bausteine (werden auch vom Skript erzeugt) */
-.tabs{display:inline-flex;gap:2px;margin:0 0 14px;padding:3px;border-radius:999px;background:var(--muted);flex-wrap:wrap}
-.tabs button{height:28px;padding:0 12px;border-radius:999px;border:0;background:none;cursor:pointer;font-size:13px;font-weight:500;color:var(--mute)}
+.tabs{display:inline-flex;gap:2px;margin:0 0 14px;padding:3px;border-radius:999px;background:var(--muted);flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{height:28px;padding:0 9px;white-space:nowrap;flex:none;border-radius:999px;font-size:12.5px!important;border:0;background:none;cursor:pointer;font-size:13px;font-weight:500;color:var(--mute)}
 .tabs button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
 .item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;cursor:pointer}
 .item:hover strong{text-decoration:underline;text-underline-offset:3px}
@@ -235,6 +236,9 @@ pre{background:var(--muted);border-radius:14px;padding:12px;font-size:13px;overf
 #updBtn{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
 body.tauri .web{display:none}
 [hidden]{display:none!important}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;max-width:900px}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--mute)}
+.fld input,.fld select{height:38px;border-radius:999px;border:1px solid var(--input);background:#fff;padding:0 14px;font-size:14px;color:var(--ink);box-shadow:var(--shadow)}
 .trow{display:flex;align-items:center;justify-content:space-between;width:100%;height:38px;padding:0 4px;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer;font-size:14px;color:var(--ink)}
 .trow:last-child{border-bottom:0}.trow:hover span{text-decoration:underline;text-underline-offset:3px}
 .trow b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--mute)}
@@ -249,7 +253,6 @@ body.tauri .web{display:none}
 </head>
 <body>
 <header data-tauri-drag-region>
-  <div class="brand" data-tauri-drag-region><img src="icon.png" alt=""><div data-tauri-drag-region><b>Juratower</b><small id="brandSub">Ninas Kanzlei</small></div></div>
   <div id="crumb" data-tauri-drag-region></div>
   <span class="sp" data-tauri-drag-region></span>
   <span id="stats"></span>
@@ -730,8 +733,10 @@ document.addEventListener('click',e=>{if(e.target.id==='hudF'){e.preventDefault(
 $('next').onclick=()=>{const ex=exams()[0];if(ex){goFloor(ex.sem);openSek('termine')}};
 
 const nm=()=>(typeof cfg!=='undefined'&&cfg.name)||'Nina';
+const officeName=()=>(cfg&&cfg.office)||nm()+(/s$/i.test(nm())?'’':'s')+' Kanzlei';
+function applyCrumb(){$('crumb').innerHTML=`<b>${esc(officeName())}</b> &nbsp;/&nbsp; ${floor}. Semester &nbsp;<span style="color:var(--mute)">${esc(semLabel(floor))}${floor===curSem?' · aktuell':floor>curSem?' · gesperrt':''}</span>`}
 function renderSide(){
-  $('brandSub').textContent=nm()+(/s$/i.test(nm())?'’':'s')+' Kanzlei';
+  applyCrumb();
   const post=notesAll.filter(n=>n.sem===curSem&&n.fig==='sek').length,dueN=notesAll.filter(isDue).length;
   const card=$('todayCard');if(!card)return;
   const row=(id,label,val)=>`<button class="trow" id="${id}"><span>${label}</span><b>${val}</b></button>`;
@@ -754,7 +759,7 @@ function applyFloor(){
   FIGS.forEach(f=>f.el.style.display=locked?'none':'');zEls.forEach(e=>e.style.display=locked?'none':'');coreEl.style.display=locked?'none':'';
   $('veil').classList.toggle('show',locked);
   if(locked){const d=semStart(floor);$('vt').textContent=`Etage ${floor} ist im Bau`;$('vp').textContent=`Ab ${fLong(d)}`}
-  $('ftitle').innerHTML='';$('crumb').innerHTML=`Kanzlei &nbsp;/&nbsp; <b>${floor}. Semester</b> &nbsp;<span style="color:var(--mute)">${esc(semLabel(floor))}${floor===curSem?' · aktuell':floor>curSem?' · gesperrt':''}</span>`;
+  $('ftitle').innerHTML='';applyCrumb();
   buildTower(floor);refreshAll();
 }
 let switching=false;
@@ -802,7 +807,7 @@ function flyTo(t,z){const t0=performance.now(),fromT=target.clone(),fromZ=cam.zo
   cancelAnimationFrame(camAnim);const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1,e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;
     target.lerpVectors(fromT,t,e);cam.zoom=fromZ+(z-fromZ)*e;cam.updateProjectionMatrix();placeCam();if(k<1)camAnim=requestAnimationFrame(step)};camAnim=requestAnimationFrame(step)}
 function select(id){FIGS.forEach(f=>{f.el.classList.toggle('sel',f.id===id);f.sel.material.opacity=f.id===id?.9:0});
-  if(id&&id!==focused){const f=figOf(id);focused=id;flyTo(new THREE.Vector3(f.pos.x,.6,f.pos.z),2.3)}
+  if(id&&id!==focused){const f=figOf(id);focused=id;flyTo(new THREE.Vector3(f.pos.x,1.1,f.pos.z),3.4)}
   else if(!id&&focused){focused=null;flyTo(HOME_T,1)}}
 function noteItem(n){return `<button class="item" data-n="${esc(n.title)}"><strong>${esc(n.title)}</strong><small>${pillFor(n.status)}${esc(n.fig==='sek'?'Posteingang':figOf(n.fig).name)}${n.sem!==floor?' · '+n.sem+'. Sem.':''}${isDue(n)?' · Wiederholung fällig':''}</small></button>`}
 function bind(){pb.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>openNote(b.dataset.n))}
@@ -864,7 +869,7 @@ let sekTab='brief';
 function openSek(tab){
   if(locked)return;if(tab)sekTab=tab;select('sek');panelMode=()=>openSek();
   const name=personName('sek'),hr=new Date().getHours(),greet=hr<11?'Guten Morgen':hr<18?'Guten Tag':'Guten Abend';
-  const tabs=[['brief','Briefing'],['timer','Lernzeit'],['termine','Termine'],['noten','Noten'],['ablage','Ablage'],['post','Posteingang']];
+  const tabs=[['brief','Briefing'],['timer','Lernzeit'],['termine','Termine'],['noten','Noten'],['ablage','Ablage'],['post','Eingang']];
   let h=`<div class="tabs">${tabs.map(([k,l])=>`<button data-t="${k}" class="${k===sekTab?'on':''}">${l}</button>`).join('')}</div>`;
   const a=semStart(floor),b=semStart(floor+1);
   if(sekTab==='brief'){
@@ -993,7 +998,6 @@ function openWeek(){setView('cal')}
 let view='kanzlei';
 function setView(v){view=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==={kanzlei:'viewKanzlei',cal:'viewCal',set:'viewSet'}[v]));
   document.querySelectorAll('#dock .db').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  $('crumb').style.visibility=v==='kanzlei'?'visible':'hidden';
   if(v==='cal')renderWeek();if(v==='set')renderSetup();if(v==='kanzlei')requestAnimationFrame(resize)}
 document.querySelectorAll('#dock .db').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 function renderWeek(){
@@ -1236,27 +1240,33 @@ function examPlan(ex){
     ` Geplant: ${fNum(lernHours(ex.zone,T0,ex.start))} h, gelernt seit Montag: ${fNum(actualHours(monday(T0),addD(T0,1),ex.zone))} h.`}
 
 /* ================= Einrichtung ================= */
+let setTab='allg';
 function renderSetup(){
-  $('setH').innerHTML=`<h2>Einstellungen</h2>`;
-  const inApp=!!(D&&D.fs);let h='';
-  h+=`<h3 style="margin:0 0 6px">Juratower${appVersion?' '+esc(appVersion):''}</h3>`;
+  const tabs=[['allg','Allgemein'],['personen','Personen'],['daten','Daten'],['anki','Anki'],['hilfe','Hilfe']];
+  $('setH').innerHTML=`<h2>Einstellungen</h2><div class="tabs" style="margin:0">${tabs.map(([k,l])=>`<button data-st="${k}" class="${k===setTab?'on':''}">${l}</button>`).join('')}</div>`;
+  $('setH').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{setTab=b.dataset.st;renderSetup()});
+  const inApp=!!(D&&D.fs);let h='<div data-sec="allg">';
+  h+=`<h3 style="margin:0 0 6px">Kanzlei</h3><div class="fields"><label class="fld"><span>Name der Kanzlei</span><input id="officeIn" value="${esc(officeName())}"></label><label class="fld"><span>Dein Name</span><input id="nameIn" value="${esc(nm())}"></label><label class="fld"><span>Studienbeginn</span><select id="startSel"></select></label></div>`;
+  h+=`<h3 style="margin:22px 0 6px">Juratower${appVersion?' '+esc(appVersion):''}</h3>`;
   if(!inApp)h+=`<p>Diese Ansicht läuft im Browser. Vault und PDFs unten laden, Anki gibt es nur in der App.</p>`;
   else h+=`<p style="margin:0 0 6px">Updates kommen automatisch über GitHub. <button class="ghost" id="updChk">Jetzt nach Updates suchen</button> <span style="font-size:14px;color:var(--mute)">${esc(setupMsgs.upd||'')}</span></p>`;
-  if(inApp)h+=`<h3 style="margin:22px 0 6px">Ordner</h3>`;
+  h+='</div><div data-sec="daten">';
+  if(inApp)h+=`<h3 style="margin:0 0 6px">Ordner</h3>`;
   if(inApp){
     h+=`<div class="f2" style="max-width:720px"><input class="w" id="vPath" placeholder="Vault-Ordner, z. B. ~/Documents/Obsidian/Jura" value="${esc(cfg.vault)}" aria-label="Vault-Ordner"><input class="w" id="pPath" placeholder="PDF-Ordner, z. B. /Volumes/USB-STICK/Jura" value="${esc(cfg.pdf)}" aria-label="PDF-Ordner"><button id="pickV" type="button">Vault wählen …</button><button id="pickP" type="button">PDF-Ordner wählen …</button><button class="w" id="savePaths">Speichern und einlesen</button></div>
     <p style="font-size:14px;color:var(--mute)">${esc(setupMsgs.vault||'')}${setupMsgs.pdf?' · '+esc(setupMsgs.pdf):''} <button class="ghost" id="vols">USB-Sticks anzeigen</button> <span id="volList"></span></p>`;
-    h+=`<h3 style="margin:22px 0 6px">Anki</h3>`;
+    h+='</div><div data-sec="anki">';h+=`<h3 style="margin:0 0 6px">Anki</h3>`;
     if(ankiOk){h+=`<p style="color:#16a34a">Verbunden · ${decks.length} Stapel · ${ankiDueTotal()} Karten heute fällig · Serie ${tage(streak())} <button class="ghost" id="ankiR">Aktualisieren</button></p>
       `+
       decks.map(d=>{const t=deckTarget(d),s=deckStats[d]||{};return `<div class="grow"><div class="x">${esc(d)}<small>${(s.review_count||0)+(s.learn_count||0)} fällig · ${s.new_count||0} neu · ${s.total_in_deck||0} Karten</small></div><select data-dk="${esc(d)}" style="height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 8px;max-width:220px"><option value="">nicht zugeordnet</option>${LAW.map(z=>`<option value="zone:${z.id}" ${t==='zone:'+z.id?'selected':''}>${esc(z.name)} (ganzer Raum)</option>`).join('')}${FIGS.filter(f=>!f.special).map(f=>`<option value="fig:${f.id}" ${t==='fig:'+f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select></div>`}).join('')+
       `<div class="f2" style="max-width:720px"><select class="w" id="defDeck" aria-label="Stapel für neue Karten"><option value="">Neue Karten: Stapel des Rechtsgebiets</option>${decks.map(d=>`<option ${cfg.defaultDeck===d?'selected':''}>${esc(d)}</option>`).join('')}</select></div>`}
     else h+=`<p>${esc(ankiErr||'Noch nicht verbunden.')}</p><ol style="font-size:15px"><li>Anki öffnen, Extras → Erweiterungen → Erweiterungen herunterladen, Code <code>2055492159</code> (AnkiConnect) eingeben.</li><li>Anki neu starten und geöffnet lassen.</li><li>Hier auf „Verbinden“ klicken.</li></ol><button class="act" id="ankiR">Verbinden</button>`;
   }
-  h+=`<h3 style="margin:22px 0 6px">Studium</h3><div class="f2" style="max-width:720px"><input id="nameIn" value="${esc(nm())}" aria-label="Name" placeholder="Name"><select id="startSel" aria-label="Studienbeginn"></select></div>`;
-  h+=`<h3 style="margin:22px 0 6px">Personen</h3><div class="names">${[...LAW,{id:'chef',name:'Kanzlei'}].map(z=>`<div><small>${esc(z.id==='chef'?'Kanzlei':z.name)}</small>${FIGS.filter(f=>z.id==='chef'?f.special:f.zone===z.id).map(f=>`<label><span>${esc(f.id==='chef'?'Kanzleichef':f.id==='sek'?'Sekretariat':f.name)}</span><input data-pn="${f.id}" value="${esc(personName(f.id))}"></label>`).join('')}</div>`).join('')}</div>`;
-  h+=`<h3 style="margin:22px 0 6px">Kalender</h3><p style="margin:0 0 8px;color:var(--mute)">${sampleCal?'Beispielkalender aktiv.':events.length+' Termine geladen.'}</p><button class="ghost" id="icsBtn">Kalender (.ics) laden</button>${inApp?'':'<button class="ghost" id="vBtn">Vault laden</button><button class="ghost" id="pBtn">PDF-Ordner laden</button>'}`;
-  h+=`<details><summary>So kommt alles in die Kanzlei</summary>
+  if(!inApp)h+='</div><div data-sec="anki"><p style="margin:0;color:var(--mute)">Anki gibt es nur in der App.</p>';
+  h+='</div><div data-sec="personen">';
+  h+=`<div class="names">${[...LAW,{id:'chef',name:'Kanzlei'}].map(z=>`<div><small>${esc(z.id==='chef'?'Kanzlei':z.name)}</small>${FIGS.filter(f=>z.id==='chef'?f.special:f.zone===z.id).map(f=>`<label><span>${esc(f.id==='chef'?'Kanzleichef':f.id==='sek'?'Sekretariat':f.name)}</span><input data-pn="${f.id}" value="${esc(personName(f.id))}"></label>`).join('')}</div>`).join('')}</div>`;
+  h+='</div><div data-sec="daten2">';h+=`<h3 style="margin:22px 0 6px">Kalender</h3><p style="margin:0 0 8px;color:var(--mute)">${sampleCal?'Beispielkalender aktiv.':events.length+' Termine geladen.'}</p><button class="ghost" id="icsBtn">Kalender (.ics) laden</button>${inApp?'':'<button class="ghost" id="vBtn">Vault laden</button><button class="ghost" id="pBtn">PDF-Ordner laden</button>'}`;
+  h+='</div><div data-sec="hilfe">';h+=`<details open><summary>So kommt alles in die Kanzlei</summary>
   <p><strong>Etagen:</strong> Eine Notiz kommt auf die richtige Etage, wenn ihr Ordner wie „3. Semester“, „Semester 3“, „WiSe 26-27“ oder „SoSe 2026“ heißt oder sie die Eigenschaft <code>semester</code> hat. Den Raum bestimmen Ordner, Titel, Tags und Inhalt.</p>
   <p><strong>Lernstand:</strong> Eigenschaften oben in der Notiz: <code>status</code> (neu, gelesen, gelernt, sitzt) und <code>wiederholt</code> (Datum).</p>
   <pre id="fmEx">---
@@ -1267,8 +1277,10 @@ tags: [strafrecht]
 ---</pre><button class="ghost" id="copyFm">Vorlage kopieren</button>
   <p><strong>Training:</strong> Schemata werden aus nummerierten Listen und Aufzählungen unter Überschriften erkannt, Definitionen aus Zeilen wie „Wegnahme: Bruch fremden …“ und ersten Sätzen wie „Die Willenserklärung ist …“.</p>
   <p><strong>Kalender:</strong> Als .ics exportieren und oben laden. Apple Kalender: Ablage → Exportieren. Google Kalender: Einstellungen → Importieren &amp; exportieren. „Klausur“ im Titel wird zur Klausur, „Lernen“, „Wiederholung“ oder „Anki“ zum Lernblock, „Vorlesung“, „AG“ oder „Tutorium“ zur Veranstaltung.</p>
-  <p style="color:var(--mute)">Noten, Fehlerakte und Lernzeiten liegen in „daten.json“ unter ~/Library/Application Support/de.timborabora.juratower. Time Machine sichert sie mit.</p></details>`;
+  <p style="color:var(--mute)">Noten, Fehlerakte und Lernzeiten liegen in „daten.json“ unter ~/Library/Application Support/de.timborabora.juratower. Time Machine sichert sie mit.</p></details></div>`;
   $('setB').innerHTML=h;
+  $('setB').querySelectorAll('[data-sec]').forEach(d=>d.hidden=!(d.dataset.sec===setTab||(setTab==='daten'&&d.dataset.sec==='daten2')));
+  $('officeIn').onchange=e=>{cfg.office=e.target.value.trim();saveCfg();renderSide();applyCrumb()};
   $('setB').querySelectorAll('[data-pn]').forEach(i=>i.onchange=()=>{cfg.names=cfg.names||{};const v=i.value.trim();if(v)cfg.names[i.dataset.pn]=v;else delete cfg.names[i.dataset.pn];saveCfg();refreshLabels();renderSide();toast('Name gespeichert')});
   $('icsBtn').onclick=()=>$('icsIn').click();$('vBtn')&&($('vBtn').onclick=()=>$('vaultIn').click());$('pBtn')&&($('pBtn').onclick=()=>$('pdfIn').click());
   $('nameIn').onchange=e=>{cfg.name=e.target.value.trim()||'Nina';saveCfg();renderSide();refreshLabels()};
