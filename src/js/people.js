@@ -207,18 +207,21 @@ function renderWeek(){
   h+=`<div class="hcol" style="height:${(H1-H0)*PX}px">${[...Array(H1-H0)].map((_,i)=>i?`<span style="top:${i*PX}px">${H0+i}</span>`:'').join('')}</div>`;
   h+=days.map(d=>{const is=d.getTime()===T0.getTime(),de=evs.filter(e=>sod(e.start).getTime()===d.getTime());
     const bl=de.map(e=>{const z=zoneMap[e.zone];let s=e.allDay?H0:e.start.getHours()+e.start.getMinutes()/60,en=e.allDay?H0+.75:s+(e.end-e.start)/36e5;s=Math.max(H0,s);en=Math.min(H1,Math.max(en,s+.5));
-      return `<div class="blk ${e.kind}" style="--c:${z?z.c:'#6b7280'};top:${(s-H0)*PX+1}px;height:${(en-s)*PX-3}px" title="${esc(e.title)}"><b>${esc(e.title)}</b>${e.allDay?'ganztägig':esc(fTime(e.start))+'–'+esc(fTime(e.end))}</div>`}).join('');
+      return `<div class="blk ${e.kind}" data-ev="${EV.indexOf(e)}" tabindex="0" role="button" style="--c:${z?z.c:'#6b7280'};top:${(s-H0)*PX+1}px;height:${(en-s)*PX-3}px" title="${esc(e.title)}"><b>${esc(e.title)}</b>${e.allDay?'ganztägig':esc(fTime(e.start))+'–'+esc(fTime(e.end))}</div>`}).join('');
     const nl=is&&now.getHours()>=H0&&now.getHours()<H1?`<div class="nowline" style="top:${(now.getHours()+now.getMinutes()/60-H0)*PX}px"></div>`:'';
     return `<div class="dcol${is?' is':''}" style="height:${(H1-H0)*PX}px">${bl}${nl}</div>`}).join('');
   $('calB').innerHTML=`<div class="scroll"><div id="week">${h}</div></div><div class="wlg">${LAW.map(z=>`<span><i style="background:${z.c}"></i>${esc(z.name)}</span>`).join('')}<span><i style="background:var(--exam)"></i>Klausur</span><span><i style="border:1px dashed #aaa"></i>Vorlesung, AG</span></div>`;
   $('calH').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const v=+b.dataset.w;wk=v?addD(wk,v):monday(T0);renderWeek()});
+  $('calB').querySelectorAll('[data-ev]').forEach(b=>{const o=()=>openEvPop(EV[+b.dataset.ev],b);b.onclick=o;b.onkeydown=k=>{if(k.key==='Enter')o()}});
   renderCalSide();
 }
 function renderCalSide(){
   const list=exams();
-  $('calSide').innerHTML=`<h3 style="margin:0 0 8px;font-size:15px;font-weight:600">Klausuren</h3>`+(list.length?list.map(evRow).join(''):'<p style="color:var(--mute)">Keine eingetragen.</p>')+
+  $('calSide').innerHTML=`<h3 style="margin:0 0 8px;font-size:15px;font-weight:600">Klausuren</h3>`+(list.length?list.map(e=>evRow(e).replace('<div class="ev','<div data-ev="'+EV.indexOf(e)+'" class="ev click')).join(''):'<p style="color:var(--mute)">Noch keine eingetragen.</p>')+
     `<form class="f2" id="calEx"><input class="w" name="t" placeholder="Klausur Strafrecht AT" required aria-label="Klausur"><input name="d" type="date" required aria-label="Datum"><input name="h" type="time" value="09:00" aria-label="Uhrzeit"><button class="w" type="submit">Eintragen</button></form>`+
-    `<p style="margin:16px 0 0;font-size:12.5px;color:var(--mute)">${sampleCal?'Beispielkalender. Eigenen Kalender in den Einstellungen laden.':events.length+' Termine aus deinem Kalender'}</p>`;
+    `<p style="margin:16px 0 0;font-size:12.5px;color:var(--mute)">${events.length?events.length+' Termine aus '+(cals().length+(store.get('kanzlei.ics',[]).length?1:0))+' Kalendern.':'Kein Kalender verbunden.'} <a href="#" id="calSet">Kalender verbinden</a></p>`;
+  $('calSide').querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>openEvPop(EV[+b.dataset.ev],b));
+  $('calSet').onclick=e=>{e.preventDefault();setView('set');setTimeout(()=>{const t=document.querySelector('[data-st=daten]');t&&t.click()},30)};
   $('calEx').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);manualExams.push({id:String(Date.now()),t:f.get('t').trim(),d:f.get('d'),h:f.get('h')||'09:00'});store.set('kanzlei.exams',manualExams);refreshAll();toast('Klausur eingetragen')};
 }
 

@@ -58,15 +58,63 @@ $('pdfIn').addEventListener('change',e=>{
 $('icsIn').addEventListener('change',async e=>{
   let list=[];for(const f of e.target.files)list=list.concat(parseICS(await f.text()));e.target.value='';
   if(!list.length){$('stats').textContent='In der Kalenderdatei wurden keine Termine gefunden.';return}
-  events=list;sampleCal=false;store.set('kanzlei.ics',list.map(x=>({t:x.title,s:+x.start,e:+x.end,a:!!x.allDay})));refreshAll();toast(`${list.length} Termine geladen`);setView('cal');
+  store.set('kanzlei.ics',list.map(x=>({t:x.title,s:+x.start,e:+x.end,a:!!x.allDay})));rebuildEvents();refreshAll();toast(`${list.length} Termine geladen`);setView('cal');
 });
 
+/* ================= Gleitende Markierung (nach Animate UI / Motion Primitives, nachgebaut) ================= */
+const PILL_SEL='#dock,#segs,.tabs',pillMem=new Map();
+function pillKey(c){const host=c.id?c:c.closest('[id]');const same=host?[...host.querySelectorAll('.tabs')]:[];return (host?host.id:'')+'|'+(c.id?'':same.indexOf(c))+'|'+(c.dataset.k||'')}
+function placePill(c,snap){const on=c.querySelector(':scope > .on');let hl=c.querySelector(':scope > .hl');
+  if(!on||!c.getClientRects().length){if(hl)hl.style.opacity=0;return}
+  const key=pillKey(c),r={x:on.offsetLeft,y:on.offsetTop,w:on.offsetWidth,h:on.offsetHeight};
+  const set=v=>{hl.style.transform=`translate(${v.x}px,${v.y}px)`;hl.style.width=v.w+'px';hl.style.height=v.h+'px';hl.style.opacity=1};
+  if(!hl){hl=document.createElement('span');hl.className='hl';hl.setAttribute('aria-hidden','true');c.prepend(hl);const m=pillMem.get(key);hl.style.transition='none';set(m||r);hl.offsetWidth;hl.style.transition=''}
+  if(snap){hl.style.transition='none';set(r);hl.offsetWidth;hl.style.transition=''}else set(r);pillMem.set(key,r)}
+let pillUntil=0,pillRaf=0;
+function pillLoop(){document.querySelectorAll(PILL_SEL).forEach(c=>placePill(c));if(performance.now()<pillUntil)pillRaf=requestAnimationFrame(pillLoop);else pillRaf=0}
+function kickPills(){pillUntil=performance.now()+480;if(!pillRaf)pillRaf=requestAnimationFrame(pillLoop)}
+new MutationObserver(ms=>{if(ms.some(m=>m.type==='childList'?!(m.target.closest&&m.target.closest('#labels')):(m.target.matches&&m.target.matches('#dock>*,#segs>*,.tabs>*,.view'))))kickPills()})
+  .observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+addEventListener('resize',()=>document.querySelectorAll(PILL_SEL).forEach(c=>placePill(c,true)));
+kickPills();
+
+/* ================= Kalender-Abos (iCloud, Google …) ================= */
+const CAL_COLS=['#2563eb','#16a34a','#9333ea','#0891b2','#db2777','#ca8a04'];
+const cals=()=>cfg.cals||(cfg.cals=[]);
+const fromStore=(arr,src)=>(arr||[]).map(x=>({title:x.t,start:new Date(x.s),end:new Date(x.e),allDay:x.a,src}));
+function rebuildEvents(){events=[...fromStore(store.get('kanzlei.ics',[]),'file'),...cals().flatMap(c=>fromStore(store.get('kanzlei.cal.'+c.id,[]),c.id))];EV=allEvents()}
+function calName(src){return src==='file'?'Importierte Datei':(cals().find(c=>c.id===src)||{}).name||'Kalender'}
+let syncing=false;
+async function syncCal(c){const txt=await inv('fetch_ics',{url:c.url});const list=parseICS(txt);
+  store.set('kanzlei.cal.'+c.id,list.map(x=>({t:x.title,s:+x.start,e:+x.end,a:!!x.allDay})));c.sync=Date.now();c.err='';c.n=list.length;return list.length}
+async function syncCals(force){if(!T||syncing||!cals().length)return;syncing=true;
+  for(const c of cals()){if(!force&&c.sync&&Date.now()-c.sync<25*60*1000)continue;try{await syncCal(c)}catch(e){c.err=String(e)}}
+  syncing=false;saveCfg();rebuildEvents();refreshAll();if(view==='set')renderSetup()}
+async function addCal(name,url){const c={id:'c'+Date.now().toString(36),name:name||'Kalender',url:url.trim(),color:CAL_COLS[cals().length%CAL_COLS.length]};
+  const n=await syncCal(c);cals().push(c);saveCfg();rebuildEvents();refreshAll();return n}
+function removeCal(id){cfg.cals=cals().filter(c=>c.id!==id);store.set('kanzlei.cal.'+id,[]);saveCfg();rebuildEvents();refreshAll()}
+function removeFileCal(){store.set('kanzlei.ics',[]);rebuildEvents();refreshAll()}
+// Löschen (eigene Einträge) oder Ausblenden (Termine aus Abos)
+function dropEvent(e){if(e.manual){manualExams=manualExams.filter(x=>x.id!==e.manual);store.set('kanzlei.exams',manualExams);toast('Termin gelöscht')}
+  else{hiddenEv.add(evKey(e));store.set('kanzlei.hidden',[...hiddenEv]);toast('Termin ausgeblendet')}
+  closeEvPop();EV=allEvents();refreshAll();if(view==='cal')renderWeek()}
+function restoreHidden(){hiddenEv=new Set();store.set('kanzlei.hidden',[]);EV=allEvents();refreshAll()}
+let evPop=null;function closeEvPop(){if(evPop){evPop.remove();evPop=null}}
+function openEvPop(e,anchor){closeEvPop();const r=anchor.getBoundingClientRect(),d=document.createElement('div');d.className='evpop';
+  const when=e.allDay?e.start.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+' · ganztägig':e.start.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+' · '+fTime(e.start)+'–'+fTime(e.end);
+  d.innerHTML=`<b>${esc(e.title)}</b><small>${esc(when)}</small><small>${e.manual?'Selbst eingetragen':esc(calName(e.src))}</small><div><button class="ghost" data-a="drop">${e.manual?'Löschen':'Ausblenden'}</button><button class="ghost" data-a="x">Schließen</button></div>`;
+  document.body.appendChild(d);evPop=d;const w=d.offsetWidth,h=d.offsetHeight;
+  d.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';d.style.top=(r.bottom+8+h>innerHeight?r.top-h-8:r.bottom+8)+'px';
+  d.querySelector('[data-a=drop]').onclick=()=>dropEvent(e);d.querySelector('[data-a=x]').onclick=closeEvPop}
+document.addEventListener('pointerdown',e=>{if(evPop&&!evPop.contains(e.target)&&!e.target.closest('.blk,.ev'))closeEvPop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&evPop){closeEvPop();e.stopPropagation()}},true);
+
 /* ================= Start ================= */
-const savedIcs=store.get('kanzlei.ics',null);
-if(savedIcs&&savedIcs.length){events=savedIcs.map(x=>({title:x.t,start:new Date(x.s),end:new Date(x.e),allDay:x.a}));sampleCal=false}else events=buildSampleEvents();
+rebuildEvents();
 pdfs=SAMPLE_PDFS.map(([name,mb,sem])=>({name,dir:'',mb,sem}));
 applyTheme();
 floor=curSem;
 setNotes(SAMPLE.map(([t,folder,st,ago,sem,b])=>parseNote(t,`${sem}. Semester/`+(folder?folder+'/':'')+t+'.md',`---\nstatus: ${st}\n${ago!=null?'wiederholt: '+iso(addD(T0,-ago))+'\n':''}---\n`+b)));
 frame();
 maybeOnboard();
+syncCals();setInterval(()=>syncCals(),30*60*1000);

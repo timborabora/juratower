@@ -249,26 +249,16 @@ FIGS.forEach(f=>{const c=f.zone?zoneMap[f.zone].c:'#db2777';f.c=c;
  for(let y=0;y<9;y++)box(.4,.4,.4,yel,-11,4+y*.9,11,site);box(9,.4,.4,yel,-7,12.2,11,site);box(.08,4,.08,M(0x444444),-3.5,10,11,site);
  site.visible=false}
 
-/* --- Etagen darunter, Sockel, Stadt --- */
+/* --- Etagen darunter und Sockel (keine Umgebung, nur der Turm) --- */
 let floorEls=[];const towerFloors=[],baseY=k=>-.5-4*(k-1);
 const baseG=new THREE.Group();scene.add(baseG);
 const cityTx=(()=>{const c=document.createElement('canvas');c.width=64;c.height=256;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,64,256);let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
   for(let r=0;r<40;r++)for(let k=0;k<6;k++)if(rnd()<.36){x.fillStyle=rnd()<.8?'#ffd98a':'#bfe0ff';x.fillRect(4+k*10,3+r*6.3,6,3.4)}return new THREE.CanvasTexture(c)})();
-const leafM=M(0x5a9a63),leafM2=M(0x6aa872),snowM=M(0xf4f7fb),groundM=M(0x7d8d79),bloomDotM=M(0xf5b6c8);
 const cityM=new THREE.MeshLambertMaterial({color:0xa4adba,emissive:0x000000,emissiveMap:cityTx});
 const podLit=B(0xd5dfe9);litMats.push(podLit);
 {rbox(33,5,33,RC+.8,M(0xa39d95),0,-2.5,0,baseG,false);rbox(34,.4,34,RC+1,M(0x8f8a84),0,-.2,0,baseG,false);
  box(9,3,.1,podLit,0,-3.3,16.52,baseG,false);box(.1,3,9,podLit,16.52,-3.3,0,baseG,false);box(10,.25,2.4,M(0x6b635b),0,-1.6,17.6,baseG);box(2.4,.25,10,M(0x6b635b),17.6,-1.6,0,baseG);
- const gr=new THREE.Mesh(new THREE.CircleGeometry(150,64),groundM);gr.rotation.x=-Math.PI/2;gr.position.y=-5;gr.receiveShadow=true;baseG.add(gr);
- box(300,.06,7,M(0x6f7378),0,-4.96,25,baseG,false);box(7,.06,300,M(0x6f7378),25,-4.96,0,baseG,false);
- for(let i=-5;i<=5;i++){box(2.2,.07,.25,M(0xe9e6e1),i*9,-4.94,25,baseG,false);box(.25,.07,2.2,M(0xe9e6e1),25,-4.94,i*9,baseG,false)}
- [[20,-14],[20,14],[-14,20],[14,20],[-21,-6],[-6,-21],[33,33],[-20,32],[32,-20],[-28,24],[26,-30]].forEach((q,i)=>{const g=new THREE.Group();g.position.set(q[0],-5,q[1]);g.scale.setScalar(1.7+(i%3)*.2);g.rotation.y=i*.7;baseG.add(g);
-   box(.3,.9,.3,M(0x6d5c4a),0,.45,0,g);const l=i%2?leafM:leafM2;box(1.3,.8,1.3,l,0,1.2,0,g);box(.9,.6,.9,l,0,1.85,0,g);box(.5,.4,.5,l,0,2.3,0,g);
-   [[1.34,.12,1.34,1.62],[.94,.1,.94,2.18],[.54,.1,.54,2.53]].forEach(([w,h,d,y])=>{const m=box(w,h,d,snowM,0,y,0,g);m.userData.snow=true});
-   [[.5,1.4,.66],[-.4,1.9,.46],[.2,2.4,.26],[-.6,1.25,-.4]].forEach(([x,y,z])=>{const m=box(.14,.14,.14,bloomDotM,x,y,z,g,false);m.userData.blossom=true})});
- let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
- for(let i=0;i<38;i++){const d=64+rnd()*80,l=(rnd()-.5)*130,x=(-d+l)/2,z=(-d-l)/2,w=6+rnd()*7,dp=6+rnd()*7,h=12+rnd()*40;const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,dp),cityM);m.position.set(x,-5+h/2,z);baseG.add(m)}
- DYN.add(leafM);DYN.add(leafM2);DYN.add(snowM);DYN.add(groundM);DYN.add(bloomDotM);DYN.add(podLit);mergeGroup(baseG)}
+ DYN.add(podLit);mergeGroup(baseG)}
 /* Fallender Schnee und Lichterkette (Dezember) */
 const snowPts=(()=>{const n=900,a=new Float32Array(n*3);let sd=3;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<n;i++){let x,z;do{x=(rnd()-.5)*80;z=(rnd()-.5)*80}while(Math.abs(x)<17.5&&Math.abs(z)<17.5);a[3*i]=x;a[3*i+1]=rnd()*40-12;a[3*i+2]=z}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const pt=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,transparent:true,opacity:.85,depthWrite:false}));pt.frustumCulled=false;pt.visible=false;scene.add(pt);return pt})();
@@ -276,12 +266,9 @@ const fairy=(()=>{const a=[],cols=[];const warm=[[1,.82,.45],[1,.6,.35],[1,.92,.
   for(let i=-12.6;i<=12.6;i+=.55){a.push(i,1.02,15.02,15.02,1.02,i);cols.push(...warm[k%3],...warm[(k+1)%3]);k++}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
   const pt=new THREE.Points(g,new THREE.PointsMaterial({size:4,sizeAttenuation:false,vertexColors:true,transparent:true,opacity:1,depthWrite:false}));pt.visible=false;topF.add(pt);return pt})();
-function season(){const m=(typeof cfg!=='undefined'&&cfg.season&&cfg.season!=='auto')?cfg.season:['winter','winter','fruehling','fruehling','fruehling','sommer','sommer','sommer','herbst','herbst','herbst','winter'][new Date().getMonth()];return m}
-function applySeason(){const se=season(),L=sky.L||0;
-  const C={winter:[0xd8dde3,0x8fa8a0,0x9cb0a8],fruehling:[0x86a879,0x7fbf7a,0x93c98a],sommer:[0x6f9a63,0x4f8f55,0x5f9e62],herbst:[0x8a8a62,0xd2802f,0xc7a03a]}[se];
-  groundM.color.set(C[0]);leafM.color.set(C[1]);leafM2.color.set(C[2]);
-  baseG.traverse(o=>{if(o.userData.snow)o.visible=se==='winter';if(o.userData.blossom)o.visible=se==='fruehling'});
-  snowPts.visible=se==='winter'&&!reduce;fairy.visible=new Date().getMonth()===11&&L>.25&&!locked;dirtyShadow()}
+// Winter: Schneefall um den Turm, im Dezember abends eine Lichterkette
+const isWinter=()=>[11,0,1].includes(new Date().getMonth());
+function applySeason(){const L=sky.L||0;snowPts.visible=isWinter()&&!reduce&&(typeof cfg==='undefined'||cfg.snow!==false);fairy.visible=new Date().getMonth()===11&&L>.25&&!locked;dirtyShadow()}
 function buildTower(n){
   towerFloors.forEach(g=>tower.remove(g));towerFloors.length=0;litMats.length=1;
   for(let k=1;k<n;k++){const i=n-k,dk=Math.pow(.9,k-1);

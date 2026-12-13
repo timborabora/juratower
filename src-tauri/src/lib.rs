@@ -82,6 +82,46 @@ fn list_volumes() -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// Lädt ein Kalender-Abo (iCloud, Google …) als ICS-Text, nur lesend.
+#[tauri::command]
+async fn fetch_ics(url: String) -> Result<String, String> {
+    // Nur Kalender-Abos über HTTPS (webcal:// ist dasselbe), keine lokalen Adressen
+    let url = url.trim();
+    let url = if let Some(rest) = url.strip_prefix("webcal://") { format!("https://{rest}") } else { url.to_string() };
+    let parsed = reqwest::Url::parse(&url).map_err(|_| "Die Adresse ist ungültig.".to_string())?;
+    if parsed.scheme() != "https" {
+        return Err("Nur https- oder webcal-Adressen sind erlaubt.".into());
+    }
+    let host = parsed.host_str().unwrap_or("").to_lowercase();
+    if host.is_empty() || host == "localhost" || host.ends_with(".local") || host.parse::<std::net::IpAddr>().is_ok() {
+        return Err("Diese Adresse ist nicht erlaubt.".into());
+    }
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(20))
+        .connect_timeout(Duration::from_secs(8))
+        .redirect(reqwest::redirect::Policy::limited(5))
+        .user_agent("Juratower")
+        .build()
+        .map_err(|e| e.to_string())?;
+    let res = client.get(parsed).send().await.map_err(|_| "Der Kalender ist nicht erreichbar.".to_string())?;
+    if !res.status().is_success() {
+        return Err(format!("Der Kalender antwortet mit Fehler {}.", res.status().as_u16()));
+    }
+    const MAX: usize = 8 * 1024 * 1024;
+    if res.content_length().unwrap_or(0) as usize > MAX {
+        return Err("Der Kalender ist zu groß.".into());
+    }
+    let bytes = res.bytes().await.map_err(|e| e.to_string())?;
+    if bytes.len() > MAX {
+        return Err("Der Kalender ist zu groß.".into());
+    }
+    let text = String::from_utf8_lossy(&bytes).into_owned();
+    if !text.contains("BEGIN:VCALENDAR") {
+        return Err("Unter dieser Adresse liegt kein Kalender.".into());
+    }
+    Ok(text)
+}
+
 /// Leitet eine Anfrage an AnkiConnect weiter (nur an 127.0.0.1:8765).
 #[tauri::command]
 async fn anki(action: String, params: Option<serde_json::Value>) -> Result<serde_json::Value, String> {
@@ -152,7 +192,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(Watcher::default())
-        .invoke_handler(tauri::generate_handler![scan_vault, scan_pdfs, watch_vault, list_volumes, anki, load_data, save_data])
+        .invoke_handler(tauri::generate_handler![scan_vault, scan_pdfs, watch_vault, list_volumes, anki, fetch_ics, load_data, save_data])
         .run(tauri::generate_context!())
         .expect("Juratower konnte nicht gestartet werden");
 }

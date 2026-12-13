@@ -111,7 +111,8 @@ const SAMPLE_EXAMS=[[12,10,12,'Klausur Strafrecht AT'],[26,9,11,'Klausur Zivilre
 const PAST_EXAMS=[[1,128,'Klausur BGB AT',11],[1,135,'Klausur Strafrecht AT I',8],[1,142,'Klausur Staatsorganisationsrecht',13],[2,120,'Klausur Grundrechte',9],[2,127,'Klausur Schuldrecht AT',7]];
 
 /* ================= Zustand ================= */
-let notesAll=[],notes=[],pdfs=[],byTitle=new Map(),sampleNotes=true,sampleCal=true,events=[];
+let notesAll=[],notes=[],pdfs=[],byTitle=new Map(),sampleNotes=true,sampleCal=false,events=[];
+let hiddenEv=new Set(store.get('kanzlei.hidden',[]));
 let manualExams=store.get('kanzlei.exams',[]),grades=store.get('kanzlei.grades',{});
 
 function parseNote(title,path,body){
@@ -144,11 +145,12 @@ function buildSampleEvents(){
 let EV=[];
 function allEvents(){
   const man=manualExams.map(x=>{const [y,mo,d]=x.d.split('-').map(Number),[hh,mi]=(x.h||'09:00').split(':').map(Number),s=new Date(y,mo-1,d,hh,mi);return {title:x.t,start:s,end:new Date(s.getTime()+2*36e5),manual:x.id}});
-  return [...events,...man].map(tagEvent).sort((a,b)=>a.start-b.start);
+  return [...events.filter(e=>!hiddenEv.has(evKey(e))),...man].map(tagEvent).sort((a,b)=>a.start-b.start);
 }
 const exams=()=>EV.filter(e=>e.kind==='exam'&&e.end>=new Date());
 const semExams=i=>EV.filter(e=>e.kind==='exam'&&e.sem===i);
 const gKey=e=>e.title+'|'+iso(e.start);
+const evKey=e=>e.title+'|'+(+e.start);
 function semAvg(i){const g=semExams(i).map(e=>grades[gKey(e)]).filter(v=>v!=null&&v!=='');return g.length?g.reduce((a,b)=>a+ +b,0)/g.length:null}
 if(sampleCal&&!Object.keys(grades).length)PAST_EXAMS.forEach(([sem,d,t,p])=>{grades[t+'|'+iso(addD(semStart(sem),d))]=p});
 

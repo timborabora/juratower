@@ -29,7 +29,7 @@ function renderSetup(){
   <p style="margin:10px 0 4px;font-size:12.5px;color:var(--mute)">Hintergrund</p><div class="sw">${BGS.map(([k,l,c])=>`<button class="swb${(th.bg||'neutral')===k?' on':''}" data-bg="${k}"><i style="background:${c}"></i>${l}</button>`).join('')}${customSw('bg',th.bg==='custom',normHex(th.bgHex)||'#f5f5f4')}</div>
   <p style="margin:10px 0 4px;font-size:12.5px;color:var(--mute)">Karten und Flächen mit Text</p><div class="sw">${CARDS.map(([k,l,c])=>`<button class="swb${(th.card||'weiss')===k?' on':''}" data-card="${k}"><i style="background:${c}"></i>${l}</button>`).join('')}${customSw('card',th.card==='custom',normHex(th.cardHex)||'#fafaf9')}</div>
   <h3 style="margin:22px 0 6px">3D-Modell</h3><p style="margin:0 0 4px;font-size:12.5px;color:var(--mute)">Tageszeit</p><div class="tabs">${[['auto','Automatisch nach Uhrzeit'],['tag','Tag'],['abend','Abend'],['nacht','Nacht']].map(([k,l])=>`<button data-sky="${k}" class="${(cfg.sky||'auto')===k?'on':''}">${l}</button>`).join('')}</div>
-  <p style="margin:2px 0 4px;font-size:12.5px;color:var(--mute)">Jahreszeit</p><div class="tabs">${[['auto','Automatisch'],['fruehling','Frühling'],['sommer','Sommer'],['herbst','Herbst'],['winter','Winter']].map(([k,l])=>`<button data-season="${k}" class="${(cfg.season||'auto')===k?'on':''}">${l}</button>`).join('')}</div>
+  <p style="margin:2px 0 4px;font-size:12.5px;color:var(--mute)">Schnee im Winter</p><div class="tabs"><button data-snow="1" class="${cfg.snow!==false?'on':''}">An</button><button data-snow="0" class="${cfg.snow===false?'on':''}">Aus</button></div>
   <p style="margin:2px 0 4px;font-size:12.5px;color:var(--mute)">Effekte (Leuchten, Vignette)</p><div class="tabs">${[['an','An'],['aus','Aus']].map(([k,l])=>`<button data-fx="${k}" class="${(cfg.fx!==false)===(k==='an')?'on':''}">${l}</button>`).join('')}</div>`;
   h+=`<h3 style="margin:22px 0 6px">Juratower${appVersion?' '+esc(appVersion):''}</h3>`;
   if(!inApp)h+=`<p>Diese Ansicht läuft im Browser. Vault und PDFs unten laden, Anki gibt es nur in der App.</p>`;
@@ -49,7 +49,18 @@ function renderSetup(){
   if(!inApp)h+='</div><div data-sec="anki"><p style="margin:0;color:var(--mute)">Anki gibt es nur in der App.</p>';
   h+='</div><div data-sec="personen">';
   h+=`<div class="names">${[...LAW,{id:'chef',name:'Kanzlei'}].map(z=>`<div><small>${esc(z.id==='chef'?'Kanzlei':z.name)}</small>${FIGS.filter(f=>z.id==='chef'?f.special:f.zone===z.id).map(f=>`<label><span>${esc(f.id==='chef'?'Kanzleichef':f.id==='sek'?'Sekretariat':f.name)}</span><input data-pn="${f.id}" value="${esc(personName(f.id))}"></label>`).join('')}</div>`).join('')}</div>`;
-  h+='</div><div data-sec="daten2">';h+=`<h3 style="margin:22px 0 6px">Kalender</h3><p style="margin:0 0 8px;color:var(--mute)">${sampleCal?'Beispielkalender aktiv.':events.length+' Termine geladen.'}</p><button class="ghost" id="icsBtn">Kalender (.ics) laden</button>${inApp?'':'<button class="ghost" id="vBtn">Vault laden</button><button class="ghost" id="pBtn">PDF-Ordner laden</button>'}`;
+  h+='</div><div data-sec="daten2">';{const fileN=store.get('kanzlei.ics',[]).length;
+  h+=`<h3 style="margin:22px 0 6px">Kalender</h3><p style="margin:0 0 10px;color:var(--mute)">Du kannst mehrere Kalender gleichzeitig verbinden, zum Beispiel iCloud und Google. Die Kanzlei liest sie nur und fragt alle 30 Minuten nach Neuem.</p><div class="cals">`;
+  cals().forEach(c=>{h+=`<div class="calrow"><i style="background:${c.color}"></i><div><b>${esc(c.name)}</b><small>${c.err?'<span style="color:var(--exam)">'+esc(c.err)+'</span>':c.sync?(c.n||0)+' Termine · zuletzt '+new Date(c.sync).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr':'noch nicht geladen'}</small></div><button class="ghost" data-csync="${c.id}">Aktualisieren</button><button class="ghost" data-cdel="${c.id}">Entfernen</button></div>`});
+  if(fileN)h+=`<div class="calrow"><i style="background:#6b7280"></i><div><b>Importierte Datei</b><small>${fileN} Termine</small></div><button class="ghost" id="fileDel">Entfernen</button></div>`;
+  if(!cals().length&&!fileN)h+=`<p style="color:var(--mute);margin:0 0 6px">Noch kein Kalender verbunden.</p>`;
+  h+=`</div>`;
+  if(inApp)h+=`<form class="calAdd" id="calAdd"><input name="n" placeholder="Name, z. B. iCloud" aria-label="Name des Kalenders"><input name="u" placeholder="Adresse (https://… oder webcal://…)" required aria-label="Adresse des Kalenders"><button class="btn" type="submit">Verbinden</button></form>
+  <details style="margin-top:8px"><summary>Wo finde ich die Adresse?</summary>
+  <p><strong>Google:</strong> calendar.google.com → Einstellungen → links den Kalender wählen → „Privatadresse im iCal-Format“ kopieren.</p>
+  <p><strong>iCloud:</strong> In der Kalender-App auf dem iPhone den Kalender antippen (ⓘ) → „Öffentlicher Kalender“ einschalten → „Link teilen“ → kopieren. Der Link beginnt mit webcal://.</p>
+  <p>Beide Adressen sind geheim: Wer sie kennt, sieht die Termine. Die Kanzlei speichert sie nur auf diesem Mac.</p></details>`;
+  h+=`<p style="margin-top:12px"><button class="ghost" id="icsBtn">Kalenderdatei (.ics) importieren</button>${hiddenEv.size?` <button class="ghost" id="unhide">${hiddenEv.size} ausgeblendete Termine wieder zeigen</button>`:''}${inApp?'':' <button class="ghost" id="vBtn">Vault laden</button><button class="ghost" id="pBtn">PDF-Ordner laden</button>'}</p>`}
   h+='</div><div data-sec="hilfe">';h+=`<details open><summary>Tastenkürzel</summary><table class="keys">
   <tr><td><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span></td><td>Kanzlei, Kalender, Einstellungen</td></tr>
   <tr><td><span class="kbd">←</span> <span class="kbd">→</span></td><td>Etage tiefer oder höher</td></tr>
@@ -76,13 +87,19 @@ tags: [strafrecht]
   ['acc','bg','card'].forEach(k=>{const c=$('setB').querySelector(`[data-c${k}]`),t=$('setB').querySelector(`[data-h${k}]`);
     if(c)c.oninput=()=>{setCustom(k,c.value);t.value=c.value};
     if(t){t.oninput=()=>{t.classList.toggle('bad',!normHex(t.value));setCustom(k,t.value)};t.onblur=()=>{const h=normHex(t.value);t.value=h||c.value;t.classList.remove('bad')}}});
-  $('setB').querySelectorAll('[data-season]').forEach(b=>b.onclick=()=>{cfg.season=b.dataset.season;saveCfg();applySeason();renderSetup()});
+  $('setB').querySelectorAll('[data-snow]').forEach(b=>b.onclick=()=>{cfg.snow=b.dataset.snow==='1';saveCfg();applySeason();renderSetup()});
   $('setB').querySelectorAll('[data-sky]').forEach(b=>b.onclick=()=>{cfg.sky=b.dataset.sky;saveCfg();applySky();renderSetup()});
   $('setB').querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{cfg.fx=b.dataset.fx==='an';saveCfg();applySky();renderSetup()});
   $('setB').querySelectorAll('[data-acc],[data-bg],[data-card]').forEach(b=>b.onclick=()=>{cfg.theme=cfg.theme||{};if(b.dataset.acc)cfg.theme.accent=b.dataset.acc;if(b.dataset.bg)cfg.theme.bg=b.dataset.bg;if(b.dataset.card)cfg.theme.card=b.dataset.card;saveCfg();applyTheme();renderSetup()});
   $('officeIn').onchange=e=>{cfg.office=e.target.value.trim();saveCfg();renderSide();applyCrumb()};
   $('setB').querySelectorAll('[data-pn]').forEach(i=>i.onchange=()=>{cfg.names=cfg.names||{};const v=i.value.trim();if(v)cfg.names[i.dataset.pn]=v;else delete cfg.names[i.dataset.pn];saveCfg();refreshLabels();renderSide();toast('Name gespeichert')});
-  $('icsBtn').onclick=()=>$('icsIn').click();$('vBtn')&&($('vBtn').onclick=()=>$('vaultIn').click());$('pBtn')&&($('pBtn').onclick=()=>$('pdfIn').click());
+  $('icsBtn').onclick=()=>$('icsIn').click();
+  $('unhide')&&($('unhide').onclick=()=>{restoreHidden();renderSetup();toast('Alle Termine wieder sichtbar')});
+  $('fileDel')&&($('fileDel').onclick=()=>{removeFileCal();renderSetup()});
+  $('setB').querySelectorAll('[data-cdel]').forEach(b=>b.onclick=()=>{removeCal(b.dataset.cdel);renderSetup();toast('Kalender entfernt')});
+  $('setB').querySelectorAll('[data-csync]').forEach(b=>b.onclick=async()=>{const c=cals().find(x=>x.id===b.dataset.csync);b.disabled=true;b.textContent='Lädt …';try{const n=await syncCal(c);toast(n+' Termine geladen')}catch(e){c.err=String(e)}saveCfg();rebuildEvents();refreshAll();renderSetup()});
+  $('calAdd')&&($('calAdd').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.target.querySelector('button');btn.disabled=true;btn.textContent='Verbinde …';
+    try{const n=await addCal(f.get('n').trim(),f.get('u'));toast(`Verbunden · ${n} Termine`);renderSetup()}catch(err){btn.disabled=false;btn.textContent='Verbinden';toast(String(err))}});$('vBtn')&&($('vBtn').onclick=()=>$('vaultIn').click());$('pBtn')&&($('pBtn').onclick=()=>$('pdfIn').click());
   $('nameIn').onchange=e=>{cfg.name=e.target.value.trim()||'Nina';saveCfg();renderSide();refreshLabels()};
   const sel=$('startSel');let o='';for(let y=2019;y<=2027;y++)o+=`<option value="S${y}">SoSe ${y}</option><option value="W${y}">WiSe ${String(y).slice(2)}/${String(y+1).slice(2)}</option>`;
   sel.innerHTML=o;sel.value=start;sel.onchange=()=>{start=sel.value;store.set('kanzlei.start',start);calcSem();assignSem();floor=curSem;applyFloor()};

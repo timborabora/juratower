@@ -27,8 +27,12 @@ Updates meldet die App selbst oben rechts. Ein Klick lädt, installiert und star
 
 Beim ersten Start fragt die App nach Name, Kanzlei, erstem Semester und den Ordnern.
 Tastenkürzel: `1` `2` `3` für Kanzlei, Kalender und Einstellungen, `←` `→` für die Etagen,
-`+` `−` zum Zoomen, `Esc` zum Schließen. Die Tageszeit in der Szene folgt der Uhr, die
-Jahreszeit dem Monat; beides lässt sich in den Einstellungen festlegen.
+`+` `−` zum Zoomen, `Esc` zum Schließen. Die Tageszeit in der Szene folgt der Uhr, im
+Winter fällt Schnee um den Turm; beides lässt sich in den Einstellungen festlegen.
+
+Kalender: Unter Einstellungen → Daten lassen sich mehrere Kalender-Abos gleichzeitig verbinden,
+zum Beispiel iCloud und Google, über ihre geheime ICS-Adresse. Die App liest sie nur. Termine
+aus Abos lassen sich ausblenden, selbst eingetragene Klausuren löschen.
 
 ## Anki verbinden
 
