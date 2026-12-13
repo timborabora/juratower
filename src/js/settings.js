@@ -14,7 +14,8 @@ function themeColors(){const th=cfg.theme||{};
 function applyTheme(){const {a,canvas,stage,card}=themeColors(),r=document.documentElement.style,dark=lum(card)<.3;
   const set=(o)=>Object.entries(o).forEach(([k,v])=>r.setProperty(k,v));set({'--card':card,'--bg':card,'--muted':shade(card,dark?.09:-.045)});
   set(dark?{'--ink':'#f5f5f5','--ink2':'#d4d4d4','--mute':'#a3a3a3','--line':'rgb(255 255 255/.13)','--input':'rgb(255 255 255/.2)'}:{'--ink':'#0a0a0a','--ink2':'#404040','--mute':'#737373','--line':'#e5e5e5','--input':'#e5e5e5'});document.documentElement.style.colorScheme=dark?'dark':'light';
-  r.setProperty('--primary',a);r.setProperty('--primary-fg',lum(a)>.45?'#0a0a0a':'#fafafa');r.setProperty('--canvas',canvas);r.setProperty('--stagebg',stage)}
+  r.setProperty('--primary',a);r.setProperty('--primary-fg',lum(a)>.45?'#0a0a0a':'#fafafa');r.setProperty('--exam',a);r.setProperty('--acc',a);r.setProperty('--exam-fg',lum(a)>.45?'#0a0a0a':'#fafafa');
+  if(typeof calHead!=='undefined')refreshExamDisplay&&refreshExamDisplay();r.setProperty('--canvas',canvas);r.setProperty('--stagebg',stage)}
 const CARDS=[['weiss','Weiß','#ffffff'],['creme','Creme','#fbf7ef'],['nebel','Nebel','#f2f4f7'],['dunkel','Dunkel','#1d2027']];
 const customSw=(kind,on,hex)=>`<div class="swc${on?' on':''}"><label class="swb${on?' on':''}"><i style="background:${hex}"><input type="color" data-c${kind} value="${hex}" aria-label="Eigene Farbe wählen"></i>Eigene</label><input class="hexin" data-h${kind} value="${hex}" maxlength="7" spellcheck="false" aria-label="Hex-Code"></div>`;
 let setTab='allg';
@@ -159,7 +160,6 @@ function frame(){
       if(f.id==='chef'){f.head.rotation.y=Math.sin(t*.5)*.35;f.arms[0].rotation.x=-1.0+Math.sin(t*1.3)*.25;f.arms[1].rotation.x=-1.15}
       else if(busyF){f.arms[0].rotation.x=-1.15+Math.sin(t*14*hurry+i)*.12;f.arms[1].rotation.x=-1.15+Math.cos(t*13*hurry+i)*.12;f.head.rotation.y=Math.sin(t*.7+i*2)*.25;f.head.rotation.x=0}
       else{f.head.rotation.x=.35;f.head.rotation.y=0;f.arms[0].rotation.x=f.arms[1].rotation.x=-.9}});
-    coreLight.material.color.setHSL(.6,.8,.65+Math.sin(t*2)*.08);
     if(t-lastAmb>2.4&&notes.length&&!switching){lastAmb=t;const b=FIGS.filter(f=>figNotes(f.id).length);if(b.length)pulse(null,b[Math.floor(Math.random()*b.length)].id)}
     if(walker)walkStep(dt,t);else if(typeof nextWalk!=="undefined"&&nowMs>nextWalk&&!switching&&floor<=curSem)startWalk();
     plants.forEach((g,i)=>g.rotation.z=Math.sin(t*.8+i)*.025);

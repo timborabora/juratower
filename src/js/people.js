@@ -11,7 +11,17 @@ function select(id){FIGS.forEach(f=>{f.el.classList.toggle('sel',f.id===id);f.se
   else if(!id&&focused){focused=null;flyTo(HOME_T,1)}}
 function noteItem(n){return `<button class="item" data-n="${esc(n.title)}"><strong>${esc(n.title)}</strong><small>${pillFor(n.status)}${esc(n.fig==='sek'?'Posteingang':figOf(n.fig).name)}${n.sem!==floor?' · '+n.sem+'. Sem.':''}${isDue(n)?' · Wiederholung fällig':''}</small></button>`}
 function bind(){pb.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>openNote(b.dataset.n))}
-function show(t,s,h,foot=''){pt.textContent=t;ps.textContent=s;pb.innerHTML=h;pf.innerHTML=foot;bind();$('ctx').classList.add('detail');pb.scrollTop=0}
+function show(t,s,h,foot=''){
+  const tmp=document.createElement('div');tmp.innerHTML=h;const nt=tmp.querySelector(':scope > .tabs'),old=pb.querySelector(':scope > .tabs'),wasOpen=$('ctx').classList.contains('detail');
+  const lab=el=>[...el.querySelectorAll('button')].map(b=>b.textContent).join('|');
+  if(nt){nt.remove();
+    if(wasOpen&&old&&pt.textContent===t&&lab(old)===lab(nt)){
+      const ob=old.querySelectorAll('button'),nb=nt.querySelectorAll('button');ob.forEach((b,i)=>{b.className=nb[i].className;b.dataset.t=nb[i].dataset.t||''});
+      const c=pb.querySelector(':scope > .tabc');c.innerHTML=tmp.innerHTML;c.classList.remove('in');void c.offsetWidth;c.classList.add('in');
+      ps.textContent=s;pf.innerHTML=foot;bind();pb.scrollTop=0;return}
+    pb.innerHTML='';pb.appendChild(nt);const c=document.createElement('div');c.className='tabc in';c.innerHTML=tmp.innerHTML;pb.appendChild(c)}
+  else pb.innerHTML=h;
+  pt.textContent=t;ps.textContent=s;pf.innerHTML=foot;bind();$('ctx').classList.add('detail');pb.scrollTop=0}
 function openFig(id){
   if(locked)return;if(id==='sek')return openSek();if(id==='chef')return openChef();
   const f=figOf(id),z=zoneMap[f.zone];select(id);panelMode=null;
@@ -189,14 +199,14 @@ function openChef(topic,startQuiz){
 }
 
 /* ================= Sheet: Wochenplan & Anleitung ================= */
-let sheetMode=null,wk=monday(T0);const H0=7,H1=21,PX=38;
+let sheetMode=null,wk=monday(T0);const H0=7,H1=21,PX=64;
 function openSheet(mode){if(mode==='week'){setView('cal');return}if(mode==='setup'){setView('set');return}sheetMode=mode;setNav({week:'dWeek',train:'dTrain',setup:'dHelp'}[mode]);$('sheet').classList.add('open');if(mode==='week')renderWeek();else if(mode==='train')renderTrain();else renderSetup();const c=$('sheetH').querySelector('[data-close]');c&&c.focus()}
 function closeSheet(){sheetMode=null;$('sheet').classList.remove('open');setNav($('ctx').classList.contains('detail')?(panelMode===chefMode?'dChef':'dSek'):'dHome')}
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetMode)closeSheet()});
 function openWeek(){setView('cal')}
 let view='kanzlei';
-function setView(v){view=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==={kanzlei:'viewKanzlei',cal:'viewCal',set:'viewSet'}[v]));
+function setView(v){if(v!=='kanzlei'&&typeof closeReader==='function')closeReader();view=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==={kanzlei:'viewKanzlei',cal:'viewCal',set:'viewSet'}[v]));
   document.querySelectorAll('#dock .db').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='cal')renderWeek();if(v==='set')renderSetup();if(v==='kanzlei')requestAnimationFrame(resize)}
 document.querySelectorAll('#dock .db').forEach(b=>b.onclick=()=>setView(b.dataset.v));
@@ -206,8 +216,8 @@ function renderWeek(){
   let h=`<div class="wd"></div>`+days.map(d=>`<div class="wd${d.getTime()===T0.getTime()?' is':''}">${esc(d.toLocaleDateString('de-DE',{weekday:'short'}))}<small>${esc(d.toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}))}</small></div>`).join('');
   h+=`<div class="hcol" style="height:${(H1-H0)*PX}px">${[...Array(H1-H0)].map((_,i)=>i?`<span style="top:${i*PX}px">${H0+i}</span>`:'').join('')}</div>`;
   h+=days.map(d=>{const is=d.getTime()===T0.getTime(),de=evs.filter(e=>sod(e.start).getTime()===d.getTime());
-    const bl=de.map(e=>{const z=zoneMap[e.zone];let s=e.allDay?H0:e.start.getHours()+e.start.getMinutes()/60,en=e.allDay?H0+.75:s+(e.end-e.start)/36e5;s=Math.max(H0,s);en=Math.min(H1,Math.max(en,s+.5));
-      return `<div class="blk ${e.kind}" data-ev="${EV.indexOf(e)}" tabindex="0" role="button" style="--c:${z?z.c:'#6b7280'};top:${(s-H0)*PX+1}px;height:${(en-s)*PX-3}px" title="${esc(e.title)}"><b>${esc(e.title)}</b>${e.allDay?'ganztägig':esc(fTime(e.start))+'–'+esc(fTime(e.end))}</div>`}).join('');
+    const bl=de.map(e=>{const z=zoneMap[e.zone];let s=e.allDay?H0:e.start.getHours()+e.start.getMinutes()/60,en=e.allDay?H0+.6:s+(e.end-e.start)/36e5;s=Math.max(H0,s);en=Math.min(H1,Math.max(en,s+.55));
+      return `<div class="blk ${e.kind}" data-ev="${EV.indexOf(e)}" tabindex="0" role="button" style="--c:${z?z.c:'#8b8f98'};top:${(s-H0)*PX+3}px;height:${(en-s)*PX-6}px" title="${esc(e.title)}"><b>${esc(e.title)}</b><small>${e.allDay?'ganztägig':esc(fTime(e.start))+' – '+esc(fTime(e.end))}</small></div>`}).join('');
     const nl=is&&now.getHours()>=H0&&now.getHours()<H1?`<div class="nowline" style="top:${(now.getHours()+now.getMinutes()/60-H0)*PX}px"></div>`:'';
     return `<div class="dcol${is?' is':''}" style="height:${(H1-H0)*PX}px">${bl}${nl}</div>`}).join('');
   $('calB').innerHTML=`<div class="scroll"><div id="week">${h}</div></div><div class="wlg">${LAW.map(z=>`<span><i style="background:${z.c}"></i>${esc(z.name)}</span>`).join('')}<span><i style="background:var(--exam)"></i>Klausur</span><span><i style="border:1px dashed #aaa"></i>Vorlesung, AG</span></div>`;

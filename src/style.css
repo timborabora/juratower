@@ -109,7 +109,7 @@ header .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-
 .zs::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
 .zs b{font-size:14px;font-weight:600}
 .zs span{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
-.zs em{font-style:normal;font-size:12px;font-weight:500;color:#fff;background:var(--exam);border-radius:999px;padding:1px 8px}
+.zs em{font-style:normal;font-size:12px;font-weight:500;color:var(--exam-fg,#fff);background:var(--exam);border-radius:999px;padding:1px 8px}
 .zs.on{box-shadow:0 0 0 2px var(--c),0 8px 22px -8px rgb(0 0 0/.35)}
 .zs.hid{opacity:0;pointer-events:none;transform:translate(-50%,-30%)}
 .fl{display:none;position:absolute;transform:translate(-100%,-50%);font-size:12px;color:var(--mute);white-space:nowrap;pointer-events:auto;cursor:pointer;background:none;border:0;padding:4px 6px;text-align:right}
@@ -248,12 +248,15 @@ table.keys{border-collapse:collapse;font-size:14px}table.keys td{padding:5px 14p
 .wd.is{color:var(--acc)}
 .hcol{position:relative}
 .hcol span{position:absolute;right:6px;font-size:11px;color:var(--mute);transform:translateY(-50%);font-variant-numeric:tabular-nums}
-.dcol{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(#0000 0 37px,var(--line) 37px 38px)}
+.dcol{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(#0000 0 63px,var(--line) 63px 64px)}
 .dcol.is{background-color:color-mix(in srgb,var(--acc) 9%,transparent)}
-.blk{position:absolute;left:4px;right:4px;border-radius:10px;padding:3px 6px;font-size:11.5px;line-height:1.25;overflow:hidden;background:color-mix(in srgb,var(--c) 16%,var(--card));border-left:3px solid var(--c);color:var(--ink2)}
-.blk b{display:block;font-size:12px;font-weight:500;overflow-wrap:anywhere;hyphens:auto}
-.blk.vl{background:var(--card);border:1px dashed color-mix(in srgb,var(--c) 60%,var(--card));border-left:3px solid var(--c)}
-.blk.exam{background:#fff7ed;border-left-color:var(--exam);color:#7c2d12}
+.blk{position:absolute;left:5px;right:5px;border-radius:14px;padding:8px 10px;font-size:12px;line-height:1.3;overflow:hidden;background:color-mix(in srgb,var(--c) 30%,#fff);color:#1f2328;transition:transform .15s,box-shadow .15s}
+.blk:hover{transform:translateY(-1px);box-shadow:0 8px 20px -10px rgb(0 0 0/.3)}
+.blk small{display:block;margin-top:3px;font-size:11.5px;color:rgb(31 35 40/.62);font-variant-numeric:tabular-nums}
+.blk b{display:block;font-size:12.5px;font-weight:600;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+.blk.vl{background:color-mix(in srgb,var(--c) 14%,#fff)}
+.blk.exam{background:var(--exam);color:var(--exam-fg,#fff)}
+.blk.exam small{color:inherit;opacity:.75}
 .nowline{position:absolute;left:0;right:0;height:2px;background:var(--acc);z-index:2}
 .wlg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--mute)}
 .wlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -271,7 +274,8 @@ body.tauri .web{display:none}
 .view.on{animation:fadeUp .28s ease both}
 #ctx.detail #panel{animation:slideIn .26s cubic-bezier(.2,.8,.2,1) both}
 #ctx:not(.detail) #hud{animation:fadeUp .26s ease both}
-#pb>*{animation:fadeUp .25s ease both}
+#pb>*:not(.tabs){animation:fadeUp .25s ease both}
+.tabc.in{animation:fadeUp .22s ease both}
 .stk i,.sg .pr{transition:width .6s cubic-bezier(.2,.8,.2,1)}
 #sheet.open #sheetIn{animation:fadeUp .22s ease both}
 .btn,.ghost,.act,.trow,.item{transition:background .18s,color .18s,box-shadow .18s,filter .18s,transform .12s}
@@ -326,3 +330,16 @@ body.tauri .web{display:none}
 #segs .hl{background:var(--card);border:1px solid var(--primary);box-sizing:border-box}
 .tabs .hl{background:var(--card);border:1px solid var(--input);box-shadow:var(--shadow);box-sizing:border-box}
 @media (prefers-reduced-motion:reduce){.hl,.db span,.sg span{transition:none!important}}
+
+/* PDF-Leser über der Szene */
+#reader{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;background:var(--card);border-radius:inherit;opacity:0;transform:scale(.985);transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
+#reader.in{opacity:1;transform:none}
+#reader header{display:flex;align-items:center;gap:6px;padding:12px 14px 12px 20px;border-bottom:1px solid var(--line)}
+#reader .rt{flex:1;min-width:0}#reader .rt b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#reader .rt small{color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
+#reader .ic{width:34px;padding:0;font-size:18px;line-height:1}
+#rdB{flex:1;overflow:auto;background:var(--muted);padding:24px 24px 96px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.pg{flex:none;background:#fff;border-radius:6px;box-shadow:0 2px 14px -6px rgb(0 0 0/.25);overflow:hidden}
+.pg:not(.ok){background:linear-gradient(90deg,#fff,#f4f4f5,#fff);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.rdErr{margin:40px auto;color:var(--mute);text-align:center}
+.item[data-pdf].on{background:var(--muted);box-shadow:inset 0 0 0 1px var(--input)}

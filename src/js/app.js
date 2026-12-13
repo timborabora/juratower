@@ -51,7 +51,38 @@ async function loadPdfPath(){
   pdfs=files.map(f=>{const parts=f.rel.split('/');return {name:f.name,dir:parts.length>1?parts.slice(0,-1).join(' / ')+' · ':'',mb:f.size/1048576,sem:semFromPath(f.rel)||curSem,full:f.full}});
   setupMsgs.pdf=`${pdfs.length} PDFs gefunden`;refreshAll();
 }
-function openPdf(p){if(D&&D.shell&&p.full)D.shell.openPath(p.full).catch(e=>alertLine('PDF ließ sich nicht öffnen: '+e.message))}
+function openPdfExternal(p){if(D&&D.shell&&p.full)D.shell.openPath(p.full).catch(e=>alertLine('PDF ließ sich nicht öffnen: '+e.message))}
+function openPdf(p){if(T&&p.full)openReader(p);else openPdfExternal(p)}
+
+/* ================= PDF-Leser (pdf.js, lokal) ================= */
+let pdfLib=null,rd={doc:null,p:null,zoom:1,obs:null,token:0};
+async function loadPdfLib(){if(!pdfLib){pdfLib=await import('../pdfjs/pdf.min.mjs');pdfLib.GlobalWorkerOptions.workerSrc=new URL('pdfjs/pdf.worker.min.mjs',location.href).href}return pdfLib}
+function closeReader(){const r=$('reader');if(r.hidden)return;r.classList.remove('in');setTimeout(()=>{r.hidden=true;$('rdB').innerHTML=''},200);if(rd.obs)rd.obs.disconnect();if(rd.doc)rd.doc.destroy();rd.doc=null;rd.p=null;
+  document.querySelectorAll('[data-pdf].on').forEach(b=>b.classList.remove('on'));poke()}
+async function openReader(p){const r=$('reader'),tok=++rd.token;
+  if(rd.obs)rd.obs.disconnect();if(rd.doc){rd.doc.destroy();rd.doc=null}
+  rd.p=p;rd.zoom=1;$('rdT').textContent=p.name.replace(/\.pdf$/i,'');$('rdP').textContent='Wird geöffnet …';$('rdB').innerHTML='';
+  r.hidden=false;void r.offsetWidth;r.classList.add('in');
+  document.querySelectorAll('[data-pdf]').forEach(b=>b.classList.toggle('on',pdfs[+b.dataset.pdf]===p));
+  try{const [lib,buf]=await Promise.all([loadPdfLib(),inv('read_pdf',{path:p.full})]);if(tok!==rd.token)return;
+    const data=buf instanceof ArrayBuffer?new Uint8Array(buf):new Uint8Array(buf);
+    rd.doc=await lib.getDocument({data,isEvalSupported:false,enableXfa:false}).promise;if(tok!==rd.token)return;
+    await layoutPages(tok)}catch(e){if(tok===rd.token){$('rdP').textContent='';$('rdB').innerHTML=`<p class="rdErr">Die PDF ließ sich hier nicht anzeigen. <button class="ghost" id="rdErrO">In Vorschau öffnen</button></p>`;$('rdErrO').onclick=()=>openPdfExternal(p)}}}
+async function layoutPages(tok){const doc=rd.doc,B=$('rdB'),n=doc.numPages,first=await doc.getPage(1),vp0=first.getViewport({scale:1});
+  const W=Math.min(B.clientWidth-48,880)*rd.zoom;B.innerHTML='';
+  for(let i=1;i<=n;i++){const d=document.createElement('div');d.className='pg';d.dataset.n=i;d.style.width=W+'px';d.style.height=(W*vp0.height/vp0.width)+'px';B.appendChild(d)}
+  rd.obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!e.target.dataset.done)renderPage(e.target,tok)}),{root:B,rootMargin:'600px 0px'});
+  B.querySelectorAll('.pg').forEach(d=>rd.obs.observe(d));
+  const upd=()=>{const pgs=B.querySelectorAll('.pg');let cur=1;const mid=B.scrollTop+B.clientHeight/3;pgs.forEach(d=>{if(d.offsetTop<=mid)cur=+d.dataset.n});$('rdP').textContent=`Seite ${cur} von ${n}`};
+  B.onscroll=upd;upd()}
+async function renderPage(d,tok){d.dataset.done='1';const pg=await rd.doc.getPage(+d.dataset.n);if(tok!==rd.token)return;
+  const w=parseFloat(d.style.width),vp1=pg.getViewport({scale:1}),sc=w/vp1.width,dpr=Math.min(devicePixelRatio||1,2),vp=pg.getViewport({scale:sc*dpr});
+  const c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width='100%';c.style.height='100%';
+  await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;if(tok!==rd.token)return;d.innerHTML='';d.appendChild(c);d.classList.add('ok')}
+function zoomReader(k){if(!rd.doc)return;const B=$('rdB'),rel=B.scrollTop/(B.scrollHeight||1);rd.zoom=Math.max(.5,Math.min(3,rd.zoom*k));rd.obs&&rd.obs.disconnect();
+  layoutPages(rd.token).then(()=>{B.scrollTop=rel*B.scrollHeight})}
+$('rdX').onclick=closeReader;$('rdOpen').onclick=()=>rd.p&&openPdfExternal(rd.p);$('rdIn').onclick=()=>zoomReader(1.2);$('rdOut').onclick=()=>zoomReader(1/1.2);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('reader').hidden){closeReader();e.stopPropagation();e.preventDefault()}},true);
 function alertLine(t){toast(t)}
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;$('toasts').appendChild(el);setTimeout(()=>el.remove(),3800)}
 

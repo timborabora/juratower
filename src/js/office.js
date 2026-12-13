@@ -28,8 +28,10 @@ function refreshLabels(){
   LAW.forEach((z,i)=>{const ex=floor===curSem?exams().find(e=>e.zone===z.id):null;z.examSoon=!!ex&&daysTo(ex.start)<=14;
     const pc=pct(zoneNotes(z.id));zEls[i].innerHTML=`<b>${esc(z.name)}</b><span>${pc} %</span>${ex?`<em>Klausur in ${daysTo(ex.start)} T.</em>`:''}`;
     const fr=Math.max(pc/100,.001);z.bar.scale.x=fr;z.bar.position.x=z.barX0+z.barL*fr/2;z.bar.visible=pc>0});
-  calHead.material.color.set(exams().length&&daysTo(exams()[0].start)<=14?0xf97316:0x8592ff);
+  refreshExamDisplay();
 }
+
+function refreshExamDisplay(){calHead.material.color.set(exams().length&&daysTo(exams()[0].start)<=14?themeColors().a:0x8592ff)}
 
 /* ================= Zeitstrahl ================= */
 function renderTimeline(){

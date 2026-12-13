@@ -132,7 +132,7 @@ rbox(5,3.6,5,1.1,M(0xbdb8b1),0,1.8,0);blob(0,0,7.4,7.4);
 box(1.8,2.6,.08,M(0x9aa3b2),0,1.3,2.52);box(.04,2.6,.1,B(0x20252e),0,1.3,2.55);
 box(.08,2.6,1.8,M(0x9aa3b2),2.52,1.3,0);box(.1,2.6,.04,B(0x20252e),2.55,1.3,0);
 box(.5,.14,.05,B(0xf2c94c),0,2.85,2.54);box(.05,.14,.5,B(0xf2c94c),2.54,2.85,0);box(2.1,2.8,.05,frameM,0,1.4,2.5);box(.05,2.8,2.1,frameM,2.5,1.4,0);
-const coreLight=rbox(5.1,.12,5.1,1.15,B(0x9cc0ff),0,3.65,0);
+const coreLight=rbox(5.1,.12,5.1,1.15,M(0xe2e5ea),0,3.65,0);
 furn.children.filter(o=>o.position.x===0&&o.position.z===0&&o.position.y>1&&o.position.y<4).forEach(o=>o.userData.core=true);
 coreLight.userData.core=true;
 

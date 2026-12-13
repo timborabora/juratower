@@ -58,6 +58,7 @@ Aufbau:
   mit `daten.bak.json`). Rust liest nur im Benutzerordner und unter `/Volumes`.
 - `src/index.html`: das Gerüst der Oberfläche, die Gestaltung liegt in `src/style.css`.
 - `src/js/`: die Oberfläche in Teilen, in Ladereihenfolge: `base.js` (Grundlagen, Semester, Beispieldaten, Kalenderimport), `scene.js` (3D-Kanzlei, Himmel, Jahreszeiten), `office.js` (Lernstand, Zeitstrahl, Etagenwechsel, Kamera), `people.js` (Personen, Sekretariat, Dr. Brandt), `app.js` (Mac-App, Updates, Anki, Training), `settings.js` (Einstellungen, Bildschleife), `start.js` (Ersteinrichtung, Tastenkürzel, Start). Es sind normale Skripte ohne Build-Schritt, sie teilen sich einen gemeinsamen Gültigkeitsbereich.
+- `src/pdfjs/`: pdf.js 4.10 (Apache-2.0) für den eingebauten PDF-Leser, lokal und ohne Skriptausführung in PDFs.
 - Three.js, die Nachbearbeitungs-Effekte (`three-post.js`) und die Schrift liegen lokal daneben, die App lädt nichts aus dem Netz.
 
 ## Neue Version veröffentlichen

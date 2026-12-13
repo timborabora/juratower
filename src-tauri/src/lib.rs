@@ -82,6 +82,22 @@ fn list_volumes() -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// Liest ein PDF (nur aus erlaubten Ordnern) für den eingebauten Leser.
+#[tauri::command]
+async fn read_pdf(app: AppHandle, path: String) -> Result<tauri::ipc::Response, String> {
+    let file = allowed(&app, &path)?;
+    let is_pdf = file.extension().and_then(|e| e.to_str()).map(|e| e.eq_ignore_ascii_case("pdf")).unwrap_or(false);
+    if !is_pdf || !file.is_file() {
+        return Err("Das ist keine PDF-Datei.".into());
+    }
+    let len = fs::metadata(&file).map_err(|e| e.to_string())?.len();
+    if len > 300 * 1024 * 1024 {
+        return Err("Die PDF ist zu groß für den Leser.".into());
+    }
+    let bytes = tauri::async_runtime::spawn_blocking(move || fs::read(&file)).await.map_err(|e| e.to_string())?.map_err(|e| e.to_string())?;
+    Ok(tauri::ipc::Response::new(bytes))
+}
+
 /// Lädt ein Kalender-Abo (iCloud, Google …) als ICS-Text, nur lesend.
 #[tauri::command]
 async fn fetch_ics(url: String) -> Result<String, String> {
@@ -192,7 +208,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(Watcher::default())
-        .invoke_handler(tauri::generate_handler![scan_vault, scan_pdfs, watch_vault, list_volumes, anki, fetch_ics, load_data, save_data])
+        .invoke_handler(tauri::generate_handler![scan_vault, scan_pdfs, watch_vault, list_volumes, anki, fetch_ics, read_pdf, load_data, save_data])
         .run(tauri::generate_context!())
         .expect("Juratower konnte nicht gestartet werden");
 }
