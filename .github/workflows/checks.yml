@@ -1,0 +1,64 @@
+name: Prüfungen
+
+# Baut den Rust-Teil bei jedem Push und prüft einmal täglich die Abhängigkeiten
+# auf bekannte Sicherheitslücken. Zusätzlich wird die Größe der Oberfläche gemessen.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-check:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - name: Rust kompilieren
+        working-directory: src-tauri
+        run: cargo check --locked --target aarch64-apple-darwin || cargo check --target aarch64-apple-darwin
+      - name: Clippy
+        working-directory: src-tauri
+        run: |
+          rustup component add clippy
+          cargo clippy --target aarch64-apple-darwin -- -D warnings
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: npm audit
+        run: |
+          npm ci
+          npm audit --audit-level=high
+      - name: cargo audit
+        run: |
+          cargo install cargo-audit --locked --quiet
+          cd src-tauri && cargo generate-lockfile && cargo audit
+
+  performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Größe der Oberfläche
+        run: |
+          du -ch src/* | tail -1
+          SIZE=$(du -sk src | cut -f1)
+          echo "Oberfläche: ${SIZE} KB"
+          if [ "$SIZE" -gt 3072 ]; then echo "::warning::Die Oberfläche ist größer als 3 MB."; fi

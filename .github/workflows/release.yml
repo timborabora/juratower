@@ -1,0 +1,65 @@
+name: Release
+
+# Baut die Mac-App (Apple Silicon) und veröffentlicht sie als GitHub Release.
+# Auslöser: ein Tag wie v0.2.0 oder manuell über "Run workflow".
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - run: npm ci
+
+      - name: Prüfen, ob der Signaturschlüssel hinterlegt ist
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::Secret TAURI_SIGNING_PRIVATE_KEY fehlt (Settings → Secrets and variables → Actions). Ohne ihn funktionieren keine Auto-Updates."
+            exit 1
+          fi
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v__VERSION__
+          releaseName: "Juratower v__VERSION__"
+          releaseBody: |
+            **Installieren:** `Juratower_…_aarch64.dmg` laden, öffnen, Juratower in „Programme“ ziehen.
+            Beim ersten Start blockiert macOS die App, weil sie nicht bei Apple registriert ist. Dann einmal:
+            Systemeinstellungen → Datenschutz & Sicherheit → ganz unten „Dennoch öffnen“.
+            Meldet macOS „beschädigt“: im Terminal `xattr -dr com.apple.quarantine /Applications/Juratower.app` ausführen.
+
+            Bereits installiert? Die App meldet das Update selbst oben rechts.
+          releaseDraft: false
+          prerelease: false
+          args: --target aarch64-apple-darwin

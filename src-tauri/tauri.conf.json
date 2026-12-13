@@ -1,0 +1,58 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Juratower",
+  "version": "0.1.0",
+  "identifier": "de.timborabora.juratower",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Juratower",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1000,
+        "minHeight": 680,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app",
+      "dmg"
+    ],
+    "createUpdaterArtifacts": true,
+    "category": "Education",
+    "shortDescription": "Lern-Kanzlei für das Jurastudium",
+    "copyright": "© 2026 timborabora",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.png"
+    ],
+    "macOS": {
+      "signingIdentity": "-",
+      "minimumSystemVersion": "11.0"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IERCODI5OEY2MTYyQTRBMzIKUldReVNpb1c5cGlDMjMzN2hLQTNtN29JUTg1SWt2SnIybnc3WTFKVUdmSlAwRHFuODVYT29kenUK",
+      "endpoints": [
+        "https://github.com/timborabora/juratower/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}
