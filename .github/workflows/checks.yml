@@ -34,6 +34,24 @@ jobs:
           rustup component add clippy
           cargo clippy --target aarch64-apple-darwin -- -D warnings
 
+  core-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: core -> target
+      - name: Tests des Rust-Kerns
+        working-directory: core
+        run: cargo test
+      - name: Clippy für den Rust-Kern
+        working-directory: core
+        run: cargo clippy --all-targets -- -D warnings
+
   security:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -49,7 +67,8 @@ jobs:
       - name: cargo audit
         run: |
           cargo install cargo-audit --locked --quiet
-          cd src-tauri && cargo generate-lockfile && cargo audit
+          (cd src-tauri && cargo generate-lockfile && cargo audit)
+          (cd core && cargo generate-lockfile && cargo audit)
 
   performance:
     runs-on: ubuntu-latest

@@ -1,12 +1,158 @@
+//! Native Seite von Juratower: Vault und PDFs einlesen, auf Änderungen achten,
+//! mit Anki sprechen und Ninas Daten sicher im App-Ordner speichern.
+
+use juratower_core::{resolve_allowed, Note, Pdf};
+use notify_debouncer_mini::{new_debouncer, notify::RecursiveMode, DebounceEventResult, DebouncedEventBatch, Debouncer};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::Duration;
+use tauri::{AppHandle, Emitter, Manager, State};
+
+/// Höchstgröße der gespeicherten Daten (Noten, Fehlerakte, Lernzeiten …).
+const MAX_DATA_BYTES: usize = 20 * 1024 * 1024;
+
+#[derive(Default)]
+struct Watcher(Mutex<Option<Debouncer<notify_debouncer_mini::notify::RecommendedWatcher>>>);
+
+fn home(app: &AppHandle) -> Result<PathBuf, String> {
+    app.path().home_dir().map_err(|e| e.to_string())
+}
+
+/// Erlaubt sind der Benutzerordner und USB-Sticks unter /Volumes.
+fn allowed(app: &AppHandle, path: &str) -> Result<PathBuf, String> {
+    resolve_allowed(path, &home(app)?, &[PathBuf::from("/Volumes")])
+}
+
+#[tauri::command]
+async fn scan_vault(app: AppHandle, path: String) -> Result<Vec<Note>, String> {
+    let root = allowed(&app, &path)?;
+    tauri::async_runtime::spawn_blocking(move || juratower_core::scan_vault(&root))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn scan_pdfs(app: AppHandle, path: String) -> Result<Vec<Pdf>, String> {
+    let root = allowed(&app, &path)?;
+    tauri::async_runtime::spawn_blocking(move || juratower_core::scan_pdfs(&root))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// Beobachtet den Vault und meldet geänderte Notizen als Ereignis `vault-changed`.
+#[tauri::command]
+fn watch_vault(app: AppHandle, state: State<'_, Watcher>, path: String) -> Result<(), String> {
+    let root = allowed(&app, &path)?;
+    let handle = app.clone();
+    let mut debouncer = new_debouncer(Duration::from_millis(1200), move |res: DebounceEventResult| {
+        let changed = match res {
+            Ok(DebouncedEventBatch::Events(events)) => events.iter().any(|e| {
+                let p = &e.path;
+                let md = p.extension().map(|x| x.eq_ignore_ascii_case("md")).unwrap_or(false);
+                let hidden = p.components().any(|c| c.as_os_str().to_string_lossy().starts_with('.'));
+                md && !hidden
+            }),
+            // Das System hat Ereignisse verpasst: sicherheitshalber neu einlesen
+            Ok(DebouncedEventBatch::Rescan) => true,
+            _ => false,
+        };
+        if changed {
+            let _ = handle.emit("vault-changed", ());
+        }
+    })
+    .map_err(|e| e.to_string())?;
+    debouncer.watcher().watch(&root, RecursiveMode::Recursive).map_err(|e| e.to_string())?;
+    // Ein vorheriger Wächter wird dabei beendet
+    *state.0.lock().map_err(|e| e.to_string())? = Some(debouncer);
+    Ok(())
+}
+
+#[tauri::command]
+fn list_volumes() -> Vec<String> {
+    fs::read_dir("/Volumes")
+        .map(|it| {
+            it.flatten()
+                .filter(|e| e.file_type().map(|t| t.is_dir()).unwrap_or(false))
+                .map(|e| e.file_name().to_string_lossy().to_string())
+                .filter(|n| n != "Macintosh HD" && !n.starts_with('.'))
+                .map(|n| format!("/Volumes/{n}"))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Leitet eine Anfrage an AnkiConnect weiter (nur an 127.0.0.1:8765).
+#[tauri::command]
+async fn anki(action: String, params: Option<serde_json::Value>) -> Result<serde_json::Value, String> {
+    let body = serde_json::json!({ "action": action, "version": 6, "params": params.unwrap_or_else(|| serde_json::json!({})) });
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(6))
+        .connect_timeout(Duration::from_secs(3))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let res = client
+        .post("http://127.0.0.1:8765")
+        .json(&body)
+        .send()
+        .await
+        .map_err(|_| "Anki antwortet nicht. Ist Anki geöffnet und AnkiConnect installiert?".to_string())?;
+    let v: serde_json::Value = res.json().await.map_err(|e| format!("Unerwartete Antwort von Anki: {e}"))?;
+    match v.get("error") {
+        Some(e) if !e.is_null() => Err(e.as_str().unwrap_or("Anki meldet einen Fehler").to_string()),
+        _ => Ok(v.get("result").cloned().unwrap_or(serde_json::Value::Null)),
+    }
+}
+
+fn data_file(app: &AppHandle) -> Result<PathBuf, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(dir.join("daten.json"))
+}
+
+#[tauri::command]
+fn load_data(app: AppHandle) -> Result<Option<String>, String> {
+    let f = data_file(&app)?;
+    for p in [f.clone(), f.with_extension("bak.json")] {
+        if let Ok(s) = fs::read_to_string(&p) {
+            if serde_json::from_str::<serde_json::Value>(&s).is_ok() {
+                return Ok(Some(s));
+            }
+        }
+    }
+    Ok(None)
+}
+
+/// Schreibt atomar: erst in eine temporäre Datei, dann umbenennen. Die vorige
+/// Fassung bleibt als `daten.bak.json` erhalten.
+#[tauri::command]
+fn save_data(app: AppHandle, json: String) -> Result<(), String> {
+    if json.len() > MAX_DATA_BYTES {
+        return Err("Daten sind zu groß".into());
+    }
+    serde_json::from_str::<serde_json::Value>(&json).map_err(|e| format!("Ungültige Daten: {e}"))?;
+    let f = data_file(&app)?;
+    write_atomic(&f, &json)
+}
+
+fn write_atomic(f: &Path, json: &str) -> Result<(), String> {
+    let tmp = f.with_extension("tmp");
+    fs::write(&tmp, json).map_err(|e| e.to_string())?;
+    if f.exists() {
+        let _ = fs::copy(f, f.with_extension("bak.json"));
+    }
+    fs::rename(&tmp, f).map_err(|e| e.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .manage(Watcher::default())
+        .invoke_handler(tauri::generate_handler![scan_vault, scan_pdfs, watch_vault, list_volumes, anki, load_data, save_data])
         .run(tauri::generate_context!())
         .expect("Juratower konnte nicht gestartet werden");
 }

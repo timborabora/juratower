@@ -37,8 +37,15 @@ npm run dev        # App mit Live-Neuladen (auf einem Mac)
 npm run build      # .app und .dmg für Apple Silicon
 ```
 
-Die Oberfläche ist eine einzelne Datei: `src/index.html` (Three.js liegt lokal daneben).
-Den nativen Teil bilden `src-tauri/` (Tauri 2) und die Rechte in `src-tauri/capabilities/default.json`.
+Aufbau:
+
+- `core/`: Rust-Kern ohne Tauri. Liest den Vault, wertet Frontmatter, Links und Tags aus und
+  erkennt Prüfungsschemata und Definitionen. Tests: `cd core && cargo test`.
+  Probelauf auf einem Ordner: `cargo run --example scan -- ~/Pfad/zum/Vault`.
+- `src-tauri/`: Tauri-2-App. Befehle `scan_vault`, `scan_pdfs`, `watch_vault` (meldet Änderungen
+  als Ereignis `vault-changed`), `anki` (nur 127.0.0.1:8765), `load_data`/`save_data` (atomar,
+  mit `daten.bak.json`). Rust liest nur im Benutzerordner und unter `/Volumes`.
+- `src/index.html`: die Oberfläche mit der 3D-Kanzlei (Three.js und Schrift liegen lokal daneben).
 
 ## Neue Version veröffentlichen
 

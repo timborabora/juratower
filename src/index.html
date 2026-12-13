@@ -321,14 +321,14 @@ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const T=window.__TAURI__||null;
 if(T)document.body.classList.add('tauri');
 let backupTimer=null;
-function backupSoon(){if(!T||!T.fs)return;clearTimeout(backupTimer);backupTimer=setTimeout(async()=>{try{
-  const dir=await T.path.appDataDir();await T.fs.mkdir(dir,{recursive:true}).catch(()=>{});
+const inv=(cmd,args)=>T.core.invoke(cmd,args);
+function backupSoon(){if(!T)return;clearTimeout(backupTimer);backupTimer=setTimeout(async()=>{try{
   const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('kanzlei.'))data[k]=localStorage.getItem(k)}
-  await T.fs.writeTextFile(await T.path.join(dir,'daten.json'),JSON.stringify(data,null,1))}catch(e){console.warn('Sicherung fehlgeschlagen',e)}},1200)}
+  await inv('save_data',{json:JSON.stringify(data,null,1)})}catch(e){console.warn('Sicherung fehlgeschlagen',e)}},1200)}
 // Falls der Browserspeicher leer ist, Stand aus daten.json wiederherstellen
-if(T&&T.fs&&!localStorage.getItem('kanzlei.cfg')&&!sessionStorage.getItem('restored')){(async()=>{try{
-  const f=await T.path.join(await T.path.appDataDir(),'daten.json');if(!(await T.fs.exists(f)))return;
-  const data=JSON.parse(await T.fs.readTextFile(f));Object.entries(data).forEach(([k,v])=>localStorage.setItem(k,v));
+if(T&&!localStorage.getItem('kanzlei.cfg')&&!sessionStorage.getItem('restored')){(async()=>{try{
+  const raw=await inv('load_data');if(!raw)return;
+  const data=JSON.parse(raw);Object.entries(data).forEach(([k,v])=>localStorage.setItem(k,v));
   sessionStorage.setItem('restored','1');location.reload()}catch(e){console.warn(e)}})()}
 
 /* ================= Semester ================= */
@@ -980,12 +980,8 @@ $('dTrain').onclick=()=>openTrain();$('dTimer').onclick=()=>{if(running)stopTime
 let D=null,fullAccess='unavailable';
 let cfg=store.get('kanzlei.cfg',{vault:'',pdf:'',deckMap:{},defaultDeck:'',name:'Nina'});
 const saveCfg=()=>store.set('kanzlei.cfg',cfg);
-const expandHome=async p=>p&&p.startsWith('~')?(await T.path.homeDir()).replace(/\/$/,'')+p.slice(1):p;
-if(T&&T.fs){
-  D={fs:{readdir:async p=>(await T.fs.readDir(await expandHome(p))).map(e=>({name:e.name,isFile:!!e.isFile,isDirectory:!!e.isDirectory})),
-         readFile:async p=>T.fs.readTextFile(await expandHome(p)),stat:async p=>T.fs.stat(await expandHome(p))},
-     shell:{openPath:async p=>T.opener.openPath(await expandHome(p))},
-     permissions:{state:async()=>'granted',request:async()=>({'full-access':'granted'}),manage:async()=>{}}};
+if(T){
+  D={fs:{},shell:{openPath:p=>T.opener.openPath(p)},permissions:{state:async()=>'granted',request:async()=>({'full-access':'granted'}),manage:async()=>{}}};
   fullAccess='granted';
   setTimeout(()=>{connectAll(false);checkUpdate(false)},400);
   setInterval(()=>checkUpdate(false),6*3600*1000);
@@ -1010,28 +1006,27 @@ async function connectAll(fromClick){
   if(!D||!D.fs)return;
   if(fromClick){try{const r=await D.permissions.request(['full-access']);fullAccess=r['full-access']}catch(e){fullAccess='denied'}}
   if(fullAccess!=='granted'){if(sheetMode==='setup')renderSetup();return}
-  if(cfg.vault)await loadVaultPath().catch(e=>setupMsg('vault','Vault nicht lesbar: '+e.message));
-  if(cfg.pdf)await loadPdfPath().catch(e=>setupMsg('pdf','PDF-Ordner nicht lesbar: '+e.message));
+  if(cfg.vault)await loadVaultPath().catch(e=>setupMsg('vault','Vault nicht lesbar: '+(e.message||e)));
+  if(cfg.pdf)await loadPdfPath().catch(e=>setupMsg('pdf','PDF-Ordner nicht lesbar: '+(e.message||e)));
   await refreshAnki();
   if(sheetMode==='setup')renderSetup();
 }
 let setupMsgs={};function setupMsg(k,t){setupMsgs[k]=t;if(sheetMode==='setup')renderSetup()}
-async function walk(root,ext,max=4000){
-  const out=[];const go=async(dir,rel,depth)=>{if(out.length>=max||depth>8)return;let ents=[];try{ents=await D.fs.readdir(dir)}catch(e){if(!depth)throw e;return}
-    for(const en of ents){if(en.name.startsWith('.'))continue;const full=dir.replace(/\/$/,'')+'/'+en.name,r=rel?rel+'/'+en.name:en.name;
-      if(en.isDirectory)await go(full,r,depth+1);else if(en.isFile&&en.name.toLowerCase().endsWith(ext))out.push({full,rel:r,name:en.name})}};
-  await go(root,'',0);return out}
-async function loadVaultPath(){
-  const files=await walk(cfg.vault,'.md');const list=[];
-  for(const f of files){const txt=await D.fs.readFile(f.full,'utf8').catch(()=>null);if(txt!=null)list.push(parseNote(f.name.replace(/\.md$/i,''),f.rel,txt))}
+let watching='';
+const noteFromRust=n=>{const r=n.rep&&n.rep.match(/(\d{4})-(\d{2})-(\d{2})/);
+  return {title:n.title,path:n.path,body:n.body,links:n.links,tags:n.tags,status:n.status,rep:r?new Date(+r[1],r[2]-1,+r[3]):null,fig:null,fmSem:n.fmSem,
+    schemas:n.schemas.map(x=>({note:n.title,key:x.key,items:x.items})),defs:n.defs.map(x=>({note:n.title,key:x.term,term:x.term,def:x.def}))}};
+async function loadVaultPath(quiet){
+  const raw=await inv('scan_vault',{path:cfg.vault});const list=raw.map(noteFromRust);
   if(!list.length)throw new Error('keine .md-Dateien gefunden');
-  if(sampleNotes)pdfs=pdfs.filter(p=>p.full);sampleNotes=false;$('hint').textContent='Dein Vault · nur gelesen · Strg + Mausrad zoomt';
-  setNotes(list);setupMsgs.vault=`${list.length} Notizen gelesen`;toast(`${list.length} Notizen eingelesen`);
+  if(sampleNotes)pdfs=pdfs.filter(p=>p.full);sampleNotes=false;
+  setNotes(list);setupMsgs.vault=`${list.length} Notizen gelesen`;toast(quiet?'Notizen aktualisiert':`${list.length} Notizen eingelesen`);
+  if(watching!==cfg.vault){try{await inv('watch_vault',{path:cfg.vault});watching=cfg.vault}catch(e){console.warn('Wächter',e)}}
 }
+if(T&&T.event){let t=null;T.event.listen('vault-changed',()=>{clearTimeout(t);t=setTimeout(()=>loadVaultPath(true).catch(e=>toast('Vault nicht lesbar: '+e)),400)})}
 async function loadPdfPath(){
-  const files=await walk(cfg.pdf,'.pdf');
-  pdfs=await Promise.all(files.map(async f=>{let mb=0;try{mb=(await D.fs.stat(f.full)).size/1048576}catch(e){}const parts=f.rel.split('/');
-    return {name:f.name,dir:parts.length>1?parts.slice(0,-1).join(' / ')+' · ':'',mb,sem:semFromPath(f.rel)||curSem,full:f.full}}));
+  const files=await inv('scan_pdfs',{path:cfg.pdf});
+  pdfs=files.map(f=>{const parts=f.rel.split('/');return {name:f.name,dir:parts.length>1?parts.slice(0,-1).join(' / ')+' · ':'',mb:f.size/1048576,sem:semFromPath(f.rel)||curSem,full:f.full}});
   setupMsgs.pdf=`${pdfs.length} PDFs gefunden`;refreshAll();
 }
 function openPdf(p){if(D&&D.shell&&p.full)D.shell.openPath(p.full).catch(e=>alertLine('PDF ließ sich nicht öffnen: '+e.message))}
@@ -1041,10 +1036,8 @@ function toast(t){const el=document.createElement('div');el.className='toast';el
 /* ================= Anki ================= */
 let ankiOk=false,ankiErr='',decks=[],deckStats={},reviewsByDay=[],dueFig={},dueZone={},ankiModel=null;
 async function anki(action,params={}){
-  if(!T||!T.http)throw new Error('Anki ist nur in der App erreichbar.');
-  let r;try{r=await T.http.fetch('http://127.0.0.1:8765',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,version:6,params}),connectTimeout:4000})}
-  catch(e){throw new Error('Anki antwortet nicht. Ist Anki geöffnet und AnkiConnect installiert?')}
-  const j=await r.json();if(j.error)throw new Error(j.error);return j.result}
+  if(!T)throw new Error('Anki ist nur in der App erreichbar.');
+  try{return await inv('anki',{action,params})}catch(e){throw new Error(String(e))}}
 function deckTarget(name){
   if(cfg.deckMap[name])return cfg.deckMap[name];
   const low=name.toLowerCase(),f=scoreFig(low,low);
@@ -1125,7 +1118,7 @@ function defsOf(n){
   return out}
 const pool=(kind,filter)=>{
   const src=notesAll.filter(n=>n.sem<=curSem&&n.fig!=='sek');
-  let items=src.flatMap(n=>kind==='schema'?schemasOf(n):defsOf(n)).map(x=>({...x,zone:zoneOfNote(x.note)}));
+  let items=src.flatMap(n=>kind==='schema'?(n.schemas||schemasOf(n)):(n.defs||defsOf(n))).map(x=>({...x,zone:zoneOfNote(x.note)}));
   if(filter==='fehler'){const ids=new Set(fehler.filter(f=>f.type===kind).map(f=>f.note+'|'+f.key));items=items.filter(x=>ids.has(x.note+'|'+x.key))}
   else if(filter==='exam'){const ex=exams()[0];items=items.filter(x=>ex&&x.zone===ex.zone)}
   else if(filter&&filter!=='mix')items=items.filter(x=>x.zone===filter);
@@ -1240,7 +1233,7 @@ tags: [strafrecht]
   const pick=async(id,title)=>{try{const p=await T.dialog.open({directory:true,multiple:false,title});if(p)$(id).value=p}catch(e){alertLine('Ordnerauswahl: '+e)}};
   $('pickV')&&($('pickV').onclick=()=>pick('vPath','Obsidian-Vault wählen'));$('pickP')&&($('pickP').onclick=()=>pick('pPath','PDF-Ordner wählen'));
   $('savePaths')&&($('savePaths').onclick=()=>{cfg.vault=$('vPath').value.trim();cfg.pdf=$('pPath').value.trim();saveCfg();setupMsgs={};connectAll(fullAccess!=='granted')});
-  $('vols')&&($('vols').onclick=async()=>{try{const v=await D.fs.readdir('/Volumes');$('volList').textContent=v.filter(x=>x.isDirectory&&x.name!=='Macintosh HD').map(x=>'/Volumes/'+x.name).join(', ')||'Kein Stick gefunden'}catch(e){$('volList').textContent=e.message}});
+  $('vols')&&($('vols').onclick=async()=>{try{const v=await inv('list_volumes');$('volList').textContent=v.join(', ')||'Kein Stick gefunden'}catch(e){$('volList').textContent=String(e)}});
   $('ankiR')&&($('ankiR').onclick=async()=>{if(fullAccess!=='granted')await connectAll(true);else await refreshAnki()});
   $('sheetB').querySelectorAll('[data-dk]').forEach(s=>s.onchange=()=>{cfg.deckMap[s.dataset.dk]=s.value;saveCfg();refreshAnki()});
   $('defDeck')&&($('defDeck').onchange=e=>{cfg.defaultDeck=e.target.value;saveCfg()});
