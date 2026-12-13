@@ -22,46 +22,46 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 kbd{font:500 11px Geist,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 5px;background:var(--muted)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* Seitenleiste */
-#side{width:232px;flex:none;background:var(--side);border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;padding:12px 10px;box-shadow:var(--shadow)}
-body.tauri #side{padding-top:40px}
-.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 14px}
-.brand img{width:34px;height:34px;border-radius:10px}
+/* Grundlayout: Kopfzeile, Ansichten, schwebende Leiste */
+body{flex-direction:column}
+header{display:flex;align-items:center;gap:10px;height:56px;padding:0 10px 0 14px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);flex:none;-webkit-user-select:none;user-select:none}
+body.tauri header{padding-left:84px}
+.brand{display:flex;align-items:center;gap:10px;padding-right:12px;margin-right:4px;border-right:1px solid var(--line)}
+.brand img{width:32px;height:32px;border-radius:10px}
 .brand b{display:block;font-size:14px;font-weight:600;line-height:1.2}
 .brand small{display:block;color:var(--mute);font-size:12px}
-.nav{display:flex;flex-direction:column;gap:2px}
-.nav .lbl{font-size:12px;color:var(--mute);font-weight:500;padding:14px 8px 6px}
-.nb{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:12px;border:0;background:none;cursor:pointer;text-align:left;font-size:14px;color:#404040;position:relative;width:100%}
-.nb:hover{background:#f0f0f0;color:var(--ink)}
-.nb.on{background:#f0f0ef;color:var(--ink);font-weight:500}
-.nb .n{margin-left:auto;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
-.nb.run{color:var(--exam)}
-.nb input{position:absolute;width:1px;height:1px;opacity:0}
-.sp{flex:1}
-#me{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:#f7f7f6;margin-top:8px}
-#me .av{width:32px;height:32px;border-radius:50%;background:var(--primary);color:var(--primary-fg);display:grid;place-items:center;font-weight:600;font-size:13px;flex:none}
-#me b{display:block;font-size:14px;font-weight:600;line-height:1.2}
-#me small{display:block;font-size:12px;color:var(--mute)}
-@media(max-width:1100px){#side{width:64px}#side .brand div,#side .nav .lbl,#side .nb span,#side .nb .n,#me div{display:none}.nb{justify-content:center;padding:0}}
-
-/* Hauptbereich */
-#main{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
-header{display:flex;align-items:center;gap:8px;height:54px;padding:0 10px 0 18px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);-webkit-user-select:none;user-select:none}
 #crumb{font-size:14px;color:var(--mute);white-space:nowrap}
 #crumb b{color:var(--ink);font-weight:500}
-.srch{position:relative;width:min(280px,100%)}
+.sp{flex:1}
+.srch{position:relative;width:min(260px,100%)}
 .srch svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute)}
-.srch kbd{position:absolute;right:10px;border-radius:999px;top:50%;transform:translateY(-50%)}
+.srch kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);border-radius:999px}
 #q{width:100%;height:36px;border-radius:999px;border:1px solid var(--input);background:var(--bg);padding:0 48px 0 34px;font-size:14px;box-shadow:var(--shadow)}
 #q::placeholder{color:var(--mute)}
 .btn{position:relative;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;border-radius:999px;border:1px solid var(--input);background:var(--bg);cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap;box-shadow:var(--shadow)}
 .btn:hover{background:var(--muted)}
 .btn.icon{width:36px;padding:0}
-.btn.prim{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
-.btn.prim:hover{background:#262626}
-.btn input{position:absolute;width:1px;height:1px;opacity:0}
+#timerChip{color:var(--exam);border-color:#fecaca;background:#fef2f2}
 #stats{display:none}
-
+.view{display:none;flex:1;min-height:0;flex-direction:column;gap:10px;padding-bottom:78px}
+.view.on{display:flex}
+.row{flex:1;min-height:0;display:flex;gap:10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.grow1{flex:1}
+.card.side{width:320px;flex:none;padding:16px;overflow-y:auto}
+.cbody{overflow:auto;padding:16px 18px 20px;flex:1}
+.setcard{flex:1;max-width:980px;width:100%;margin:0 auto}
+#ctx{width:360px;flex:none;display:flex;flex-direction:column;min-height:0}
+#hud{display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+#ctx.detail #hud{display:none}
+#dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:999px;box-shadow:0 12px 32px -10px rgb(0 0 0/.25),var(--shadow);z-index:8}
+.db{height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;border-radius:999px;border:0;background:none;cursor:pointer;color:#525252;font-size:14px;font-weight:500;transition:background .2s,padding .2s}
+.db svg.i{width:20px;height:20px}
+.db span{display:none}
+.db:hover{background:var(--muted);color:var(--ink)}
+.db.on{background:var(--primary);color:var(--primary-fg);padding:0 18px 0 16px}
+.db.on span{display:inline}
+@media(max-width:1100px){#ctx{width:310px}.brand div{display:none}}
 /* Zeitstrahl */
 #tl{padding:10px 16px 14px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);flex:none}
 #tlIn{position:relative;min-width:860px}
@@ -82,7 +82,7 @@ header{display:flex;align-items:center;gap:8px;height:54px;padding:0 10px 0 18px
 .xd{position:absolute;bottom:-5px;width:9px;height:9px;border-radius:50%;background:var(--exam);border:2px solid var(--bg);transform:translateX(-50%);z-index:2;cursor:pointer;padding:0}
 
 /* Bühne */
-#stage{position:relative;flex:1;overflow:hidden;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);background:linear-gradient(180deg,#f7f7f6 0%,#eeeeec 100%);touch-action:none;cursor:grab}
+#stage{position:relative;flex:1;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);background:linear-gradient(180deg,#eceae6 0%,#e2dfda 100%);touch-action:none;cursor:grab}
 #stage.drag{cursor:grabbing}
 #stage canvas{display:block}
 #labels{position:absolute;inset:0;pointer-events:none;transition:opacity .2s}
@@ -100,7 +100,7 @@ header{display:flex;align-items:center;gap:8px;height:54px;padding:0 10px 0 18px
 .zs{position:absolute;transform:translate(-50%,-50%);font-weight:600;font-size:13px;color:var(--c);pointer-events:none;white-space:nowrap;text-align:center;line-height:1.25;background:#ffffffd9;padding:3px 10px;border-radius:999px}
 .zs small{display:block;font-size:11.5px;font-weight:500;color:var(--mute)}
 .zs em{display:block;font-style:normal;font-size:11.5px;color:var(--exam)}
-.fl{position:absolute;transform:translate(-100%,-50%);font-size:12px;color:var(--mute);white-space:nowrap;pointer-events:auto;cursor:pointer;background:none;border:0;padding:4px 6px;text-align:right}
+.fl{display:none;position:absolute;transform:translate(-100%,-50%);font-size:12px;color:var(--mute);white-space:nowrap;pointer-events:auto;cursor:pointer;background:none;border:0;padding:4px 6px;text-align:right}
 .fl:hover{color:var(--ink)}
 .fl b{color:var(--ink);font-weight:500}
 #ftitle{display:none}
@@ -116,8 +116,7 @@ header{display:flex;align-items:center;gap:8px;height:54px;padding:0 10px 0 18px
 .zoom button+button{border-top:1px solid var(--line)}
 .zoom button:hover{background:var(--muted)}
 
-/* Karten über der Szene */
-#hud{position:absolute;left:14px;top:14px;width:248px;display:flex;flex-direction:column;gap:10px;cursor:default;z-index:2}
+/* Karten rechts neben der Szene */
 .hc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
 .hc h3{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:500}
 #next{cursor:pointer}
@@ -133,11 +132,10 @@ header{display:flex;align-items:center;gap:8px;height:54px;padding:0 10px 0 18px
 .stk i{display:block;height:100%}
 .lgd{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;color:var(--mute)}
 .lgd i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px}
-@media(max-width:900px){#hud{display:none}}
 
 /* Seitenblatt rechts (Sheet) */
-#panel{position:absolute;top:10px;right:10px;bottom:10px;width:min(420px,calc(100% - 20px));background:#fff;border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;transform:translateX(calc(100% + 24px));transition:transform .22s ease;cursor:default;z-index:3;box-shadow:var(--shadow-lg)}
-#panel.open{transform:none}
+#panel{display:none;flex:1;min-height:0;background:#fff;border:1px solid var(--line);border-radius:22px;flex-direction:column;box-shadow:var(--shadow)}
+#ctx.detail #panel{display:flex}
 #ph{display:flex;align-items:flex-start;gap:10px;padding:18px 18px 12px}
 #ph .t{flex:1}
 #ph h2{margin:0;font-size:17px;font-weight:600;line-height:1.3}
@@ -237,64 +235,81 @@ pre{background:var(--muted);border-radius:14px;padding:12px;font-size:13px;overf
 #updBtn{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
 body.tauri .web{display:none}
 [hidden]{display:none!important}
+.trow{display:flex;align-items:center;justify-content:space-between;width:100%;height:38px;padding:0 4px;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer;font-size:14px;color:var(--ink)}
+.trow:last-child{border-bottom:0}.trow:hover span{text-decoration:underline;text-underline-offset:3px}
+.trow b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--mute)}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.names>div{border:1px solid var(--line);border-radius:18px;padding:12px}
+.names small{display:block;color:var(--mute);font-size:12px;margin-bottom:6px}
+.names label{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:12.5px}
+.names label span{color:var(--mute)}
+.names input{flex:1;height:34px;border-radius:999px;border:1px solid var(--input);padding:0 12px;font-size:14px}
+#calH h2,#setH h2{margin:0;font-size:17px;font-weight:600;flex:1}
 </style>
 </head>
 <body>
-<aside id="side">
-  <div class="brand" data-tauri-drag-region><img src="icon.png" alt=""><div><b>Juratower</b><small id="brandSub">Ninas Kanzlei</small></div></div>
-  <nav class="nav" aria-label="Bereiche">
-    <button class="nb on" id="dHome"><svg class="i" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/></svg><span>Kanzlei</span></button>
-    <button class="nb" id="dSek"><svg class="i" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span>Sekretariat</span><em class="n" id="nSek"></em></button>
-    <button class="nb" id="dChef"><svg class="i" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg><span>Abfrage</span></button>
-    <button class="nb" id="dTrain"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Training</span><em class="n" id="nTrain"></em></button>
-    <button class="nb" id="dWeek"><svg class="i" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>Wochenplan</span></button>
-    <div class="lbl">Heute</div>
-    <button class="nb" id="dTimer"><svg class="i" viewBox="0 0 24 24"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg><span>Lernzeit starten</span></button>
-  </nav>
-  <div class="sp"></div>
-  <nav class="nav" aria-label="Daten">
-    <label class="nb web"><svg class="i" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>Vault laden</span><input id="vaultIn" type="file" webkitdirectory multiple></label>
-    <label class="nb web"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/></svg><span>PDF-Ordner</span><input id="pdfIn" type="file" webkitdirectory multiple></label>
-    <label class="nb"><svg class="i" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg><span>Kalender laden</span><input id="icsIn" type="file" accept=".ics,text/calendar" multiple></label>
-    <button class="nb" id="dHelp"><svg class="i" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span>Einrichtung</span></button>
-  </nav>
-  <div id="me"><span class="av" id="meAv">N</span><div><b id="meName">Nina</b><small id="meSub"></small></div></div>
-</aside>
+<header data-tauri-drag-region>
+  <div class="brand" data-tauri-drag-region><img src="icon.png" alt=""><div data-tauri-drag-region><b>Juratower</b><small id="brandSub">Ninas Kanzlei</small></div></div>
+  <div id="crumb" data-tauri-drag-region></div>
+  <span class="sp" data-tauri-drag-region></span>
+  <span id="stats"></span>
+  <button class="btn" id="timerChip" hidden></button>
+  <button class="btn" id="updBtn" hidden></button>
+  <button class="btn icon" id="reloadBtn" hidden title="Notizen neu einlesen" aria-label="Notizen neu einlesen"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
+  <div class="srch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="q" type="search" placeholder="Suchen" aria-label="Notizen durchsuchen"><kbd>⌘K</kbd></div>
+</header>
 
-<div id="main">
-  <header data-tauri-drag-region>
-    <div id="crumb" data-tauri-drag-region>Kanzlei</div>
-    <span class="sp" data-tauri-drag-region></span>
-    <span id="stats"></span>
-    <button class="btn" id="updBtn" hidden></button>
-    <button class="btn icon" id="reloadBtn" hidden title="Notizen neu einlesen" aria-label="Notizen neu einlesen"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
-    <div class="srch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="q" type="search" placeholder="Suchen" aria-label="Notizen durchsuchen"><kbd>⌘K</kbd></div>
-  </header>
-
+<section class="view on" id="viewKanzlei">
   <nav id="tl" class="scroll" aria-label="Semester"><div id="tlIn"><div id="years"></div><div id="segs"></div><div id="nowMark"></div></div></nav>
+  <div class="row">
+    <main id="stage">
+      <div id="labels"></div>
+      <div id="veil"><div><svg></svg><h3 id="vt"></h3><p id="vp"></p></div></div>
+      <p id="ftitle"></p>
+      <div class="zoom">
+        <button id="zin" aria-label="Hineinzoomen"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button id="zout" aria-label="Herauszoomen"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button id="zreset" aria-label="Ansicht zurücksetzen"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
+      </div>
+      <p class="hint" id="hint"></p>
+    </main>
+    <aside id="ctx">
+      <div id="hud">
+        <section class="hc" id="next"></section>
+        <section class="hc"><h3 id="lsTitle">Lernstand</h3><div id="progress"></div></section>
+        <section class="hc" id="todayCard"></section>
+      </div>
+      <div id="panel" aria-live="polite">
+        <div id="ph"><div class="t"><h2 id="pt"></h2><p id="ps"></p></div><button id="pc" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+        <div id="pb"></div>
+        <div id="pf"></div>
+      </div>
+    </aside>
+  </div>
+</section>
 
-  <main id="stage">
-    <div id="labels"></div>
-    <div id="veil"><div><svg></svg><h3 id="vt"></h3><p id="vp"></p></div></div>
-    <p id="ftitle"></p>
-    <aside id="hud">
-      <section class="hc" id="next"></section>
-      <section class="hc"><h3 id="lsTitle">Lernstand</h3><div id="progress"></div></section>
-    </aside>
-    <div class="zoom">
-      <button id="zin" aria-label="Hineinzoomen"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
-      <button id="zout" aria-label="Herauszoomen"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-      <button id="zreset" aria-label="Ansicht zurücksetzen"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
-    </div>
-    <p class="hint" id="hint"></p>
-    <aside id="panel" aria-live="polite">
-      <div id="ph"><div class="t"><h2 id="pt"></h2><p id="ps"></p></div><button id="pc" aria-label="Schließen"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-      <div id="pb"></div>
-      <div id="pf"></div>
-    </aside>
-  </main>
+<section class="view" id="viewCal">
+  <div class="row">
+    <div class="card grow1"><div class="shh" id="calH"></div><div class="cbody" id="calB"></div></div>
+    <aside class="card side" id="calSide"></aside>
+  </div>
+</section>
+
+<section class="view" id="viewSet">
+  <div class="card setcard"><div class="shh" id="setH"></div><div class="cbody" id="setB"></div></div>
+</section>
+
+<nav id="dock" aria-label="Ansichten">
+  <button class="db on" data-v="kanzlei" aria-label="Kanzlei"><svg class="i" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/></svg><span>Kanzlei</span></button>
+  <button class="db" data-v="cal" aria-label="Kalender"><svg class="i" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><span>Kalender</span></button>
+  <button class="db" data-v="set" aria-label="Einstellungen"><svg class="i" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg><span>Einstellungen</span></button>
+</nav>
+
+<div hidden>
+  <input id="vaultIn" type="file" webkitdirectory multiple>
+  <input id="pdfIn" type="file" webkitdirectory multiple>
+  <input id="icsIn" type="file" accept=".ics,text/calendar" multiple>
 </div>
-
 <div id="sheet" role="dialog" aria-modal="true"><div id="sheetIn"><div class="shh" id="sheetH"></div><div id="sheetB"></div></div></div>
 <div id="toasts" aria-live="polite"></div>
 
@@ -347,6 +362,9 @@ function semFromPath(p){let m;
 calcSem();
 const SEKS=['Frau Albers','Herr Yilmaz','Frau Nowak','Herr Petersen','Frau Okafor','Frau Lindqvist','Herr Bauer','Frau Demir','Herr Haas','Frau Vogt','Herr Sommer','Frau Kranz'];
 const sekName=i=>SEKS[(i-1)%SEKS.length];
+const DEFNAMES={bgbat:'Jonas Weber',schuld:'Mira Schulz',sachen:'Paul Becker',stgbat:'Clara Wagner',stgbbt:'Tom Richter',stpo:'Emma Koch',grr:'Noah Klein',staat:'Sophie Wolf',verw:'Ben Neumann',chef:'Dr. Brandt',sek:'Frau Nowak'};
+const personName=id=>(typeof cfg!=='undefined'&&cfg.names&&cfg.names[id])||DEFNAMES[id]||id;
+const chefName=()=>personName('chef');
 const CHEF='Dr. Brandt';
 
 /* ================= Räume & Figuren ================= */
@@ -473,14 +491,14 @@ function parseICS(txt){
 /* ================= 3D: Grundgerüst ================= */
 const stage=$('stage'),labelsEl=$('labels');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 stage.prepend(renderer.domElement);
 const scene=new THREE.Scene();
 const FR=37,cam=new THREE.OrthographicCamera(-1,1,1,-1,-300,400);
 const target=new THREE.Vector3(0,-3,0),camOff=new THREE.Vector3(30,30,30);
 const placeCam=()=>{cam.position.copy(target).add(camOff);cam.lookAt(target)};
-scene.add(new THREE.HemisphereLight(0xffffff,0xcfcac4,1.0));
-const sun=new THREE.DirectionalLight(0xfff7ec,.62);sun.position.set(14,30,8);sun.castShadow=true;
+scene.add(new THREE.HemisphereLight(0xfdfcfa,0x8a847c,.62));
+const sun=new THREE.DirectionalLight(0xfff4e6,.58);sun.position.set(14,30,8);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22});scene.add(sun);scene.add(sun.target);
 const top=new THREE.Group();scene.add(top);          // oberste, aktive Etage
 const furn=new THREE.Group();top.add(furn);           // Einrichtung
@@ -502,12 +520,12 @@ function arc(r,h,mat,cx,y,cz,theta,p=furn){const m=new THREE.Mesh(new THREE.Cyli
 const RC=2.6; // Eckenradius der Etage
 
 /* --- Boden der obersten Etage --- */
-rbox(30.6,.5,30.6,RC,M(0xe7e5e4),0,-.25,0,top);
-rbox(30,.04,30,RC-.3,M(0xfafaf9),0,.02,0,furn,false);
-ZONES.forEach(z=>{z.col=new THREE.Color(z.c);rbox(11.8,.05,11.8,1.2,M(z.id==='chef'?0xefe4d2:z.col.clone().lerp(new THREE.Color(0xffffff),.86)),z.x,.05,z.z,furn,false)});
+rbox(30.6,.5,30.6,RC,M(0xcfcbc5),0,-.25,0,top);
+rbox(30,.04,30,RC-.3,M(0xe4e1dc),0,.02,0,furn,false);
+ZONES.forEach(z=>{z.col=new THREE.Color(z.c);rbox(11.8,.05,11.8,1.2,M(z.id==='chef'?0xefe4d2:z.col.clone().lerp(new THREE.Color(0xe9e6e1),.78)),z.x,.05,z.z,furn,false)});
 
 /* --- Außenwände: hinten Glasfassade, vorne Brüstung --- */
-const facM=M(0xe7e5e4),winGlow=B(0xd3e3f4),frameM=M(0xa8a29e);
+const facM=M(0xd3cfc9),winGlow=B(0xb7cbe0),frameM=M(0x8f8a84);
 box(25.6,4,.4,facM,0,2,-H-.2);box(.4,4,25.6,facM,-H-.2,2,0);
 {const fm=facM.clone();fm.side=THREE.DoubleSide;arc(RC+.1,4,fm,-H+RC-.3,2,-H+RC-.3,Math.PI)}
 for(let i=-10.4;i<=10.4;i+=2.6){box(2.1,2.6,.06,winGlow,i,2.1,-H+.02,furn,false);box(.06,2.6,2.1,winGlow,-H+.02,2.1,i,furn,false)}
@@ -528,7 +546,7 @@ ZONES.forEach(z=>{const sx=Math.sign(z.x),sz=Math.sign(z.z);
   wallX(sx*3,sz<0?-H:3,sz<0?-3:H,true);wallZ(sz*3,sx<0?-H:3,sx<0?-3:H,true)});
 
 /* --- Kern mit Aufzug und Akten --- */
-rbox(5,3.6,5,1.1,M(0xd6d3d1),0,1.8,0);
+rbox(5,3.6,5,1.1,M(0xbdb8b1),0,1.8,0);
 box(1.8,2.6,.08,M(0x9aa3b2),0,1.3,2.52);box(.04,2.6,.1,B(0x20252e),0,1.3,2.55);
 box(.08,2.6,1.8,M(0x9aa3b2),2.52,1.3,0);box(.1,2.6,.04,B(0x20252e),2.55,1.3,0);
 const coreLight=rbox(5.1,.12,5.1,1.15,B(0x9cc0ff),0,3.65,0);
@@ -561,7 +579,7 @@ function person(parent,o){
   return {p,head,arms};
 }
 function desk(g,col,big){
-  const top=big?M(0x7c5236):M(0xf1f0ee),leg=big?M(0x5a3b26):M(0xa8a29e);
+  const top=big?M(0x7c5236):M(0xd9d5cf),leg=big?M(0x5a3b26):M(0x8f8a84);
   const w=big?2.6:1.9;box(w,.1,big?1.3:1,top,0,.78,.35,g);[[-w/2+.1,-.05],[w/2-.1,-.05],[-w/2+.1,.75],[w/2-.1,.75]].forEach(p=>box(.08,.75,.08,leg,p[0],.38,p[1],g));
   box(.62,.04,.42,M(0x2a2f38),.05,.85,.35,g);
   box(.62,.42,.04,M(0x3a4150),.05,1.06,.58,g).rotation.x=-.18;
@@ -629,15 +647,14 @@ function buildTower(n){
   floorEls.forEach(e=>e.remove());floorEls=[];
   for(let k=1;k<n;k++){const i=n-k,y=-.5-4*(k-1),dk=Math.pow(.82,k-1);
     const g=new THREE.Group();g.position.y=y;tower.add(g);
-    rbox(30.4,3.5,30.4,RC,M(new THREE.Color(0xd2cfcb).multiplyScalar(dk)),0,-2.25,0,g,false);
-    rbox(30.6,.5,30.6,RC,M(new THREE.Color(0xbab6b1).multiplyScalar(dk)),0,-4.25,0,g,false);
-    rbox(30.42,2.1,30.42,RC,M(new THREE.Color(0x9fb1c4).multiplyScalar(dk)),0,-2.2,0,g,false);
-    for(let w=0;w<11;w++){const lit=((i*7+w*13)%5)===0;if(!lit)continue;const c=new THREE.Color(0xeef3f8).multiplyScalar(dk);
+    rbox(30.4,3.5,30.4,RC,M(new THREE.Color(0xbfbab3).multiplyScalar(dk)),0,-2.25,0,g,false);
+    rbox(30.6,.5,30.6,RC,M(new THREE.Color(0xa8a39c).multiplyScalar(dk)),0,-4.25,0,g,false);
+    rbox(30.42,2.1,30.42,RC,M(new THREE.Color(0x8ea1b5).multiplyScalar(dk)),0,-2.2,0,g,false);
+    for(let w=0;w<11;w++){const lit=((i*7+w*13)%5)===0;if(!lit)continue;const c=new THREE.Color(0xd5dfe9).multiplyScalar(dk);
       (Math.abs(-13+w*2.6)<11.5)&&box(1.8,1.4,.05,B(c),-13+w*2.6,-2.2,15.23,g,false)}
-    for(let w=0;w<11;w++){const lit=((i*11+w*5)%6)===0;if(!lit)continue;const c=new THREE.Color(0xeef3f8).multiplyScalar(dk);
+    for(let w=0;w<11;w++){const lit=((i*11+w*5)%6)===0;if(!lit)continue;const c=new THREE.Color(0xd5dfe9).multiplyScalar(dk);
       (Math.abs(-13+w*2.6)<11.5)&&box(.05,1.4,1.8,B(c),15.23,-2.2,-13+w*2.6,g,false)}
-    const el=document.createElement('button');el.className='fl';el.innerHTML=`<b>${i}</b> · ${esc(semLabel(i))}`;el.onclick=()=>goFloor(i);
-    labelsEl.appendChild(el);floorEls.push({el,i,y:y-2.2,remove(){el.remove()}});
+    
   }
 }
 
@@ -660,10 +677,11 @@ function refreshLabels(){
   FIGS.forEach(f=>{
     const n=figNotes(f.id).length;let st,today=false,title=f.name;
     const te=tev.find(e=>e.fig===f.id&&e.end>=now&&e.kind!=='exam');
-    if(f.id==='sek'){title=sekName(floor);st=n?`Sekretariat · ${n} offen`:'Sekretariat'}
-    else if(f.id==='chef'){st='Abfrage'}
-    else if(te){st=`heute dran · ${fTime(te.start)}`;today=true}
-    else st=n?`${pct(figNotes(f.id))} % · ${n} ${n===1?'Akte':'Akten'}`:'leer';
+    title=personName(f.id);
+    if(f.id==='sek'){st=n?`Sekretariat · ${n} offen`:'Sekretariat'}
+    else if(f.id==='chef'){st='Kanzleichef · Abfrage'}
+    else if(te){st=`${f.name} · heute ${fTime(te.start)}`;today=true}
+    else st=n?`${f.name} · ${pct(figNotes(f.id))} %`:`${f.name} · leer`;
     if(!f.special&&floor===curSem&&dueFig[f.id])st+=` · ${dueFig[f.id]} Karten`;
     f.el.innerHTML=`<b>${esc(title)}</b><span>${esc(st)}</span>`;
     f.el.classList.toggle('today',today);f.el.classList.toggle('idle',!f.special&&!n&&!today);
@@ -713,13 +731,21 @@ $('next').onclick=()=>{const ex=exams()[0];if(ex){goFloor(ex.sem);openSek('termi
 
 const nm=()=>(typeof cfg!=='undefined'&&cfg.name)||'Nina';
 function renderSide(){
-  $('meName').textContent=nm();$('meAv').textContent=nm().slice(0,1).toUpperCase();$('brandSub').textContent=nm()+(/s$/i.test(nm())?'’':'s')+' Kanzlei';
-  $('meSub').textContent=`${curSem}. Semester · Serie ${tage(streak())}`;
+  $('brandSub').textContent=nm()+(/s$/i.test(nm())?'’':'s')+' Kanzlei';
   const post=notesAll.filter(n=>n.sem===curSem&&n.fig==='sek').length,dueN=notesAll.filter(isDue).length;
-  $('nSek').textContent=dueN||post?String(dueN+post):'';$('nTrain').textContent=fehler.length?String(fehler.length):''}
-function setNav(id){document.querySelectorAll('#side .nb').forEach(b=>b.classList.toggle('on',b.id===id))}
+  const card=$('todayCard');if(!card)return;
+  const row=(id,label,val)=>`<button class="trow" id="${id}"><span>${label}</span><b>${val}</b></button>`;
+  card.innerHTML=`<h3>Heute, ${esc(nm())}</h3>`+
+    (ankiOk?row('hAnki','Anki-Karten',ankiDueTotal()):'')+
+    row('hRep','Wiederholung fällig',dueN)+row('hFehler','Fehlerakte',fehler.length)+
+    row('hTrain','Training','›')+row('hChef',esc(chefName()),'›')+row('hSek',esc(personName('sek'))+(post?` · ${post} offen`:''),'›');
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on('hAnki',async()=>{try{await anki('guiDeckBrowser')}catch(e){toast('Anki: '+e.message)}});
+  on('hRep',()=>openSek('brief'));on('hFehler',()=>openTrain('fehler'));on('hTrain',()=>openTrain('schema'));on('hChef',()=>openChef());on('hSek',()=>openSek('brief'));
+}
+function setNav(){}
 function updateStats(){$('stats').textContent=`${notesAll.length} Notizen · ${pdfs.length} PDFs · ${exams().length} Klausuren offen`+(sampleNotes?' · Beispieldaten':'')}
-function refreshAll(){EV=allEvents();updateStats();refreshLabels();renderHud();renderTimeline();if(sheetMode==='week')renderWeek();if(panelMode)panelMode()}
+function refreshAll(){EV=allEvents();updateStats();refreshLabels();renderHud();renderTimeline();if(view==='cal')renderWeek();if(panelMode)panelMode()}
 
 /* ================= Etagen wechseln ================= */
 function applyFloor(){
@@ -734,7 +760,7 @@ function applyFloor(){
 let switching=false;
 function goFloor(n){
   if(n===floor||switching)return;
-  panel.classList.remove('open');panelMode=null;select(null);
+  closePanel();
   if(reduce){floor=n;applyFloor();return}
   switching=true;labelsEl.style.opacity=0;const t0=performance.now();
   const up=n<floor; // nach unten: obere Etagen heben ab
@@ -748,7 +774,7 @@ function goFloor(n){
 }
 
 /* ================= Kamera & Eingabe ================= */
-function resize(){const w=stage.clientWidth,h=stage.clientHeight,a=w/h,s=w<700?FR*1.3:FR,sh=(w>900?150:0)/w*s*a;
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const a=w/h,s=w<700?FR*1.3:FR,sh=0;
   cam.left=-s*a/2-sh;cam.right=s*a/2-sh;cam.top=s/2;cam.bottom=-s/2;cam.updateProjectionMatrix();renderer.setSize(w,h)}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();placeCam();
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null,moved=0;
@@ -765,15 +791,22 @@ stage.addEventListener('pointerup',e=>{if(!down)return;stage.classList.remove('d
 stage.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoomBy(e.deltaY<0?1.08:1/1.08)},{passive:false});
 function zoomBy(k){cam.zoom=Math.min(3.5,Math.max(.5,cam.zoom*k));cam.updateProjectionMatrix()}
 $('zin').onclick=()=>zoomBy(1.2);$('zout').onclick=()=>zoomBy(1/1.2);
-$('zreset').onclick=()=>{target.set(0,-3,0);cam.zoom=1;cam.updateProjectionMatrix();placeCam()};
+$('zreset').onclick=()=>{focused=null;flyTo(HOME_T,1)};
 
 /* ================= Panel ================= */
 const panel=$('panel'),pt=$('pt'),ps=$('ps'),pb=$('pb'),pf=$('pf');let panelMode=null;
-$('pc').onclick=()=>{panel.classList.remove('open');panelMode=null;select(null);setNav('dHome')};
-function select(id){FIGS.forEach(f=>{f.el.classList.toggle('sel',f.id===id);f.sel.material.opacity=f.id===id?.9:0})}
+$('pc').onclick=closePanel;
+function closePanel(){$('ctx').classList.remove('detail');panelMode=null;select(null)}
+const HOME_T=new THREE.Vector3(0,-3,0);let camAnim=null,focused=null;
+function flyTo(t,z){const t0=performance.now(),fromT=target.clone(),fromZ=cam.zoom,dur=reduce?0:650;
+  cancelAnimationFrame(camAnim);const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1,e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;
+    target.lerpVectors(fromT,t,e);cam.zoom=fromZ+(z-fromZ)*e;cam.updateProjectionMatrix();placeCam();if(k<1)camAnim=requestAnimationFrame(step)};camAnim=requestAnimationFrame(step)}
+function select(id){FIGS.forEach(f=>{f.el.classList.toggle('sel',f.id===id);f.sel.material.opacity=f.id===id?.9:0});
+  if(id&&id!==focused){const f=figOf(id);focused=id;flyTo(new THREE.Vector3(f.pos.x,.6,f.pos.z),2.3)}
+  else if(!id&&focused){focused=null;flyTo(HOME_T,1)}}
 function noteItem(n){return `<button class="item" data-n="${esc(n.title)}"><strong>${esc(n.title)}</strong><small>${pillFor(n.status)}${esc(n.fig==='sek'?'Posteingang':figOf(n.fig).name)}${n.sem!==floor?' · '+n.sem+'. Sem.':''}${isDue(n)?' · Wiederholung fällig':''}</small></button>`}
 function bind(){pb.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>openNote(b.dataset.n))}
-function show(t,s,h,foot=''){setNav(panelMode===chefMode?'dChef':panelMode&&panelMode.name==='bound openSek'?'dSek':pt.dataset.nav||'dHome');pt.textContent=t;ps.textContent=s;pb.innerHTML=h;pf.innerHTML=foot;bind();panel.classList.add('open');pb.scrollTop=0}
+function show(t,s,h,foot=''){pt.textContent=t;ps.textContent=s;pb.innerHTML=h;pf.innerHTML=foot;bind();$('ctx').classList.add('detail');pb.scrollTop=0}
 function openFig(id){
   if(locked)return;if(id==='sek')return openSek();if(id==='chef')return openChef();
   const f=figOf(id),z=zoneMap[f.zone];select(id);panelMode=null;
@@ -782,7 +815,7 @@ function openFig(id){
   if(up.length)h+=`<div class="sec">Als Nächstes geplant</div>`+up.map(e=>`<div class="item" style="cursor:default"><strong>${esc(e.title)}</strong><small>${esc(fDate(e.start))}, ${esc(fTime(e.start))} Uhr</small></div>`).join('');
   h+=list.length?`<div class="sec">${list.length} Akte${list.length===1?'':'n'} auf dem Tisch</div>`+list.map(noteItem).join(''):'<p class="note">Hier liegt in diesem Semester nichts.</p>';
   h+=`<div style="margin-top:6px">${list.length?`<button class="ghost" id="quizHere">Abfragen lassen</button>`:''}${ankiOk&&decksFor(f.zone,id).length?`<button class="ghost" id="ankiHere">In Anki lernen${dueFig[id]?' ('+dueFig[id]+')':''}</button>`:''}<button class="ghost" id="timeHere">${running&&running.fig===id?'Lernzeit stoppen':'Lernzeit starten'}</button><button class="ghost" id="trainHere">Schemata üben</button></div>`;
-  show(f.name,`${z.name} · ${f.role}`,h);
+  show(personName(id),`${f.name} · ${z.name}`,h);
   $('quizHere')&&($('quizHere').onclick=()=>openChef(id,true));
   $('ankiHere')&&($('ankiHere').onclick=()=>reviewIn(f.zone,id));
   $('timeHere').onclick=()=>{if(running&&running.fig===id)stopTimer();else{if(running)stopTimer();startTimer(id)}openFig(id)};
@@ -830,7 +863,7 @@ $('q').addEventListener('input',e=>{
 let sekTab='brief';
 function openSek(tab){
   if(locked)return;if(tab)sekTab=tab;select('sek');panelMode=()=>openSek();
-  const name=sekName(floor),hr=new Date().getHours(),greet=hr<11?'Guten Morgen':hr<18?'Guten Tag':'Guten Abend';
+  const name=personName('sek'),hr=new Date().getHours(),greet=hr<11?'Guten Morgen':hr<18?'Guten Tag':'Guten Abend';
   const tabs=[['brief','Briefing'],['timer','Lernzeit'],['termine','Termine'],['noten','Noten'],['ablage','Ablage'],['post','Posteingang']];
   let h=`<div class="tabs">${tabs.map(([k,l])=>`<button data-t="${k}" class="${k===sekTab?'on':''}">${l}</button>`).join('')}</div>`;
   const a=semStart(floor),b=semStart(floor+1);
@@ -874,7 +907,7 @@ function openSek(tab){
     const post=figNotes('sek');
     h+=post.length?`<p class="note">Ein Tag wie #strafrecht oder ein passender Ordner sortiert sie ein.</p>`+post.map(noteItem).join(''):'<p style="margin:0;color:var(--mute)">Leer.</p>';
   }
-  show(name,`Sekretariat · ${floor}. Semester`,h);setNav('dSek');
+  show(name,`Sekretariat · ${floor}. Semester`,h);
   pb.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openSek(b.dataset.t));
   const fm=$('exForm');if(fm)fm.onsubmit=e=>{e.preventDefault();const f=new FormData(fm);manualExams.push({id:String(Date.now()),t:f.get('t').trim(),d:f.get('d'),h:f.get('h')||'09:00'});store.set('kanzlei.exams',manualExams);refreshAll()};
   pb.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{manualExams=manualExams.filter(x=>x.id!==b.dataset.x);store.set('kanzlei.exams',manualExams);refreshAll()});
@@ -935,7 +968,7 @@ function openChef(topic,startQuiz){
     h+=`<div class="sec">Training</div><div><button class="ghost" id="cSchema">Schemata${ex&&ex.zone?' für die Klausur':''}</button><button class="ghost" id="cDef">Definitionen</button>${ankiOk?`<button class="ghost" id="cAnki">Anki öffnen</button>`:''}</div>`;
     if(weakFig&&!chatTopic)setTimeout(()=>{const s=$('topicSel');if(s)s.value=weakFig.f.id},0);
   }
-  show(CHEF,'Abfrage',h);setNav('dChef');
+  show(chefName(),'Kanzleichef · Abfrage',h);
   pb.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;
     chatTopic=q.startsWith('fig:')?{fig:q.slice(4)}:q==='exam'?{zone:ex.zone}:q==='fehler'?{fehler:true}:null;card=null;drawCard();openChef()});
   $('startQ')&&($('startQ').onclick=()=>{chatTopic={fig:$('topicSel').value};card=null;drawCard();openChef()});
@@ -952,14 +985,20 @@ function openChef(topic,startQuiz){
 
 /* ================= Sheet: Wochenplan & Anleitung ================= */
 let sheetMode=null,wk=monday(T0);const H0=7,H1=21,PX=38;
-function openSheet(mode){sheetMode=mode;setNav({week:'dWeek',train:'dTrain',setup:'dHelp'}[mode]);$('sheet').classList.add('open');if(mode==='week')renderWeek();else if(mode==='train')renderTrain();else renderSetup();const c=$('sheetH').querySelector('[data-close]');c&&c.focus()}
-function closeSheet(){sheetMode=null;$('sheet').classList.remove('open');setNav(panel.classList.contains('open')?(panelMode===chefMode?'dChef':'dSek'):'dHome')}
+function openSheet(mode){if(mode==='week'){setView('cal');return}if(mode==='setup'){setView('set');return}sheetMode=mode;setNav({week:'dWeek',train:'dTrain',setup:'dHelp'}[mode]);$('sheet').classList.add('open');if(mode==='week')renderWeek();else if(mode==='train')renderTrain();else renderSetup();const c=$('sheetH').querySelector('[data-close]');c&&c.focus()}
+function closeSheet(){sheetMode=null;$('sheet').classList.remove('open');setNav($('ctx').classList.contains('detail')?(panelMode===chefMode?'dChef':'dSek'):'dHome')}
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetMode)closeSheet()});
-function openWeek(){openSheet('week')}
+function openWeek(){setView('cal')}
+let view='kanzlei';
+function setView(v){view=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==={kanzlei:'viewKanzlei',cal:'viewCal',set:'viewSet'}[v]));
+  document.querySelectorAll('#dock .db').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $('crumb').style.visibility=v==='kanzlei'?'visible':'hidden';
+  if(v==='cal')renderWeek();if(v==='set')renderSetup();if(v==='kanzlei')requestAnimationFrame(resize)}
+document.querySelectorAll('#dock .db').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 function renderWeek(){
   const days=[...Array(7)].map((_,i)=>addD(wk,i)),end=addD(wk,7),evs=EV.filter(e=>e.start<end&&e.end>wk),now=new Date();
-  $('sheetH').innerHTML=`<h2>Wochenplan · ${esc(days[0].toLocaleDateString('de-DE',{day:'numeric',month:'short'}))} – ${esc(days[6].toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'}))}</h2><button data-w="-7" aria-label="Vorige Woche">‹</button><button data-w="0">Heute</button><button data-w="7" aria-label="Nächste Woche">›</button><button data-close aria-label="Schließen">✕</button>`;
+  $('calH').innerHTML=`<h2>${esc(days[0].toLocaleDateString('de-DE',{day:'numeric',month:'short'}))} – ${esc(days[6].toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'}))}</h2><button data-w="-7" aria-label="Vorige Woche">‹</button><button data-w="0">Heute</button><button data-w="7" aria-label="Nächste Woche">›</button>`;
   let h=`<div class="wd"></div>`+days.map(d=>`<div class="wd${d.getTime()===T0.getTime()?' is':''}">${esc(d.toLocaleDateString('de-DE',{weekday:'short'}))}<small>${esc(d.toLocaleDateString('de-DE',{day:'numeric',month:'numeric'}))}</small></div>`).join('');
   h+=`<div class="hcol" style="height:${(H1-H0)*PX}px">${[...Array(H1-H0)].map((_,i)=>i?`<span style="top:${i*PX}px">${H0+i}</span>`:'').join('')}</div>`;
   h+=days.map(d=>{const is=d.getTime()===T0.getTime(),de=evs.filter(e=>sod(e.start).getTime()===d.getTime());
@@ -967,14 +1006,17 @@ function renderWeek(){
       return `<div class="blk ${e.kind}" style="--c:${z?z.c:'#6b7280'};top:${(s-H0)*PX+1}px;height:${(en-s)*PX-3}px" title="${esc(e.title)}"><b>${esc(e.title)}</b>${e.allDay?'ganztägig':esc(fTime(e.start))+'–'+esc(fTime(e.end))}</div>`}).join('');
     const nl=is&&now.getHours()>=H0&&now.getHours()<H1?`<div class="nowline" style="top:${(now.getHours()+now.getMinutes()/60-H0)*PX}px"></div>`:'';
     return `<div class="dcol${is?' is':''}" style="height:${(H1-H0)*PX}px">${bl}${nl}</div>`}).join('');
-  $('sheetB').innerHTML=`${sampleCal?'<p style="margin:0 0 10px;color:var(--mute)">Beispielkalender</p>':''}<div class="scroll"><div id="week">${h}</div></div><div class="wlg">${LAW.map(z=>`<span><i style="background:${z.c}"></i>${esc(z.name)}</span>`).join('')}<span><i style="background:var(--exam)"></i>Klausur</span><span><i style="border:1px dashed #aaa"></i>Vorlesung, AG</span></div>`;
-  $('sheetH').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const v=+b.dataset.w;wk=v?addD(wk,v):monday(T0);renderWeek()});
-  $('sheetH').querySelector('[data-close]').onclick=closeSheet;
+  $('calB').innerHTML=`<div class="scroll"><div id="week">${h}</div></div><div class="wlg">${LAW.map(z=>`<span><i style="background:${z.c}"></i>${esc(z.name)}</span>`).join('')}<span><i style="background:var(--exam)"></i>Klausur</span><span><i style="border:1px dashed #aaa"></i>Vorlesung, AG</span></div>`;
+  $('calH').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const v=+b.dataset.w;wk=v?addD(wk,v):monday(T0);renderWeek()});
+  renderCalSide();
 }
-$('dHome').onclick=()=>{closeSheet();panel.classList.remove('open');panelMode=null;select(null);setNav('dHome');if(floor!==curSem)goFloor(curSem)};
-document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('q').focus();$('q').select()}});
-$('dSek').onclick=()=>openSek('brief');$('dChef').onclick=()=>openChef();$('dWeek').onclick=openWeek;$('dHelp').onclick=()=>openSheet('setup');
-$('dTrain').onclick=()=>openTrain();$('dTimer').onclick=()=>{if(running)stopTimer();else openSek('timer')};
+function renderCalSide(){
+  const list=exams();
+  $('calSide').innerHTML=`<h3 style="margin:0 0 8px;font-size:15px;font-weight:600">Klausuren</h3>`+(list.length?list.map(evRow).join(''):'<p style="color:var(--mute)">Keine eingetragen.</p>')+
+    `<form class="f2" id="calEx"><input class="w" name="t" placeholder="Klausur Strafrecht AT" required aria-label="Klausur"><input name="d" type="date" required aria-label="Datum"><input name="h" type="time" value="09:00" aria-label="Uhrzeit"><button class="w" type="submit">Eintragen</button></form>`+
+    `<p style="margin:16px 0 0;font-size:12.5px;color:var(--mute)">${sampleCal?'Beispielkalender. Eigenen Kalender in den Einstellungen laden.':events.length+' Termine aus deinem Kalender'}</p>`;
+  $('calEx').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);manualExams.push({id:String(Date.now()),t:f.get('t').trim(),d:f.get('d'),h:f.get('h')||'09:00'});store.set('kanzlei.exams',manualExams);refreshAll();toast('Klausur eingetragen')};
+}
 
 /* ================= Mac-App (desktop) ================= */
 let D=null,fullAccess='unavailable';
@@ -996,7 +1038,7 @@ async function checkUpdate(manual){
     if(upd){b.hidden=false;b.textContent=`Update ${upd.version} installieren`;b.onclick=installUpdate;setupMsgs.upd=`Version ${upd.version} ist verfügbar.`}
     else{b.hidden=true;if(manual)setupMsgs.upd='Du hast die neueste Version.'}
   }catch(e){if(manual)setupMsgs.upd='Update-Prüfung fehlgeschlagen: '+e}
-  if(sheetMode==='setup')renderSetup()}
+  if(view==='set')renderSetup()}
 async function installUpdate(){if(!upd)return;const b=$('updBtn');b.disabled=true;b.textContent='Lade Update …';
   try{let got=0,total=0;await upd.downloadAndInstall(ev=>{if(ev.event==='Started')total=ev.data.contentLength||0;else if(ev.event==='Progress'){got+=ev.data.chunkLength;if(total)b.textContent=`Lade Update … ${Math.round(got/total*100)} %`}});
     b.textContent='Starte neu …';await T.process.relaunch()}
@@ -1005,13 +1047,13 @@ $('reloadBtn').hidden=!T;$('reloadBtn').onclick=()=>connectAll(false);
 async function connectAll(fromClick){
   if(!D||!D.fs)return;
   if(fromClick){try{const r=await D.permissions.request(['full-access']);fullAccess=r['full-access']}catch(e){fullAccess='denied'}}
-  if(fullAccess!=='granted'){if(sheetMode==='setup')renderSetup();return}
+  if(fullAccess!=='granted'){if(view==='set')renderSetup();return}
   if(cfg.vault)await loadVaultPath().catch(e=>setupMsg('vault','Vault nicht lesbar: '+(e.message||e)));
   if(cfg.pdf)await loadPdfPath().catch(e=>setupMsg('pdf','PDF-Ordner nicht lesbar: '+(e.message||e)));
   await refreshAnki();
-  if(sheetMode==='setup')renderSetup();
+  if(view==='set')renderSetup();
 }
-let setupMsgs={};function setupMsg(k,t){setupMsgs[k]=t;if(sheetMode==='setup')renderSetup()}
+let setupMsgs={};function setupMsg(k,t){setupMsgs[k]=t;if(view==='set')renderSetup()}
 let watching='';
 const noteFromRust=n=>{const r=n.rep&&n.rep.match(/(\d{4})-(\d{2})-(\d{2})/);
   return {title:n.title,path:n.path,body:n.body,links:n.links,tags:n.tags,status:n.status,rep:r?new Date(+r[1],r[2]-1,+r[3]):null,fig:null,fmSem:n.fmSem,
@@ -1056,7 +1098,7 @@ async function refreshAnki(){
       else if(t.startsWith('zone:')){const z=t.slice(5);dueZone[z]=(dueZone[z]||0)+due}});
     ankiOk=true;ankiErr='';
   }catch(e){ankiOk=false;ankiErr=e.message}
-  refreshAll();if(sheetMode==='setup')renderSetup();
+  refreshAll();if(view==='set')renderSetup();
 }
 setInterval(()=>{if(ankiOk)refreshAnki()},5*60*1000);
 const ankiDueTotal=()=>decks.reduce((a,d)=>a+((deckStats[d]||{}).review_count||0)+((deckStats[d]||{}).learn_count||0),0);
@@ -1081,8 +1123,8 @@ let sessions=store.get('kanzlei.sessions',[]),running=store.get('kanzlei.running
 function actualHours(a,b,zid){return sessions.filter(s=>s.start>=+a&&s.start<+b&&(!zid||s.zone===zid)).reduce((x,s)=>x+(s.end-s.start)/36e5,0)}
 function startTimer(fid){const f=figOf(fid);running={fig:fid,zone:f.zone,start:Date.now()};store.set('kanzlei.running',running);renderTimerBtn()}
 function stopTimer(){if(!running)return;const s={...running,end:Date.now()};if(s.end-s.start>60000)sessions.push(s);store.set('kanzlei.sessions',sessions);running=null;store.set('kanzlei.running',null);renderTimerBtn();refreshAll()}
-function renderTimerBtn(){const b=$('dTimer'),sp=b.querySelector('span');b.classList.toggle('run',!!running);if(!running){sp.textContent='Lernzeit starten';return}
-  const m=Math.floor((Date.now()-running.start)/60000);sp.textContent=`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} ${figOf(running.fig).name} · Stopp`}
+function renderTimerBtn(){const b=$('timerChip');if(!running){b.hidden=true;return}
+  const m=Math.floor((Date.now()-running.start)/60000);b.hidden=false;b.textContent=`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} · ${personName(running.fig)} · Stopp`;b.onclick=stopTimer}
 
 /* ================= Fehlerakte ================= */
 let fehler=store.get('kanzlei.fehler',[]);
@@ -1195,10 +1237,10 @@ function examPlan(ex){
 
 /* ================= Einrichtung ================= */
 function renderSetup(){
-  $('sheetH').innerHTML=`<h2>Einrichtung</h2><button data-close aria-label="Schließen">✕</button>`;$('sheetH').querySelector('[data-close]').onclick=closeSheet;
+  $('setH').innerHTML=`<h2>Einstellungen</h2>`;
   const inApp=!!(D&&D.fs);let h='';
   h+=`<h3 style="margin:0 0 6px">Juratower${appVersion?' '+esc(appVersion):''}</h3>`;
-  if(!inApp)h+=`<p>Diese Ansicht läuft im Browser. Vault und PDFs links laden. Anki gibt es nur in der App.</p>`;
+  if(!inApp)h+=`<p>Diese Ansicht läuft im Browser. Vault und PDFs unten laden, Anki gibt es nur in der App.</p>`;
   else h+=`<p style="margin:0 0 6px">Updates kommen automatisch über GitHub. <button class="ghost" id="updChk">Jetzt nach Updates suchen</button> <span style="font-size:14px;color:var(--mute)">${esc(setupMsgs.upd||'')}</span></p>`;
   if(inApp)h+=`<h3 style="margin:22px 0 6px">Ordner</h3>`;
   if(inApp){
@@ -1212,6 +1254,8 @@ function renderSetup(){
     else h+=`<p>${esc(ankiErr||'Noch nicht verbunden.')}</p><ol style="font-size:15px"><li>Anki öffnen, Extras → Erweiterungen → Erweiterungen herunterladen, Code <code>2055492159</code> (AnkiConnect) eingeben.</li><li>Anki neu starten und geöffnet lassen.</li><li>Hier auf „Verbinden“ klicken.</li></ol><button class="act" id="ankiR">Verbinden</button>`;
   }
   h+=`<h3 style="margin:22px 0 6px">Studium</h3><div class="f2" style="max-width:720px"><input id="nameIn" value="${esc(nm())}" aria-label="Name" placeholder="Name"><select id="startSel" aria-label="Studienbeginn"></select></div>`;
+  h+=`<h3 style="margin:22px 0 6px">Personen</h3><div class="names">${[...LAW,{id:'chef',name:'Kanzlei'}].map(z=>`<div><small>${esc(z.id==='chef'?'Kanzlei':z.name)}</small>${FIGS.filter(f=>z.id==='chef'?f.special:f.zone===z.id).map(f=>`<label><span>${esc(f.id==='chef'?'Kanzleichef':f.id==='sek'?'Sekretariat':f.name)}</span><input data-pn="${f.id}" value="${esc(personName(f.id))}"></label>`).join('')}</div>`).join('')}</div>`;
+  h+=`<h3 style="margin:22px 0 6px">Kalender</h3><p style="margin:0 0 8px;color:var(--mute)">${sampleCal?'Beispielkalender aktiv.':events.length+' Termine geladen.'}</p><button class="ghost" id="icsBtn">Kalender (.ics) laden</button>${inApp?'':'<button class="ghost" id="vBtn">Vault laden</button><button class="ghost" id="pBtn">PDF-Ordner laden</button>'}`;
   h+=`<details><summary>So kommt alles in die Kanzlei</summary>
   <p><strong>Etagen:</strong> Eine Notiz kommt auf die richtige Etage, wenn ihr Ordner wie „3. Semester“, „Semester 3“, „WiSe 26-27“ oder „SoSe 2026“ heißt oder sie die Eigenschaft <code>semester</code> hat. Den Raum bestimmen Ordner, Titel, Tags und Inhalt.</p>
   <p><strong>Lernstand:</strong> Eigenschaften oben in der Notiz: <code>status</code> (neu, gelesen, gelernt, sitzt) und <code>wiederholt</code> (Datum).</p>
@@ -1224,7 +1268,9 @@ tags: [strafrecht]
   <p><strong>Training:</strong> Schemata werden aus nummerierten Listen und Aufzählungen unter Überschriften erkannt, Definitionen aus Zeilen wie „Wegnahme: Bruch fremden …“ und ersten Sätzen wie „Die Willenserklärung ist …“.</p>
   <p><strong>Kalender:</strong> Als .ics exportieren und oben laden. Apple Kalender: Ablage → Exportieren. Google Kalender: Einstellungen → Importieren &amp; exportieren. „Klausur“ im Titel wird zur Klausur, „Lernen“, „Wiederholung“ oder „Anki“ zum Lernblock, „Vorlesung“, „AG“ oder „Tutorium“ zur Veranstaltung.</p>
   <p style="color:var(--mute)">Noten, Fehlerakte und Lernzeiten liegen in „daten.json“ unter ~/Library/Application Support/de.timborabora.juratower. Time Machine sichert sie mit.</p></details>`;
-  $('sheetB').innerHTML=h;
+  $('setB').innerHTML=h;
+  $('setB').querySelectorAll('[data-pn]').forEach(i=>i.onchange=()=>{cfg.names=cfg.names||{};const v=i.value.trim();if(v)cfg.names[i.dataset.pn]=v;else delete cfg.names[i.dataset.pn];saveCfg();refreshLabels();renderSide();toast('Name gespeichert')});
+  $('icsBtn').onclick=()=>$('icsIn').click();$('vBtn')&&($('vBtn').onclick=()=>$('vaultIn').click());$('pBtn')&&($('pBtn').onclick=()=>$('pdfIn').click());
   $('nameIn').onchange=e=>{cfg.name=e.target.value.trim()||'Nina';saveCfg();renderSide();refreshLabels()};
   const sel=$('startSel');let o='';for(let y=2019;y<=2027;y++)o+=`<option value="S${y}">SoSe ${y}</option><option value="W${y}">WiSe ${String(y).slice(2)}/${String(y+1).slice(2)}</option>`;
   sel.innerHTML=o;sel.value=start;sel.onchange=()=>{start=sel.value;store.set('kanzlei.start',start);calcSem();assignSem();floor=curSem;applyFloor()};
@@ -1235,7 +1281,7 @@ tags: [strafrecht]
   $('savePaths')&&($('savePaths').onclick=()=>{cfg.vault=$('vPath').value.trim();cfg.pdf=$('pPath').value.trim();saveCfg();setupMsgs={};connectAll(fullAccess!=='granted')});
   $('vols')&&($('vols').onclick=async()=>{try{const v=await inv('list_volumes');$('volList').textContent=v.join(', ')||'Kein Stick gefunden'}catch(e){$('volList').textContent=String(e)}});
   $('ankiR')&&($('ankiR').onclick=async()=>{if(fullAccess!=='granted')await connectAll(true);else await refreshAnki()});
-  $('sheetB').querySelectorAll('[data-dk]').forEach(s=>s.onchange=()=>{cfg.deckMap[s.dataset.dk]=s.value;saveCfg();refreshAnki()});
+  $('setB').querySelectorAll('[data-dk]').forEach(s=>s.onchange=()=>{cfg.deckMap[s.dataset.dk]=s.value;saveCfg();refreshAnki()});
   $('defDeck')&&($('defDeck').onchange=e=>{cfg.defaultDeck=e.target.value;saveCfg()});
 }
 
@@ -1259,7 +1305,7 @@ function frame(){
   }
   for(let i=pulses.length-1;i>=0;i--){const p=pulses[i];p.t+=.016;if(p.t>=1){furn.remove(p.m);p.m.material.dispose();pulses.splice(i,1);continue}
     p.m.position.lerpVectors(p.a,p.b,p.t);p.m.position.y+=Math.sin(Math.PI*p.t)*3}
-  renderer.render(scene,cam);
+  if(view==='kanzlei')renderer.render(scene,cam);
   const w=stage.clientWidth,h=stage.clientHeight,oy=top.position.y,ty=tower.position.y;
   const put=(el,x,y,z)=>{V.set(x,y,z).project(cam);el.style.left=((V.x+1)/2*w)+'px';el.style.top=((1-V.y)/2*h)+'px'};
   FIGS.forEach(f=>put(f.el,f.pos.x,2.4+oy,f.pos.z-.55));
@@ -1287,7 +1333,7 @@ $('pdfIn').addEventListener('change',e=>{
 $('icsIn').addEventListener('change',async e=>{
   let list=[];for(const f of e.target.files)list=list.concat(parseICS(await f.text()));e.target.value='';
   if(!list.length){$('stats').textContent='In der Kalenderdatei wurden keine Termine gefunden.';return}
-  events=list;sampleCal=false;store.set('kanzlei.ics',list.map(x=>({t:x.title,s:+x.start,e:+x.end,a:!!x.allDay})));refreshAll();openWeek();
+  events=list;sampleCal=false;store.set('kanzlei.ics',list.map(x=>({t:x.title,s:+x.start,e:+x.end,a:!!x.allDay})));refreshAll();toast(`${list.length} Termine geladen`);setView('cal');
 });
 
 /* ================= Start ================= */
