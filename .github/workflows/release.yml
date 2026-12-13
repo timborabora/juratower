@@ -60,7 +60,10 @@ jobs:
             exit 0
           fi
           KC="$RUNNER_TEMP/juratower.keychain-db"; KCPW=$(openssl rand -hex 16)
-          printf '%s' "$P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          # Beim Kopieren rutschen leicht Zeilenumbrüche oder Leerzeichen mit hinein
+          P12_PASSWORD=$(printf '%s' "$P12_PASSWORD" | tr -d '\r\n\t ')
+          printf '%s' "$P12" | tr -d '\r\n\t ' | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          echo "Passwortlänge: ${#P12_PASSWORD} (erwartet 32), Zertifikat: $(wc -c < "$RUNNER_TEMP/cert.p12") Bytes (erwartet 2554)"
           security create-keychain -p "$KCPW" "$KC"
           security set-keychain-settings -lut 21600 "$KC"
           security unlock-keychain -p "$KCPW" "$KC"
