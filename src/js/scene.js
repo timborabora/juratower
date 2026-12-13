@@ -346,5 +346,5 @@ function applySky(){
 /* --- HTML-Schilder --- */
 FIGS.forEach(f=>{const el=document.createElement('div');el.className='lb'+(f.special?' big':'');el.style.setProperty('--c',f.c);labelsEl.appendChild(el);f.el=el;el.onclick=()=>openFig(f.id)});
 const coreEl=document.createElement('div');coreEl.className='lb big';labelsEl.appendChild(coreEl);coreEl.onclick=()=>openVault();
-const zEls=LAW.map(z=>{const d=document.createElement('button');d.className='zs';d.style.setProperty('--c',z.c);labelsEl.appendChild(d);d.onclick=()=>{focused='zone:'+z.id;flyTo(new THREE.Vector3(z.x,.6,z.z),2.1)};d.onmouseenter=()=>hoverZone=z.id;return d});
+const zEls=LAW.map(z=>{const d=document.createElement('button');d.className='zs';d.style.setProperty('--c',z.c);labelsEl.appendChild(d);d.onclick=()=>{focused='zone:'+z.id;flyTo(new THREE.Vector3(z.x,.6,z.z),2.1)};d.onmouseenter=()=>setHover(z.id);return d});
 
