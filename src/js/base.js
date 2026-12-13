@@ -51,9 +51,9 @@ const CHEF='Dr. Brandt';
 
 /* ================= Räume & Figuren ================= */
 const ZONES=[
- {id:'zivil',name:'Zivilrecht',c:'#16a34a',x:-9,z:-9,kw:/zivil|bgb|privatrecht|schuldrecht|sachenrecht|zpo|^prozessrecht|arbeitsrecht|handelsrecht|gesellschaftsrecht|familienrecht|erbrecht|mietrecht/i,sign:[-12.4,3.2,-12.4]},
+ {id:'zivil',name:'Zivilrecht',c:'#16a34a',x:-9,z:-9,kw:/zivil|bgb|privatrecht|schuldrecht|sachenrecht|zpo|^prozessrecht|arbeitsrecht|handelsrecht|gesellschaftsrecht|familienrecht|erbrecht|mietrecht|zivr|schuldr|sachenr|famr|erbr|arbr|gesr|handelsr|zpr/i,sign:[-12.4,3.2,-12.4]},
  {id:'straf',name:'Strafrecht',c:'#dc2626',x:9,z:-9,kw:/straf|stgb|stpo/i,sign:[12.4,3.2,-12.4]},
- {id:'oeff',name:'Öffentliches Recht',c:'#2563eb',x:-9,z:9,kw:/öffentlich|oeff|öff\.? ?recht|grundrecht|staats|verwaltung|verfassung|vwgo|europarecht|völkerrecht|baurecht|kommunalrecht|polizeirecht/i,sign:[-12.4,3.2,12.4]},
+ {id:'oeff',name:'Öffentliches Recht',c:'#2563eb',x:-9,z:9,kw:/öffentlich|oeff|öff\.? ?recht|grundrecht|staats|verwaltung|verfassung|vwgo|europarecht|völkerrecht|baurecht|kommunalrecht|polizeirecht|verwr|öffr|staatsr|baur|kommr|polr|europar|eur\b|vwr/i,sign:[-12.4,3.2,12.4]},
  {id:'chef',name:'Kanzleichef',c:'#ca8a04',x:9,z:9,kw:/methodik|klausurtechnik|gutachten/i}
 ];
 const zoneMap=Object.fromEntries(ZONES.map(z=>[z.id,z]));
@@ -80,7 +80,7 @@ const DEF_PEOPLE=FIGS.filter(f=>!f.special).map(f=>({id:f.id,zone:f.zone,name:f.
 const escRe=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function peopleList(){return (typeof cfg!=='undefined'&&cfg.people)||DEF_PEOPLE}
 function figFromPerson(p){const words=[p.name,...String(p.words||'').split(',')].map(w=>w.trim().toLowerCase()).filter(w=>w.length>2).map(escRe);
-  const src=[DEF_KW[p.id],...words].filter(Boolean).join('|');return {id:p.id,name:p.name||'Fach',zone:p.zone,role:p.role||'',kw:src?new RegExp(src,'g'):null}}
+  const src=[DEF_KW[p.id],...words].filter(Boolean).join('|');return {id:p.id,name:p.name||'Fach',zone:p.zone,role:p.role||'',sems:(p.sems||[]).map(Number),kw:src?new RegExp(src,'g'):null}}
 const STATUS=[{k:'sitzt',v:1,c:'#16a34a'},{k:'gelernt',v:.66,c:'#84cc16'},{k:'gelesen',v:.33,c:'#f59e0b'},{k:'neu',v:0,c:'#d4d4d4'}];
 const stInfo=s=>STATUS.find(x=>x.k===s)||STATUS[3];
 const pillFor=s=>{const i=stInfo(s);return `<span class="pill" style="background:${i.c}1f;color:${i.k==='neu'?'#525252':i.k==='gelernt'?'#4d7c0f':i.k==='gelesen'?'#b45309':i.c}">${esc(i.k)}</span>`};
@@ -134,10 +134,11 @@ function parseNote(title,path,body){
   let rep=null;const r=(fm.wiederholt||'').match(/(\d{4})-(\d{2})-(\d{2})/);if(r)rep=new Date(+r[1],r[2]-1,+r[3]);
   return {title,path,body:b,links,tags:[...new Set([...tags,...fmTags])],status,rep,fig:null,fmSem:fm.semester?parseInt(fm.semester):null};
 }
-function scoreFig(hay,strong){let best=null,score=0;
-  for(const f of FIGS){if(!f.kw)continue;f.kw.lastIndex=0;const s=(hay.match(f.kw)||[]).length+((strong||'').match(f.kw)||[]).length*3;if(s>score){score=s;best=f}}
+const figInSem=(f,sem)=>f.special||!f.sems||!f.sems.length||sem==null||f.sems.includes(+sem);
+function scoreFig(hay,strong,sem){let best=null,score=0;
+  for(const f of FIGS){if(!f.kw||!figInSem(f,sem)||(sem!=null&&f.zone&&!zoneOn(f.zone,sem)))continue;f.kw.lastIndex=0;const s=(hay.match(f.kw)||[]).length+((strong||'').match(f.kw)||[]).length*3;if(s>score){score=s;best=f}}
   return best}
-function classify(n){const b=scoreFig((n.path+' '+n.title+' '+n.tags.join(' ')+' '+n.body.slice(0,3000)).toLowerCase(),(n.path+' '+n.title).toLowerCase());return b?b.id:'sek'}
+function classify(n){const b=scoreFig((n.path+' '+n.title+' '+n.tags.join(' ')+' '+n.body.slice(0,3000)).toLowerCase(),(n.path+' '+n.title).toLowerCase(),n.sem);return b?b.id:'sek'}
 /* Akten: Vorlesungen (Obsidian-Ordner und Notion) und Skripte; Definitionen bleiben außen vor */
 const akDir=()=>((typeof cfg!=='undefined'&&cfg.akDir)||'Vorlesungen').trim().toLowerCase();
 const skDir=()=>((typeof cfg!=='undefined'&&cfg.skDir)||'PDF_Skripte').trim();
@@ -150,11 +151,12 @@ const lectOf=k=>k&&typeof cfg!=='undefined'&&cfg.lect?cfg.lect[k]:null;
 function assignSem(){notesAll.forEach(n=>{n.lect=lectureKey(n);const L=lectOf(n.lect);const p=(L&&+L.sem)||n.fmSem||semFromPath(n.path);n.sem=p||curSem;n.noSem=!p})}
 
 // Vorlesungen heißen im Kalender oft nur wie das Fach („Strafverfahrensrecht“), deshalb auch Fachnamen erkennen
+const SUBJ_ABBR=/(^|[\s.(/-])[A-ZÄÖÜ][a-zäöüß]{1,9}R(\b|$)/;
 const SUBJ=/recht\b|rechts|prozess|verfahren|\bzpo\b|\bstpo\b|\bvwgo\b|\bbgb\b|\bstgb\b|\bgg\b|grundrechte|staatsorga|kriminologie|methodenlehre|propädeutik|grundkurs|kolloquium|rechtsgeschichte|rechtsphilosophie|schlüsselqualifikation|fallbesprechung|konversatorium|klausurenkurs/i;
 function kindOf(t){if(/anki|karteikarte/i.test(t))return 'anki';if(/lern|wiederhol|repetitor/i.test(t))return 'lern';if(/klausur(?!technik|enkurs)|prüfung|examen|exam\b/i.test(t))return 'exam';
   if(/vorlesung|\bvl\b|\bag\b|arbeitsgemeinschaft|tutorium|übung|seminar|klausurenkurs/i.test(t))return 'vl';
-  if(SUBJ.test(t)||LAW.some(z=>z.kw.test(t))||(typeof notesAll!=='undefined'&&notesAll.some(n=>n.lect&&n.lect.length>3&&t.toLowerCase().includes(n.lect.toLowerCase()))))return 'vl';return 'other'}
-function tagEvent(e){e.kind=kindOf(e.title);const f=scoreFig(e.title.toLowerCase(),e.title.toLowerCase());
+  if(SUBJ.test(t)||SUBJ_ABBR.test(t)||LAW.some(z=>z.kw.test(t))||(typeof notesAll!=='undefined'&&notesAll.some(n=>n.lect&&n.lect.length>3&&t.toLowerCase().includes(n.lect.toLowerCase()))))return 'vl';return 'other'}
+function tagEvent(e){e.kind=kindOf(e.title);const sem=semOfDate(e.start),f=scoreFig(e.title.toLowerCase(),e.title.toLowerCase(),sem);
   e.fig=f&&!f.special?f.id:null;e.zone=f&&f.zone!=='chef'?f.zone:(LAW.find(z=>z.kw.test(e.title))||{}).id||null;e.sem=semOfDate(e.start);return e}
 function buildSampleEvents(){
   const out=[],m0=monday(T0),h=(day,s,e,t)=>out.push({title:t,start:new Date(day.getTime()+s*36e5),end:new Date(day.getTime()+e*36e5)});
