@@ -259,6 +259,32 @@ const elev={doors:[],t:0,state:'closed',open:0,next:6};
   box(.42,.02,.42,glass,0,1.07,0,g,false);blob(0,0,.9,.9,g)}
  {const g=grp(13.4,9.6);rbox(.5,.95,.5,.06,M(0xece8e1),0,.47,0,g);box(.12,.28,.12,brass,0,1.09,0,g);box(.26,.05,.18,brass,0,.97,0,g);blob(0,0,.9,.9,g)}
  plant(5.3,4.7,1.1);plant(3.9,14.5,.9)}
+/* --- Raum-Aufwertungen: je höher der Lernstand, desto schöner der Raum --- */
+const TIERS=[25,50,75,100],TIER_TXT=['Pflanzen','Bücherregal','Kunst und Leselampe','goldener Schriftzug und Pokal'];
+function artStand(x,z,ry,col){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;furn.add(g);blob(0,0,1.2,.8,g);
+  const wood=M(0x6b4a32);box(.06,1.5,.06,wood,-.35,.75,-.15,g);box(.06,1.5,.06,wood,.35,.75,-.15,g);box(.06,1.3,.06,wood,0,.65,.25,g).rotation.x=-.35;
+  rbox(1.1,.85,.06,.03,M(0xf3efe6),0,1.25,-.12,g);box(.95,.7,.02,M(0xf7f3ea),0,1.25,-.08,g,false);
+  [[col,-.2,1.32,.42,.36],[0x1f2a44,.18,1.12,.36,.3],[0xe8b04a,.22,1.42,.22,.18]].forEach(([c,x0,y0,w,h])=>box(w,h,.012,M(c),x0,y0,-.065,g,false));return g}
+function trophy(x,z){const g=new THREE.Group();g.position.set(x,0,z);furn.add(g);blob(0,0,.9,.9,g);const gold=M(0xd4a63a,{emissive:0x2a1c00});
+  rbox(.55,.9,.55,.06,M(0xece8e1),0,.45,0,g);box(.32,.06,.32,gold,0,.93,0,g);box(.08,.2,.08,gold,0,1.06,0,g);
+  const cup=new THREE.Mesh(new THREE.CylinderGeometry(.2,.11,.3,20),gold);cup.position.set(0,1.31,0);cup.castShadow=true;g.add(cup);
+  [-1,1].forEach(s=>{const h=new THREE.Mesh(new THREE.TorusGeometry(.08,.022,8,16,Math.PI),gold);h.position.set(s*.2,1.33,0);h.rotation.z=s*Math.PI/2;g.add(h)});return g}
+function readLamp(x,z){const g=new THREE.Group();g.position.set(x,0,z);furn.add(g);blob(0,0,.9,.9,g);const dk=M(0x2a2f38);box(.4,.05,.4,dk,0,.03,0,g);box(.05,1.7,.05,dk,0,.85,0,g);box(.6,.05,.05,dk,.28,1.68,0,g);
+  const sh=new THREE.Mesh(new THREE.ConeGeometry(.2,.26,20,1,true),bulbM);sh.position.set(.56,1.56,0);g.add(sh);return g}
+LAW.forEach(z=>{const sx=Math.sign(z.x),sz=Math.sign(z.z),at=(ox,oz)=>[z.x+sx*ox,z.z+sz*oz];z.tierItems=[[],[],[],[]];
+  const mark=(t,g)=>{g.userData.nob=true;g.userData.off=true;g.visible=false;z.tierItems[t].push(g)};
+  // Stufe 1: Pflanzen in den zwei freien Ecken
+  [[-5.3,-5.3],[-5.3,5.3]].forEach(([a,b])=>{const [x,zz]=at(a,b);plant(x,zz,.95);mark(0,plants[plants.length-1])});
+  // Stufe 2: niedriges Regal mit Büchern gegenüber dem Aktenschrank
+  {const [x,zz]=at(4.9,-2.2);cabinet(x,zz,sx>0?-Math.PI/2:Math.PI/2);mark(1,furn.children[furn.children.length-1])}
+  // Stufe 3: Bild auf Staffelei und Leselampe
+  {const [x,zz]=at(5.3,-5.3);mark(2,artStand(x,zz,Math.atan2(-sx,sz)+Math.PI,z.c))}
+  {const [x,zz]=at(-1.9,-5.2);mark(2,readLamp(x,zz))}
+  // Stufe 4: Pokal auf Sockel
+  {const [x,zz]=at(1.8,1.8);mark(3,trophy(x,zz))}});
+/* --- Lernserie: Fenster, die nach und nach warm leuchten; Blumen am Empfang ab 7 Tagen --- */
+const streakWins=[];{const warm=B(0xffd27a);for(let i=-10.4;i<=10.4;i+=2.6){const m=box(2.0,1.8,.04,warm,i,1.44,-H+.05,furn,false);m.userData.nob=true;m.userData.off=true;m.userData.keep=true;m.visible=false;streakWins.push(m)}
+  for(let i=10.4;i>=-10.4;i-=2.6){if(Math.abs(i)<1.4)continue;const m=box(.04,1.8,2.0,warm,-H+.05,1.44,i,furn,false);m.userData.nob=true;m.userData.off=true;m.userData.keep=true;m.visible=false;streakWins.push(m)}}
 /* --- Sekretariat am Empfang --- */
 {const f=figOf('sek');const x=0,zz=0;f.pos=new THREE.Vector3(x,0,zz);const g=new THREE.Group();g.position.set(x,0,zz);furn.add(g);f.g=g;
   box(4.2,1.15,.5,M(0xd9d4c7),0,.58,1.25,g);box(4.4,.08,.7,M(0xf2efe8),0,1.18,1.25,g);box(.5,1.15,1.5,M(0xd9d4c7),-1.85,.58,.5,g);
@@ -266,6 +292,8 @@ const elev={doors:[],t:0,state:'closed',open:0,next:6};
   for(let k=0;k<4;k++){box(.9,1.4,.7,M(0x8792a3),-1.6+k*1.05,.7,-1.9,g);box(.3,.05,.05,M(0xdfe6ee),-1.6+k*1.05,1.1,-1.53,g);box(.3,.05,.05,M(0xdfe6ee),-1.6+k*1.05,.6,-1.53,g)}
   f.pile=[];for(let k=0;k<6;k++){const s=box(.4,.05,.3,M(0xf1ede2),.75,.86+k*.055,.2,g);s.visible=false;f.pile.push(s)}
   box(.3,.25,.2,M(0x222222),-.7,.9,.3,g);
+  {const v=new THREE.Group();v.position.set(1.55,1.22,1.25);g.add(v);v.visible=false;f.flowers=v;const vase=new THREE.Mesh(new THREE.CylinderGeometry(.09,.07,.26,14),M(0x9fc5e8,{transparent:true,opacity:.8}));vase.position.y=.13;v.add(vase);
+   [[0,.42,0,0xe11d48],[.09,.38,.05,0xf59e0b],[-.08,.4,-.04,0xec4899],[.04,.45,-.08,0xf8fafc]].forEach(([x,y,zz,c])=>{box(.02,.3,.02,M(0x3f7a3f),x,y-.15,zz,v);const b=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),M(c));b.position.set(x,y,zz);v.add(b)})}
   Object.assign(f,person(g,{shirt:0xf08fb6,skin:0xf1c9a5,hair:0x5a3a22,long:true,headset:true}));f.p.position.z=-.55;
 }
 /* --- Details: Lounge, Kaffeeecke, Schränke, Stehlampen, Parkett --- */
@@ -292,7 +320,7 @@ furn.traverse(o=>{if(!o.userData.core)o.userData.core=false});
 FIGS.filter(f=>f.special).forEach(f=>f.g.traverse(o=>o.userData.fig=f.id));
 
 ZONES.forEach(z=>{if(z.carpetMat)DYN.add(z.carpetMat)});DYN.add(bulbM);DYN.add(winGlow);DYN.add(GL);DYN.add(calHead.material);ZONES.forEach(z=>{DYN.add(z.floorMat);z.glass&&DYN.add(z.glass);z.rimMat&&DYN.add(z.rimMat)});
-FIGS.forEach(f=>{(f.pile||[]).forEach(m=>m.userData.keep=true);mergeGroup(f.g)});figsReady=true;
+FIGS.forEach(f=>{(f.pile||[]).forEach(m=>m.userData.keep=true);if(f.flowers)f.flowers.userData.keep=true;mergeGroup(f.g)});figsReady=true;
 furn.children.forEach(c=>{if(c.isGroup&&!c.userData.fig&&c!==undefined)mergeGroup(c)});
 mergeGroup(furn,7);mergeGroup(site,8);
 // Möbelgruppen behalten ihre Größe, nur die Räume werden breiter

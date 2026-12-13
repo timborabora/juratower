@@ -307,7 +307,7 @@ function frame(){
     if(f._show!==show){f._show=show;f.el.classList.toggle('hid',!show)}f.el.classList.toggle('full',full||f.id===focused);f.el.classList.toggle('mini',!!f.special&&!near&&f.id!==focused&&!(f.zone&&f.zone===hoverZone))});
   zEls.forEach((e,i)=>{const z=LAW[i];if(z.id===hoverZone)z._seen=nowMs;const hov=nowMs-(z._seen||0)<260;e.classList.toggle('hid',zm>1.9||focused==='zone:'+z.id||hov);e.classList.toggle('on',LAW[i].id===hoverZone)});
   ZONES.forEach(z=>{const on=z.id===hoverZone;z.floorMat.emissive.copy(z.col).multiplyScalar(on?.14:0);
-    if(z.rimMat){if(z.off)z.rimMat.color.set(0xcfcbc5);else{z.rimMat.color.copy(z.col);if(on)z.rimMat.color.lerp(new THREE.Color(0xffffff),.25)}}
+    if(z.rimMat){if(z.off)z.rimMat.color.set(0xcfcbc5);else{z.rimMat.color.copy(z.gold?new THREE.Color(0xd4a63a):z.col);if(on)z.rimMat.color.lerp(new THREE.Color(0xffffff),.25)}}
     if(z.glass)z.glass.opacity=hoverZone&&!on?.18:on?.42:.3});
   floorEls.forEach(f=>put(f.el,-15.3*WS,f.y+ty,15.3*WS));
 }

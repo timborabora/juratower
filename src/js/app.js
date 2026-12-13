@@ -133,7 +133,7 @@ async function enterEdit(){const n=rd.note;if(!canEdit(n))return;
 async function saveEdit(force){const E=rd.edit;if(!E)return;const ta=$('edT'),content=ta.value;$('rdSave').disabled=true;$('rdSave').textContent='Speichert …';
   try{const m=await inv('write_note',{vault:cfg.vault,path:E.n.path,content,mtime:force?null:E.mtime});E.mtime=m;E.orig=content;$('edBar').hidden=true;
     const fresh=parseNote(E.n.title,E.n.path,content);Object.assign(E.n,{body:fresh.body,status:fresh.status,rep:fresh.rep,tags:fresh.tags,links:fresh.links});
-    toast('Gespeichert');$('rdSave').classList.remove('dirty')}
+    toast('Gespeichert');markLearned();$('rdSave').classList.remove('dirty')}
   catch(e){const msg=String(e);if(msg.startsWith('KONFLIKT')){const b=$('edBar');b.hidden=false;b.innerHTML=`<span>${esc(msg.replace('KONFLIKT: ',''))}</span><button class="rb" id="edReload">Neu laden</button><button class="rb" id="edForce">Meine Fassung speichern</button>`;
       $('edReload').onclick=()=>{rd.edit.orig=$('edT').value;enterEdit()};$('edForce').onclick=()=>saveEdit(true)}else toast(msg)}
   $('rdSave').disabled=false;$('rdSave').textContent='Speichern'}
@@ -219,8 +219,11 @@ async function refreshAnki(){
 }
 setInterval(()=>{if(ankiOk)refreshAnki()},5*60*1000);
 const ankiDueTotal=()=>decks.reduce((a,d)=>a+((deckStats[d]||{}).review_count||0)+((deckStats[d]||{}).learn_count||0),0);
+let learnDays=new Set(store.get('kanzlei.learndays',[]));
+function markLearned(){const d=iso(new Date());if(learnDays.has(d))return;const before=streak();learnDays.add(d);store.set('kanzlei.learndays',[...learnDays]);const now=streak();
+  if(now>before){toast(now===1?'Lerntag gezählt. Die Serie beginnt.':`Lernserie: ${now} Tage in Folge`);applyStreak(true)}renderSide()}
 function streak(){
-  const days=new Set(reviewsByDay.filter(r=>r[1]>0).map(r=>r[0]));
+  const days=new Set([...reviewsByDay.filter(r=>r[1]>0).map(r=>r[0]),...learnDays]);
   sessions.forEach(s=>days.add(iso(new Date(s.start))));
   let n=0,d=new Date(T0);if(!days.has(iso(d)))d=addD(d,-1);
   while(days.has(iso(d))){n++;d=addD(d,-1)}return n}
@@ -239,7 +242,7 @@ async function addCard(front,back,zid){
 let sessions=store.get('kanzlei.sessions',[]),running=store.get('kanzlei.running',null);
 function actualHours(a,b,zid){return sessions.filter(s=>s.start>=+a&&s.start<+b&&(!zid||s.zone===zid)).reduce((x,s)=>x+(s.end-s.start)/36e5,0)}
 function startTimer(fid){const f=figOf(fid);running={fig:fid,zone:f.zone,start:Date.now()};store.set('kanzlei.running',running);renderTimerBtn()}
-function stopTimer(){if(!running)return;const s={...running,end:Date.now()};if(s.end-s.start>60000)sessions.push(s);store.set('kanzlei.sessions',sessions);running=null;store.set('kanzlei.running',null);renderTimerBtn();refreshAll()}
+function stopTimer(){if(!running)return;const s={...running,end:Date.now()};if(s.end-s.start>60000){sessions.push(s);markLearned()}store.set('kanzlei.sessions',sessions);running=null;store.set('kanzlei.running',null);renderTimerBtn();refreshAll()}
 function renderTimerBtn(){const b=$('timerChip');if(!running){b.hidden=true;return}
   const m=Math.floor((Date.now()-running.start)/60000);b.hidden=false;b.textContent=`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} · ${personName(running.fig)} · Stopp`;b.onclick=stopTimer}
 
@@ -370,7 +373,7 @@ async function startAnkiQuiz(deck){try{let ids=await anki('findCards',{query:`de
 async function loadAnkiCard(){const id=ankiQ.ids[ankiQ.i];const [info]=await anki('cardsInfo',{cards:[id]});ankiQ.info=info;ankiQ.shown=false;
   const q=cleanCardHtml(info.question),a=cleanCardHtml(info.answer);const hr=a.querySelector('hr#answer');if(hr){let n=a.firstChild;while(n&&n!==hr){const x=n.nextSibling;n.remove();n=x}hr.remove()}
   await fillMedia(q);await fillMedia(a);ankiQ.qh=q.innerHTML;ankiQ.ah=a.innerHTML;ankiQ.qt=(q.textContent||'').replace(/\s+/g,' ').trim().slice(0,90)||'Karte '+(ankiQ.i+1)}
-async function rateAnki(ease){const id=ankiQ.ids[ankiQ.i];ankiQ.stats[ease]++;ankiQ.hist.push({q:ankiQ.qt,ease});
+async function rateAnki(ease){markLearned();const id=ankiQ.ids[ankiQ.i];ankiQ.stats[ease]++;ankiQ.hist.push({q:ankiQ.qt,ease});
   try{await anki('answerCards',{answers:[{cardId:id,ease}]})}catch(e){ankiQ.rated=false}
   ankiQ.i++;if(ankiQ.i>=ankiQ.ids.length){finishAnki(true);return}
   await loadAnkiCard();openChef();renderAnkiReader()}
@@ -400,3 +403,15 @@ function bindAnkiQuiz(){$('ankiEnd')&&($('ankiEnd').onclick=()=>finishAnki(false
 document.addEventListener('keydown',e=>{if(!ankiQ||$('reader').hidden||$('reader').dataset.mode!=='anki'||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
   if(!ankiQ.shown&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopImmediatePropagation();ankiQ.shown=true;renderAnkiReader()}
   else if(ankiQ.shown&&/^[1-4]$/.test(e.key)){e.preventDefault();e.stopImmediatePropagation();const b=document.querySelector(`#rdB [data-ease="${e.key}"]`);if(b&&!b.disabled)b.click()}},true);
+
+/* ================= Belohnungen: Lernserie und Raum-Aufwertungen ================= */
+function applyStreak(flash){const n=streak(),lit=Math.min(n,streakWins.length),dark=!locked&&floor===curSem;
+  streakWins.forEach((m,i)=>{m.userData.off=!(dark&&i<lit);m.visible=!m.userData.off});
+  const sek=FIGS.find(f=>f.id==='sek');if(sek&&sek.flowers)sek.flowers.visible=dark&&n>=7;dirtyShadow();poke()}
+function zoneTier(zid){const ns=FIGS.filter(f=>f.zone===zid&&!f.hidden).flatMap(f=>figNotes(f.id));if(!ns.length)return 0;const p=pct(ns);return TIERS.filter(t=>p>=t).length}
+function applyTiers(){const seen=store.get('kanzlei.tiers',{}),key=s=>s+':';let changed=false;
+  LAW.forEach(z=>{const t=locked?0:zoneTier(z.id);z.tier=t;
+    z.tierItems.forEach((list,i)=>list.forEach(g=>{g.userData.off=i>=t;g.visible=i<t}));
+    const gold=t>=4;if(z.gold!==gold){z.gold=gold;const old=z.textMesh.material.map;z.textMesh.material.map=floorText(z.label,gold?'#b8860b':'#'+z.col.clone().multiplyScalar(.62).getHexString());z.textMesh.material.needsUpdate=true;old&&old.dispose()}
+    const k=floor+':'+z.id;if(!locked&&floor===curSem&&t>(seen[k]||0)){if(seen[k]!==undefined)toast(`${z.name}: Raum aufgewertet – ${TIER_TXT[t-1]}`);seen[k]=t;changed=true}});
+  if(changed)store.set('kanzlei.tiers',seen);dirtyShadow();poke()}

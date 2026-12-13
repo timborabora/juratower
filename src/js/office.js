@@ -8,7 +8,7 @@ const todayEv=()=>EV.filter(e=>sod(e.start).getTime()===T0.getTime());
 const lernHours=(zid,a,b)=>EV.filter(e=>(e.kind==='lern'||e.kind==='anki')&&(!zid||e.zone===zid)&&e.start>=a&&e.start<b).reduce((s,e)=>s+(e.end-e.start)/36e5,0);
 const semPdfs=i=>pdfs.filter(p=>(p.sem||curSem)===i);
 
-function refreshLabels(){
+function refreshLabels(){if(typeof applyTiers==='function'&&typeof TIERS!=='undefined')setTimeout(applyTiers,0);
   const now=new Date(),tev=floor===curSem?todayEv():[];
   FIGS.forEach(f=>{
     const n=figNotes(f.id).length;let st,today=false,title=f.name;
@@ -73,7 +73,9 @@ function renderSide(){
   const post=notesAll.filter(n=>n.sem===curSem&&n.fig==='sek').length,dueN=notesAll.filter(isDue).length;
   const card=$('todayCard');if(!card)return;
   const row=(id,label,val)=>`<button class="trow" id="${id}"><span>${label}</span><b>${val}</b></button>`;
-  card.innerHTML=`<h3>Heute, ${esc(nm())}</h3>`+
+  const sN=typeof streak==='function'?streak():0,today=typeof learnDays!=='undefined'&&(learnDays.has(iso(new Date()))||(typeof reviewsByDay!=='undefined'&&reviewsByDay.some(r=>r[0]===iso(new Date())&&r[1]>0)));
+  const streakHtml=`<div class="streak${today?' done':''}"><div class="sk1"><b>${sN}</b><span>${sN===1?'Tag':'Tage'} in Folge</span></div><div class="sk2">${[...Array(7)].map((_,i)=>{const d=iso(addD(T0,i-6)),on=(typeof learnDays!=='undefined'&&learnDays.has(d))||(typeof reviewsByDay!=='undefined'&&reviewsByDay.some(r=>r[0]===d&&r[1]>0))||(typeof sessions!=='undefined'&&sessions.some(s=>iso(new Date(s.start))===d));return `<i class="${on?'on':''}${i===6?' t':''}" title="${esc(addD(T0,i-6).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'short'}))}"></i>`}).join('')}</div><small>${today?'Heute schon gelernt.':sN?'Heute noch lernen, dann wächst die Serie.':'Lerne heute etwas, dann startet die Serie.'}</small></div>`;
+  card.innerHTML=`<h3>Heute, ${esc(nm())}</h3>`+streakHtml+
     (ankiOk?row('hAnki','Anki-Karten',ankiDueTotal()):'')+
     row('hRep','Wiederholung fällig',dueN)+row('hFehler','Fehlerakte',fehler.length)+
     row('hTrain','Training','›')+row('hChef',esc(chefName()),'›')+row('hSek',esc(personName('sek'))+(post?` · ${post} offen`:''),'›');
@@ -93,7 +95,7 @@ function applyFloor(){
   $('veil').classList.toggle('show',locked);
   if(locked){const d=semStart(floor);$('vt').textContent=`Etage ${floor} ist im Bau`;$('vp').textContent=`Ab ${fLong(d)}`}
   $('ftitle').innerHTML='';applyCrumb();
-  applyZonesOn();buildTower(floor);refreshAll();
+  applyZonesOn();buildTower(floor);refreshAll();applyStreak();
 }
 function applyZonesOn(){const grey=new THREE.Color(0xdedbd6);
   LAW.forEach((z,i)=>{const on=zoneOn(z.id);z.off=!on;z.floorBase=z.floorBase||z.floorMat.color.clone();z.floorMat.color.copy(on?z.floorBase:grey);if(z.carpetMat){z.carpetBase=z.carpetBase||z.carpetMat.color.clone();z.carpetMat.color.copy(on?z.carpetBase:new THREE.Color(0xe8e5e0))}if(z.glass){z.glassBase=z.glassBase||z.glass.color.clone();z.glass.color.copy(on?z.glassBase:new THREE.Color(0xffffff))}
