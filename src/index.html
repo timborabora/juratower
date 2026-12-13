@@ -92,7 +92,7 @@ body.tauri header{margin-left:74px}
 .lb span{display:none;color:var(--mute);font-size:11.5px;font-variant-numeric:tabular-nums}
 .lb.full span,.lb:hover span,.lb.sel span{display:inline}
 .lb.full span::before,.lb:hover span::before,.lb.sel span::before{content:"· "}
-.lb.hid{opacity:0;pointer-events:none;transform:translate(-50%,-80%)}
+.lb.hid{opacity:0;pointer-events:none}
 .lb.sel{box-shadow:0 0 0 2px var(--c)}
 .lb.dim{opacity:.2}
 .lb.idle b::before{background:#d4d4d4}
@@ -107,7 +107,7 @@ body.tauri header{margin-left:74px}
 .zs b{font-size:14px;font-weight:600}
 .zs span{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .zs em{font-style:normal;font-size:12px;font-weight:500;color:#fff;background:var(--exam);border-radius:999px;padding:1px 8px}
-.zs.on{box-shadow:0 0 0 2px var(--c),0 8px 22px -8px rgb(0 0 0/.35);transform:translate(-50%,-50%) scale(1.04)}
+.zs.on{box-shadow:0 0 0 2px var(--c),0 8px 22px -8px rgb(0 0 0/.35)}
 .zs.hid{opacity:0;pointer-events:none;transform:translate(-50%,-30%)}
 .fl{display:none;position:absolute;transform:translate(-100%,-50%);font-size:12px;color:var(--mute);white-space:nowrap;pointer-events:auto;cursor:pointer;background:none;border:0;padding:4px 6px;text-align:right}
 .fl:hover{color:var(--ink)}
@@ -540,13 +540,26 @@ const GL=new THREE.MeshLambertMaterial({color:0xb9d3ee,transparent:true,opacity:
 function box(w,h,d,mat,x,y,z,p=furn,shadow=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=shadow;p.add(m);return m}
 const H=15; // halbe Kantenlänge der Etage
 // Quader mit runden Ecken in der Draufsicht (für Etagen, Teppiche, Kern)
+// Abgerundeter Quader mit weichen Normalen an den Rundungen und harten Kanten zu Deckel und Boden
+const rgeoCache=new Map();
+function roundedBoxGeo(w,h,d,r,seg=16){const key=[w,h,d,r,seg].join('|');if(rgeoCache.has(key))return rgeoCache.get(key);
+  const hw=w/2,hd=d/2,hh=h/2;r=Math.max(.001,Math.min(r,hw-.001,hd-.001));
+  const C=[[hw-r,hd-r,0],[-hw+r,hd-r,.5],[-hw+r,-hd+r,1],[hw-r,-hd+r,1.5]],ring=[];
+  C.forEach(([cx,cz,a0])=>{for(let k=0;k<=seg;k++){const a=(a0+k/seg*.5)*Math.PI,nx=Math.cos(a),nz=Math.sin(a);ring.push([cx+nx*r,cz+nz*r,nx,nz])}});
+  const pos=[],nor=[],idx=[],n=ring.length;
+  ring.forEach(([x,z,nx,nz])=>{pos.push(x,hh,z,x,-hh,z);nor.push(nx,0,nz,nx,0,nz)});
+  for(let i=0;i<n;i++){const j=(i+1)%n,a=2*i,b=2*i+1,c=2*j,e=2*j+1;idx.push(a,c,b,b,c,e)}
+  const tri=THREE.ShapeUtils.triangulateShape(ring.map(q=>new THREE.Vector2(q[0],q[1])),[]);
+  [[hh,1],[-hh,-1]].forEach(([y,ny])=>{const o=pos.length/3;ring.forEach(([x,z])=>{pos.push(x,y,z);nor.push(0,ny,0)});tri.forEach(t=>idx.push(o+t[0],o+t[1],o+t[2]))});
+  // Dreiecke so drehen, dass sie zur Normalen zeigen
+  const P=i=>new THREE.Vector3(pos[3*i],pos[3*i+1],pos[3*i+2]),Nn=i=>new THREE.Vector3(nor[3*i],nor[3*i+1],nor[3*i+2]);
+  for(let t=0;t<idx.length;t+=3){const A=P(idx[t]),Bv=P(idx[t+1]),Cv=P(idx[t+2]),f=new THREE.Vector3().subVectors(Bv,A).cross(new THREE.Vector3().subVectors(Cv,A));
+    if(f.dot(Nn(idx[t]).add(Nn(idx[t+1])).add(Nn(idx[t+2])))<0){const q=idx[t+1];idx[t+1]=idx[t+2];idx[t+2]=q}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setIndex(idx);
+  g.computeBoundingSphere();rgeoCache.set(key,g);return g}
 function rbox(w,h,d,r,mat,x,y,z,p=furn,shadow=true){
-  const s=new THREE.Shape(),hw=w/2,hd=d/2;r=Math.min(r,hw,hd);
-  s.moveTo(-hw+r,-hd);s.lineTo(hw-r,-hd);s.quadraticCurveTo(hw,-hd,hw,-hd+r);s.lineTo(hw,hd-r);s.quadraticCurveTo(hw,hd,hw-r,hd);
-  s.lineTo(-hw+r,hd);s.quadraticCurveTo(-hw,hd,-hw,hd-r);s.lineTo(-hw,-hd+r);s.quadraticCurveTo(-hw,-hd,-hw+r,-hd);
-  const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:10});g.rotateX(-Math.PI/2);g.translate(0,-h/2,0);
-  const m=new THREE.Mesh(g,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=shadow;p.add(m);return m}
-function arc(r,h,mat,cx,y,cz,theta,p=furn){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,18,1,true,theta,Math.PI/2),mat);m.position.set(cx,y,cz);p.add(m);return m}
+  const m=new THREE.Mesh(roundedBoxGeo(w,h,d,r,r>1.5?20:12),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=shadow;p.add(m);return m}
+function arc(r,h,mat,cx,y,cz,theta,p=furn){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,32,1,true,theta,Math.PI/2),mat);m.position.set(cx,y,cz);p.add(m);return m}
 const RC=2.6; // Eckenradius der Etage
 
 /* --- Boden der obersten Etage --- */
@@ -681,7 +694,7 @@ FIGS.filter(f=>!f.special).forEach((f,i)=>{
   Object.assign(f,person(g,{shirt:0xf08fb6,skin:0xf1c9a5,hair:0x5a3a22,long:true,headset:true}));f.p.position.z=-.55;
 }
 /* --- Details: Lounge, Kaffeeecke, Schränke, Stehlampen, Parkett --- */
-function floorLamp(x,z,p=furn){const g=new THREE.Group();g.position.set(x,0,z);p.add(g);box(.5,.06,.5,M(0x2a2f38),0,.03,0,g);box(.06,2.2,.06,M(0x2a2f38),0,1.1,0,g);const sh=new THREE.Mesh(new THREE.CylinderGeometry(.26,.42,.5,14),bulbM);sh.position.y=2.42;g.add(sh)}
+function floorLamp(x,z,p=furn){const g=new THREE.Group();g.position.set(x,0,z);p.add(g);box(.5,.06,.5,M(0x2a2f38),0,.03,0,g);box(.06,2.2,.06,M(0x2a2f38),0,1.1,0,g);const sh=new THREE.Mesh(new THREE.CylinderGeometry(.26,.42,.5,24),bulbM);sh.position.y=2.42;g.add(sh)}
 function cabinet(x,z,rot,p=furn){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;p.add(g);box(1.7,.9,.5,M(0xcfc9c0),0,.45,0,g);box(1.74,.05,.54,M(0xa9a39b),0,.92,0,g);box(.02,.6,.02,M(0x8f8a84),0,.5,.26,g);
   [0x8b3a3a,0x3a5a8b,0x3a7a5a,0xb08a3a,0x6a4a8a].forEach((c,i)=>box(.11,.3+((i*7)%3)*.05,.3,M(c),-.68+i*.13,1.1,0,g));box(.3,.2,.3,M(0xf2efe8),.5,1.05,0,g);box(.36,.3,.36,M(0x5fa86a),.5,1.3,0,g);box(.2,.2,.2,M(0x6dbb78),.5,1.52,0,g)}
 LAW.forEach(z=>{const sx=Math.sign(z.x),sz=Math.sign(z.z);cabinet(z.x+sx*4.9,z.z+sz*2.2,sx>0?-Math.PI/2:Math.PI/2);floorLamp(z.x+sx*4.9,z.z+sz*4.9);
@@ -792,7 +805,7 @@ function applySky(){
 /* --- HTML-Schilder --- */
 FIGS.forEach(f=>{const el=document.createElement('div');el.className='lb'+(f.special?' big':'');el.style.setProperty('--c',f.c);labelsEl.appendChild(el);f.el=el;el.onclick=()=>openFig(f.id)});
 const coreEl=document.createElement('div');coreEl.className='lb big';labelsEl.appendChild(coreEl);coreEl.onclick=openVault;
-const zEls=LAW.map(z=>{const d=document.createElement('button');d.className='zs';d.style.setProperty('--c',z.c);labelsEl.appendChild(d);d.onclick=()=>{focused='zone:'+z.id;flyTo(new THREE.Vector3(z.x,.6,z.z),2.1)};d.onmouseenter=()=>hoverZone=z.id;d.onmouseleave=()=>hoverZone=null;return d});
+const zEls=LAW.map(z=>{const d=document.createElement('button');d.className='zs';d.style.setProperty('--c',z.c);labelsEl.appendChild(d);d.onclick=()=>{focused='zone:'+z.id;flyTo(new THREE.Vector3(z.x,.6,z.z),2.1)};d.onmouseenter=()=>hoverZone=z.id;return d});
 
 /* ================= Auswertung ================= */
 const figNotes=id=>notes.filter(n=>n.fig===id);
@@ -929,8 +942,10 @@ const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null,moved=0,hov
 const groundPl=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
 function zoneAt(cx,cy){const rc=renderer.domElement.getBoundingClientRect();mv.set((cx-rc.left)/rc.width*2-1,-(cy-rc.top)/rc.height*2+1);ray.setFromCamera(mv,cam);
   groundPl.constant=-top.position.y;if(!ray.ray.intersectPlane(groundPl,hitP))return null;const z=ZONES.find(z=>Math.abs(hitP.x-z.x)<6&&Math.abs(hitP.z-z.z)<6);return z?z.id:null}
-stage.addEventListener('pointermove',e=>{if(down||locked||switching){return}const h=e.target===renderer.domElement?zoneAt(e.clientX,e.clientY):(e.target.closest&&e.target.closest('.lb')?hoverZone:null);
-  if(h!==hoverZone){hoverZone=h}stage.style.cursor=h?'pointer':''});
+stage.addEventListener('pointermove',e=>{if(down||locked||switching)return;
+  // Über Schildern bleibt der Raum hervorgehoben, sonst entscheidet die Position auf dem Boden
+  if(e.target!==renderer.domElement){if(e.target.closest&&e.target.closest('.lb,.zs'))return;hoverZone=null;return}
+  const h=zoneAt(e.clientX,e.clientY);if(h!==hoverZone)hoverZone=h;stage.style.cursor=h?'pointer':''});
 stage.addEventListener('pointerleave',()=>{hoverZone=null});
 stage.addEventListener('pointerdown',e=>{if(e.target!==renderer.domElement)return;down={x:e.clientX,y:e.clientY};moved=0;stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;moved+=Math.abs(dx)+Math.abs(dy);down={x:e.clientX,y:e.clientY};
