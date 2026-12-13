@@ -23,6 +23,13 @@ Lernzeiten) liegen in `~/Library/Application Support/de.timborabora.juratower/da
 
 Updates meldet die App selbst oben rechts. Ein Klick lädt, installiert und startet neu.
 
+## Feste Signatur (einmalig)
+
+Damit macOS erteilte Zugriffe (etwa auf „Dokumente“) über Updates hinweg behält, signiert der
+Build mit einem eigenen Zertifikat „Juratower Signatur“. Dafür braucht das Repo zwei Secrets:
+`MACOS_CERT_P12` (das Zertifikat als Base64) und `MACOS_CERT_PASSWORD`. Fehlen sie, wird wie
+früher ad hoc signiert.
+
 ## Bedienung
 
 Beim ersten Start fragt die App nach Name, Kanzlei, erstem Semester und den Ordnern.
