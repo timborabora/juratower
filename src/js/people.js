@@ -214,7 +214,7 @@ function openChef(topic,startQuiz){
   if(startQuiz&&!card)drawCard();
   const cur=notesAll.filter(n=>n.sem===curSem),ex=exams()[0];
   let h=`<div class="bigstat"><div><b>${pct(notesAll)} %</b>alles gelernt</div><div><b>${notesAll.filter(isDue).length}</b>fällig</div><div><b>${fehler.length}</b>Fehlerakte</div><div><b>${ex?daysTo(ex.start):'–'}</b>Tage bis Klausur</div></div>`;
-  if(typeof ankiQ!=='undefined'&&ankiQ){h+=ankiQuizHtml()}
+  if(typeof ankiQ!=='undefined'&&ankiQ){h=ankiQuizHtml()}
   else if(card){const n=card.n,f=figOf(n.fig);
     h+=`<p style="margin:0 0 8px;font-size:13px;color:var(--mute)">Karteikarten · ${esc(topicName(chatTopic))} · heute ${cardCount.ok} saßen, ${cardCount.part} teilweise, ${cardCount.bad} nicht · <button class="back" id="endCards" style="min-height:0;padding:0">beenden</button></p>`;
     h+=`<div class="msg a"><div class="who">${esc(f.name)} · ${esc(n.sem)}. Semester</div><p style="margin:0 0 8px;font-size:20px;font-weight:600;line-height:1.25;letter-spacing:-.01em">${esc(n.title)}</p>`;

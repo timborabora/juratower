@@ -72,12 +72,12 @@ function openPdf(p){if(T&&p.full)openReader(p);else openPdfExternal(p)}
 
 /* ================= PDF-Leser (pdf.js, lokal) ================= */
 let pdfLib=null,rd={doc:null,p:null,note:null,zoom:1,obs:null,token:0};
-function readerMode(m){const n=rd.note;$('reader').dataset.mode=m;document.querySelector('#reader .zg').hidden=m!=='pdf';const ed=m==='edit';
-  $('rdQuiz').hidden=m!=='note'||!n||n.fig==='sek';$('rdOpen').hidden=ed;$('rdOpen').textContent=m==='pdf'?'In Vorschau öffnen':n&&n.src==='notion'?'In Notion öffnen':'In Obsidian öffnen';
+function readerMode(m){const n=rd.note;$('reader').dataset.mode=m;document.querySelector('#reader .zg').hidden=m!=='pdf';const ed=m==='edit',an=m==='anki';
+  $('rdQuiz').hidden=m!=='note'||!n||n.fig==='sek';$('rdOpen').hidden=ed||an;$('rdOpen').textContent=m==='pdf'?'In Vorschau öffnen':n&&n.src==='notion'?'In Notion öffnen':'In Obsidian öffnen';
   $('rdEdit').hidden=!(m==='note'&&canEdit(n));$('rdSave').hidden=$('rdDone').hidden=!ed}
 const canEdit=n=>!!(n&&T&&cfg.vault&&!sampleNotes&&n.src!=='notion');
 async function loadPdfLib(){if(!pdfLib){pdfLib=await import('../pdfjs/pdf.min.mjs');pdfLib.GlobalWorkerOptions.workerSrc=new URL('pdfjs/pdf.worker.min.mjs',location.href).href}return pdfLib}
-function closeReader(force){const r=$('reader');if(r.hidden)return;if(rd.edit&&!force&&edDirty()){if(rd.warn&&Date.now()-rd.warn<4000){rd.warn=0}else{rd.warn=Date.now();$('rdP').textContent='Ungespeicherte Änderungen. Nochmal schließen, um sie zu verwerfen.';$('rdP').classList.add('warn');return}}rd.edit=null;rd.note=null;document.querySelectorAll('[data-n].on').forEach(b=>b.classList.remove('on'));r.classList.remove('in');setTimeout(()=>{r.hidden=true;$('rdB').innerHTML=''},200);if(rd.obs)rd.obs.disconnect();if(rd.doc)rd.doc.destroy();rd.doc=null;rd.p=null;
+function closeReader(force){const r=$('reader');if(r.hidden)return;if(!force&&typeof ankiQ!=='undefined'&&ankiQ){finishAnki(false);return}if(rd.edit&&!force&&edDirty()){if(rd.warn&&Date.now()-rd.warn<4000){rd.warn=0}else{rd.warn=Date.now();$('rdP').textContent='Ungespeicherte Änderungen. Nochmal schließen, um sie zu verwerfen.';$('rdP').classList.add('warn');return}}rd.edit=null;rd.note=null;document.querySelectorAll('[data-n].on').forEach(b=>b.classList.remove('on'));r.classList.remove('in');setTimeout(()=>{r.hidden=true;$('rdB').innerHTML=''},200);if(rd.obs)rd.obs.disconnect();if(rd.doc)rd.doc.destroy();rd.doc=null;rd.p=null;
   document.querySelectorAll('[data-pdf].on').forEach(b=>b.classList.remove('on'));poke()}
 async function openReader(p){const r=$('reader'),tok=++rd.token;
   if(rd.obs)rd.obs.disconnect();if(rd.doc){rd.doc.destroy();rd.doc=null}
@@ -365,20 +365,38 @@ async function fillMedia(root){for(const img of root.querySelectorAll('img')){co
 async function startAnkiQuiz(deck){try{let ids=await anki('findCards',{query:`deck:"${deck.replace(/"/g,'')}" (is:due OR is:learn)`});let fresh=false;
     if(!ids.length){ids=(await anki('findCards',{query:`deck:"${deck.replace(/"/g,'')}" is:new`})).slice(0,20);fresh=true}
     if(!ids.length){toast('In diesem Stapel ist gerade nichts fällig.');return}
-    ankiQ={deck,ids:ids.slice(0,200),i:0,shown:false,info:null,fresh,stats:{1:0,2:0,3:0,4:0},rated:true};await loadAnkiCard();openChef()}
+    ankiQ={deck,ids:ids.slice(0,200),i:0,shown:false,info:null,fresh,stats:{1:0,2:0,3:0,4:0},rated:true,hist:[]};await loadAnkiCard();openChef();renderAnkiReader()}
   catch(e){toast('Anki: '+e.message)}}
 async function loadAnkiCard(){const id=ankiQ.ids[ankiQ.i];const [info]=await anki('cardsInfo',{cards:[id]});ankiQ.info=info;ankiQ.shown=false;
   const q=cleanCardHtml(info.question),a=cleanCardHtml(info.answer);const hr=a.querySelector('hr#answer');if(hr){let n=a.firstChild;while(n&&n!==hr){const x=n.nextSibling;n.remove();n=x}hr.remove()}
-  await fillMedia(q);await fillMedia(a);ankiQ.qh=q.innerHTML;ankiQ.ah=a.innerHTML}
-async function rateAnki(ease){const id=ankiQ.ids[ankiQ.i];ankiQ.stats[ease]++;
+  await fillMedia(q);await fillMedia(a);ankiQ.qh=q.innerHTML;ankiQ.ah=a.innerHTML;ankiQ.qt=(q.textContent||'').replace(/\s+/g,' ').trim().slice(0,90)||'Karte '+(ankiQ.i+1)}
+async function rateAnki(ease){const id=ankiQ.ids[ankiQ.i];ankiQ.stats[ease]++;ankiQ.hist.push({q:ankiQ.qt,ease});
   try{await anki('answerCards',{answers:[{cardId:id,ease}]})}catch(e){ankiQ.rated=false}
-  ankiQ.i++;if(ankiQ.i>=ankiQ.ids.length){const s=ankiQ.stats;toast(`Fertig: ${s[3]+s[4]} gewusst, ${s[2]} schwer, ${s[1]} nochmal`+(ankiQ.rated?'':' · Bewertungen bitte in Anki nachholen'));ankiQ=null;refreshAnki();openChef();return}
-  await loadAnkiCard();openChef()}
-function ankiQuizHtml(){const q=ankiQ,s=q.stats;
-  let h=`<p style="margin:0 0 8px;font-size:13px;color:var(--mute)">Anki · ${esc(q.deck)} · Karte ${q.i+1} von ${q.ids.length}${q.fresh?' (neue Karten)':''} · <button class="back" id="ankiEnd" style="min-height:0;padding:0">beenden</button></p>`;
-  h+=`<div class="msg a ankic"><div class="who">${esc(chefName())} fragt</div><div class="aq">${q.qh}</div>`;
-  if(!q.shown)h+=`<p style="margin:10px 0 12px;color:var(--mute)">Erst laut antworten, dann aufdecken.</p><button class="act" id="ankiShow">Aufdecken</button>`;
-  else h+=`<div class="aa">${q.ah}</div><div class="ease"><button class="ghost e1" data-ease="1">Nochmal</button><button class="ghost e2" data-ease="2">Schwer</button><button class="act e3" data-ease="3">Gut</button><button class="ghost e4" data-ease="4">Einfach</button></div>`;
-  return h+`</div><p style="margin:8px 0 0;font-size:12.5px;color:var(--mute)">Bisher: ${s[3]+s[4]} gewusst · ${s[2]} schwer · ${s[1]} nochmal. Die Bewertung geht direkt an Anki.</p>`}
-function bindAnkiQuiz(){$('ankiEnd')&&($('ankiEnd').onclick=()=>{ankiQ=null;refreshAnki();openChef()});$('ankiShow')&&($('ankiShow').onclick=()=>{ankiQ.shown=true;openChef()});
-  pb.querySelectorAll('[data-ease]').forEach(b=>b.onclick=()=>{pb.querySelectorAll('[data-ease]').forEach(x=>x.disabled=true);rateAnki(+b.dataset.ease)})}
+  ankiQ.i++;if(ankiQ.i>=ankiQ.ids.length){finishAnki(true);return}
+  await loadAnkiCard();openChef();renderAnkiReader()}
+function finishAnki(done){if(!ankiQ)return;const s=ankiQ.stats,n=ankiQ.hist.length;
+  if(n)toast(`${done?'Fertig':'Beendet'}: ${s[3]+s[4]} gewusst, ${s[2]} schwer, ${s[1]} nochmal`+(ankiQ.rated?'':' · Bewertungen bitte in Anki nachholen'));
+  ankiQ=null;closeReader(true);refreshAnki();openChef()}
+const EASE={1:['Nochmal','e1'],2:['Schwer','e2'],3:['Gut','e3'],4:['Einfach','e4']};
+// Links: Verlauf aller Karten dieser Runde
+function ankiQuizHtml(){const q=ankiQ,s=q.stats,left=q.ids.length-q.i-1;
+  let h=`<div class="aqhead"><div><b>${esc(q.deck.split('::').pop())}</b><small>Karte ${q.i+1} von ${q.ids.length}${q.fresh?' · neue Karten':''}</small></div><button class="ghost" id="ankiEnd">Beenden</button></div>`;
+  h+=`<div class="aqstat"><span class="ok">${s[3]+s[4]}<small>gewusst</small></span><span class="mid">${s[2]}<small>schwer</small></span><span class="bad">${s[1]}<small>nochmal</small></span></div>`;
+  h+=`<div class="aqlist">${q.hist.map((c,k)=>`<div class="aqi"><span class="n">${k+1}</span><span class="t">${esc(c.q)}</span><span class="r ${EASE[c.ease][1]}">${EASE[c.ease][0]}</span></div>`).join('')}
+    <div class="aqi cur"><span class="n">${q.i+1}</span><span class="t">${esc(q.qt)}</span><span class="r now">jetzt</span></div>
+    ${left>0?`<div class="aqmore">noch ${left} Karte${left===1?'':'n'}</div>`:''}</div>`;
+  return h}
+// Rechts: die aktive Karte groß über der Kanzlei
+function renderAnkiReader(){const q=ankiQ;if(!q)return;const r=$('reader');rd.p=null;rd.note=null;rd.edit=null;
+  if(rd.obs)rd.obs.disconnect();if(rd.doc){rd.doc.destroy();rd.doc=null}
+  readerMode('anki');$('rdT').textContent='Anki · '+q.deck.split('::').pop();$('rdP').textContent=`Karte ${q.i+1} von ${q.ids.length} · ${esc(chefName())} fragt`;
+  const B=$('rdB');B.onscroll=null;
+  B.innerHTML=`<div class="acard"><div class="aqx">${q.qh}</div>${q.shown?`<div class="aax">${q.ah}</div><div class="aease">${[1,2,3,4].map(e=>`<button class="ab ${EASE[e][1]}" data-ease="${e}"><b>${EASE[e][0]}</b><kbd>${e}</kbd></button>`).join('')}</div>`
+    :`<p class="ahint">Erst laut antworten, dann aufdecken.</p><button class="ab show" id="ankiShow"><b>Aufdecken</b><kbd>Leertaste</kbd></button>`}</div>`;
+  r.hidden=false;void r.offsetWidth;r.classList.add('in');B.scrollTop=0;
+  $('ankiShow')&&($('ankiShow').onclick=()=>{q.shown=true;renderAnkiReader()});
+  B.querySelectorAll('[data-ease]').forEach(b=>b.onclick=()=>{B.querySelectorAll('[data-ease]').forEach(x=>x.disabled=true);rateAnki(+b.dataset.ease)})}
+function bindAnkiQuiz(){$('ankiEnd')&&($('ankiEnd').onclick=()=>finishAnki(false))}
+document.addEventListener('keydown',e=>{if(!ankiQ||$('reader').hidden||$('reader').dataset.mode!=='anki'||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+  if(!ankiQ.shown&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopImmediatePropagation();ankiQ.shown=true;renderAnkiReader()}
+  else if(ankiQ.shown&&/^[1-4]$/.test(e.key)){e.preventDefault();e.stopImmediatePropagation();const b=document.querySelector(`#rdB [data-ease="${e.key}"]`);if(b&&!b.disabled)b.click()}},true);
