@@ -181,12 +181,11 @@ stage.addEventListener('pointermove',e=>{if(down||locked||switching)return;
   // Über Schildern bleibt der Raum hervorgehoben, sonst entscheidet die Position auf dem Boden
   if(e.target!==renderer.domElement){if(e.target.closest&&e.target.closest('.lb'))return;setHover(null);return}
   const h=zoneAt(e.clientX,e.clientY);setHover(h);
-  const dA=!h&&typeof districtAt==='function'?districtAt(e.clientX,e.clientY):null,tA=!h&&!dA&&towerAt(e.clientX,e.clientY);
-  stage.style.cursor=h||dA?'pointer':'';hoverInfo(dA||(tA?'tower':null),e.clientX,e.clientY)});
+  const dA=!h&&typeof districtAt==='function'?districtAt(e.clientX,e.clientY):null;
+  // Über der Kanzlei selbst keine Info-Karte mehr (0.13.24), nur über den Gebäuden drumherum
+  stage.style.cursor=h||dA?'pointer':'';hoverInfo(dA,e.clientX,e.clientY)});
 /* Info-Karte beim Überfahren von Gebäuden (React, web/src/features/world/HoverCard) */
 let hoverAct=null;function hoverInfo(act,x,y){if(act!==hoverAct||act){hoverAct=act;dispatchEvent(new CustomEvent('jt:hover',{detail:act?{act,x,y}:null}))}}
-function towerAt(cx,cy){const rc=renderer.domElement.getBoundingClientRect();mv.set((cx-rc.left)/rc.width*2-1,-(cy-rc.top)/rc.height*2+1);ray.setFromCamera(mv,cam);
-  return ray.intersectObjects([topF,tower,baseG],true).length>0}
 stage.addEventListener('pointerleave',()=>{setHover(null);hoverInfo(null)});
 ['pointermove','pointerdown','wheel'].forEach(ev=>stage.addEventListener(ev,poke,{passive:true}));
 stage.addEventListener('pointerdown',e=>{if(e.target!==renderer.domElement)return;hoverInfo(null);down={x:e.clientX,y:e.clientY};moved=0;stage.setPointerCapture(e.pointerId)});
