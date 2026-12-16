@@ -1,7 +1,7 @@
 /* ================= Panel ================= */
 const panel=$('panel'),pt=$('pt'),ps=$('ps'),pb=$('pb'),pf=$('pf');let panelMode=null;
 $('pc').onclick=closePanel;
-function closePanel(){$('ctx').classList.remove('detail');delete panel.dataset.geb;panelMode=null;select(null)}
+function closePanel(){$('ctx').classList.remove('detail');delete panel.dataset.geb;panel.classList.remove('pback');panelMode=null;select(null)}
 const HOME_T=new THREE.Vector3(0,-3,0);let camAnim=null,focused=null;
 function flyTo(t,z){const t0=performance.now(),fromT=target.clone(),fromZ=cam.zoom,dur=reduce?0:650;
   cancelAnimationFrame(camAnim);const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1,e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;
@@ -16,7 +16,7 @@ function evItem(e){const z=zoneMap[e.zone];return `<div class="item evi"><span c
 function noteItem(n){return `<button class="item ni" data-n="${esc(n.title)}"><span class="ii">${pic('file')}</span><span class="it"><strong>${esc(n.title)}</strong><small>${pillFor(n.status)}${esc(n.fig==='sek'?'Posteingang':figOf(n.fig).name)}${n.sem!==floor?' · '+n.sem+'. Sem.':''}${isDue(n)?' · Wiederholung fällig':''}</small></span></button>`}
 function bind(){pb.querySelectorAll('[data-n]').forEach(b=>{b.onclick=()=>openNote(b.dataset.n);b.classList.toggle('on',!!(typeof rd!=='undefined'&&rd.note&&rd.note.title===b.dataset.n))})}
 function show(t,s,h,foot=''){
-  delete panel.dataset.geb;panel.classList.remove('ruhig');
+  delete panel.dataset.geb;panel.classList.remove('ruhig','pback');
   const tmp=document.createElement('div');tmp.innerHTML=h;const nt=tmp.querySelector(':scope > .tabs'),old=pb.querySelector(':scope > .tabs'),wasOpen=$('ctx').classList.contains('detail');
   const lab=el=>[...el.querySelectorAll('button')].map(b=>b.textContent).join('|');
   if(nt){nt.remove();
@@ -53,27 +53,38 @@ function openFig(id){
       <label for="stopNote">Woran hast du gearbeitet?</label>
       <textarea id="stopNote" rows="3" placeholder="z. B. Rücktritt vom Versuch: Freiwilligkeit, fehlgeschlagener Versuch"></textarea>
       <div class="prb"><button type="button" class="act" id="stopSave">${pai('stop')}Stoppen und notieren</button><button type="button" class="ghost" id="stopOnly">Ohne Notiz stoppen</button></div></div>`}
-  // 2. Aktionen ganz oben
+  // 2. Auf einen Blick: Stand, Woche, Karten, nächster Termin
+  const p=list.length?pct(list):null,aF=ankiOk&&ankiFig[id],nx=up[0];
+  const tile=(v,l,extra='')=>`<div><b>${v}</b><small>${esc(l)}</small>${extra}</div>`;
+  h+=`<div class="pglance" style="--zc:${z.c}">`+
+    tile(p==null?'–':p+' %','gelernt',`<i class="zbar"><i style="width:${p||0}%"></i></i>`)+
+    tile(fNum(wkH)+' h','diese Woche')+
+    (hasAnki?tile(String(due),due===1?'Karte fällig':'Karten fällig'):tile(String(list.length),list.length===1?'Vorlesung':'Vorlesungen'))+
+    `</div>`;
+  if(list.length){const parts=['sitzt','gelernt','gelesen','neu'].map(k=>{const c=list.filter(n=>n.status===k).length;return c?`${c} ${k}`:''}).filter(Boolean);
+    if(aF&&aF.n)parts.push(`Anki: ${aF.seen} von ${aF.n} Karten gesehen`);
+    h+=`<p class="pmix">${esc(parts.join(' · '))}</p>`}
+  if(nx)h+=`<div class="pnx" style="--zc:${z.c}">${pic('cal')}<span><b>${esc(nx.title)}</b><small>${esc(fDate(nx.start))} · ${nx.allDay?'ganztägig':esc(fTime(nx.start))+' Uhr'}</small></span></div>`;
+  // 3. Aktionen
   h+=`<div class="pacts">`+
     (hasAnki?paBtn('ankiHere','anki','In Anki lernen',due?`${due} ${due===1?'Karte':'Karten'} fällig`:'nichts fällig','anki'):'')+
     (list.length?paBtn('quizHere','quiz','Abfragen lassen',`${list.length} ${list.length===1?'Akte':'Akten'}`):'')+
-    (mine?'':paBtn('timeHere','play','Lernzeit starten',running?`stoppt ${figOf(running.fig).name}`:`${fNum(wkH)} h diese Woche`))+
+    (mine?'':paBtn('timeHere','play','Lernzeit starten',running?`stoppt ${figOf(running.fig).name}`:''))+
     `</div>`;
-  // 3. Lernstand
-  if(list.length){const p=pct(list),a=ankiOk&&ankiFig[id];
-    h+=`<div class="pstand" style="--zc:${z.c}"><div><b>${p} %</b><span>gelernt</span></div><i class="zbar"><i style="width:${p}%"></i></i><small>${['sitzt','gelernt','gelesen','neu'].map(k=>{const c=list.filter(n=>n.status===k).length;return c?`${c} ${k}`:''}).filter(Boolean).join(' · ')}${a&&a.n?` · Anki: ${a.seen} von ${a.n} Karten schon gelernt`:''}</small></div>`}
   // 4. Diese Woche zu diesem Thema
-  h+=grp('pen','Diese Woche',wkL.length||null,
-    `<p class="note" style="margin:0 0 6px">${wkH?`${fNum(wkH)} h Lernzeit`:'Noch keine Lernzeit'}${wkS.length?` in ${wkS.length} ${wkS.length===1?'Einheit':'Einheiten'}`:''}.</p>`+
-    (wkL.length?`<ul class="plog">${wkL.map(x=>`<li style="--zc:${z.c}"><small>${esc(new Date(x.at).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'}))}</small><p>${esc(x.text)}</p></li>`).join('')}</ul>`:'')+
+  h+=grp('pen','Diese Woche',wkS.length?`${fNum(wkH)} h · ${wkS.length} ${wkS.length===1?'Einheit':'Einheiten'}`:null,
+    (wkL.length?`<ul class="plog">${wkL.map(x=>`<li style="--zc:${z.c}"><small>${esc(new Date(x.at).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'}))}</small><p>${esc(x.text)}</p></li>`).join('')}</ul>`
+      :`<p class="gempty">${wkS.length?'Noch nichts notiert.':'Noch keine Lernzeit.'}</p>`)+
     (mine?'':figNoteOpen?`<textarea id="figNote" rows="3" placeholder="Was hast du zu ${esc(f.name)} gelernt?" style="width:100%;margin-top:4px"></textarea><div class="prb"><button type="button" class="act" id="figNoteSave">Speichern</button><button type="button" class="ghost" id="figNoteX">Abbrechen</button></div>`
       :`<button type="button" class="ghost" id="figNoteGo">${pai('pen')}Gelerntes notieren</button>`));
-  if(up.length)h+=grp('clock','Als Nächstes geplant',null,up.map(evItem).join(''));
+  if(up.length>1)h+=grp('clock','Danach geplant',null,up.slice(1).map(evItem).join(''));
   const sk=figPdfs(id);
   if(list.length)h+=grp('folder','Vorlesungen',list.length,list.map(noteItem).join(''));
   if(sk.length)h+=grp('pdf','Skripte',sk.length,sk.map(p=>`<button class="item ni" data-pdf="${pdfs.indexOf(p)}"><span class="ii">${pic('pdf')}</span><span class="it"><strong>${esc(p.name.replace(/\.pdf$/i,''))}</strong><small>${esc(p.dir)}${fNum(p.mb)} MB</small></span></button>`).join(''));
   if(!list.length&&!sk.length)h+='<p class="note">Hier liegt in diesem Semester nichts.</p>';
   show(personName(id),`${f.name} · ${z.name}`,h);
+  panel.classList.add('pback');$('pbk').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>${esc(z.name)}`;
+  $('pbk').setAttribute('aria-label','Zurück zu '+z.name);$('pbk').onclick=()=>backToZone(f.zone);
   pb.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>openPdf(pdfs[+b.dataset.pdf]));
   $('quizHere')&&($('quizHere').onclick=()=>openChef(id,true));
   $('ankiHere')&&($('ankiHere').onclick=async()=>{const b=$('ankiHere');b.disabled=true;try{await reviewIn(f.zone,id)}finally{b.disabled=false}});
@@ -87,6 +98,8 @@ function openFig(id){
   $('figNoteSave')&&($('figNoteSave').onclick=saveFig);
   $('figNote')&&($('figNote').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();saveFig()}});
 }
+// Zurück zur Raumübersicht: Kamera auf den Raum, Raum-Panel öffnen (wie ein Klick auf den Raum)
+function backToZone(zid){const z=zoneMap[zid];if(!z)return;select(null);focused='zone:'+zid;flyTo(new THREE.Vector3(z.x*WS,.6,z.z*WS),2.1);openZone(zid)}
 // Übersicht eines Rechtsgebiets: alle Themen des Raums mit Stand, Akten, Skripten und Karten
 function openZone(zid){if(locked)return;const z=zoneMap[zid];if(!z)return;panelMode=()=>openZone(zid);
   const figs=FIGS.filter(f=>f.zone===zid&&!f.hidden),zn=zoneNotes(zid),pdfsZ=figs.reduce((a,f)=>a+figPdfs(f.id).length,0),ex=exams().find(e=>e.zone===zid),m0=monday(T0);
