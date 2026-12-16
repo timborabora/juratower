@@ -47,3 +47,7 @@
     font: inherit;
   }
 }
+
+/* Karten links: Reihenfolge und Sichtbarkeit wählt Nina selbst (features/today/Widgets.tsx). */
+#wgEdit { order: 999; }
+.wg-off { display: none !important; }

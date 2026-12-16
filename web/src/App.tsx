@@ -7,6 +7,7 @@ import { TodayCard } from '@/features/today/TodayCard'
 import { WeakCard } from '@/features/today/WeakCard'
 import { HoverCard } from '@/features/world/HoverCard'
 import { LearnCard } from '@/features/today/LearnCard'
+import { Widgets } from '@/features/today/Widgets'
 
 /**
  * Die Oberfläche wird Stück für Stück auf React umgezogen. Bis dahin bleibt das
@@ -34,6 +35,7 @@ export function App() {
       <TodayCard />
       <WeakCard />
       <LearnCard />
+      <Widgets />
       <HoverCard />
     </>
   )
