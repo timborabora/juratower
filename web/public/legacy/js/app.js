@@ -434,43 +434,72 @@ function cleanCardHtml(html){const doc=new DOMParser().parseFromString('<div>'+S
 async function fillMedia(root){for(const img of root.querySelectorAll('img')){const src=img.getAttribute('src')||'';if(/^(https?:|data:image)/i.test(src))continue;
   try{const b64=await anki('retrieveMediaFile',{filename:decodeURIComponent(src)});const ext=(src.split('.').pop()||'png').toLowerCase();
     if(b64)img.src=`data:image/${ext==='jpg'?'jpeg':ext==='svg'?'svg+xml':ext};base64,${b64}`;else img.remove()}catch(e){img.remove()}}}
-async function startAnkiQuiz(deck){try{let ids=await anki('findCards',{query:`deck:"${deck.replace(/"/g,'')}" (is:due OR is:learn)`});let fresh=false;
+/* Anki-Abfrage in der App. Bisher bewertete die App Karten mit answerCards im Hintergrund: Das gab bei
+   Fehlern nur „false“ zurück (z. B. wenn Anki dieselbe Karte gerade selbst zeigte), was niemand bemerkte,
+   und Add-ons, die auf Ankis Lernbildschirm hören (XP, Statistiken), bekamen die Antworten nie mit.
+   Jetzt läuft die Runde über Ankis eigenen Lernbildschirm: Anki wählt die Karte, die App zeigt sie,
+   „Aufdecken“ und die Bewertung gehen an Anki, als hätte Nina dort geklickt. Klappt das nicht
+   (alte AnkiConnect-Version), bleibt answerCards als Ersatz, aber mit Rückmeldung bei Fehlern.
+   Nach der Runde gleicht die App mit AnkiWeb ab, damit Handy und Web die Wiederholungen sehen. */
+const sleep_=ms=>new Promise(r=>setTimeout(r,ms));
+async function guiCard(){try{return await anki('guiCurrentCard')}catch(e){return null}}
+async function startAnkiQuiz(deck){try{
+    const st=deckStats[deck]||{},due=(st.review_count||0)+(st.learn_count||0)+(st.new_count||0);
+    let card=null;
+    try{if(await anki('guiDeckReview',{name:deck})!==false){for(let k=0;k<12&&!card;k++){await sleep_(150);card=await guiCard()}}}catch(e){}
+    if(card){ankiQ={mode:'gui',deck,ids:[],n:Math.max(due,1),i:0,shown:false,info:card,fresh:false,stats:{1:0,2:0,3:0,4:0},rated:true,fail:0,hist:[]};
+      await showAnkiCard(card);openChef();renderAnkiReader();return}
+    // Ersatz: ohne Lernbildschirm direkt bewerten
+    let ids=await anki('findCards',{query:`deck:"${deck.replace(/"/g,'')}" (is:due OR is:learn)`});let fresh=false;
     if(!ids.length){ids=(await anki('findCards',{query:`deck:"${deck.replace(/"/g,'')}" is:new`})).slice(0,20);fresh=true}
     if(!ids.length){toast('In diesem Stapel ist gerade nichts fällig.');return}
-    ankiQ={deck,ids:ids.slice(0,200),i:0,shown:false,info:null,fresh,stats:{1:0,2:0,3:0,4:0},rated:true,hist:[]};await loadAnkiCard();openChef();renderAnkiReader()}
+    ankiQ={mode:'api',deck,ids:ids.slice(0,200),n:Math.min(ids.length,200),i:0,shown:false,info:null,fresh,stats:{1:0,2:0,3:0,4:0},rated:true,fail:0,hist:[]};await loadAnkiCard();openChef();renderAnkiReader()}
   catch(e){toast('Anki: '+e.message)}}
-async function loadAnkiCard(){const id=ankiQ.ids[ankiQ.i];const [info]=await anki('cardsInfo',{cards:[id]});ankiQ.info=info;ankiQ.shown=false;
+async function showAnkiCard(info){ankiQ.info=info;ankiQ.shown=false;
   const q=cleanCardHtml(info.question),a=cleanCardHtml(info.answer);const hr=a.querySelector('hr#answer');if(hr){let n=a.firstChild;while(n&&n!==hr){const x=n.nextSibling;n.remove();n=x}hr.remove()}
   await fillMedia(q);await fillMedia(a);ankiQ.qh=q.innerHTML;ankiQ.ah=a.innerHTML;ankiQ.qt=(q.textContent||'').replace(/\s+/g,' ').trim().slice(0,90)||'Karte '+(ankiQ.i+1)}
-async function rateAnki(ease){markLearned();const id=ankiQ.ids[ankiQ.i];ankiQ.stats[ease]++;ankiQ.hist.push({q:ankiQ.qt,ease});
-  try{await anki('answerCards',{answers:[{cardId:id,ease}]})}catch(e){ankiQ.rated=false}
-  ankiQ.i++;if(ankiQ.i>=ankiQ.ids.length){finishAnki(true);return}
+async function loadAnkiCard(){const id=ankiQ.ids[ankiQ.i];const [info]=await anki('cardsInfo',{cards:[id]});await showAnkiCard(info)}
+async function revealAnki(){const q=ankiQ;if(!q||q.shown)return;q.shown=true;renderAnkiReader();
+  if(q.mode==='gui'){try{await anki('guiShowAnswer')}catch(e){}}}
+async function rateAnki(ease){markLearned();const q=ankiQ,id=q.info&&q.info.cardId;let ok=false;
+  if(q.mode==='gui'){
+    const btns=(q.info.buttons||[1,2,3,4]).length,e=Math.min(ease,btns); // alte Lernkarten haben nur drei Knöpfe
+    try{ok=await anki('guiAnswerCard',{ease:e})===true}catch(e){ok=false}
+    if(!ok){try{await anki('guiShowAnswer');ok=await anki('guiAnswerCard',{ease:e})===true}catch(e){}}}
+  else{try{const r=await anki('answerCards',{answers:[{cardId:id,ease}]});ok=Array.isArray(r)?r[0]!==false:r!==false}catch(e){ok=false}}
+  q.stats[ease]++;q.hist.push({q:q.qt,ease,ok});q.i++;
+  if(!ok){q.fail++;q.rated=false;toast('Diese Bewertung kam in Anki nicht an. Bitte dort nachholen.')}
+  if(q.mode==='gui'){let next=null;for(let k=0;k<12;k++){await sleep_(120);next=await guiCard();if(!next||next.cardId!==id)break}
+    if(!next){finishAnki(true);return}q.n=Math.max(q.n,q.i+1);await showAnkiCard(next);openChef();renderAnkiReader();return}
+  if(q.i>=q.ids.length){finishAnki(true);return}
   await loadAnkiCard();openChef();renderAnkiReader()}
-function finishAnki(done){if(!ankiQ)return;const s=ankiQ.stats,n=ankiQ.hist.length;
-  if(n)toast(`${done?'Fertig':'Beendet'}: ${s[3]+s[4]} gewusst, ${s[2]} schwer, ${s[1]} nochmal`+(ankiQ.rated?'':' · Bewertungen bitte in Anki nachholen'));
-  ankiQ=null;closeReader(true);refreshAnki();openChef()}
+async function syncAnki(){try{await anki('sync');toast('Mit AnkiWeb abgeglichen')}catch(e){if(!/auth/i.test(e.message))console.warn('Anki-Sync',e.message)}}
+function finishAnki(done){if(!ankiQ)return;const q=ankiQ,s=q.stats,n=q.hist.length;
+  if(n)toast(`${done?'Fertig':'Beendet'}: ${s[3]+s[4]} gewusst, ${s[2]} schwer, ${s[1]} nochmal`+(q.fail?` · ${q.fail} ${q.fail===1?'Bewertung':'Bewertungen'} bitte in Anki nachholen`:''));
+  if(q.mode==='gui'){anki('guiDeckBrowser').catch(()=>{})}
+  ankiQ=null;closeReader(true);refreshAnki();openChef();if(n)syncAnki()}
 const EASE={1:['Nochmal','e1'],2:['Schwer','e2'],3:['Gut','e3'],4:['Einfach','e4']};
 // Links: Verlauf aller Karten dieser Runde
-function ankiQuizHtml(){const q=ankiQ,s=q.stats,left=q.ids.length-q.i-1;
-  let h=`<div class="aqhead"><div><b>${esc(q.deck.split('::').pop())}</b><small>Karte ${q.i+1} von ${q.ids.length}${q.fresh?' · neue Karten':''}</small></div><button class="ghost" id="ankiEnd">Beenden</button></div>`;
+function ankiQuizHtml(){const q=ankiQ,s=q.stats,left=q.n-q.i-1;
+  let h=`<div class="aqhead"><div><b>${esc(q.deck.split('::').pop())}</b><small>Karte ${q.i+1}${q.mode==='gui'?'':' von '+q.n}${q.fresh?' · neue Karten':''}</small></div><button class="ghost" id="ankiEnd">Beenden</button></div>`;
   h+=`<div class="aqstat"><span class="ok">${s[3]+s[4]}<small>gewusst</small></span><span class="mid">${s[2]}<small>schwer</small></span><span class="bad">${s[1]}<small>nochmal</small></span></div>`;
   h+=`<div class="aqlist">${q.hist.map((c,k)=>`<div class="aqi"><span class="n">${k+1}</span><span class="t">${esc(c.q)}</span><span class="r ${EASE[c.ease][1]}">${EASE[c.ease][0]}</span></div>`).join('')}
     <div class="aqi cur"><span class="n">${q.i+1}</span><span class="t">${esc(q.qt)}</span><span class="r now">jetzt</span></div>
-    ${left>0?`<div class="aqmore">noch ${left} Karte${left===1?'':'n'}</div>`:''}</div>`;
+    ${left>0?`<div class="aqmore">noch ${q.mode==='gui'?'etwa ':''}${left} Karte${left===1?'':'n'}</div>`:''}</div>`;
   return h}
 // Rechts: die aktive Karte groß über der Kanzlei
 function renderAnkiReader(){const q=ankiQ;if(!q)return;const r=$('reader');rd.p=null;rd.note=null;rd.edit=null;
   if(rd.obs)rd.obs.disconnect();if(rd.doc){rd.doc.destroy();rd.doc=null}
-  readerMode('anki');$('rdT').textContent='Anki · '+q.deck.split('::').pop();$('rdP').textContent=`Karte ${q.i+1} von ${q.ids.length} · ${esc(chefName())} fragt`;
+  readerMode('anki');$('rdT').textContent='Anki · '+q.deck.split('::').pop();$('rdP').textContent=`Karte ${q.i+1}${q.mode==='gui'?'':' von '+q.n} · ${chefName()} fragt`;
   const B=$('rdB');B.onscroll=null;
   B.innerHTML=`<div class="acard"><div class="aqx">${q.qh}</div>${q.shown?`<div class="aax">${q.ah}</div><div class="aease">${[1,2,3,4].map(e=>`<button class="ab ${EASE[e][1]}" data-ease="${e}"><b>${EASE[e][0]}</b><kbd>${e}</kbd></button>`).join('')}</div>`
     :`<p class="ahint">Erst laut antworten, dann aufdecken.</p><button class="ab show" id="ankiShow"><b>Aufdecken</b><kbd>Leertaste</kbd></button>`}</div>`;
   r.hidden=false;void r.offsetWidth;r.classList.add('in');B.scrollTop=0;
-  $('ankiShow')&&($('ankiShow').onclick=()=>{q.shown=true;renderAnkiReader()});
+  $('ankiShow')&&($('ankiShow').onclick=()=>revealAnki());
   B.querySelectorAll('[data-ease]').forEach(b=>b.onclick=()=>{B.querySelectorAll('[data-ease]').forEach(x=>x.disabled=true);rateAnki(+b.dataset.ease)})}
 function bindAnkiQuiz(){$('ankiEnd')&&($('ankiEnd').onclick=()=>finishAnki(false))}
 document.addEventListener('keydown',e=>{if(!ankiQ||$('reader').hidden||$('reader').dataset.mode!=='anki'||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
-  if(!ankiQ.shown&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopImmediatePropagation();ankiQ.shown=true;renderAnkiReader()}
+  if(!ankiQ.shown&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopImmediatePropagation();revealAnki()}
   else if(ankiQ.shown&&/^[1-4]$/.test(e.key)){e.preventDefault();e.stopImmediatePropagation();const b=document.querySelector(`#rdB [data-ease="${e.key}"]`);if(b&&!b.disabled)b.click()}},true);
 
 /* ================= Belohnung: Lernserie ================= */
