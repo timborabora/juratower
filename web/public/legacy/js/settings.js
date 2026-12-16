@@ -289,10 +289,9 @@ function frame(){
   FIGS.forEach(f=>put(f.el,f.wpos.x,2.4+oy,f.wpos.z-.55));
   // Detailstufen: weit weg nur Anwalt und Sekretariat, näher die Personen eines Raums, ganz nah alles
   const zm=cam.zoom,near=zm>1.75,full=zm>2.8;
-  LAW.forEach(z=>{if(z.id===hoverZone)z._seen=nowMs});
   FIGS.forEach(f=>{if(f.hidden)return;const want=near||f.special||f.id===focused||(f.zone&&(f.zone===hoverZone||focused==='zone:'+f.zone));
-    // Einblenden sofort, Ausblenden erst nach kurzer Ruhe
-    if(want)f._seen=nowMs;const zz=f.zone&&zoneMap[f.zone],show=want||nowMs-(f._seen||0)<260||(zz&&!near&&nowMs-(zz._seen||0)<260);
+    // Ein- und Ausblenden sofort
+    const show=want;
     if(f._show!==show){f._show=show;f.el.classList.toggle('hid',!show)}f.el.classList.toggle('full',full||f.id===focused);f.el.classList.toggle('mini',!!f.special&&!near&&f.id!==focused&&!(f.zone&&f.zone===hoverZone))});
   ZONES.forEach(z=>{const on=z.id===hoverZone;z.floorMat.emissive.copy(z.col).multiplyScalar(on?.14:0);
     if(z.rim){const an=!z.off&&on;z.rim.userData.off=!an;if(!switching)z.rim.visible=an;z.rimMat.color.copy(z.col);if(on)z.rimMat.color.lerp(WEISS,.45)}

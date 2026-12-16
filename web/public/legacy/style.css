@@ -110,7 +110,7 @@ header .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-
 .lb span{display:none;color:var(--mute);font-size:11.5px;font-variant-numeric:tabular-nums}
 .lb.full span,.lb:hover span,.lb.sel span{display:inline}
 .lb.full span::before,.lb:hover span::before,.lb.sel span::before{content:"· "}
-.lb.hid{opacity:0;pointer-events:none}
+.lb.hid{opacity:0;pointer-events:none;transition:none} /* weg sofort, ohne Ausblenden */
 .lb.sel{box-shadow:0 0 0 2px var(--c)}
 .lb.dim{opacity:.2}
 .lb.idle b::before{background:#d4d4d4}

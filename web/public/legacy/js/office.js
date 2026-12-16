@@ -168,12 +168,11 @@ const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null,moved=0,hov
 const groundPl=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
 function zoneAt(cx,cy){const rc=renderer.domElement.getBoundingClientRect();mv.set((cx-rc.left)/rc.width*2-1,-(cy-rc.top)/rc.height*2+1);ray.setFromCamera(mv,cam);
   groundPl.constant=-topF.position.y;if(!ray.ray.intersectPlane(groundPl,hitP))return null;const z=ZONES.find(z=>Math.abs(hitP.x-z.x*WS)<6*WS&&Math.abs(hitP.z-z.z*WS)<6*WS);return z&&!z.off?z.id:null}
-// Hover mit kurzer Verzögerung beim Verlassen, damit Schilder nicht an- und ausspringen
-let hoverOff=0;function setHover(h){if(h){clearTimeout(hoverOff);hoverOff=0;if(h!==hoverZone){hoverZone=h;poke()}}
-  else if(hoverZone&&!hoverOff)hoverOff=setTimeout(()=>{hoverOff=0;hoverZone=null;poke()},220)}
+// Hover: verlässt der Zeiger den Raum, verschwinden die Schilder sofort (ohne Verzögerung)
+function setHover(h){if(h!==hoverZone){hoverZone=h;poke()}}
 stage.addEventListener('pointermove',e=>{if(down||locked||switching)return;
   // Über Schildern bleibt der Raum hervorgehoben, sonst entscheidet die Position auf dem Boden
-  if(e.target!==renderer.domElement){if(e.target.closest&&e.target.closest('.lb')){clearTimeout(hoverOff);hoverOff=0;return}setHover(null);return}
+  if(e.target!==renderer.domElement){if(e.target.closest&&e.target.closest('.lb'))return;setHover(null);return}
   const h=zoneAt(e.clientX,e.clientY);setHover(h);
   const dA=!h&&typeof districtAt==='function'?districtAt(e.clientX,e.clientY):null,tA=!h&&!dA&&towerAt(e.clientX,e.clientY);
   stage.style.cursor=h||dA?'pointer':'';hoverInfo(dA||(tA?'tower':null),e.clientX,e.clientY)});
