@@ -67,7 +67,8 @@ $('next').onclick=()=>{const ex=exams()[0];if(ex){goFloor(ex.sem);openSek('termi
 
 const nm=()=>(typeof cfg!=='undefined'&&cfg.name)||'Nina';
 const officeName=()=>(cfg&&cfg.office)||nm()+(/s$/i.test(nm())?'’':'s')+' Kanzlei';
-function applyCrumb(){$('crumb').innerHTML=`<b>${esc(officeName())}</b> &nbsp;<span style="color:var(--mute)">${floor}. Semester${floor===curSem?' · aktuell':floor>curSem?' · gesperrt':''}</span>`}
+// Oben links nur der Name der Kanzlei; das Semester steht in der Zeitleiste und auf der LED-Wand
+function applyCrumb(){$('crumb').innerHTML=`<b>${esc(officeName())}</b>`}
 function renderSide(){
   applyCrumb();
   const post=notesAll.filter(n=>n.sem===curSem&&n.fig==='sek').length,dueN=notesAll.filter(isDue).length;
