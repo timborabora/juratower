@@ -768,14 +768,45 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 
 /* Weniger Baukasten (0.13.16): Gruppen sind Listen mit Linien statt grauer Kästen mit weißen
    Kärtchen darin, Notizen ohne Datei-Kachel, Themen ohne Initialen-Kreis, Aktionen ohne Icon-Kachel. */
-.grp{background:none;border-radius:0;padding:0;margin:16px 0 12px}
-.grp>.gh{padding:0 2px 6px;border-bottom:1px solid var(--ink);color:var(--ink);font-weight:600}
 .grp>.gh svg{display:none}
-.grp>.gh em{background:none;padding:0;color:var(--mute);font-weight:500}
-.grp .item{background:none;border-radius:0;border-bottom:1px solid var(--line);margin:0;padding:10px 2px}
-.grp .item[data-n].on{box-shadow:none;background:var(--muted)}
 .item.ni .ii{display:none}
 .item.evi .ii{background:none!important;width:18px;height:20px;place-items:start}
 .zav{display:none!important}
 .pai{background:none!important;width:22px;height:22px}
 .pbilanz{background:none!important;padding:0!important;border-radius:0!important;font-size:12.5px}
+
+/* Personen-Panel 0.13.20: Zurück zur Raumübersicht oben links, Kennzahlen auf einen Blick,
+   Gruppen wieder als abgerundete Flächen ohne Trennlinien (ersetzt die Linien aus 0.13.16). */
+#ph #pbk{display:none}
+#panel.back #ph{flex-wrap:wrap;row-gap:12px;align-items:center}
+#panel.back #pbk{display:inline-flex;align-items:center;gap:2px;width:auto;height:30px;padding:0 12px 0 6px;margin-right:auto;border-radius:999px;background:var(--muted);color:var(--ink);font:inherit;font-size:13px;font-weight:500}
+#panel.back #pbk:hover{background:color-mix(in srgb,var(--ink) 9%,var(--muted))}
+#panel.back #pbk:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+#panel.back #pbk svg{width:17px;height:17px}
+#panel.back #pc{order:1;width:30px;height:30px}
+#panel.back #ph .t{order:2;flex-basis:100%}
+#panel.back #ph h2{font-size:20px}
+#panel[data-geb] #pbk{display:none!important}
+
+.pglance{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 6px}
+.pglance>div{background:var(--muted);border-radius:14px;padding:10px 12px 11px;min-width:0}
+.pglance b{display:block;font-size:20px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.15}
+.pglance small{display:block;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pglance .zbar{display:block;height:4px;border-radius:9px;background:var(--card);margin-top:7px;overflow:hidden}
+.pglance .zbar i{display:block;height:100%;background:var(--zc);border-radius:9px}
+.pmix{margin:0 2px 10px;font-size:12px;color:var(--mute)}
+.pnx{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;margin:0 0 12px;background:color-mix(in srgb,var(--zc) 10%,var(--card));border:1px solid color-mix(in srgb,var(--zc) 30%,transparent)}
+.pnx>svg{flex:none;width:18px;height:18px;color:var(--zc)}
+.pnx span{min-width:0}.pnx b{display:block;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pnx small{font-size:12px;color:var(--mute)}
+.pglance+.pacts,.pglance+.prun{margin-top:6px}
+
+.grp{background:var(--muted);border-radius:16px;padding:12px;margin:0 0 10px}
+.grp>.gh{padding:0 2px 8px;border:0;color:var(--ink);font-size:13px;font-weight:600}
+.grp>.gh em{background:var(--card);padding:1px 9px;border-radius:999px;color:var(--mute);font-weight:500;font-size:12px}
+.grp .item{background:var(--card);border:0;border-radius:11px;margin:0 0 4px;padding:9px 11px}
+.grp .item:last-child{margin-bottom:0}
+.grp .item[data-n].on{box-shadow:inset 0 0 0 1.5px var(--primary);background:var(--card)}
+.grp .gempty{margin:0 2px 10px;font-size:13px;color:var(--mute)}
+.grp .plog{padding-top:6px;margin-bottom:10px}
+.grp #figNoteGo{margin:0;box-shadow:none}
+.grp .prb{margin-top:8px}
