@@ -119,8 +119,8 @@ Export mit `export_gebaeude_app.py`):
 | --- | --- | --- |
 | Gericht | Banner mit der Zahl der Einträge in der Fehlerakte | Gerichtsakte mit den offenen Fällen, Verhandlung Fall für Fall |
 | Bibliothek | ein Regal je Quelle (Obsidian, Anki, Notion, PDFs, Kalender), in vier Schritten gefüllt, ohne Inhalt leer | Bücherregal, ein Buch je Notiz oder PDF |
-| LED-Turm | zwei Bildschirme, wechseln alle 6 Sekunden: Tage bis zur Klausur, Lernzeit der Woche, Lernserie, Semester | Anzeigetafel mit Woche und Stoppuhr |
-| Park | fünf Stufen nach der Lernzeit der letzten sieben Tage | aktuelle Stufe und was bis zur nächsten fehlt |
+| LED-Turm | zwei Bildschirme, wechseln alle 6 Sekunden: Tage bis zur Klausur, Lernzeit der Woche, Lernserie, Semester | Statistik: Tage bis zur Klausur, Lernzeit der Woche, Lernserie |
+| Park | fünf Stufen nach der Lernzeit der letzten sieben Tage | aktuelle Stufe, Fortschrittsbalken und was bis zur nächsten fehlt |
 
 Der Klick ersetzt die Karten links durch das Panel des Gebäudes (`panele.js`), die Kamera fährt hin. Zurück geht es mit
 dem Pfeil, mit Escape oder einem Klick ins Leere.
