@@ -141,4 +141,7 @@ window.legacy={goFloor:n=>goFloor(n),setView:v=>setView(v),
   quizWeak:()=>{setView('kanzlei');openChef({weak:true},true)},
   ankiQuiz:()=>{setView('kanzlei');openChef();const d=[...decks].sort((x,y)=>((deckStats[y]||{}).review_count||0)+((deckStats[y]||{}).learn_count||0)-((deckStats[x]||{}).review_count||0)-((deckStats[x]||{}).learn_count||0))[0];if(d)startAnkiQuiz(d)},
   openTrain:t=>{setView('kanzlei');openTrain(t)},openChef:()=>{setView('kanzlei');openChef()},openSek:()=>{setView('kanzlei');openSek('brief')},
-  markLearned:()=>{markLearned();renderSide()}};
+  markLearned:()=>{markLearned();renderSide()},
+  // Lernnotizen in der Lernzeit (features/learnlog)
+  addLearnNote:t=>addLearnNote(t),removeLearnNote:id=>removeLearnNote(id),
+  figName:id=>{const f=FIGS.find(x=>x.id===id);return f?f.name:''}};
