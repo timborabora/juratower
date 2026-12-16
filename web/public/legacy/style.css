@@ -81,7 +81,7 @@ header .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-
 #hud .hc{background:rgb(255 255 255/.74);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);border:1px solid rgb(255 255 255/.6);box-shadow:0 12px 32px -14px rgb(20 20 40/.35),inset 0 1px 0 rgb(255 255 255/.7)}
 #hudL #wgEdit>.hc{background:rgb(255 255 255/.8)}
 #wgEdit .flex.justify-center>button{background:rgb(255 255 255/.78)!important;color:var(--ink)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-#dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:0 12px 32px -10px rgb(0 0 0/.25),var(--shadow);z-index:8}
+#dock{position:fixed;left:50%;bottom:25px;/* Unterkante wie das Zoom-Menü rechts unten */transform:translateX(-50%);display:flex;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:0 12px 32px -10px rgb(0 0 0/.25),var(--shadow);z-index:8}
 .db{position:relative;z-index:1;height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:0;padding:0 12px;border-radius:999px;border:0;background:none;cursor:pointer;color:var(--ink2);font-size:14px;font-weight:500;transition:color .3s,padding .38s cubic-bezier(.32,.72,0,1)}
 .db svg.i{width:20px;height:20px}
 .db span{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;margin-left:0;transition:max-width .38s cubic-bezier(.32,.72,0,1),opacity .25s,margin .38s cubic-bezier(.32,.72,0,1)}
