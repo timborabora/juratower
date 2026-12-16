@@ -128,27 +128,7 @@ export function TodayCard() {
           </span>
         </div>
       )}
-
-      <div className="flex flex-wrap gap-1.5 border-t border-[#f0f0f0] pt-3">
-        <Link onClick={() => act()?.openChef?.()}>{h.chef}</Link>
-        <Link onClick={() => act()?.openSek?.()}>
-          {h.sek}
-          {h.post ? ` · ${h.post} offen` : ''}
-        </Link>
-      </div>
     </div>,
     host,
-  )
-}
-
-function Link({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="h-8 cursor-pointer rounded-full border border-border bg-card px-3 font-[inherit] text-[13px] font-medium text-foreground transition-colors hover:bg-muted"
-    >
-      {children}
-    </button>
   )
 }
