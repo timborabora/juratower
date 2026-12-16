@@ -14,7 +14,8 @@ function gebNeu(){openGeb(gebOffen)}
 const klick=(id,f)=>{const b=$(id);if(b)b.onclick=f};
 const stdText=h=>fNum(h)+' h';
 
-/* ---------- Gericht: die Fehlerakte als Gerichtsakte ---------- */
+/* ---------- Gericht: Fallplan (fallplan.js) und die Fehlerakte als Gerichtsakte ---------- */
+let gerTab='plan'; // Fallplan oder Fehlerakte
 let ger=null; // laufende Verhandlung: {liste,i,auf,txt,frei,vertagt,stempel}
 const ART={def:'Definition',abfrage:'Abfrage'};
 const HAMMER='<svg viewBox="0 0 72 64" aria-hidden="true"><rect x="4" y="54" width="34" height="7" rx="2.5" fill="#6e4526"/><g class="hm"><rect x="26" y="35.5" width="42" height="5" rx="2.5" fill="#a87446"/><rect x="13" y="24" width="16" height="28" rx="3" fill="#8a5a33"/><rect x="11" y="22" width="20" height="6" rx="2" fill="#6e4526"/><rect x="11" y="48" width="20" height="6" rx="2" fill="#6e4526"/></g></svg>';
@@ -22,11 +23,14 @@ const SIEGEL='<div class="siegel" aria-hidden="true">§</div>';
 function gerichtZeigen(){
   const datum='Sitzung vom '+T0.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
   if(ger)return verhandlung(datum);
-  const n=fehler.length;let h=SIEGEL+`<p class="gzahl"><b>${n||'Keine'}</b> ${n===1?'offener Fall':n?'offene Fälle':'offenen Fälle'}</p>`;
+  const n=fehler.length,tabs=`<div class="tabs">${[['plan','Fallplan'],['akte','Fehlerakte'+(n?' ('+n+')':'')]].map(([k,l])=>`<button data-gt="${k}" class="${k===gerTab?'on':''}">${l}</button>`).join('')}</div>`;
+  const tabsBinden=()=>pb.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>{gerTab=b.dataset.gt;gebNeu()});
+  if(gerTab==='plan'){show('Gericht',datum,tabs+SIEGEL+fpPlanHtml(),fpFuss());fpBinden();tabsBinden();return}
+  let h=tabs+SIEGEL+`<p class="gzahl"><b>${n||'Keine'}</b> ${n===1?'offener Fall':n?'offene Fälle':'offenen Fälle'}</p>`;
   h+=n?`<button class="act" id="gAuf">Verhandlung eröffnen</button><div class="faelle">`+fehler.map((f,i)=>{const z=zoneMap[zoneOfNote(f.note)];
       return `<div class="fall" style="--c:${z?z.c:'#a8977a'}"><button class="fk" data-fall="${i}"><small>${esc(ART[f.type]||'')}${z?' · '+esc(z.name):''}</small><strong>${esc(f.key||f.note)}</strong><span>${f.key&&f.key!==f.note?esc(f.note)+' · ':''}${(f.n||1)>1?f.n+'× daneben · ':''}${esc(new Date(f.date).toLocaleDateString('de-DE'))}</span>${f.detail?`<em>${esc(f.detail)}</em>`:''}</button><button class="fx" data-weg="${i}" title="Fall schließen" aria-label="Fall schließen: ${esc(f.key||f.note)}">✕</button></div>`}).join('')+'</div>'
     :`<p class="note">Heute wird nicht verhandelt. Was beim Training oder beim Abfragen danebengeht, landet hier.</p><button class="ghost" id="gTrain">Training öffnen</button>`;
-  show('Gericht',datum,h);
+  show('Gericht',datum,h);tabsBinden();
   klick('gAuf',()=>eroeffnen(0));klick('gTrain',()=>openTrain('def'));
   pb.querySelectorAll('[data-fall]').forEach(b=>b.onclick=()=>eroeffnen(+b.dataset.fall));
   pb.querySelectorAll('[data-weg]').forEach(b=>b.onclick=()=>{fehler.splice(+b.dataset.weg,1);saveF();refreshAll()})}
