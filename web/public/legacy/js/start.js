@@ -76,7 +76,7 @@ $('icsIn').addEventListener('change',async e=>{
 });
 
 /* ================= Gleitende Markierung (nach Animate UI / Motion Primitives, nachgebaut) ================= */
-const PILL_SEL='#dock,#segs,.tabs',pillMem=new Map();
+const PILL_SEL='.tabs',pillMem=new Map();
 function pillKey(c){const host=c.id?c:c.closest('[id]');const same=host?[...host.querySelectorAll('.tabs')]:[];return (host?host.id:'')+'|'+(c.id?'':same.indexOf(c))+'|'+(c.dataset.k||'')}
 function placePill(c,snap){const on=c.querySelector(':scope > .on');let hl=c.querySelector(':scope > .hl');
   if(!on||!c.getClientRects().length){if(hl)hl.style.opacity=0;return}
@@ -87,7 +87,7 @@ function placePill(c,snap){const on=c.querySelector(':scope > .on');let hl=c.que
 let pillUntil=0,pillRaf=0;
 function pillLoop(){document.querySelectorAll(PILL_SEL).forEach(c=>placePill(c));if(performance.now()<pillUntil)pillRaf=requestAnimationFrame(pillLoop);else pillRaf=0}
 function kickPills(){pillUntil=performance.now()+480;if(!pillRaf)pillRaf=requestAnimationFrame(pillLoop)}
-new MutationObserver(ms=>{if(ms.some(m=>m.type==='childList'?!(m.target.closest&&m.target.closest('#labels')):(m.target.matches&&m.target.matches('#dock>*,#segs>*,.tabs>*,.view'))))kickPills()})
+new MutationObserver(ms=>{if(ms.some(m=>m.type==='childList'?!(m.target.closest&&m.target.closest('#labels')):(m.target.matches&&m.target.matches('.tabs>*,.view'))))kickPills()})
   .observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
 addEventListener('resize',()=>document.querySelectorAll(PILL_SEL).forEach(c=>placePill(c,true)));
 kickPills();
@@ -132,3 +132,6 @@ vaultNotes=(SAMPLE.map(([t,folder,st,ago,sem,b])=>parseNote(t,`${sem}. Semester/
 frame();
 maybeOnboard();
 syncCals();setInterval(()=>syncCals(),30*60*1000);
+
+/* Für die React-Teile (web/src/legacy.ts): Etagen- und Ansichtswechsel */
+window.legacy={goFloor:n=>goFloor(n),setView:v=>setView(v)};

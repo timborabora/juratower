@@ -35,13 +35,13 @@ function refreshLabels(){if(typeof applyTiers==='function'&&typeof TIERS!=='unde
 function refreshExamDisplay(){calHead.material.color.set(exams().length&&daysTo(exams()[0].start)<=14?themeColors().a:0x8592ff)}
 
 /* ================= Zeitstrahl ================= */
+/* Die Zeitleiste zeichnet jetzt React (web/src/features/topbar). Hier werden nur ihre Daten
+   bereitgestellt; Klicks kommen über window.legacy.goFloor zurück. */
 function renderTimeline(){
-  let s='';for(let i=1;i<=FLOORS;i++){const lk=i>curSem,ns=notesAll.filter(n=>n.sem===i),ex=EV.some(e=>e.kind==='exam'&&e.sem===i&&e.start>=T0);
+  const items=[];for(let i=1;i<=FLOORS;i++){const lk=i>curSem,ns=notesAll.filter(n=>n.sem===i),ex=EV.some(e=>e.kind==='exam'&&e.sem===i&&e.start>=T0);
     const sub=lk?`ab ${semStart(i).toLocaleDateString('de-DE',{month:'short',year:'numeric'})}`:(ns.length?pct(ns)+' % gelernt':'noch leer');
-    s+=`<button class="sg${i<curSem?' past':''}${i===curSem?' cur':''}${lk?' lock':''}${i===floor?' on':''}" data-f="${i}" aria-current="${i===floor}" title="${i}. Semester · ${esc(semLabel(i))} · ${esc(sub)}"><b>${i}</b><span>${esc(semLabel(i))}</span>${!lk&&ns.length&&i!==floor?`<i class="pr" style="width:${pct(ns)}%"></i>`:''}${ex?'<i class="xdot"></i>':''}</button>`}
-  $('segs').innerHTML=s;
-  $('segs').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>goFloor(+b.dataset.f));
-  {const o=$('tl').querySelector('.on');if(o)$('tl').scrollLeft=o.offsetLeft-$('tl').clientWidth/2+o.offsetWidth/2}
+    items.push({n:i,label:semLabel(i),title:`${i}. Semester · ${semLabel(i)} · ${sub}`,past:i<curSem,cur:i===curSem,lock:lk,pct:!lk&&ns.length?pct(ns):null,exam:ex})}
+  window.__jtTL={floor,items};dispatchEvent(new CustomEvent('jt:timeline',{detail:window.__jtTL}));
 }
 
 /* ================= HUD ================= */

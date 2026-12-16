@@ -112,7 +112,7 @@ Die Oberfläche zieht Stück für Stück auf React, TypeScript, Tailwind und sha
   (`@animate-ui/…`, eingetragen in `components.json`) und werden auf die Farben der App
   angepasst. Die shadcn-Farben zeigen auf die Variablen der App, so folgen sie der Akzentfarbe.
 
-Schon in React: die Update-Anzeige oben rechts und der Startbildschirm (`web/src/features/`).
+Schon in React: die Update-Anzeige oben rechts, der Startbildschirm, die Zeitleiste der Semester und das Dock (`web/src/features/`). Zeitleiste und Dock nutzen die Tabs und Tooltips von Animate UI (`web/src/components/animate-ui/`) mit Motion; der bestehende Code meldet Etage und Ansicht über `jt:timeline` und `jt:view` und nimmt Wechsel über `window.legacy` an.
 
 ### Startbildschirm
 

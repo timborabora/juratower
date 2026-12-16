@@ -1,6 +1,8 @@
 import { createPortal } from 'react-dom'
 import { UpdatePill } from '@/features/UpdatePill'
 import { Splash } from '@/features/splash/Splash'
+import { Timeline } from '@/features/topbar/Timeline'
+import { Dock } from '@/features/topbar/Dock'
 
 /**
  * Die Oberfläche wird Stück für Stück auf React umgezogen. Bis dahin bleibt das
@@ -18,6 +20,12 @@ export function App() {
       <Splash />
       <Slot host="winbar">
         <UpdatePill />
+      </Slot>
+      <Slot host="tl">
+        <Timeline />
+      </Slot>
+      <Slot host="dock">
+        <Dock />
       </Slot>
     </>
   )

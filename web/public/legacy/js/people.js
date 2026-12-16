@@ -273,9 +273,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetMode)closeShee
 function openWeek(){setView('cal')}
 let view='kanzlei';
 function setView(v){view=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==={kanzlei:'viewKanzlei',cal:'viewCal',set:'viewSet'}[v]));
-  document.querySelectorAll('#dock .db').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  window.__jtView=v;dispatchEvent(new CustomEvent('jt:view',{detail:v}));
   if(v==='cal')renderWeek();if(v==='set')renderSetup();if(v==='kanzlei')requestAnimationFrame(resize)}
-document.querySelectorAll('#dock .db').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 /* Farben der Kalenderkarten je Kategorie (in den Einstellungen änderbar) */
 const CAL_KINDS=[['lern','Lernen','#c7d2fe'],['anki','Anki','#fbcfe8'],['vl','Vorlesung, AG','#bbf7d0'],['exam','Klausur',null],['other','Sonstiges','#e5e7eb']];
 function kindColor(k){const c=(cfg.calCols||{})[k];if(c&&normHex(c))return normHex(c);const d=(CAL_KINDS.find(x=>x[0]===k)||CAL_KINDS[4])[2];return d||themeColors().a}
