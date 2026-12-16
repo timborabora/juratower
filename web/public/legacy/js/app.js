@@ -12,7 +12,21 @@ if(T){
 let appVersion='';
 const checkUpdate=m=>window.jt&&window.jt.checkUpdate(m);
 addEventListener('jt:update',e=>{const d=e.detail||{};if(d.version)appVersion=d.version;if(d.msg!=null)setupMsgs.upd=d.msg;if(view==='set')renderSetup()});
-$('reloadBtn').hidden=!T;$('reloadBtn').onclick=()=>connectAll(false);
+$('reloadBtn').hidden=!T;$('reloadBtn').onclick=()=>refreshEverything();
+/* Ein Knopf für alles: Obsidian, PDFs, Anki, Kalender-Abos und Notion auf einmal neu laden.
+   Vorher las er nur Notizen, PDFs und Anki; Kalender und Notion kamen erst nach 30 Minuten. */
+let refreshing=false,quietVault=false;const nWord=(n,one,many)=>`${n} ${n===1?one:many}`;
+async function refreshEverything(){if(!T||refreshing)return;refreshing=true;const b=$('reloadBtn');b.classList.add('spin');b.disabled=true;
+  const label=t=>{b.title=t;b.setAttribute('aria-label',t)},bad=[],ok=[],step=async(name,fn)=>{label(name+' wird aktualisiert …');try{await fn()}catch(e){bad.push(name)}};
+  try{
+    if(cfg.vault)await step('Obsidian',async()=>{quietVault=true;try{await loadVaultPath(true)}finally{quietVault=false}ok.push(nWord(notesAll.filter(n=>n.src!=='notion').length,'Notiz','Notizen'))});
+    if(cfg.pdf)await step('PDFs',()=>loadPdfPath());
+    await step('Anki',async()=>{ankiProgAt=0;await refreshAnki();if(!ankiOk)throw new Error(ankiErr);ok.push(nWord(ankiDueTotal(),'Karte','Karten')+' fällig')});
+    if(cals().length)await step('Kalender',async()=>{await syncCals(true);if(cals().some(c=>c.err))throw new Error('Kalender');ok.push(nWord(events.length,'Termin','Termine'))});
+    if(cfg.notionToken)await step('Notion',async()=>{await syncNotion(false);if(/^Notion:/.test(setupMsgs.notion||''))throw new Error('Notion');ok.push(nWord(notionNotes.length,'Notion-Seite','Notion-Seiten'))});
+    refreshAll();
+    toast(bad.length?`Aktualisiert${ok.length?': '+ok.join(' · '):''}. Nicht erreichbar: ${bad.join(', ')}`:`Alles aktualisiert${ok.length?': '+ok.join(' · '):''}`)}
+  finally{refreshing=false;b.classList.remove('spin');b.disabled=false;label('Alles aktualisieren: Obsidian, PDFs, Anki, Kalender, Notion')}}
 /* Meldet dem Startbildschirm, was gerade geladen wird (web/src/features/splash) */
 function bootStep(s){window.__jtBoot=s;dispatchEvent(new CustomEvent('jt:boot',{detail:s}))}
 async function connectAll(fromClick,boot){
@@ -31,12 +45,12 @@ let setupMsgs={};function setupMsg(k,t){setupMsgs[k]=t;if(view==='set')renderSet
 let watching='';
 const noteFromRust=n=>{const r=n.rep&&n.rep.match(/(\d{4})-(\d{2})-(\d{2})/);
   return {title:n.title,path:n.path,body:n.body,links:n.links,tags:n.tags,status:n.status,rep:r?new Date(+r[1],r[2]-1,+r[3]):null,fig:null,fmSem:n.fmSem,
-    schemas:n.schemas.map(x=>({note:n.title,key:x.key,items:x.items})),defs:n.defs.map(x=>({note:n.title,key:x.term,term:x.term,def:x.def}))}};
+    defs:n.defs.map(x=>({note:n.title,key:x.term,term:x.term,def:x.def}))}};
 async function loadVaultPath(quiet){
   const raw=await inv('scan_vault',{path:cfg.vault});const list=raw.map(noteFromRust);
   if(!list.length)throw new Error('keine .md-Dateien gefunden');
   if(sampleNotes)pdfs=pdfs.filter(p=>p.full);sampleNotes=false;
-  vaultNotes=list;rebuildNotes();setupMsgs.vault=`${list.length} Notizen gelesen`;loadVaultPdfs();toast(quiet?'Notizen aktualisiert':`${list.length} Notizen eingelesen`);
+  vaultNotes=list;rebuildNotes();setupMsgs.vault=`${list.length} Notizen gelesen`;loadVaultPdfs();if(!quietVault)toast(quiet?'Notizen aktualisiert':`${list.length} Notizen eingelesen`);
   stamps.vault=await stampOf(cfg.vault,'md');
   if(watching!==cfg.vault){try{await inv('watch_vault',{path:cfg.vault});watching=cfg.vault}catch(e){console.warn('Wächter',e)}}
 }
@@ -314,14 +328,19 @@ function addLearnNote(text,forFig){text=String(text||'').trim();if(!text)return;
   store.set('kanzlei.learnlog',learnLog);markLearned();emitLearnLog()}
 function removeLearnNote(id){learnLog=learnLog.filter(x=>x.id!==id);store.set('kanzlei.learnlog',learnLog);emitLearnLog()}
 emitLearnLog();
-function renderTimerBtn(){const b=$('timerChip');if(!running){b.hidden=true;return}
-  const m=Math.floor((Date.now()-running.start)/60000);b.hidden=false;b.textContent=`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} · ${personName(running.fig)} · Stopp`;
+/* Lernzeit-Zähler ganz oben mittig, mit Sekunden; tickt jede Sekunde, solange die Lernzeit läuft */
+let timerTick=0;
+function renderTimerBtn(){const b=$('timerChip');if(!running){b.hidden=true;clearInterval(timerTick);timerTick=0;return}
+  const s=Math.max(0,Math.floor((Date.now()-running.start)/1000)),p=n=>String(n).padStart(2,'0');b.hidden=false;
+  b.innerHTML=`<span class="tdot"></span><b>${Math.floor(s/3600)}:${p(Math.floor(s/60)%60)}:${p(s%60)}</b><span>${esc(personName(running.fig))}</span><em>Stopp</em>`;
+  b.title='Lernzeit stoppen und notieren';if(!timerTick)timerTick=setInterval(renderTimerBtn,1000);
   // Stopp führt zur Person, dort lässt sich gleich notieren, woran gearbeitet wurde
   b.onclick=()=>{const fid=running.fig;if(view!=='kanzlei')setView('kanzlei');if(locked||!FIGS.some(f=>f.id===fid)){stopTimer();return}openFig(fid);setTimeout(()=>{const t=$('stopNote');if(t)t.focus()},60)}}
 
 /* ================= Fehlerakte ================= */
-let fehler=store.get('kanzlei.fehler',[]);
-const saveF=()=>store.set('kanzlei.fehler',fehler);
+// Schema-Training gibt es nicht mehr. Alte Schema-Einträge bleiben gespeichert, werden aber nicht mehr gezeigt.
+let fehler=store.get('kanzlei.fehler',[]);const fehlerSchema=fehler.filter(f=>f.type==='schema');fehler=fehler.filter(f=>f.type!=='schema');
+const saveF=()=>store.set('kanzlei.fehler',[...fehler,...fehlerSchema]);
 function addFehler(e){const key=e.type+'|'+e.note+'|'+(e.key||'');const old=fehler.find(x=>x.id===key);
   if(old){old.n=(old.n||1)+1;old.date=Date.now();old.detail=e.detail}else fehler.unshift({...e,id:key,date:Date.now(),n:1});saveF()}
 function clearFehler(type,note,key){const id=type+'|'+note+'|'+(key||'');fehler=fehler.filter(x=>x.id!==id);saveF()}
@@ -333,16 +352,6 @@ const clean=s=>s.replace(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g,(m,a,b)=>b||a).repl
 const toks=s=>clean(s).toLowerCase().replace(/[^\p{L}\d§ ]/gu,' ').split(/\s+/).filter(w=>w&&(w.length>=3||/\d|§/.test(w))&&!STOP.has(w));
 const tokMatch=(a,b)=>a===b||(a.length>=5&&b.length>=5&&(a.startsWith(b.slice(0,5))&&b.startsWith(a.slice(0,5))));
 function overlap(exp,got){const T=toks(exp),U=toks(got);if(!T.length)return 0;return T.filter(t=>U.some(u=>tokMatch(t,u))).length/T.length}
-function schemasOf(n){
-  const out=[],lines=n.body.split('\n');let head=n.title,cur=null,kind=null;
-  const close=()=>{if(cur&&cur.length>=3)out.push({note:n.title,key:head,items:cur});cur=null;kind=null};
-  for(const l of lines){let m;
-    if(m=l.match(/^#{1,4}\s+(.*)/)){close();head=clean(m[1]);continue}
-    if(m=l.match(/^(\d+)[.)]\s+(.*)/)){if(kind!=='ol'){close();cur=[];kind='ol'}cur.push(clean(m[2]));continue}
-    if(m=l.match(/^[-*]\s+(.*)/)){if(kind==='ol')continue;if(kind!=='ul'){close();cur=[];kind='ul'}cur.push(clean(m[1]));continue}
-    if(/^\s+/.test(l)&&kind)continue;
-    if(l.trim())close()}
-  close();return out.filter(s=>s.items.every(i=>i.length<160))}
 function defsOf(n){
   const out=[],seen=new Set();
   const add=(term,def)=>{term=clean(term);def=clean(def);const k=term.toLowerCase();if(seen.has(k)||def.split(' ').length<3)return;seen.add(k);out.push({note:n.title,key:term,term,def})};
@@ -353,27 +362,27 @@ function defsOf(n){
   return out}
 const pool=(kind,filter)=>{
   const src=notesAll.filter(n=>n.sem<=curSem&&n.fig!=='sek');
-  let items=src.flatMap(n=>kind==='schema'?(n.schemas||schemasOf(n)):(n.defs||defsOf(n))).map(x=>({...x,zone:zoneOfNote(x.note)}));
+  let items=src.flatMap(n=>n.defs||defsOf(n)).map(x=>({...x,zone:zoneOfNote(x.note)}));
   if(filter==='fehler'){const ids=new Set(fehler.filter(f=>f.type===kind).map(f=>f.note+'|'+f.key));items=items.filter(x=>ids.has(x.note+'|'+x.key))}
   else if(filter==='exam'){const ex=exams()[0];items=items.filter(x=>ex&&x.zone===ex.zone)}
   else if(filter&&filter!=='mix')items=items.filter(x=>x.zone===filter);
   return items};
 
 /* ================= Training: Oberfläche ================= */
-let trTab='schema',trFilter='mix',trItem=null,trDone=null;
+let trTab='def',trFilter='mix',trItem=null,trDone=null;
 function trainFilterSel(){const ex=exams()[0];
   return `<select id="trF" aria-label="Auswahl" style="height:34px;border-radius:999px;border:1px solid var(--input);background:var(--card);padding:0 14px">
   <option value="mix">Gemischt aus allen Gebieten</option>${ex&&ex.zone?`<option value="exam">Für ${esc(ex.title)}</option>`:''}${LAW.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('')}<option value="fehler">Nur aus der Fehlerakte</option></select>`}
-function openTrain(tab,item){if(tab)trTab=tab;trItem=item||null;trDone=null;openSheet('train')}
+function openTrain(tab,item){if(tab)trTab=tab==='schema'?'def':tab;trItem=item||null;trDone=null;openSheet('train')}
 function renderTrain(){
-  const tabs=[['schema','Schemata'],['def','Definitionen'],['fehler',`Fehlerakte · ${fehler.length}`]];
+  const tabs=[['def','Definitionen'],['fehler',`Fehlerakte · ${fehler.length}`]];
   $('sheetH').innerHTML=`<h2>Training</h2><div class="tabs" style="margin:0">${tabs.map(([k,l])=>`<button data-tt="${k}" class="${k===trTab?'on':''}">${esc(l)}</button>`).join('')}</div><button data-close aria-label="Schließen">✕</button>`;
   $('sheetH').querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{trTab=b.dataset.tt;trItem=null;trDone=null;renderTrain()});
   $('sheetH').querySelector('[data-close]').onclick=closeSheet;
   const B_=$('sheetB');
   if(trTab==='fehler'){
     B_.innerHTML=
-      (fehler.length?fehler.map((f,i)=>`<div class="grow"><div class="x"><strong>${esc(f.key||f.note)}</strong><small>${esc({schema:'Schema',def:'Definition',abfrage:'Abfrage'}[f.type])} · ${esc(f.note)} · ${f.n>1?f.n+'× daneben · ':''}${esc(new Date(f.date).toLocaleDateString('de-DE'))}${f.detail?' · '+esc(f.detail):''}</small></div><button class="ghost" data-fp="${i}">Üben</button><button class="ghost" data-fx="${i}">Erledigt</button></div>`).join('')
+      (fehler.length?fehler.map((f,i)=>`<div class="grow"><div class="x"><strong>${esc(f.key||f.note)}</strong><small>${esc({def:'Definition',abfrage:'Abfrage'}[f.type])} · ${esc(f.note)} · ${f.n>1?f.n+'× daneben · ':''}${esc(new Date(f.date).toLocaleDateString('de-DE'))}${f.detail?' · '+esc(f.detail):''}</small></div><button class="ghost" data-fp="${i}">Üben</button><button class="ghost" data-fx="${i}">Erledigt</button></div>`).join('')
        :`<p style="color:var(--mute)">Leer. Stark, ${esc(nm())}.</p>`);
     B_.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{fehler.splice(+b.dataset.fx,1);saveF();renderTrain();refreshAll()});
     B_.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{const f=fehler[+b.dataset.fp];
@@ -383,16 +392,10 @@ function renderTrain(){
   const items=pool(trTab,trFilter);
   if(!trItem||!items.some(x=>x.note===trItem.note&&x.key===trItem.key))trItem=items.length?items[Math.floor(Math.random()*items.length)]:null;
   let h=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px">${trainFilterSel()}<span style="color:var(--mute);font-size:13px">${items.length}</span></div>`;
-  if(!trItem){B_.innerHTML=h+`<p class="note">${trTab==='schema'?'Keine Schemata gefunden. Nummerierte Listen (1. 2. 3.) oder Aufzählungen unter einer Überschrift werden erkannt.':'Keine Definitionen gefunden. Erkannt werden Zeilen wie „Wegnahme: Bruch fremden …“ und erste Sätze wie „Die Willenserklärung ist …“.'}</p>`;bindTrF();return}
+  if(!trItem){B_.innerHTML=h+`<p class="note">${'Keine Definitionen gefunden. Erkannt werden Zeilen wie „Wegnahme: Bruch fremden …“ und erste Sätze wie „Die Willenserklärung ist …“.'}</p>`;bindTrF();return}
   const z=zoneMap[trItem.zone];
   h+=`<p style="margin:0;color:${z?z.c:'var(--mute)'};font-weight:700;font-size:14px">${esc(z?z.name:'')} · ${esc(trItem.note)}</p>`;
-  if(trTab==='schema'){
-    h+=`<h3 style="font-size:20px;font-weight:600;line-height:1.25;margin:4px 0 4px;letter-spacing:-.01em">${esc(trItem.key)}</h3><p style="margin:0 0 10px;color:var(--mute)">${trItem.items.length} Punkte, einer pro Zeile.</p>`;
-    if(!trDone)h+=`<textarea id="trIn" rows="${Math.max(5,trItem.items.length+1)}" style="width:100%;border-radius:16px;border:1px solid var(--line);background:var(--bg);padding:12px 14px;font-size:16px" placeholder="1. …"></textarea><div style="margin-top:10px"><button class="act" id="trCheck">Prüfen</button> <button class="ghost" id="trSkip">Anderes Schema</button></div>`;
-    else{const r=trDone;h+=`<p style="font-size:16px;font-weight:600;margin:6px 0 10px">${r.hit}/${trItem.items.length} Punkte${r.order?'':' · Reihenfolge prüfen'}</p>`+
-      trItem.items.map((it,i)=>`<div class="ev" style="--c:${r.res[i]==='ok'?'#16a34a':r.res[i]==='order'?'#e9c24e':'#ff6363'}"><time>${i+1}.</time><span class="dot"></span><span>${esc(it)}${r.res[i]==='miss'?' <span class="pill">fehlte</span>':r.res[i]==='order'?' <span class="pill">falsche Stelle</span>':''}</span></div>`).join('')+
-      `<div style="margin-top:12px"><button class="act" id="trNext">Nächstes Schema</button> <button class="ghost" id="trAgain">Nochmal</button></div>`}
-  }else{
+  {
     h+=`<h3 style="font-size:20px;font-weight:600;line-height:1.25;margin:4px 0 10px;letter-spacing:-.01em">${esc(trItem.term)}</h3>`;
     if(!trDone)h+=`<textarea id="trIn" rows="4" style="width:100%;border-radius:16px;border:1px solid var(--line);background:var(--bg);padding:12px 14px;font-size:16px" placeholder="Definition aus dem Kopf …"></textarea><div style="margin-top:10px"><button class="act" id="trCheck">Aufdecken und vergleichen</button> <button class="ghost" id="trSkip">Andere Definition</button></div>`;
     else{const ks=[...new Set(toks(trItem.def))],U=toks(trDone.txt);
@@ -402,17 +405,10 @@ function renderTrain(){
   }
   B_.innerHTML=h;bindTrF();
   const nx=()=>{trItem=null;trDone=null;renderTrain()};
-  $('trSkip')&&($('trSkip').onclick=nx);$('trNext')&&($('trNext').onclick=nx);$('trAgain')&&($('trAgain').onclick=()=>{trDone=null;renderTrain()});
+  $('trSkip')&&($('trSkip').onclick=nx);
   $('trIn')&&$('trIn').focus();
   $('trCheck')&&($('trCheck').onclick=()=>{const txt=$('trIn').value;
-    if(trTab==='schema'){const lines=txt.split('\n').map(l=>l.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean),used=new Set(),pos=[];
-      const res=trItem.items.map((it,i)=>{let best=-1,sc=0;lines.forEach((l,j)=>{if(used.has(j))return;const s=overlap(it,l);if(s>sc){sc=s;best=j}});if(sc>=.5){used.add(best);pos[i]=best;return 'ok'}return 'miss'});
-      let last=-1;res.forEach((r,i)=>{if(r==='ok'){if(pos[i]<last)res[i]='order';else last=pos[i]}});
-      const hit=res.filter(r=>r!=='miss').length,order=!res.includes('order');trDone={res,hit,order};
-      const missed=trItem.items.filter((_,i)=>res[i]==='miss');
-      if(missed.length||!order)addFehler({type:'schema',note:trItem.note,key:trItem.key,detail:missed.length?'fehlte: '+missed.slice(0,3).join(', '):'Reihenfolge'});else clearFehler('schema',trItem.note,trItem.key);
-      refreshAll()}
-    else trDone={txt,score:overlap(trItem.def,txt)};
+    trDone={txt,score:overlap(trItem.def,txt)};
     renderTrain()});
   $('trOk')&&($('trOk').onclick=()=>{clearFehler('def',trItem.note,trItem.key);refreshAll();nx()});
   $('trBad')&&($('trBad').onclick=()=>{addFehler({type:'def',note:trItem.note,key:trItem.key});refreshAll();nx()});

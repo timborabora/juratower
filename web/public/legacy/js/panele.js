@@ -16,7 +16,7 @@ const stdText=h=>fNum(h)+' h';
 
 /* ---------- Gericht: die Fehlerakte als Gerichtsakte ---------- */
 let ger=null; // laufende Verhandlung: {liste,i,auf,txt,frei,vertagt,stempel}
-const ART={schema:'Schema',def:'Definition',abfrage:'Abfrage'};
+const ART={def:'Definition',abfrage:'Abfrage'};
 const HAMMER='<svg viewBox="0 0 72 64" aria-hidden="true"><rect x="4" y="54" width="34" height="7" rx="2.5" fill="#6e4526"/><g class="hm"><rect x="26" y="35.5" width="42" height="5" rx="2.5" fill="#a87446"/><rect x="13" y="24" width="16" height="28" rx="3" fill="#8a5a33"/><rect x="11" y="22" width="20" height="6" rx="2" fill="#6e4526"/><rect x="11" y="48" width="20" height="6" rx="2" fill="#6e4526"/></g></svg>';
 const SIEGEL='<div class="siegel" aria-hidden="true">§</div>';
 function gerichtZeigen(){
@@ -27,7 +27,7 @@ function gerichtZeigen(){
       return `<div class="fall" style="--c:${z?z.c:'#a8977a'}"><button class="fk" data-fall="${i}"><small>${esc(ART[f.type]||'')}${z?' · '+esc(z.name):''}</small><strong>${esc(f.key||f.note)}</strong><span>${f.key&&f.key!==f.note?esc(f.note)+' · ':''}${(f.n||1)>1?f.n+'× daneben · ':''}${esc(new Date(f.date).toLocaleDateString('de-DE'))}</span>${f.detail?`<em>${esc(f.detail)}</em>`:''}</button><button class="fx" data-weg="${i}" title="Fall schließen" aria-label="Fall schließen: ${esc(f.key||f.note)}">✕</button></div>`}).join('')+'</div>'
     :`<p class="note">Heute wird nicht verhandelt. Was beim Training oder beim Abfragen danebengeht, landet hier.</p><button class="ghost" id="gTrain">Training öffnen</button>`;
   show('Gericht',datum,h);
-  klick('gAuf',()=>eroeffnen(0));klick('gTrain',()=>openTrain('schema'));
+  klick('gAuf',()=>eroeffnen(0));klick('gTrain',()=>openTrain('def'));
   pb.querySelectorAll('[data-fall]').forEach(b=>b.onclick=()=>eroeffnen(+b.dataset.fall));
   pb.querySelectorAll('[data-weg]').forEach(b=>b.onclick=()=>{fehler.splice(+b.dataset.weg,1);saveF();refreshAll()})}
 function eroeffnen(i){ger={liste:[...fehler.slice(i),...fehler.slice(0,i)],i:0,auf:false,txt:'',frei:0,vertagt:0,stempel:null};gebNeu();pb.scrollTop=0}
@@ -38,12 +38,11 @@ function verhandlung(datum){
   const n=byTitle.get(String(f.note).toLowerCase()),it=f.type==='abfrage'?null:pool(f.type).find(x=>x.note===f.note&&x.key===f.key),da=f.type==='abfrage'?n:it,z=zoneMap[zoneOfNote(f.note)],U=g.txt.trim();
   let h=`<div class="verh"><p class="gnr">Fall ${g.i+1} von ${g.liste.length}</p><small class="fz" style="--c:${z?z.c:'#a8977a'}">${esc(ART[f.type]||'')} · ${esc(f.note)}</small><h3>${esc(f.key||f.note)}</h3>`;
   if(!da&&!g.stempel)h+=`<p class="note">Die Notiz dazu gibt es nicht mehr.</p><button class="act" id="gWeg">Fall schließen</button>`;
-  else if(!g.auf)h+=`<p class="note">${f.type==='schema'?`${it.items.length} Punkte, einer pro Zeile. Im Kopf geht auch.`:f.type==='def'?'Wie lautet die Definition? Im Kopf geht auch.':'Was weißt du darüber? Im Kopf geht auch.'}</p><textarea id="gTxt" rows="5" aria-label="Deine Aussage" placeholder="Deine Aussage">${esc(g.txt)}</textarea><button class="act" id="gZeig">Beweis aufdecken</button>`;
+  else if(!g.auf)h+=`<p class="note">${f.type==='def'?'Wie lautet die Definition? Im Kopf geht auch.':'Was weißt du darüber? Im Kopf geht auch.'}</p><textarea id="gTxt" rows="5" aria-label="Deine Aussage" placeholder="Deine Aussage">${esc(g.txt)}</textarea><button class="act" id="gZeig">Beweis aufdecken</button>`;
   else if(da){
     if(U)h+=`<p class="gnr">Deine Aussage</p><p class="aus">${esc(U)}</p>`;
     h+=`<p class="gnr">Aus deiner Notiz</p>`;
-    if(f.type==='schema'){const zl=U.split('\n');h+=`<ol class="bew">`+it.items.map(p=>`<li${U?` class="${zl.some(l=>overlap(p,l)>=.5)?'ok':'weg'}"`:''}>${esc(p)}</li>`).join('')+'</ol>'}
-    else if(f.type==='def')h+=`<p class="aus">${esc(clean(it.def))}</p>`;
+    if(f.type==='def')h+=`<p class="aus">${esc(clean(it.def))}</p>`;
     else h+=`<div class="bew md">${md(n.body)}</div>`;
     h+=`<div class="urteil"><button class="act" id="gFrei">Gewusst</button><button class="ghost" id="gVert">Nicht gewusst</button></div>`}
   h+=`</div><button class="ghost" id="gStop">Sitzung beenden</button>${g.stempel?`<div class="spruch ${g.stempel}" role="status">${HAMMER}<b>${g.stempel==='frei'?'Freispruch ⚖︎':'Vertagt'}</b></div>`:''}`;
