@@ -27,9 +27,13 @@ async function checkUpdate(manual){
   }catch(e){if(manual){updState='error';setupMsgs.upd='Update-Prüfung fehlgeschlagen: '+e}else updState='idle'}
   renderUpd();if(view==='set')renderSetup()}
 async function installUpdate(){if(!upd)return;updState='loading';updPct=0;renderUpd();
-  try{let got=0,total=0;await upd.downloadAndInstall(ev=>{if(ev.event==='Started')total=ev.data.contentLength||0;else if(ev.event==='Progress'){got+=ev.data.chunkLength;if(total){updPct=Math.min(100,Math.round(got/total*100));renderUpd()}}});
-    updState='ready';renderUpd()}
-  catch(e){updState='error';renderUpd();console.error(e)}}
+  // Eigener Befehl statt upd.downloadAndInstall: tauscht unter macOS nur den Inhalt der App,
+  // damit ein im Dock angehefteter Juratower angeheftet bleibt (src-tauri: install_update)
+  let off=null;
+  try{off=await T.event.listen('upd-progress',e=>{const [got,total]=e.payload||[];if(total){updPct=Math.min(100,Math.round(got/total*100));renderUpd()}});
+    await inv('install_update');updState='ready';renderUpd()}
+  catch(e){updState='error';renderUpd();console.error(e)}
+  finally{if(off)off()}}
 $('updPill').onclick=()=>{if(updState==='avail')installUpdate();else if(updState==='ready')T.process.relaunch();else checkUpdate(true)};
 if(T&&T.app)T.app.getVersion().then(v=>{appVersion=v;renderUpd()}).catch(()=>{});
 renderUpd();
