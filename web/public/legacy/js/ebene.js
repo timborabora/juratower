@@ -4,6 +4,8 @@
    Maße im Modell: Meter, y nach oben. Hier werden die Teile nach Raum zusammengefasst und mit der App verbunden:
    Farbe bei Überfahren, inaktive Gebiete, Aufzugtüren, Lampen am Abend, Raum-Aufwertungen, Blumen am Empfang. */
 const GOLD=new THREE.Color(0xd4a63a),WEISS=new THREE.Color(0xffffff),GRAU=new THREE.Color(0xdedbd6),GOLDSCHRIFT=new THREE.Color(0x9a6a08).convertSRGBToLinear();
+// Die Nachbearbeitung der App hebt Kontrast und Sättigung an; das Modell geht dafür etwas gedämpfter hinein
+const gedaempft=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n#ifdef USE_MAP\ndiffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,TONS)*TONH;\n#endif'.replace('TONS','.86').replace('TONH','.8'))};return m};
 let ebene=null; // gesetzt, sobald das Modell steht
 
 // Inaktives Gebiet: Boden grau, Glas farblos, Tische, Teppich und Schriftzug ausgeblendet
@@ -29,9 +31,7 @@ function zoneGold(z){if(ebene)zoneMatOn(z.textMesh.material,ebene.map,!z.gold,GO
     root.updateMatrixWorld(true);
     const teile=[];root.traverse(o=>{if(o.isMesh)teile.push(o)});
     const map=teile.find(t=>t.material.map).material.map;map.encoding=THREE.sRGBEncoding;map.anisotropy=4;
-    // Die Nachbearbeitung der App hebt Kontrast und Sättigung an; das Modell geht dafür etwas gedämpfter hinein
-    const dumpf=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n#ifdef USE_MAP\ndiffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,TONS)*TONH;\n#endif'.replace('TONS','.86').replace('TONH','.8'))};return m};
-    const neu=()=>dumpf(new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,shadowSide:THREE.BackSide}));
+    const neu=()=>gedaempft(new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,shadowSide:THREE.BackSide}));
     const mat=neu(),glas=new THREE.MeshLambertMaterial({map,transparent:true,opacity:.3,depthWrite:false});
     lampM.map=map;lampM.needsUpdate=true;
     // Ein Objekt mit zwei Materialien kommt als Gruppe an: der Name steht dann am Elternteil

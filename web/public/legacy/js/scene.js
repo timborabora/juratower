@@ -11,7 +11,8 @@ const target=new THREE.Vector3(0,-3,0),camOff=new THREE.Vector3(25.98,36.74,25.9
 const placeCam=()=>{cam.position.copy(target).add(camOff);cam.lookAt(target)};
 const hemi=new THREE.HemisphereLight(0xfdfcfa,0x8a847c,.62);scene.add(hemi);scene.add(cam);
 const sun=new THREE.DirectionalLight(0xfff4e6,.58);sun.position.set(14,30,8);sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-31,right:31,top:31,bottom:-31});sun.shadow.bias=-.0006;scene.add(sun);scene.add(sun.target);
+// Schatten für Turm und Viertel; die Sonne steht rechnerisch nah, deshalb reicht der Bereich auch hinter sie
+sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-125,right:125,top:125,bottom:-125,near:-220,far:280});sun.shadow.bias=-.0006;scene.add(sun);scene.add(sun.target);
 // Aktivität: bei Interaktion volle Bildrate, sonst sparsam
 let lastAct=0,shadowDirty=true;const poke=()=>{lastAct=performance.now()};const dirtyShadow=()=>{shadowDirty=true};
 const topF=new THREE.Group();scene.add(topF);          // oberste, aktive Etage
@@ -192,6 +193,7 @@ FIGS.filter(f=>f.special).forEach(f=>{f.wpos=f.pos.clone().multiply(new THREE.Ve
 
 /* --- Etagen darunter und Sockel (keine Umgebung, nur der Turm) --- */
 let floorEls=[];const towerFloors=[],baseY=k=>-.5-4*(k-1);
+const INSEL=1.2,bodenY=n=>n-5-INSEL; // Dicke der Insel unter den Straßen; Höhe des Bodens zum Sockel
 const baseG=new THREE.Group();scene.add(baseG);baseG.scale.set(WS,1,WS);
 const cityTx=(()=>{const c=document.createElement('canvas');c.width=64;c.height=256;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,64,256);let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
   for(let r=0;r<40;r++)for(let k=0;k<6;k++)if(rnd()<.36){x.fillStyle=rnd()<.8?'#ffd98a':'#bfe0ff';x.fillRect(4+k*10,3+r*6.3,6,3.4)}return new THREE.CanvasTexture(c)})();
@@ -214,6 +216,7 @@ function buildTower(n){
   towerFloors.forEach(g=>tower.remove(g));towerFloors.length=0;litMats.length=1;
   for(let k=1;k<n;k++){const i=n-k,dk=Math.pow(.9,k-1);
     const g=new THREE.Group();g.position.y=baseY(k);tower.add(g);towerFloors.push(g);
+    if(typeof viertel!=='undefined'&&viertel){viertel.stockwerk(g);continue} // Stockwerk aus Blender, sonst Platzhalter
     rbox(30.4,3.5,30.4,RC,M(new THREE.Color(0xbfbab3).multiplyScalar(dk)),0,-2.25,0,g,false);
     rbox(30.6,.5,30.6,RC,M(new THREE.Color(0xa8a39c).multiplyScalar(dk)),0,-4.25,0,g,false);
     rbox(30.42,2.1,30.42,RC,M(new THREE.Color(0x8ea1b5).multiplyScalar(dk)),0,-2.2,0,g,false);
@@ -222,14 +225,14 @@ function buildTower(n){
       if(((i*7+w*13)%5)<2)box(1.9,1.5,.05,lm,px,-2.2,15.23,g,false);if(((i*11+w*5)%6)<2)box(.05,1.5,1.9,lm,15.23,-2.2,px,g,false)}
     mergeGroup(g);
   }
-  baseG.position.y=baseY(n);ground.position.y=baseY(n)-5.02;if(typeof placeDistrict==='function')placeDistrict();applySky();applySeason();
+  baseG.position.y=baseY(n);ground.position.y=bodenY(baseY(n));if(typeof placeDistrict==='function')placeDistrict();applySky();applySeason();
 }
 
 /* ================= Himmel, Tageszeit, Effekte ================= */
 /* Geschlossene Umgebung: ein großer Boden unter dem Turm, dessen Rand im Nebel in die
    Hintergrundfarbe übergeht. Kein Himmel, keine Sonne, keine Wolken. */
 const bgCol=new THREE.Color(0xe7e1d8);scene.background=bgCol;
-scene.fog=new THREE.Fog(0xe7e1d8,70,190);
+scene.fog=new THREE.Fog(0xe7e1d8,170,330);
 const groundM=new THREE.MeshLambertMaterial({color:0xe9e2d6});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),groundM);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const sunDisc=new THREE.Mesh(new THREE.CircleGeometry(2.3,40),new THREE.MeshBasicMaterial({color:0xfff3c4,fog:false}));cam.add(sunDisc);

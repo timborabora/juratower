@@ -76,12 +76,12 @@ normalen Juratower und bekommt keine Updates.
 
 ## Das Viertel
 
-Um den Turm stehen vier Gebäude (`web/public/legacy/js/district.js`), jedes steht für etwas:
-Medienhaus mit LED-Wand (zeigt das gewählte Semester und rollt beim Etagenwechsel um),
-Gericht (Banner mit Countdown zur nächsten Klausur, Klick öffnet die Termine), Bibliothek
-(Regale füllen sich mit den Skripten, Klick öffnet die Ablage) und Park (pro Woche Lernserie
-ein Baum, die laufende Woche als Setzling). Sie stehen auf dem Boden und bewegen sich mit
-dem Sockel. Ganz sieht man das Viertel beim Herauszoomen.
+Rund um den Turm liegen acht Felder, jedes ringsum von Straße umgeben. Straßen, Felder, Laternen, Bäume,
+Fahrzeuge und die Stockwerke unter der Kanzlei kommen aus `web/public/legacy/modelle/viertel.glb`
+(Blender-Projekt `Umgebung/Juratower_Umgebung.blend`, Export mit `export_umgebung_app.py`).
+`district.js` setzt das Modell ein, `verkehr.js` lässt die Fahrzeuge fahren: rechts, mit Abstand und immer nur
+ein Fahrzeug je Kreuzung. Vier Felder sind für Gebäude vorgesehen und reagieren schon auf Klicks: Gericht (Termine),
+Bibliothek (Ablage), LED-Turm (aktuelles Semester) und Park (Lernserie). Ganz sieht man das Viertel beim Herauszoomen.
 
 ## Heute und Wackelig
 

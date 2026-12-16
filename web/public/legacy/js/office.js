@@ -136,7 +136,7 @@ function towerPose(c,g){dirtyShadow();poke();towerFloors.forEach((fl,i)=>{const 
   if(k<=c){fl.scale.y=Math.max(clamp01((g-4*(k-1))/4),.0001);fl.position.y=-.5-Math.min(g,4*(k-1))}else{fl.scale.y=1;fl.position.y=baseY(k)+4*c-g}});
   baseG.position.y=baseY(towerFloors.length+1)+4*c-g;
   // Boden (und alles darauf) bleibt am Sockel: der Eingang steht immer gleich auf dem Boden
-  ground.position.y=baseG.position.y-5.02;if(typeof placeDistrict==='function')placeDistrict()}
+  ground.position.y=bodenY(baseG.position.y);if(typeof placeDistrict==='function')placeDistrict()}
 /* Klicks während eines Etagenwechsels werden vorgemerkt: danach geht es zur zuletzt
    gewählten Etage weiter, statt den Klick zu verwerfen. */
 let floorQueue=null;
@@ -196,7 +196,7 @@ stage.addEventListener('pointerup',e=>{if(!down)return;stage.classList.remove('d
     else{const zid=zoneAt(e.clientX,e.clientY),z=zid&&zoneMap[zid];if(z&&zid!=='chef'){select(null);focused='zone:'+zid;flyTo(new THREE.Vector3(z.x*WS,.6,z.z*WS),2.1);openZone(zid)}else{if($('ctx').classList.contains('detail'))closePanel();if(focused){focused=null;flyTo(HOME_T,1)}}}}
   down=null});
 stage.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoomBy(e.deltaY<0?1.08:1/1.08)},{passive:false});
-function zoomBy(k){poke();cam.zoom=Math.min(3.5,Math.max(.6,cam.zoom*k));cam.updateProjectionMatrix();clampTarget();placeCam()}
+function zoomBy(k){poke();cam.zoom=Math.min(3.5,Math.max(.22,cam.zoom*k));cam.updateProjectionMatrix();clampTarget();placeCam()}
 /* Verschieben begrenzen: Die Mitte des Turms bleibt im inneren Teil des Bildes (bis 50 % zum
    Rand). Nah herangezoomt darf man weiter, damit jede Ecke und jede Person erreichbar bleibt.
    Gerechnet in Bildschirmachsen, bezogen auf die Mitte der obersten Etage. */
