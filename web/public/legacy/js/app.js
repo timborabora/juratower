@@ -206,7 +206,7 @@ function applyNotion(map){const pg=Object.entries(map||{});
   reassignAll()}
 if(T)setTimeout(()=>{applyNotion(store.get('kanzlei.notion',{}));syncNotion()},1500),setInterval(()=>syncNotion(),30*60*1000);
 $('rdQuiz').onclick=()=>{if(rd.note&&rd.note.fig!=='sek')openChef({note:rd.note},true)};$('rdIn').onclick=()=>zoomReader(1.2);$('rdOut').onclick=()=>zoomReader(1/1.2);
-// Escape schließt zuerst die oberste Ebene: liegt ein Blatt (Fehlerakte …) über dem Leser, zuerst das Blatt
+// Escape schließt zuerst die oberste Ebene: liegt ein Blatt über dem Leser, zuerst das Blatt
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('reader').hidden&&!(typeof sheetMode!=='undefined'&&sheetMode)){if(rd.edit)leaveEdit();else closeReader();e.stopPropagation();e.preventDefault()}},true);
 function alertLine(t){toast(t)}
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;$('toasts').appendChild(el);setTimeout(()=>el.remove(),3800)}
@@ -351,33 +351,16 @@ function renderTimerBtn(){const b=$('timerChip');if(!running){b.hidden=true;b.da
   b.querySelector('.tinfo b').textContent=zeit;b.setAttribute('aria-label',`Lernzeit ${fach} ${zeit}${pause?', pausiert':''}`);
   if(!timerTick)timerTick=setInterval(renderTimerBtn,1000)}
 
-/* ================= Fehlerakte ================= */
-// Schema- und Definitionen-Training gibt es nicht mehr. Alte Einträge dazu bleiben gespeichert, werden aber nicht mehr gezeigt.
-let fehler=store.get('kanzlei.fehler',[]);const fehlerAlt=fehler.filter(f=>f.type!=='abfrage');fehler=fehler.filter(f=>f.type==='abfrage');
-const saveF=()=>store.set('kanzlei.fehler',[...fehler,...fehlerAlt]);
-function addFehler(e){const key=e.type+'|'+e.note+'|'+(e.key||'');const old=fehler.find(x=>x.id===key);
-  if(old){old.n=(old.n||1)+1;old.date=Date.now();old.detail=e.detail}else fehler.unshift({...e,id:key,date:Date.now(),n:1});saveF()}
-function clearFehler(type,note,key){const id=type+'|'+note+'|'+(key||'');fehler=fehler.filter(x=>x.id!==id);saveF()}
+/* Die Fehlerakte gibt es seit 0.13.16 nicht mehr. Die alten Einträge unter „kanzlei.fehler“
+   bleiben gespeichert, werden aber nicht mehr gelesen, gezeigt oder geändert. */
 const zoneOfNote=t=>{const n=byTitle.get(String(t).toLowerCase());return n?zoneOfFig(n.fig):null};
-
-/* ================= Fehlerakte als Blatt =================
-   Das Definitionen-Training gibt es nicht mehr. openTrain öffnet nur noch die Fehlerakte. */
-function openTrain(){openSheet('train')}
-function renderTrain(){
-  $('sheetH').innerHTML=`<h2>Fehlerakte · ${fehler.length}</h2><button data-close aria-label="Schließen">✕</button>`;
-  $('sheetH').querySelector('[data-close]').onclick=closeSheet;
-  const B_=$('sheetB');
-  B_.innerHTML=fehler.length?fehler.map((f,i)=>`<div class="grow"><div class="x"><strong>${esc(f.key||f.note)}</strong><small>Abfrage · ${esc(f.note)} · ${f.n>1?f.n+'× daneben · ':''}${esc(new Date(f.date).toLocaleDateString('de-DE'))}${f.detail?' · '+esc(f.detail):''}</small></div><button class="ghost" data-fp="${i}">Üben</button><button class="ghost" data-fx="${i}">Erledigt</button></div>`).join('')
-    :`<p style="color:var(--mute)">Leer. Stark, ${esc(nm())}.</p>`;
-  B_.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{fehler.splice(+b.dataset.fx,1);saveF();renderTrain();refreshAll()});
-  B_.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{const f=fehler[+b.dataset.fp];closeSheet();const n=byTitle.get(f.note.toLowerCase());openChef(n?{note:n}:undefined,true)})}
 
 /* ================= Klausurplan ================= */
 function examPlan(ex){
   const zn=notesAll.filter(n=>n.sem===ex.sem&&zoneOfFig(n.fig)===ex.zone),open=zn.filter(n=>n.status!=='sitzt').length,d=Math.max(1,daysTo(ex.start));
-  const fe=fehler.filter(f=>zoneOfNote(f.note)===ex.zone).length,due=dueZone[ex.zone]||0;
+  const due=dueZone[ex.zone]||0;
   return `${open} von ${zn.length} Akten sitzen noch nicht: etwa ${fNum(open/d,1)} pro Tag bis ${esc(fDate(ex.start))}`+
-    (fe?`. ${fe} ${fe===1?'Eintrag':'Einträge'} in der Fehlerakte.`:'.')+(ankiOk?` ${due} Anki-Karten heute fällig.`:'')+
+    '.'+(ankiOk?` ${due} Anki-Karten heute fällig.`:'')+
     ` Geplant: ${fNum(lernHours(ex.zone,T0,ex.start))} h, gelernt seit Montag: ${fNum(actualHours(monday(T0),addD(T0,1),ex.zone))} h.`}
 
 

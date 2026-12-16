@@ -1,7 +1,7 @@
 /* ================= Die vier Gebäude =================
    Gericht, Bibliothek, Statistik Tower und Park kommen aus modelle/*.glb (Blender-Projekte: Gebaeude_*, Export mit export_gebaeude_app.py)
    und stehen auf den Feldern Platz_<Name> aus viertel.glb. Was sie zeigen, kommt aus Ninas Daten:
-   - Gericht: Banner mit den offenen Fällen aus dem Fallplan (ohne Plan: Einträge der Fehlerakte), Klick öffnet die Gerichtsakte (Panels: panele.js)
+   - Gericht: Banner mit den offenen Fällen aus dem Fallplan, Klick öffnet die Gerichtsakte (Panels: panele.js)
    - Bibliothek: ein Regal je Quelle, gefüllt in vier Schritten; ohne Inhalt bleibt es leer. Klick zeigt das Regal
    - Statistik Tower: vorn wechselnde Zahlen (Klausur, Lernzeit, Serie, Semester), links fest das gewählte Semester, Klick öffnet die Anzeigetafel
    - Park: fünf Stufen nach der Lernzeit der letzten sieben Tage */
@@ -63,7 +63,7 @@ const gebAn=g=>!g.regler||(gebR[g.regler]||0)>=g.ab;
 function gebaeudeSichtbar(){gebStatisch.forEach(m=>{m.visible=gebAn(m.userData)});const nacht=(sky.L||0)>.4;
   gebBewegt.forEach(b=>{b.bild.visible=gebAn(b)&&(!b.nachts||nacht)});gebLaeufer.forEach(l=>{l.fig.p.visible=gebAn(l)});dirtyShadow();poke()}
 function gebaeudeDaten(h){if(!h||!h.sem||!h.quellen)return;
-  bannerZeichnen(h.fplan&&h.fplan.plan?h.fplan.heute+h.fplan.offen:h.fehler||0);ledDaten(ledTafeln(h,h),h.sem);
+  bannerZeichnen(h.fplan&&h.fplan.plan?h.fplan.heute+h.fplan.offen:0);ledDaten(ledTafeln(h,h),h.sem);
   const s={obsidian:[10,40,100],anki:[50,250,1000],notion:[10,40,100],pdf:[5,15,40],kalender:[10,40,100]},neu={stufe:h.park.stufe};
   Object.entries(h.quellen).forEach(([q,n])=>{neu['fuellung_'+q]=fuell(n,s[q])});
   if(Object.entries(neu).some(([k,v])=>gebR[k]!==v)){Object.assign(gebR,neu);gebaeudeSichtbar()}}

@@ -36,7 +36,7 @@ function pfoldRow(f){const list=folderSources(),own=k=>folderOwner(k);
   return `<div class="prow pedit pfold" style="--zc:${zoneMap[f.zone].c}"><div class="pfh"><b>Ordner für ${esc(personName(f.id))}</b><small>Alles in diesen Ordnern landet sicher bei ${esc(f.name)}. Ohne Ordner entscheidet das Fach.</small></div>
   ${list.length?`<div class="pfl2">${list.map(e=>{const o=own(e.key),other=o&&o!==f.id?personName(o):'';return `<label class="pfi${pFold.sel.has(e.key)?' on':''}"><input type="checkbox" data-fk="${esc(e.key)}" ${pFold.sel.has(e.key)?'checked':''}><span class="fn">${esc(e.key)}</span><span class="fm">${[...e.src].map(x=>`<span class="src s-${x.toLowerCase()}">${x}</span>`).join('')}${other?`<span class="fo">bei ${esc(other)}</span>`:''}</span></label>`}).join('')}</div>`
     :`<p class="note">Noch keine Ordner gefunden. Lege im Vault Unterordner in „${esc(cfg.akDir||'Vorlesungen')}“ oder „${esc(skDir())}“ an oder verbinde Notion.</p>`}
-  <div class="pact"><button type="button" class="pok" data-fok>✓ Übernehmen</button><button type="button" class="pcan" data-fcancel>Abbrechen</button></div></div>`}
+  <div class="pact"><button type="button" class="pok" data-fok>Übernehmen</button><button type="button" class="pcan" data-fcancel>Abbrechen</button></div></div>`}
 function commitFolders(){const F=pFold;if(!F)return;{const el=document.querySelector('.pfold');if(el&&!F.closing){F.closing=true;shrinkOut(el,F.from||52,commitFolders);return}}cfg.people=(cfg.people||DEF_PEOPLE).map(p=>({...p,folders:(p.folders||[]).filter(k=>!F.sel.has(k)||p.id===F.id)}));
   const me=cfg.people.find(p=>p.id===F.id);if(me)me.folders=[...F.sel];
   if(cfg.lect)F.sel.forEach(k=>{if(cfg.lect[k]&&cfg.lect[k].fig){delete cfg.lect[k].fig;if(!Object.keys(cfg.lect[k]).length)delete cfg.lect[k]}});
@@ -44,7 +44,7 @@ function commitFolders(){const F=pFold;if(!F)return;{const el=document.querySele
 function peditRow(zid,d){return `<div class="prow pedit" style="--zc:${zoneMap[zid].c}"><label class="pfl"><span>Name</span><input name="pn" value="${esc(d.name)}" placeholder="${esc(d.ph||'Name')}" autocomplete="off"></label>
   <label class="pfl"><span>Fach oder Vorlesung</span><input name="pf" value="${esc(d.fach)}" placeholder="z. B. Besonderes VerwR" autocomplete="off"></label>
   <div class="pfl"><span>Semester <em class="psum">${d.sems.length?'':'alle Semester'}</em></span><span class="psem">${[...Array(FLOORS)].map((_,k)=>`<button type="button" class="${d.sems.includes(k+1)?'on':''}" data-dsem="${k+1}" title="${k+1}. Semester · ${esc(semLabel(k+1))}">${k+1}</button>`).join('')}</span></div>
-  <div class="pact"><button type="button" class="pok" data-pok>✓ Übernehmen</button><button type="button" class="pcan" data-pcancel>Abbrechen</button></div></div>`}
+  <div class="pact"><button type="button" class="pok" data-pok>Übernehmen</button><button type="button" class="pcan" data-pcancel>Abbrechen</button></div></div>`}
 function commitPerson(){const E=pEdit;if(!E)return;const d=E.d,fach=d.fach.trim(),name=d.name.trim();
   if(!fach){toast('Bitte ein Fach eintragen');const x=document.querySelector('.pedit [name=pf]');x&&x.focus();return}
   const el=document.querySelector('.pedit:not(.pfold)');if(el&&!E.closing){E.closing=true;shrinkOut(el,E.from||52,commitPerson);return}
@@ -138,7 +138,7 @@ wiederholt: ${iso(T0)}
 tags: [strafrecht]
 ---</pre><button class="ghost" id="copyFm">Vorlage kopieren</button>
   <p><strong>Kalender:</strong> Als .ics exportieren und oben laden. Apple Kalender: Ablage → Exportieren. Google Kalender: Einstellungen → Importieren &amp; exportieren. „Klausur“ im Titel wird zur Klausur, „Lernen“, „Wiederholung“ oder „Anki“ zum Lernblock, „Vorlesung“, „AG“ oder „Tutorium“ zur Veranstaltung.</p>
-  <p style="color:var(--mute)">Noten, Fehlerakte und Lernzeiten liegen in „daten.json“ unter ~/Library/Application Support/de.timborabora.juratower. Time Machine sichert sie mit.</p></details></div>`;
+  <p style="color:var(--mute)">Noten und Lernzeiten liegen in „daten.json“ unter ~/Library/Application Support/de.timborabora.juratower. Time Machine sichert sie mit.</p></details></div>`;
   $('setB').innerHTML=h;
   $('setB').querySelectorAll('[data-sec]').forEach(d=>d.hidden=!(d.dataset.sec===setTab||(setTab==='daten'&&d.dataset.sec==='daten2')));
   const setCustom=(kind,v,rerender)=>{const h=normHex(v);if(!h)return false;cfg.theme=cfg.theme||{};const kk={acc:'accent',bg:'bg',card:'card'}[kind];cfg.theme[kk]='custom';cfg.theme[kk+'Hex']=h;saveCfg();applyTheme();

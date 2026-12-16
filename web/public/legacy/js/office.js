@@ -67,7 +67,6 @@ function renderHud(){
   dispatchEvent(new CustomEvent('jt:learn',{detail:window.__jtLearn}));
   renderSide();
 }
-document.addEventListener('click',e=>{if(e.target.id==='hudF'){e.preventDefault();openTrain('fehler')}});
 $('next').onclick=()=>{const ex=exams()[0];if(ex){goFloor(ex.sem);openSek('termine')}};
 
 const nm=()=>(typeof cfg!=='undefined'&&cfg.name)||'Nina';
@@ -84,21 +83,19 @@ function renderSide(){
     streak:{n:sN,today:did(iso(new Date())),week:[...Array(7)].map((_,i)=>{const dt=addD(T0,i-6);return {on:did(iso(dt)),today:i===6,label:dt.toLocaleDateString('de-DE',{weekday:'short'})}})},
     ankiOk:!!ankiOk,ankiDue:ankiOk?ankiDueTotal():0,
     due:notesAll.filter(isDue).sort((a,b)=>(a.rep||0)-(b.rep||0)).slice(0,6).map(n=>({title:n.title,zone:zoneOfFig(n.fig),days:n.rep?-daysTo(n.rep):null})),
-    fehler:fehler.length,fplan:typeof fpZahlen==='function'?fpZahlen():null,weak:weakTopics(),pdfs:pdfs.length,office:officeName(),overall:pct(notesAll.filter(n=>n.sem<=curSem)),dueN:notesAll.filter(isDue).length,
+    fplan:typeof fpZahlen==='function'?fpZahlen():null,weak:weakTopics(),pdfs:pdfs.length,office:officeName(),overall:pct(notesAll.filter(n=>n.sem<=curSem)),dueN:notesAll.filter(isDue).length,
     sem:(()=>{const sa=semStart(curSem),sb=semStart(curSem+1),now=new Date();return {n:curSem,view:floor,label:semLabel(floor),curLabel:semLabel(curSem),pct:Math.round(Math.max(0,Math.min(1,(now-sa)/(sb-sa)))*100),left:Math.max(0,Math.ceil((sb-now)/864e5))}})(),
     examOpen:ex&&ex.zone?notesAll.filter(n=>n.sem===ex.sem&&zoneOfFig(n.fig)===ex.zone&&n.status!=='sitzt').length:null,
     examDate:ex?fDate(ex.start):null,exam:ex?{title:ex.title,days:daysTo(ex.start),zone:ex.zone||null}:null,
     chef:chefName(),sek:personName('sek'),post,zones:zc,...(typeof gebaeudeWerte==='function'?gebaeudeWerte():{})};
   dispatchEvent(new CustomEvent('jt:hud',{detail:window.__jtHud}));
 }
-/* Wackelige Themen: Akten, bei denen sich Abfragen am meisten lohnt. Punkte für Fehler in der
-   Fehlerakte, lange nicht wiederholt, unsicherer Lernstand, aktuelles Semester und eine nahe
+/* Wackelige Themen: Akten, bei denen sich Abfragen am meisten lohnt. Punkte für: lange nicht wiederholt, unsicherer Lernstand, aktuelles Semester und eine nahe
    Klausur im selben Rechtsgebiet. Liefert die fünf mit den meisten Punkten und die Gründe. */
 function weakTopics(){const ex=exams()[0],exZ=ex&&ex.zone&&daysTo(ex.start)<=30?ex.zone:null,SW={neu:2,gelesen:1.5,gelernt:1,sitzt:0};
   return notesAll.filter(n=>n.sem<=curSem&&n.fig!=='sek').map(n=>{
-    const fe=fehler.filter(f=>f.note===n.title).reduce((a,f)=>a+(f.n||1),0),z=zoneOfFig(n.fig),od=n.rep?-daysTo(n.rep):null,why=[];
+    const z=zoneOfFig(n.fig),od=n.rep?-daysTo(n.rep):null,why=[];
     let sc=SW[n.status]??1;
-    if(fe){sc+=3*fe;why.push(fe===1?'einmal danebengelegen':fe+'-mal danebengelegen')}
     if(isDue(n)){sc+=Math.min(3,(od||28)/14);why.push(od?`seit ${od} Tagen nicht wiederholt`:'noch nie wiederholt')}
     if(n.status==='neu')why.push('noch neu');
     if(n.sem===curSem)sc+=.5;

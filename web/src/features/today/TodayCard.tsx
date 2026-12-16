@@ -13,7 +13,6 @@ function run(r: PlanRow) {
   if (r.kind === 'anki') a?.ankiQuiz?.()
   else if (r.kind === 'quiz' && r.ref) a?.quizNote?.(r.ref)
   else if (r.kind === 'note' && r.ref) a?.openNote?.(r.ref)
-  else if (r.kind === 'fehler') a?.openTrain?.('fehler')
 }
 
 /** Karte „Heute“: Tagesplan mit bis zu vier Aufgaben, darüber die Lernserie. */

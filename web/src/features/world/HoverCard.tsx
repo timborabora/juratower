@@ -28,19 +28,16 @@ const std = (n: number) => `${n.toLocaleString('de-DE', { maximumFractionDigits:
 /** Inhalt der Karte je Gebäude: Titel, zwei bis drei Fakten, Hinweis zum Klick */
 function content(act: Act, h: Extra): { title: string; lines: string[]; hint?: string } {
   if (act === 'court') {
-    const n = h.fehler ?? 0
     const p = h.fplan
-    const akte = n ? `Fehlerakte: ${n} ${n === 1 ? 'Eintrag' : 'Einträge'}` : 'Fehlerakte leer'
     if (p && p.plan) {
       const lines = [p.heute ? `${p.heute} ${p.heute === 1 ? 'Fall' : 'Fälle'} heute` : 'Heute kein Fall im Plan']
       if (p.offen) lines.push(`${p.offen} von früher noch offen`)
-      lines.push(akte)
       return { title: 'Gericht', lines, hint: 'Klicken: Fallplan öffnen' }
     }
     return {
       title: 'Gericht',
-      lines: [n ? `${n} ${n === 1 ? 'Fall' : 'Fälle'} offen` : 'Keine offenen Fälle', 'Gezählt wird, was in der Fehlerakte liegt'],
-      hint: 'Klicken: Akte aufschlagen',
+      lines: ['Noch kein Fallplan geladen'],
+      hint: 'Klicken: Fallplan öffnen',
     }
   }
   if (act === 'lib') {
@@ -68,7 +65,7 @@ function content(act: Act, h: Extra): { title: string; lines: string[]; hint?: s
     title: h.office ?? 'Kanzlei',
     lines: [
       `Lernstand ${h.overall ?? 0} %`,
-      `${h.dueN ?? 0} Akten fällig · ${h.fehler} in der Fehlerakte`,
+      `${h.dueN ?? 0} Akten fällig`,
       ...(h.weak[0] ? [`Am wackeligsten: ${h.weak[0].title}`] : []),
     ],
     hint: 'Klick auf einen Raum öffnet ihn',

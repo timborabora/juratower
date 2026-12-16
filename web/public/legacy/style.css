@@ -463,7 +463,7 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 #setB .lead{margin:-6px 0 18px;color:var(--mute);font-size:13.5px}
 /* Personen */
 .pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;max-width:1200px}
-.pcard{border:1px solid var(--line);border-radius:22px;padding:8px;background:linear-gradient(180deg,color-mix(in srgb,var(--zc) 7%,var(--card)) 0,var(--card) 90px)}
+.pcard{border:1px solid var(--line);border-radius:22px;padding:8px;background:var(--card)}
 .pcard .ph{display:flex;align-items:center;gap:10px;padding:10px 10px 12px}
 .pcard .ph i{width:10px;height:10px;border-radius:50%;background:var(--zc);box-shadow:0 0 0 4px color-mix(in srgb,var(--zc) 18%,transparent)}
 .pcard .ph b{display:block;font-size:14.5px;font-weight:600}.pcard .ph small{color:var(--mute);font-size:12px}
@@ -619,7 +619,7 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 .streak .sk1{display:flex;align-items:baseline;gap:8px}.streak .sk1 b{font-size:26px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.streak .sk1 span{font-size:13px;color:var(--mute)}
 .streak .sk2{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0 6px}
 .streak .sk2 i{height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
-.streak .sk2 i.on{background:linear-gradient(90deg,#f59e0b,#f97316)}.streak .sk2 i.t:not(.on){box-shadow:inset 0 0 0 1.5px #f59e0b}
+.streak .sk2 i.on{background:#ea7a0b}.streak .sk2 i.t:not(.on){box-shadow:inset 0 0 0 1.5px #f59e0b}
 .streak small{font-size:12px;color:var(--mute)}
 .streak.done .sk1 b{color:#c2410c}
 
@@ -628,31 +628,35 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 #pc .zur{display:none}
 #panel[data-geb] #pc{order:-1;margin:-4px 0 0 -6px}
 #panel[data-geb] #pc .zu{display:none}#panel[data-geb] #pc .zur{display:block}
-#panel.ruhig,#panel.ruhig #pb>*:not(.spruch){animation:none!important}
+#panel.ruhig,#panel.ruhig #pb>*{animation:none!important}
 #panel[data-geb]{color:var(--ink);overflow:hidden}
 #panel[data-geb] textarea{display:block;width:100%;border-radius:14px;border:1px solid var(--input);background:var(--card);padding:10px 14px;font-size:15px;margin:0 0 12px;resize:vertical}
 .gzahl{margin:0 0 12px;font-size:20px;font-weight:600;line-height:1.25;letter-spacing:-.01em}.gzahl b{font-size:34px;font-weight:600;margin-right:2px}
 
-#panel[data-geb=court]{--ink:#2b2118;--card:#fffaf0;--muted:#efe4cd;--mute:#6f5f48;--line:#e0d1b4;--input:#d8c7a6;--primary:#7a1f24;--primary-fg:#fff6ea;background:linear-gradient(90deg,transparent 0 7px,rgb(122 31 36/.2) 7px 8px,transparent 8px),#f7efdd;color-scheme:light}
+#panel[data-geb=court]{--ink:#2b2118;--card:#fffaf0;--muted:#efe4cd;--mute:#6f5f48;--line:#e0d1b4;--input:#d8c7a6;--primary:#7a1f24;--primary-fg:#fff6ea;background:#f7efdd;color-scheme:light}
 #panel[data-geb=court]{position:relative}
-.siegel{float:right;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c4474d,#8c2329 70%);color:#f6d9c8;display:grid;place-items:center;font-size:28px;font-weight:600;box-shadow:0 0 0 4px #a12d33,0 3px 8px rgb(80 20 20/.3);margin:4px 4px 6px 12px;transform:rotate(-8deg)}
-.faelle{clear:both;display:flex;flex-direction:column;gap:12px;padding-top:16px}
-.fall{display:flex;align-items:flex-start}
-.fall .fk{flex:1;border:0;background:none;text-align:left;cursor:pointer;padding:10px 4px 10px 12px}
-.fall:hover{background:#fffdf8}
-.fall small,.fall span,.fall em{display:block;font-size:12.5px;color:var(--mute);font-style:normal}.fall strong{display:block;font-size:15px;font-weight:600;line-height:1.3;margin:1px 0}
-.fall .fx{border:0;background:none;color:var(--mute);cursor:pointer;width:32px;height:32px;margin:4px;border-radius:999px;flex:none}.fall .fx:hover{background:var(--muted);color:var(--ink)}
+.siegel{float:right;width:58px;height:58px;border-radius:50%;border:2px solid #8c2329;box-shadow:inset 0 0 0 3px #f7efdd,inset 0 0 0 4px #8c2329;color:#8c2329;display:grid;place-items:center;font-size:26px;font-weight:600;margin:4px 4px 6px 12px;transform:rotate(-8deg);opacity:.85}
 /* Fallplan (js/fallplan.js) */
-#panel[data-geb=court] .tabs{position:relative;z-index:1}
 .ptag{clear:both;margin:18px 0 6px;font-size:13px;font-weight:600;color:var(--mute);text-transform:none}
-.pliste{clear:both;display:flex;flex-direction:column;gap:12px;padding-top:4px}
-.pfall.fertig{opacity:.62}.pfall.fertig strong{text-decoration:line-through;text-decoration-thickness:1px}
-.pfall .pk{display:block;width:100%;border:0;background:none;text-align:left;cursor:pointer;padding:10px 12px;color:inherit}
-.pfall .pk:hover{background:#fffdf8;border-radius:11px}
-.pfall small,.pfall span{display:block;font-size:12.5px;color:var(--mute)}.pfall strong{display:block;font-size:15px;font-weight:600;line-height:1.3;margin:1px 0}
-.pfall .pd{padding:0 12px 12px;font-size:13.5px;line-height:1.45}.pfall .pd p{margin:0 0 6px}.pfall .pd b{font-weight:600}
+/* Fallplan als Terminaushang, wie er vor jedem Sitzungssaal hängt: ein Blatt, Zeile für Zeile,
+   links das Kürzel des Falls mit der Farbe des Rechtsgebiets, erledigte Fälle tragen einen Stempel. */
+.pliste{clear:both;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 3px rgb(90 60 20/.08);overflow:hidden}
+.pfall+.pfall{border-top:1px solid var(--line)}
+.pfall .pk{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:0 12px;align-items:start;width:100%;border:0;background:none;text-align:left;cursor:pointer;padding:12px 14px;color:inherit}
+.pfall .pk:hover{background:color-mix(in srgb,var(--muted) 45%,var(--card))}
+.pfall .pk[aria-expanded=true]{background:color-mix(in srgb,var(--muted) 30%,var(--card))}
+.pend{display:flex;align-items:center;gap:10px;align-self:center}
+.pchev{color:var(--mute);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.pfall .pk:hover .pchev{color:var(--ink)}
+.pfall .pk[aria-expanded=true] .pchev{transform:rotate(180deg)}
+.paz{display:flex;flex-direction:column;gap:5px;padding-top:2px;font:600 13px/1.2 "Geist Mono",ui-monospace,monospace;color:var(--ink)}
+.paz i{display:block;width:22px;height:3px;border-radius:2px;background:var(--c)}
+.pstempel{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8c2329;border:1.5px solid currentColor;border-radius:4px;padding:2px 6px;transform:rotate(-7deg);opacity:.8}
+.pfall.fertig .pkt{opacity:.55}
+.pkt small,.pkt span{display:block;font-size:12.5px;color:var(--mute)}.pkt strong{display:block;font-size:15px;font-weight:600;line-height:1.3;margin:1px 0}
+.pfall .pd{padding:2px 14px 14px 66px;background:color-mix(in srgb,var(--muted) 30%,var(--card));font-size:13.5px;line-height:1.45}.pfall .pd p{margin:0 0 6px}.pfall .pd b{font-weight:600}
 .pknoepfe{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pknoepfe button{height:34px;margin:0;padding:0 12px;font-size:13px}
-.pstand{margin-top:16px}.pwarn{color:#8c2329}
+.pbilanz{margin-top:16px}.pwarn{color:#8c2329}
 .pvor{clear:both;display:flex;flex-direction:column;gap:12px;padding-top:4px;margin-bottom:12px}
 .pv{display:flex;gap:8px;align-items:flex-start;padding:10px 10px 8px}
 .pv.aus{opacity:.5}.pvk{padding-top:6px}.pvf{flex:1;min-width:0}
@@ -661,16 +665,7 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 .pv input[type=date]{width:auto;font-size:12.5px;padding:2px 6px}
 .pv details{margin-top:4px;font-size:12.5px;color:var(--mute)}.pv details input{margin-top:4px}.pv summary{cursor:pointer}
 .pvknopf{position:sticky;bottom:0;background:#f7efdd;padding:8px 0}
-.verh{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
-.verh h3{margin:2px 0 8px;font-size:20px;font-weight:600;line-height:1.25;letter-spacing:-.01em}.verh>small{font-weight:600;font-size:13px}.fz::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c);margin-right:7px}
-.gnr{margin:0 0 6px;color:var(--mute);font-size:13px}.aus{margin:0 0 14px;white-space:pre-wrap;font-size:15.5px}
-.bew{margin:0 0 14px;max-height:340px;overflow-y:auto}ol.bew{padding-left:24px}.bew li{margin:3px 0}.bew li.ok{color:#15703a}.bew li.weg{color:#a3282d}
 .urteil{display:flex;gap:8px}.urteil .ghost{height:38px;margin:0}
-.spruch{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgb(247 239 221/.86);z-index:2}
-.spruch svg{width:130px;height:130px;overflow:visible}.spruch .hm{transform-origin:66px 38px;transform-box:view-box;animation:hammer .55s cubic-bezier(.5,0,.8,.4) both}
-.spruch b{border:4px solid currentColor;border-radius:10px;padding:6px 18px;font-size:32px;font-weight:700;transform:rotate(-9deg);color:#8c2329;animation:stempel .28s .5s cubic-bezier(.2,.9,.3,1.2) both}.spruch.frei b{color:#15703a}
-@keyframes hammer{0%{transform:rotate(0)}50%{transform:rotate(44deg)}100%{transform:rotate(0)}}
-@keyframes stempel{from{opacity:0;transform:rotate(-9deg) scale(2.1)}to{opacity:1;transform:rotate(-9deg) scale(1)}}
 
 #panel[data-geb=lib]{--ink:#2d2013;--card:#fff8ec;--muted:#f2e2c8;--mute:#735b3f;--line:#e2cba6;--input:#dcc49d;--primary:#6b4423;--primary-fg:#fff6e8;background:#fbf1df;color-scheme:light}
 .filt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.filt i{flex-basis:100%}
@@ -688,7 +683,7 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 .bz{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
 .bz:first-child{border-top:0}.bz:hover{background:var(--muted)}.bz.on{background:color-mix(in srgb,var(--c) 14%,var(--card));box-shadow:inset 3px 0 0 var(--c)}
 .bz:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
-.bz .bi{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:9px;background:color-mix(in srgb,var(--c) 16%,transparent);color:color-mix(in srgb,var(--c) 70%,var(--ink))}
+.bz .bi{display:grid;place-items:center;width:20px;height:32px;flex:none;color:color-mix(in srgb,var(--c) 70%,var(--ink))}
 .bz .bi svg{width:18px;height:18px}
 .bz .bt{flex:1;min-width:0}.bz .bt b{display:block;font-size:14px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bz .bt small{display:block;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -746,13 +741,13 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 
 /* Akten-Karte: Die Farbe des Rechtsgebiets sitzt als kleiner Registerreiter oben links auf der Karte,
    wie bei einer Akte im Schrank. Ersetzt den farbigen Streifen am linken Rand (0.13.9). */
-.akte,.fall,.pfall,.pv,.plog li{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgb(90 60 20/.08)}
-.akte::before,.fall::before,.pfall::before,.pv::before,.plog li::before{content:"";position:absolute;top:-5px;left:14px;width:30px;height:7px;border-radius:2px 2px 0 0;clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 100%,0 100%);background:var(--c,var(--line));pointer-events:none}
+.akte,.pv,.plog li{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgb(90 60 20/.08)}
+.akte::before,.pv::before,.plog li::before{content:"";position:absolute;top:-5px;left:14px;width:30px;height:7px;border-radius:2px 2px 0 0;clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 100%,0 100%);background:var(--c,var(--line));pointer-events:none}
 
 /* Kennzahlen im Raum-Panel (ging mit 0.13.0 verloren, als die Raum-Schilder entfernt wurden) */
 .zstat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
 .zstat>div{background:var(--muted);border-radius:14px;padding:10px}.zstat b{display:block;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}.zstat small{font-size:11px;color:var(--mute)}
-.pfall .pd.pzu .pknoepfe{margin-top:0}
+
 
 /* Park: Ring bis zur nächsten Stufe, Stufenpunkte, Countdown */
 .pring{position:relative;width:176px;height:176px;margin:6px auto 4px}
@@ -770,3 +765,17 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 .pcd b{display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin:2px 0 4px;color:#b4532a}
 .pcd small{display:block;font-size:12.5px;color:var(--mute)}.pcd.ruhig small{font-size:13.5px}
 @media (prefers-reduced-motion:reduce){.pr1{transition:none}}
+
+/* Weniger Baukasten (0.13.16): Gruppen sind Listen mit Linien statt grauer Kästen mit weißen
+   Kärtchen darin, Notizen ohne Datei-Kachel, Themen ohne Initialen-Kreis, Aktionen ohne Icon-Kachel. */
+.grp{background:none;border-radius:0;padding:0;margin:16px 0 12px}
+.grp>.gh{padding:0 2px 6px;border-bottom:1px solid var(--ink);color:var(--ink);font-weight:600}
+.grp>.gh svg{display:none}
+.grp>.gh em{background:none;padding:0;color:var(--mute);font-weight:500}
+.grp .item{background:none;border-radius:0;border-bottom:1px solid var(--line);margin:0;padding:10px 2px}
+.grp .item[data-n].on{box-shadow:none;background:var(--muted)}
+.item.ni .ii{display:none}
+.item.evi .ii{background:none!important;width:18px;height:20px;place-items:start}
+.zav{display:none!important}
+.pai{background:none!important;width:22px;height:22px}
+.pbilanz{background:none!important;padding:0!important;border-radius:0!important;font-size:12.5px}

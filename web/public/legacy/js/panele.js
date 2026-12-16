@@ -8,56 +8,17 @@ function openGeb(act){if(locked||!GEB[act])return;
   const neu=panelMode!==gebNeu||gebOffen!==act;gebOffen=act;
   if(neu){select(null);const f=district.children.find(m=>m.userData.act===act);
     if(f){const p=f.getWorldPosition(new THREE.Vector3());p.y+=GEB[act].hoch;focused='geb:'+act;flyTo(p,.92)}
-    if(act==='court')ger=null;if(act==='lib')bib.buch=null}
+    if(act==='lib')bib.buch=null}
   const oben=neu?0:pb.scrollTop;panelMode=gebNeu;GEB[act].zeig();panel.dataset.geb=act;panel.classList.toggle('ruhig',!neu);pb.scrollTop=oben}
 function gebNeu(){openGeb(gebOffen)}
 const klick=(id,f)=>{const b=$(id);if(b)b.onclick=f};
 const stdText=h=>fNum(h)+' h';
 
-/* ---------- Gericht: Fallplan (fallplan.js) und die Fehlerakte als Gerichtsakte ---------- */
-let gerTab='plan'; // Fallplan oder Fehlerakte
-let ger=null; // laufende Verhandlung: {liste,i,auf,txt,frei,vertagt,stempel}
-const ART={abfrage:'Abfrage'};
-const HAMMER='<svg viewBox="0 0 72 64" aria-hidden="true"><rect x="4" y="54" width="34" height="7" rx="2.5" fill="#6e4526"/><g class="hm"><rect x="26" y="35.5" width="42" height="5" rx="2.5" fill="#a87446"/><rect x="13" y="24" width="16" height="28" rx="3" fill="#8a5a33"/><rect x="11" y="22" width="20" height="6" rx="2" fill="#6e4526"/><rect x="11" y="48" width="20" height="6" rx="2" fill="#6e4526"/></g></svg>';
+/* ---------- Gericht: der Fallplan (fallplan.js) ---------- */
 const SIEGEL='<div class="siegel" aria-hidden="true">§</div>';
 function gerichtZeigen(){
   const datum='Sitzung vom '+T0.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
-  if(ger)return verhandlung(datum);
-  const n=fehler.length,tabs=`<div class="tabs">${[['plan','Fallplan'],['akte','Fehlerakte'+(n?' ('+n+')':'')]].map(([k,l])=>`<button data-gt="${k}" class="${k===gerTab?'on':''}">${l}</button>`).join('')}</div>`;
-  const tabsBinden=()=>pb.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>{gerTab=b.dataset.gt;gebNeu()});
-  if(gerTab==='plan'){show('Gericht',datum,tabs+SIEGEL+fpPlanHtml(),fpFuss());fpBinden();tabsBinden();return}
-  let h=tabs+SIEGEL+`<p class="gzahl"><b>${n||'Keine'}</b> ${n===1?'offener Fall':n?'offene Fälle':'offenen Fälle'}</p>`;
-  h+=n?`<button class="act" id="gAuf">Verhandlung eröffnen</button><div class="faelle">`+fehler.map((f,i)=>{const z=zoneMap[zoneOfNote(f.note)];
-      return `<div class="fall" style="--c:${z?z.c:'#a8977a'}"><button class="fk" data-fall="${i}"><small>${esc(ART[f.type]||'')}${z?' · '+esc(z.name):''}</small><strong>${esc(f.key||f.note)}</strong><span>${f.key&&f.key!==f.note?esc(f.note)+' · ':''}${(f.n||1)>1?f.n+'× daneben · ':''}${esc(new Date(f.date).toLocaleDateString('de-DE'))}</span>${f.detail?`<em>${esc(f.detail)}</em>`:''}</button><button class="fx" data-weg="${i}" title="Fall schließen" aria-label="Fall schließen: ${esc(f.key||f.note)}">✕</button></div>`}).join('')+'</div>'
-    :`<p class="note">Heute wird nicht verhandelt. Was beim Abfragen danebengeht, landet hier.</p><button class="ghost" id="gChef">Zur Abfrage</button>`;
-  show('Gericht',datum,h);tabsBinden();
-  klick('gAuf',()=>eroeffnen(0));klick('gChef',()=>openChef());
-  pb.querySelectorAll('[data-fall]').forEach(b=>b.onclick=()=>eroeffnen(+b.dataset.fall));
-  pb.querySelectorAll('[data-weg]').forEach(b=>b.onclick=()=>{fehler.splice(+b.dataset.weg,1);saveF();refreshAll()})}
-function eroeffnen(i){ger={liste:[...fehler.slice(i),...fehler.slice(0,i)],i:0,auf:false,txt:'',frei:0,vertagt:0,stempel:null};gebNeu();pb.scrollTop=0}
-function verhandlung(datum){
-  const g=ger,f=g.liste[g.i];
-  if(!f){show('Gericht',datum,SIEGEL+`<p class="gzahl">Die Sitzung ist geschlossen.</p><p>${g.frei} ${g.frei===1?'Freispruch':'Freisprüche'}, ${g.vertagt} vertagt.</p><button class="act" id="gEnde">Zurück zur Akte</button>`);
-    klick('gEnde',()=>{ger=null;gebNeu()});return}
-  const n=byTitle.get(String(f.note).toLowerCase()),da=n,z=zoneMap[zoneOfNote(f.note)],U=g.txt.trim();
-  let h=`<div class="verh"><p class="gnr">Fall ${g.i+1} von ${g.liste.length}</p><small class="fz" style="--c:${z?z.c:'#a8977a'}">${esc(ART[f.type]||'')} · ${esc(f.note)}</small><h3>${esc(f.key||f.note)}</h3>`;
-  if(!da&&!g.stempel)h+=`<p class="note">Die Notiz dazu gibt es nicht mehr.</p><button class="act" id="gWeg">Fall schließen</button>`;
-  else if(!g.auf)h+=`<p class="note">Was weißt du darüber? Im Kopf geht auch.</p><textarea id="gTxt" rows="5" aria-label="Deine Aussage" placeholder="Deine Aussage">${esc(g.txt)}</textarea><button class="act" id="gZeig">Beweis aufdecken</button>`;
-  else if(da){
-    if(U)h+=`<p class="gnr">Deine Aussage</p><p class="aus">${esc(U)}</p>`;
-    h+=`<p class="gnr">Aus deiner Notiz</p>`;
-    h+=`<div class="bew md">${md(n.body)}</div>`;
-    h+=`<div class="urteil"><button class="act" id="gFrei">Gewusst</button><button class="ghost" id="gVert">Nicht gewusst</button></div>`}
-  h+=`</div><button class="ghost" id="gStop">Sitzung beenden</button>${g.stempel?`<div class="spruch ${g.stempel}" role="status">${HAMMER}<b>${g.stempel==='frei'?'Freispruch ⚖︎':'Vertagt'}</b></div>`:''}`;
-  show('Gericht',datum,h);
-  const weiter=()=>{if(ger===g){g.i++;g.auf=false;g.txt='';g.stempel=null}refreshAll();if(ger===g&&panelMode===gebNeu)pb.scrollTop=0};
-  const spruch=s=>{if(g.stempel)return;markLearned();g.stempel=s;g[s==='frei'?'frei':'vertagt']++;
-    if(s==='frei')clearFehler(f.type,f.note,f.key);else addFehler({type:f.type,note:f.note,key:f.key,detail:f.detail});
-    gebNeu();pb.scrollTop=0;setTimeout(weiter,reduce?900:1500)};
-  const t=$('gTxt');if(t)t.oninput=()=>{g.txt=t.value};
-  klick('gZeig',()=>{g.auf=true;gebNeu()});klick('gFrei',()=>spruch('frei'));klick('gVert',()=>spruch('vertagt'));
-  klick('gWeg',()=>{clearFehler(f.type,f.note,f.key);weiter()});klick('gStop',()=>{ger=null;refreshAll()});
-  if(g.stempel)pb.querySelectorAll('button').forEach(b=>{b.disabled=true})}
+  show('Gericht',datum,SIEGEL+fpPlanHtml(),fpFuss());fpBinden()}
 
 /* ---------- Bibliothek: alle Dateien als Liste, filterbar nach Dateityp und Rechtsgebiet, mit Suche ---------- */
 const bib={quelle:'alle',zone:'',such:'',buch:null,max:120};

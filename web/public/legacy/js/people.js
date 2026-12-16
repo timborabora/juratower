@@ -193,7 +193,7 @@ function openSek(tab){
       h+=`<p style="margin:0 0 2px;font-size:20px;font-weight:600;letter-spacing:-.01em">${greet}, ${esc(nm())}.</p><p style="margin:0 0 6px;color:var(--mute)">${esc(T0.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}</p>`;
       h+=`<div class="sec">Heute</div>`+(tl.length?tl.map(evRow).join(''):'<p style="margin:0;color:var(--mute)">Nichts eingetragen.</p>');
       if(ex)h+=`<div class="sec">Nächste Klausur</div><p style="margin:0;font-size:15px"><strong style="color:var(--exam)">${esc(ex.title)}</strong> in ${daysTo(ex.start)} Tagen. ${ex.zone?examPlan(ex):''}</p>`;
-      h+=`<div class="sec">Erledigen</div><div>${ankiOk?`<button class="ghost" id="sAnki">${ankiDueTotal()} Anki-Karten</button>`:''}${fehler.length?`<button class="ghost" id="sFehler">Fehlerakte (${fehler.length})</button>`:''}<button class="ghost" id="sTimer">${running?'Lernzeit läuft':'Lernzeit starten'}</button></div>`;
+      h+=`<div class="sec">Erledigen</div><div>${ankiOk?`<button class="ghost" id="sAnki">${ankiDueTotal()} Anki-Karten</button>`:''}<button class="ghost" id="sTimer">${running?'Lernzeit läuft':'Lernzeit starten'}</button></div>`;
     }else h+=`<p style="margin:0 0 10px">Archiv des ${floor}. Semesters (${esc(semLabel(floor))}). ${notes.length} Akten, ${pct(notes)} % gelernt.</p>`;
     h+=`<div class="sec">Wiederholung fällig · ${due.length}</div>`+(due.length?due.slice(0,6).map(noteItem).join(''):'<p style="margin:0;color:var(--mute)">Alles frisch wiederholt.</p>');
     if(post.length)h+=`<p class="note" style="margin-top:14px">${post.length} ${post.length===1?'Akte':'Akten'} im Posteingang, ohne Rechtsgebiet.</p>`;
@@ -235,7 +235,6 @@ function openSek(tab){
   $('openWeek')&&($('openWeek').onclick=openWeek);
   pb.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>openPdf(pdfs[+b.dataset.pdf]));
   $('sAnki')&&($('sAnki').onclick=async()=>{try{await anki('guiDeckBrowser')}catch(e){alertLine('Anki: '+e.message)}});
-  $('sFehler')&&($('sFehler').onclick=()=>openTrain('fehler'));
   $('sTimer')&&($('sTimer').onclick=()=>openSek('timer'));
   $('tStart')&&($('tStart').onclick=()=>{startTimer($('tFig').value);openSek('timer')});$('sStopp')&&($('sStopp').onclick=()=>{stopTimer();openSek('timer')});
 }
@@ -247,13 +246,12 @@ function chefMode(){openChef()}
 function cardPool(t){const src=notesAll.filter(n=>n.sem<=curSem&&n.fig!=='sek');
   if(t&&t.note)return [t.note];if(t&&t.fig)return src.filter(n=>n.fig===t.fig);
   if(t&&t.zone)return src.filter(n=>zoneOfFig(n.fig)===t.zone);
-  if(t&&t.fehler)return src.filter(n=>fehler.some(f=>f.type==='abfrage'&&f.note===n.title));
   if(t&&t.weak){const w=new Set(weakTopics().map(x=>x.title));return src.filter(n=>w.has(n.title))}
   return src}
-function topicName(t){return t&&t.note?t.note.title:t&&t.fig?figOf(t.fig).name:t&&t.zone?zoneMap[t.zone].name:t&&t.fehler?'Fehlerakte':t&&t.weak?'Wackelige Themen':'Gemischt'}
+function topicName(t){return t&&t.note?t.note.title:t&&t.fig?figOf(t.fig).name:t&&t.zone?zoneMap[t.zone].name:t&&t.weak?'Wackelige Themen':'Gemischt'}
 function drawCard(){const p=cardPool(chatTopic);if(!p.length){card=null;return}
   // fällige und unsichere Akten zuerst, sonst zufällig
-  const w=p.map(n=>({n,w:(isDue(n)?3:1)+(n.status==='neu'?2:n.status==='gelesen'?1.5:n.status==='gelernt'?1:.5)+(fehler.some(f=>f.note===n.title)?3:0)}));
+  const w=p.map(n=>({n,w:(isDue(n)?3:1)+(n.status==='neu'?2:n.status==='gelesen'?1.5:n.status==='gelernt'?1:.5)}));
   let r=Math.random()*w.reduce((a,x)=>a+x.w,0);let pick=w[0].n;for(const x of w){r-=x.w;if(r<=0){pick=x.n;break}}
   if(card&&p.length>1&&pick===card.n)pick=p.find(n=>n!==card.n);
   card={n:pick,shown:false}}
@@ -262,7 +260,6 @@ function todayAdvice(){
   if(ankiOk&&ankiDueTotal()){const z=LAW.slice().sort((a,b)=>(dueZone[b.id]||0)-(dueZone[a.id]||0))[0];out.push(`<strong>${ankiDueTotal()} Anki-Karten</strong> abarbeiten${dueZone[z.id]?`, die meisten in ${esc(z.name)}`:''}.`)}
   if(ex&&ex.zone&&daysTo(ex.start)<=28){const zn=notesAll.filter(n=>n.sem===ex.sem&&zoneOfFig(n.fig)===ex.zone&&n.status!=='sitzt');const d=Math.max(1,daysTo(ex.start));
     out.push(`<strong>${esc(ex.title)}</strong> in ${daysTo(ex.start)} Tagen: heute ${Math.max(1,Math.ceil(zn.length/d))} von ${zn.length} offenen Akten dafür abfragen.`)}
-  if(fehler.length)out.push(`<strong>${fehler.length} Einträge</strong> in der Fehlerakte durchgehen.`);
   const due=notesAll.filter(isDue).sort((a,b)=>(a.rep||0)-(b.rep||0)).slice(0,3);
   if(due.length)out.push(`Wiederholen: ${due.map(n=>esc(n.title)).join(', ')}.`);
   const weak=LAW.map(z=>({z,p:pct(zoneNotes(z.id,notesAll.filter(n=>n.sem===curSem))),n:notesAll.filter(n=>n.sem===curSem&&zoneOfFig(n.fig)===z.id).length})).filter(x=>x.n).sort((a,b)=>a.p-b.p)[0];
@@ -273,7 +270,7 @@ function openChef(topic,startQuiz){
   if(topic!==undefined){chatTopic=typeof topic==='string'?{fig:topic}:topic;card=null}
   if(startQuiz&&!card)drawCard();
   const cur=notesAll.filter(n=>n.sem===curSem),ex=exams()[0];
-  let h=`<div class="bigstat"><div><b>${pct(notesAll)} %</b>alles gelernt</div><div><b>${notesAll.filter(isDue).length}</b>fällig</div><div><b>${fehler.length}</b>Fehlerakte</div><div><b>${ex?daysTo(ex.start):'–'}</b>Tage bis Klausur</div></div>`;
+  let h=`<div class="bigstat"><div><b>${pct(notesAll)} %</b>alles gelernt</div><div><b>${notesAll.filter(isDue).length}</b>fällig</div><div><b>${ex?daysTo(ex.start):'–'}</b>Tage bis Klausur</div></div>`;
   if(typeof ankiQ!=='undefined'&&ankiQ){h=ankiQuizHtml()}
   else if(card){const n=card.n,f=figOf(n.fig);
     h+=`<p style="margin:0 0 8px;font-size:13px;color:var(--mute)">Karteikarten · ${esc(topicName(chatTopic))} · heute ${cardCount.ok} saßen, ${cardCount.part} teilweise, ${cardCount.bad} nicht · <button class="back" id="endCards" style="min-height:0;padding:0">beenden</button></p>`;
@@ -285,7 +282,7 @@ function openChef(topic,startQuiz){
     h+=`<p style="margin:0 0 8px;font-size:20px;font-weight:600;letter-spacing:-.01em">Setz dich, ${esc(nm())}.</p><div class="sec" style="margin-top:4px">Heute dran</div>`;
     const adv=todayAdvice();h+=adv.length?`<ol style="padding-left:20px;margin:0 0 12px">${adv.map(a=>`<li style="font-size:15px;margin-bottom:4px">${a}</li>`).join('')}</ol>`:`<p style="color:var(--mute)">Nichts Dringendes, ${esc(nm())}.</p>`;
     const weakFig=FIGS.filter(f=>!f.special&&cardPool({fig:f.id}).length).map(f=>({f,p:pct(cardPool({fig:f.id}))})).sort((a,b)=>a.p-b.p)[0];
-    h+=`<div class="sec">Abfragen</div><div>${weakFig?`<button class="ghost" data-q="fig:${weakFig.f.id}">Karteikarten ${esc(weakFig.f.name)}</button>`:''}${ex&&ex.zone?`<button class="ghost" data-q="exam">Für ${esc(ex.title)}</button>`:''}${weakTopics().length?`<button class="ghost" data-q="weak">Wackelige Themen</button>`:''}<button class="ghost" data-q="mix">Gemischt</button>${fehler.some(f=>f.type==='abfrage')?`<button class="ghost" data-q="fehler">Fehlerakte</button>`:''}</div>`;
+    h+=`<div class="sec">Abfragen</div><div>${weakFig?`<button class="ghost" data-q="fig:${weakFig.f.id}">Karteikarten ${esc(weakFig.f.name)}</button>`:''}${ex&&ex.zone?`<button class="ghost" data-q="exam">Für ${esc(ex.title)}</button>`:''}${weakTopics().length?`<button class="ghost" data-q="weak">Wackelige Themen</button>`:''}<button class="ghost" data-q="mix">Gemischt</button></div>`;
     h+=`<div class="f2"><select id="topicSel" class="w" aria-label="Thema">${FIGS.filter(f=>!f.special).map(f=>`<option value="${f.id}">${esc(zoneMap[f.zone].name)} · ${esc(f.name)} (${cardPool({fig:f.id}).length} Akten)</option>`).join('')}</select><button class="w" id="startQ">Karteikarten zu diesem Thema</button></div>`;
     if(ankiOk&&decks.length){const ds=[...decks].sort((x,y)=>((deckStats[y]||{}).review_count||0)+((deckStats[y]||{}).learn_count||0)-((deckStats[x]||{}).review_count||0)-((deckStats[x]||{}).learn_count||0));
       h+=`<div class="sec">Anki-Karten</div><div class="f2"><select id="ankiSel" class="w" aria-label="Anki-Stapel">${ds.map(d=>{const st=deckStats[d]||{},due=(st.review_count||0)+(st.learn_count||0);return `<option value="${esc(d)}">${esc(d.split('::').pop())} · ${due} fällig${st.new_count?' · '+st.new_count+' neu':''}</option>`}).join('')}</select><button class="act w" id="ankiGo">Anki-Karten abfragen</button></div>`}
@@ -295,20 +292,19 @@ function openChef(topic,startQuiz){
   show(chefName(),'Kanzleichef · Abfrage',h);
   if(typeof ankiQ!=='undefined'&&ankiQ)bindAnkiQuiz();$('ankiGo')&&($('ankiGo').onclick=()=>startAnkiQuiz($('ankiSel').value));
   pb.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;
-    chatTopic=q.startsWith('fig:')?{fig:q.slice(4)}:q==='exam'?{zone:ex.zone}:q==='fehler'?{fehler:true}:q==='weak'?{weak:true}:null;card=null;drawCard();openChef()});
+    chatTopic=q.startsWith('fig:')?{fig:q.slice(4)}:q==='exam'?{zone:ex.zone}:q==='weak'?{weak:true}:null;card=null;drawCard();openChef()});
   $('startQ')&&($('startQ').onclick=()=>{chatTopic={fig:$('topicSel').value};card=null;drawCard();openChef()});
   $('reveal')&&($('reveal').onclick=()=>{card.shown=true;openChef()});
   $('endCards')&&($('endCards').onclick=()=>{card=null;chatTopic=null;openChef()});
   pb.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{markLearned();const r=b.dataset.r,n=card.n;rateNote(n,r);
-    if(r==='ok'){cardCount.ok++;clearFehler('abfrage',n.title,n.title)}
-    else{cardCount[r]++;addFehler({type:'abfrage',note:n.title,key:n.title,detail:r==='part'?'teilweise':'noch nicht'})}
+    cardCount[r]++;
     renderHud();drawCard();openChef()});
   $('cAnki')&&($('cAnki').onclick=async()=>{try{await anki('guiDeckBrowser')}catch(e){alertLine('Anki: '+e.message)}});
 }
 
 /* ================= Sheet: Wochenplan & Anleitung ================= */
 let sheetMode=null,wk=monday(T0);const H0=7,H1=21,PX=64;
-function openSheet(mode){if(mode==='week'){setView('cal');return}if(mode==='setup'){setView('set');return}sheetMode=mode;setNav({week:'dWeek',train:'dTrain',setup:'dHelp'}[mode]);$('sheet').classList.add('open');if(mode==='week')renderWeek();else if(mode==='train')renderTrain();else renderSetup();const c=$('sheetH').querySelector('[data-close]');c&&c.focus()}
+function openSheet(mode){if(mode==='week'){setView('cal');return}if(mode==='setup'){setView('set');return}sheetMode=mode;setNav({week:'dWeek',setup:'dHelp'}[mode]);$('sheet').classList.add('open');if(mode==='week')renderWeek();else renderSetup();const c=$('sheetH').querySelector('[data-close]');c&&c.focus()}
 function closeSheet(){sheetMode=null;$('sheet').classList.remove('open');setNav($('ctx').classList.contains('detail')?(panelMode===chefMode?'dChef':'dSek'):'dHome')}
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetMode)closeSheet()});
