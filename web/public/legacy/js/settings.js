@@ -218,27 +218,10 @@ tags: [strafrecht]
 
 
 window.__dbg=()=>{let m=0;scene.traverse(o=>{if(o.isMesh&&o.visible)m++});return{calls:renderer.info.render.calls,tris:renderer.info.render.triangles,meshes:m,merged:mergedCount,q:quality}};
-/* ================= Kleine Szenen: Kaffeegang, Dampf ================= */
+/* ================= Kleine Szenen: Dampf ================= */
 const STEAM=[.6/WS,1.2,-20.1/WS],steam=[];{ // über der Tasse an der Kaffeemaschine
  const sm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.0,depthWrite:false});
   for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),sm.clone());m.position.set(STEAM[0],STEAM[1],STEAM[2]);topF.add(m);steam.push(m)}}
-let walker=null,nextWalk=performance.now()+20000;
-function walkPath(f){const z=zoneMap[f.zone],sx=Math.sign(z.x),S=new THREE.Vector3(f.pos.x,0,f.pos.z-.55);
-  return [S,new THREE.Vector3(S.x-1.1,0,S.z),new THREE.Vector3(z.x,0,z.z-sx*0+0),new THREE.Vector3(sx*4.2,0,-9),new THREE.Vector3(sx*1.7,0,-9),new THREE.Vector3(sx*1.7,0,-12.6),new THREE.Vector3(1.2+sx*.4,0,-13.35)]}
-function startWalk(){const c=FIGS.filter(f=>!f.special&&!f.hidden&&(f.zone==='zivil'||f.zone==='straf')&&f.id!==focused);if(!c.length)return;
-  const f=c[Math.floor(Math.random()*c.length)],path=walkPath(f),segs=[];let L=0;for(let i=1;i<path.length;i++){const d=path[i].distanceTo(path[i-1]);segs.push(d);L+=d}
-  walker={f,path,segs,L,t:0,phase:'hin',wait:0};setPose(f,true);f.p.position.z=0}
-function stopWalk(){if(!walker)return;const f=walker.f;setPose(f,false);f.p.position.set(0,0,-.55);f.p.rotation.y=0;walker=null;nextWalk=performance.now()+30000+Math.random()*25000}
-function walkStep(dt,t){const w=walker,f=w.f,speed=1.7;
-  if(w.phase==='warte'){w.wait-=dt;f.head.rotation.y=Math.sin(t*1.5)*.4;f.legs.forEach(l=>l.rotation.x=0);f.arms[0].rotation.x=f.arms[1].rotation.x=-.1;if(w.wait<=0){w.phase='zurueck';w.t=0}return}
-  w.t+=dt*speed;const along=Math.min(w.t,w.L),d=w.phase==='hin'?along:w.L-along;
-  let k=0,r=d;while(k<w.segs.length-1&&r>w.segs[k]){r-=w.segs[k];k++}
-  const a=w.path[k],b=w.path[k+1],P=new THREE.Vector3().lerpVectors(a,b,Math.min(1,r/w.segs[k]));
-  const dir=w.phase==='hin'?new THREE.Vector3().subVectors(b,a):new THREE.Vector3().subVectors(a,b);
-  f.p.position.set((P.x-f.pos.x)*WS,Math.abs(Math.sin(t*9))*.06,(P.z-f.pos.z)*WS);f.p.rotation.y=Math.atan2(dir.x,dir.z);
-  f.arms[0].rotation.x=Math.sin(t*9)*.6;f.arms[1].rotation.x=-Math.sin(t*9)*.6;f.legs[0].rotation.x=-Math.sin(t*9)*.6;f.legs[1].rotation.x=Math.sin(t*9)*.6;f.head.rotation.set(0,0,0);dirtyShadow();
-  if(w.t>=w.L){if(w.phase==='hin'){w.phase='warte';w.wait=3.5;f.p.rotation.y=Math.PI}else stopWalk()}}
-
 /* ================= Anwälte im Flur, Aufzug ================= */
 const npcs=[];
 const NG={E:[-13.4,0],I:[-16,0],W:[-7,.6],R0:[-2.5,-2.5],R1:[-2.5,2.5],R2:[2.5,2.5],R3:[2.5,-2.5],N:[-.8,-9.5],S:[.2,9.6],O:[9.8,-.9],C:[-1.4,-12.6]};
@@ -246,27 +229,27 @@ const NE={E:['W','I'],I:['E'],W:['E','R0','R1'],R0:['W','R1','R3','N'],R1:['W','
 function npath(a,b){const prev={[a]:null},q=[a];while(q.length){const x=q.shift();if(x===b)break;for(const y of NE[x])if(!(y in prev)){prev[y]=x;q.push(y)}}const out=[];for(let x=b;x;x=prev[x])out.unshift(x);return out}
 const SUITS=[0x252b36,0x1f2a44,0x3b4150,0x2f2a26,0x44474f];
 function spawnNpc(){const g=new THREE.Group();g.scale.set(1/WS,1,1/WS);topF.add(g);const k=npcs.length+Math.floor(Math.random()*10);
-  const P=person(g,{stand:true,shirt:SUITS[k%5],pants:SUITS[k%5],tie:k%3!==1,skin:[0xf1c9a5,0xd9a577,0xa8724a,0x7a4e30,0xf5d6b8][k%5],hair:[0x2b1d14,0x5a3a22,0x141414,0xb0b0b0,0x8a4b2a][(k*3)%5],long:k%4===2,glasses:k%5===3});
-  g.traverse(o=>{if(o.isMesh)o.castShadow=false});blob(0,0,1.1,1.1,g);
+  const P=person(g,{frau:k%4===2,clip:'Walk',schatten:false,farben:{Jacket:SUITS[k%5],Trousers:SUITS[k%5],Skin:SKIN[k%5],Hair:HAIR[(k*3)%6]}});
+  blob(0,0,1.1,1.1,g);
   const goal=['N','S','O','C','R2'][Math.floor(Math.random()*5)],n={g,...P,state:'out',route:['I','E',...npath('E',goal).slice(1)],seg:0,u:0,wait:0,goal,stops:1+Math.floor(Math.random()*2)};
   g.position.set(NG.I[0],0,NG.I[1]);npcs.push(n);return n}
 function npcStep(n,dt,t){
-  if(n.state==='idle'){n.wait-=dt;n.head.rotation.y=Math.sin(t*.9+n.seg)*.5;n.arms[0].rotation.x=n.arms[1].rotation.x=-.08;n.legs.forEach(l=>l.rotation.x=0);
+  if(n.state==='idle'){n.wait-=dt;bewege(n.figur,'Idle');
     if(n.wait<=0){n.stops--;const from=n.route[n.route.length-1];const to=n.stops>0?['N','S','O','C','R1','R3'].filter(x=>x!==from)[Math.floor(Math.random()*5)]:'E';n.route=npath(from,to);if(to==='E')n.route.push('I');n.seg=0;n.u=0;n.state=to==='E'?'home':'walk'}return}
-  if(n.state==='wait'){n.head.rotation.y=Math.sin(t*.6)*.3;if(elev.open>.95){n.state='in'}return}
+  if(n.state==='wait'){bewege(n.figur,'Idle');if(elev.open>.95){n.state='in'}return}
   const a=NG[n.route[n.seg]],b=NG[n.route[n.seg+1]];if(!b){if(n.state==='in'||n.route[n.seg]==='I'){n.done=true}else{n.state='idle';n.wait=3+Math.random()*6}return}
   // in den Aufzug nur bei offener Tür
   if(n.route[n.seg+1]==='I'&&elev.open<.95){n.state='wait';n.g.rotation.y=-Math.PI/2;return}
   const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1;n.u+=dt*1.25/WS/L;
-  const k=Math.min(1,n.u);n.g.position.set(a[0]+dx*k,Math.abs(Math.sin(t*8+n.seg))*.04/WS,a[1]+dz*k);n.g.rotation.y=Math.atan2(dx,dz);
-  n.arms[0].rotation.x=Math.sin(t*8)*.5;n.arms[1].rotation.x=-Math.sin(t*8)*.5;n.legs[0].rotation.x=-Math.sin(t*8)*.55;n.legs[1].rotation.x=Math.sin(t*8)*.55;n.head.rotation.y=0;
+  const k=Math.min(1,n.u);n.g.position.set(a[0]+dx*k,0,a[1]+dz*k);n.g.rotation.y=Math.atan2(dx,dz);
+  bewege(n.figur,'Walk',.9);
   if(n.u>=1){n.seg++;n.u=0;if(n.state==='in'&&n.route[n.seg]==='I')n.done=true}}
 function elevStep(dt){elev.t+=dt;
   if(elev.state==='closed'&&elev.doors.length&&elev.t>elev.next){elev.state='opening';elev.t=0;if(npcs.length<4&&Math.random()<.85)elev.spawn=true}
   else if(elev.state==='opening'){elev.open=Math.min(1,elev.t/1.1);if(elev.open>=1){elev.state='open';elev.t=0;if(elev.spawn){spawnNpc();elev.spawn=false}}}
   else if(elev.state==='open'&&elev.t>3.6&&!npcs.some(n=>!n.done&&(n.state==='in'||(n.route[n.seg]==='I'&&n.state==='out')))){elev.state='closing';elev.t=0}
   else if(elev.state==='closing'){elev.open=Math.max(0,1-elev.t/1.1);if(elev.open<=0){elev.state='closed';elev.t=0;elev.next=7+Math.random()*9;
-    for(let i=npcs.length-1;i>=0;i--)if(npcs[i].done){topF.remove(npcs[i].g);npcs.splice(i,1)}}}
+    for(let i=npcs.length-1;i>=0;i--)if(npcs[i].done){personWeg(npcs[i].figur);topF.remove(npcs[i].g);npcs.splice(i,1)}}}
   elev.doors.forEach(d=>{d.position.z=d.userData.sd*elev.open*1.5/WS});elev.lamp.material.color.setHex(elev.state==='closed'?0xf2c94c:0x86efac)}
 
 /* ================= Impulse & Schleife ================= */
@@ -280,25 +263,22 @@ function frame(){
   const nowMs=performance.now(),mi=new Date().getMinutes();
   if(mi!==lastMin){if(lastMin>=0){refreshLabels();renderHud();applySky();applySeason()}renderTimerBtn();lastMin=mi}
   if(view!=='kanzlei'||document.hidden||readerEl.classList.contains('in'))return;
-  // Bildrate: 60 bei Interaktion und Animation, 30 beim Kaffeegang, sonst 15
-  const active=nowMs-lastAct<1400||switching,fps=active?60:(walker||pulses.length||npcs.length||elev.state!=='closed'||(typeof verkehrAn==='function'&&verkehrAn())?30:15);
+  // Bildrate: 60 bei Interaktion und Animation, 30 bei Bewegung im Bild, sonst 15
+  const active=nowMs-lastAct<1400||switching,fps=active?60:(pulses.length||npcs.length||elev.state!=='closed'||(typeof verkehrAn==='function'&&verkehrAn())?30:15);
   if(nowMs-lastDraw<1000/fps-2)return;
   const dt=Math.min(.1,(nowMs-lastT)/1000);lastT=nowMs;lastDraw=nowMs;
   const t=clock.getElapsedTime();
   if(!reduce&&!locked){
-    FIGS.forEach((f,i)=>{if(walker&&walker.f===f)return;const busyF=f.special||figNotes(f.id).length,hurry=f.zone&&zoneMap[f.zone].examSoon?1.6:1;
-      f.p.position.y=Math.sin(t*2+i)*.02;
-      if(f.id==='chef'){f.head.rotation.y=Math.sin(t*.5)*.35;f.arms[0].rotation.x=-1.0+Math.sin(t*1.3)*.25;f.arms[1].rotation.x=-1.15}
-      else if(busyF){f.arms[0].rotation.x=-1.15+Math.sin(t*14*hurry+i)*.12;f.arms[1].rotation.x=-1.15+Math.cos(t*13*hurry+i)*.12;f.head.rotation.y=Math.sin(t*.7+i*2)*.25;f.head.rotation.x=0}
-      else{f.head.rotation.x=.35;f.head.rotation.y=0;f.arms[0].rotation.x=f.arms[1].rotation.x=-.9}});
+    // Wer Akten hat, tippt, vor einer Klausur schneller; sonst wird gewartet
+    FIGS.forEach(f=>{if(f.id==='chef')return;const busyF=f.special||figNotes(f.id).length;bewege(f.figur,busyF?'Typing':'SitIdle',f.zone&&zoneMap[f.zone].examSoon?1.6:1)});
     if(t-lastAmb>2.4&&notes.length&&!switching){lastAmb=t;const b=FIGS.filter(f=>figNotes(f.id).length);if(b.length)pulse(null,b[Math.floor(Math.random()*b.length)].id)}
     if(!locked&&!switching){elevStep(dt);npcs.forEach(n=>npcStep(n,dt,t))}
     npcs.forEach(n=>n.g.visible=!locked&&!switching);
-    if(walker)stopWalk(); // Personen im Raum bleiben am Platz
+    figurenStep(dt);
     steam.forEach((m,i)=>{const ph=(t*.45+i/steam.length)%1;m.position.set(STEAM[0]+Math.sin(ph*6+i)*.05,STEAM[1]+ph*.9,STEAM[2]);m.scale.setScalar(.6+ph*1.6);m.material.opacity=.45*Math.sin(ph*Math.PI)});
     if(snowPts.visible){const a=snowPts.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*2.2;if(y<-12)y=28;a.setY(i,y);let x=a.getX(i)+Math.sin(t+i)*dt*.3;if(Math.abs(x)<17.5*WS&&Math.abs(a.getZ(i))<17.5*WS)x=Math.sign(x||1)*17.6*WS;a.setX(i,x)}a.needsUpdate=true}
   }
-  if(typeof verkehrStep==='function')verkehrStep(dt); // district.js lädt zuletzt
+  if(typeof verkehrStep==='function'){verkehrStep(dt);gebaeudeStep(dt)} // district.js lädt zuletzt
   for(let i=pulses.length-1;i>=0;i--){const p=pulses[i];p.t+=dt;if(p.t>=1){furn.remove(p.m);p.m.material.dispose();pulses.splice(i,1);continue}
     p.m.position.lerpVectors(p.a,p.b,p.t);p.m.position.y+=Math.sin(Math.PI*p.t)*3}
   if(!reduce)clouds.forEach((c,i)=>{c.position.x+=dt*(.25+.06*i);if(c.position.x>60)c.position.x=-60});

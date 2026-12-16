@@ -16,47 +16,55 @@ type Extra = Hud & {
   sem?: { n: number; view: number; label: string; curLabel: string; pct: number; left: number }
   examOpen?: number | null
   examDate?: string | null
+  park?: { stufe: number; h: number; tage: number }
+  quellen?: { obsidian: number; anki: number; notion: number; pdf: number; kalender: number }
+  woche?: { act: number; goal: number }
 }
 
 const tage = (n: number) => (n === 1 ? '1 Tag' : `${n} Tage`)
+const std = (n: number) => `${n.toLocaleString('de-DE', { maximumFractionDigits: 1 })} h`
 
 /** Inhalt der Karte je Gebäude: Titel, zwei bis drei Fakten, Hinweis zum Klick */
 function content(act: Act, h: Extra): { title: string; lines: string[]; hint?: string } {
   if (act === 'court') {
-    if (!h.exam) return { title: 'Gericht', lines: ['Keine Klausur eingetragen'], hint: 'Klicken: Termine öffnen' }
-    const d = h.exam.days
+    const n = h.fehler ?? 0
     return {
-      title: h.exam.title,
-      lines: [
-        `${d <= 0 ? 'heute' : d === 1 ? 'morgen' : `in ${d} Tagen`}${h.examDate ? ` · ${h.examDate}` : ''}`,
-        ...(h.examOpen != null ? [h.examOpen ? `${h.examOpen} Akten dafür noch offen` : 'Alle Akten dafür sitzen'] : []),
-      ],
-      hint: 'Klicken: Termine öffnen',
+      title: 'Gericht',
+      lines: [n ? `${n} ${n === 1 ? 'Fall' : 'Fälle'} offen` : 'Keine offenen Fälle', 'Gezählt wird, was in der Fehlerakte liegt'],
+      hint: 'Klicken: Fehlerakte öffnen',
     }
   }
   if (act === 'lib') {
-    const n = h.pdfs ?? 0
-    return { title: 'Bibliothek', lines: [n ? `${n} ${n === 1 ? 'Skript' : 'Skripte'} in den Regalen` : 'Noch keine Skripte'], hint: 'Klicken: Ablage öffnen' }
+    const q = h.quellen
+    const regale: [string, number][] = q
+      ? [['Obsidian', q.obsidian], ['Anki', q.anki], ['Notion', q.notion], ['PDFs', q.pdf], ['Kalender', q.kalender]]
+      : []
+    const voll = regale.filter(([, n]) => n > 0)
+    return {
+      title: 'Bibliothek',
+      lines: voll.length ? voll.map(([name, n]) => `${name}: ${n.toLocaleString('de-DE')}`) : ['Alle Regale sind noch leer'],
+      hint: 'Klicken: Ablage öffnen',
+    }
   }
   if (act === 'led') {
-    const s = h.sem
-    if (!s) return { title: 'Medienhaus', lines: [] }
-    const cur = s.view === s.n
+    const w = h.woche
     return {
-      title: `${s.view}. Semester · ${s.label}`,
-      lines: cur ? [`${s.pct} % geschafft`, `noch ${tage(s.left)} bis Semesterende`] : s.view > s.n ? ['kommt noch'] : ['abgeschlossen'],
-      hint: cur ? undefined : `Klicken: zum ${s.n}. Semester`,
+      title: 'LED-Turm',
+      lines: [
+        ...(h.exam ? [`${h.exam.title}: ${h.exam.days <= 0 ? 'heute' : h.exam.days === 1 ? 'morgen' : `in ${h.exam.days} Tagen`}`] : []),
+        ...(w ? [`Diese Woche ${std(w.act)}${w.goal ? ` von ${std(w.goal)}` : ''} gelernt`] : []),
+        ...(h.sem ? [`${h.sem.n}. Semester zu ${h.sem.pct} % geschafft`] : []),
+      ],
+      hint: 'Klicken: Lernzeit öffnen',
     }
   }
   if (act === 'park') {
-    const n = h.streak.n
-    const trees = Math.floor(n / 7)
+    const p = h.park
+    if (!p) return { title: 'Park', lines: [] }
     return {
-      title: 'Park',
-      lines: n
-        ? [`${tage(n)} in Folge gelernt`, `${trees ? `${trees} ${trees === 1 ? 'Baum' : 'Bäume'} · ` : ''}nächster ${7 - (n % 7) === 1 ? 'morgen' : `in ${7 - (n % 7)} Tagen`}`]
-        : ['Lerne heute, dann wächst der erste Setzling'],
-      hint: 'Jede volle Woche wächst ein Baum',
+      title: `Park · Stufe ${p.stufe} von 5`,
+      lines: [`Letzte 7 Tage: ${std(p.h)} Lernzeit`, `An ${tage(p.tage)}${p.tage === 1 ? '' : 'n'} gelernt`],
+      hint: p.stufe < 5 ? 'Mehr Lernzeit bringt mehr Leben in den Park' : 'Mehr Trubel geht nicht',
     }
   }
   return {

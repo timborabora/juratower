@@ -80,8 +80,26 @@ Rund um den Turm liegen acht Felder, jedes ringsum von Straße umgeben. Straßen
 Fahrzeuge und die Stockwerke unter der Kanzlei kommen aus `web/public/legacy/modelle/viertel.glb`
 (Blender-Projekt `Umgebung/Juratower_Umgebung.blend`, Export mit `export_umgebung_app.py`).
 `district.js` setzt das Modell ein, `verkehr.js` lässt die Fahrzeuge fahren: rechts, mit Abstand und immer nur
-ein Fahrzeug je Kreuzung. Vier Felder sind für Gebäude vorgesehen und reagieren schon auf Klicks: Gericht (Termine),
-Bibliothek (Ablage), LED-Turm (aktuelles Semester) und Park (Lernserie). Ganz sieht man das Viertel beim Herauszoomen.
+ein Fahrzeug je Kreuzung. Ganz sieht man das Viertel beim Herauszoomen.
+
+Auf vier Feldern stehen Gebäude, die Ninas Daten zeigen (`gebaeude.js`, Modelle aus den Blender-Projekten `Gebaeude_*`,
+Export mit `export_gebaeude_app.py`):
+
+| Gebäude | zeigt | Klick |
+| --- | --- | --- |
+| Gericht | Banner mit der Zahl der Einträge in der Fehlerakte | Fehlerakte |
+| Bibliothek | ein Regal je Quelle (Obsidian, Anki, Notion, PDFs, Kalender), in vier Schritten gefüllt, ohne Inhalt leer | Ablage |
+| LED-Turm | wechselt alle 6 Sekunden: Tage bis zur Klausur, Lernzeit der Woche, Lernserie, Semester | Lernzeit |
+| Park | fünf Stufen nach der Lernzeit der letzten sieben Tage | aktuelle Stufe |
+
+Parkstufen: ab 1 h Stufe 2, ab 4 h Stufe 3, ab 8 h Stufe 4, ab 14 h Stufe 5. Wer ohne Stoppuhr lernt, erreicht über
+die Lerntage (1, 3 und 5 Tage) Stufe 2 bis 4. Zurück geht es höchstens eine Stufe pro Tag.
+
+## Figuren
+
+Mann und Frau sind Modelle mit Skelett (`figur_mann.glb`, `figur_frau.glb`, Blender-Projekt `Charaktere`, Export mit
+`export_figuren_app.py`). `figuren.js` färbt Haut, Haare und Anzug je Figur ein; der Anzug hat die Farbe des Rechtsgebiets.
+Ob Mann oder Frau, ergibt sich aus Anrede oder Vornamen. Wer Akten hat, tippt, vor einer Klausur schneller; sonst wird gewartet.
 
 ## Heute und Wackelig
 

@@ -1,8 +1,7 @@
 /* ================= Viertel um die Kanzlei =================
    Straßen, Felder, Laternen, Bäume, Fahrzeuge und der Turm unter der Etage kommen aus modelle/viertel.glb
    (Blender-Projekt: Umgebung/Juratower_Umgebung.blend, Export mit export_umgebung_app.py). Maße in Metern.
-   Auf den vier benannten Feldern entstehen später die Gebäude; Klick und Info-Karte hängen schon am Feld:
-   Gericht (Termine), Bibliothek (Ablage), LED-Turm (zum aktuellen Semester) und Park (Lernserie).
+   Auf den vier benannten Feldern stehen Gericht, Bibliothek, LED-Turm und Park (gebaeude.js).
    Alles steht auf dem Boden und bewegt sich beim Etagenwechsel mit dem Sockel mit (placeDistrict). */
 const district=new THREE.Group();scene.add(district);
 const FELD_AKT={Platz_Gericht:'court',Platz_Bibliothek:'lib',Platz_Medienhaus:'led',Platz_Park:'park'};
@@ -11,7 +10,7 @@ function placeDistrict(){district.position.y=ground.position.y+INSEL;poke()}
 
 /* --- Abends leuchten die Fenster im Turm warm und die Laternen werfen Licht auf die Straße --- */
 function districtSky(){if(!viertel)return;const L=sky.L||0;viertel.licht.forEach(i=>{i.visible=L>.05;i.material.opacity=L*i.userData.hell});viertel.fenster.emissive.setHex(0xffb75e).convertSRGBToLinear().multiplyScalar(L*.55)}
-{const _sky=applySky;applySky=function(){_sky();districtSky()}}
+{const _sky=applySky;applySky=function(){_sky();districtSky();gebaeudeSky()}}
 
 /* --- Fahrzeuge fahren, solange die Straße im Bild ist --- */
 const verkehrAn=()=>!!viertel&&!reduce&&cam.zoom<1.9;
@@ -38,7 +37,7 @@ function verkehrStep(dt){if(verkehrAn()){viertel.verkehr.schritt(dt);viertel.zei
     /* Straßen, Felder, Laternen, Bäume: gleiche Teile in einem Aufruf zeichnen */
     const imAuto=t=>{for(let o=t;o;o=o.parent)if(o.userData.fahrzeug)return o;return null};
     const gruppen=new Map();
-    teile.forEach(t=>{const n=nameOf(t);if(/^(Stockwerk|Erdgeschoss|Schild_Kanzlei)/.test(n)||imAuto(t))return;
+    teile.forEach(t=>{const n=nameOf(t);if(/^(Stockwerk|Erdgeschoss|Schild_Kanzlei)/.test(n)||imAuto(t)||(/^(Name|Rasen)_/.test(n)&&!/frei/i.test(n)))return; // die vier Gebäude bringen ihr Grundstück mit
       const k=t.geometry.uuid;if(!gruppen.has(k))gruppen.set(k,{t,flach:/^(Boden_Insel|Strasse|Kreuzung|Gehweg|Rasen|Name_)/.test(n),M:[]});gruppen.get(k).M.push(t.matrixWorld)});
     const viele=(geo,n,m=mat)=>{const i=still(new THREE.InstancedMesh(geo,m,n));i.frustumCulled=false;district.add(i);return i};
     gruppen.forEach(g=>{const i=viele(g.t.geometry,g.M.length);g.M.forEach((m,k)=>i.setMatrixAt(k,m));i.castShadow=!g.flach;i.receiveShadow=true});
@@ -71,6 +70,7 @@ function verkehrStep(dt){if(verkehrAn()){viertel.verkehr.schritt(dt);viertel.zei
 
     viertel={fenster,licht,verkehr,zeichnen,stockwerk:g=>stelle(stock,g,4)};
     buildTower(floor);
+    gebaeudeLaden(Object.fromEntries(Object.keys(FELD_AKT).map(n=>[n,root.getObjectByName(n).matrixWorld.clone()])),map);
   }
   new THREE.GLTFLoader().load('/legacy/modelle/viertel.glb',g=>{
     // Während eines Etagenwechsels warten, sonst stören sich Aufbau und Animation
@@ -83,8 +83,8 @@ function districtAt(cx,cy){const rc=renderer.domElement.getBoundingClientRect();
   const h=ray.intersectObject(district,true)[0];if(!h)return null;const t=ray.intersectObjects([topF,tower,baseG],true)[0];
   return t&&t.distance<h.distance?null:h.object.userData.act||null}
 function districtClick(act){
-  if(act==='court'){const ex=exams()[0];if(ex)goFloor(ex.sem);openSek('termine')}
+  if(act==='court')openTrain('fehler');
   else if(act==='lib')openSek('ablage');
-  else if(act==='led'){if(floor!==curSem)goFloor(curSem)}
-  else if(act==='park'){const n=streak();toast(n?`${n} ${n===1?'Tag':'Tage'} in Folge gelernt.`:'Lerne heute, dann startet deine Lernserie.')}}
+  else if(act==='led')openSek('timer');
+  else if(act==='park'){const p=parkStufe();toast(`Park auf Stufe ${p.stufe} von 5. Lernzeit der letzten 7 Tage: ${fNum(p.h)} h.`)}}
 placeDistrict();

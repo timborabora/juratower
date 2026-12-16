@@ -98,31 +98,11 @@ function blob(x,z,w,d,p=furn,y=.096){const m=new THREE.Mesh(new THREE.PlaneGeome
 const calBoard=rbox(1.5,1.1,.06,.02,M(0xf4f1ff),1.15,1.75,-14.9);
 const calHead=rbox(1.5,.24,.08,.02,B(0xf97316),1.15,2.2,-14.89);
 
-/* --- Personen --- */
+/* --- Personen: Modelle und Bewegungen in figuren.js --- */
 const SKIN=[0xf1c9a5,0xd9a577,0xa8724a,0x7a4e30,0xf5d6b8],HAIR=[0x2b1d14,0x5a3a22,0xe2c06a,0x141414,0x8a4b2a,0xb0b0b0];
-function person(parent,o){
-  const p=new THREE.Group();parent.add(p);
-  const shirt=M(o.shirt),skin=M(o.skin),hair=M(o.hair),pants=M(o.pants||0x2c3240);
-  // Sitzend: Unterschenkel nach unten, Oberschenkel nach vorn; stehend: zwei Beine, die beim Gehen schwingen
-  const sit=new THREE.Group();p.add(sit);const shoe=M(0x1b1b1b);
-  box(.24,.5,.24,pants,-.14,.25,.25,sit);box(.24,.5,.24,pants,.14,.25,.25,sit);box(.25,.1,.36,shoe,-.14,.05,.32,sit);box(.25,.1,.36,shoe,.14,.05,.32,sit);box(.6,.12,.5,pants,0,.6,.05,sit);
-  const stand=new THREE.Group();p.add(stand);
-  const legs=[-1,1].map(s=>{const l=new THREE.Group();l.position.set(s*.15,.74,0);stand.add(l);box(.25,.7,.27,pants,0,-.35,0,l);box(.27,.1,.38,shoe,0,-.69,.05,l);return l});
-  box(.62,.16,.4,pants,0,.72,0,stand);
-  sit.visible=!o.stand;stand.visible=!!o.stand;box(.5,.08,.3,M(0xf4f4f2),0,1.36,.08,p);
-  box(.66,.72,.42,shirt,0,1.02,0,p);
-  if(o.tie){box(.22,.5,.02,M(0xf2f2f2),0,1.12,.215,p);box(.08,.42,.03,M(o.tieCol||0xc0392b),0,1.08,.225,p);box(.11,.07,.035,M(o.tieCol||0xc0392b),0,1.33,.226,p)}
-  if(o.lapel){box(.09,.46,.03,M(o.lapel),-.13,1.12,.22,p).rotation.z=.18;box(.09,.46,.03,M(o.lapel),.13,1.12,.22,p).rotation.z=-.18}
-  const head=box(.52,.52,.52,skin,0,1.68,0,p);
-  box(.56,.16,.56,hair,0,2.0,0,p);box(.56,o.long?.7:.4,.14,hair,0,o.long?1.65:1.8,-.22,p);
-  if(o.long){box(.14,.5,.4,hair,-.27,1.72,-.06,p);box(.14,.5,.4,hair,.27,1.72,-.06,p)}
-  box(.07,.07,.02,M(0x111111),-.12,1.72,.265,p);box(.07,.07,.02,M(0x111111),.12,1.72,.265,p);
-  if(o.headset){box(.06,.3,.3,M(0x222222),-.29,1.72,0,p);box(.04,.04,.25,M(0x222222),-.29,1.6,.15,p)}
-  if(o.glasses){box(.44,.06,.02,M(0x222222),0,1.74,.27,p)}
-  const arms=[-1,1].map(s=>{const a=new THREE.Group();a.position.set(s*.42,1.3,0);p.add(a);box(.17,.55,.17,shirt,0,-.25,0,a);box(.15,.12,.15,skin,0,-.56,0,a);a.rotation.x=o.stand?0:-1.15;return a});
-  return {p,head,arms,legs,sit,stand};
-}
-function setPose(f,standing){if(!f.sit)return;f.sit.visible=!standing;f.stand.visible=standing;if(!standing&&f.legs)f.legs.forEach(l=>l.rotation.x=0)}
+// Mann oder Frau nach der Anrede, sonst nach dem Vornamen
+const istFrau=n=>/^frau\b/i.test(n)||(!/^(herr|dr\.?)\b/i.test(n)&&/(a|e|i|ah|th)$/i.test(n.split(' ')[0])&&!/^(luca|noah|jonah|elia|elias|joshua|mika|ole|arne|uwe|kai|levi|toni|andrea[s]?|malte|mike|henri|joe|rene|hauke|helge)$/i.test(n.split(' ')[0]))||/^(doris|iris|ingrid|astrid|birgit|carmen|karin|miriam|helen|ellen|lilian|sarah|hannah|judith|ruth|elisabeth|marion)$/i.test(n.split(' ')[0]);
+const SITZ_Z=-.42,SITZ_Y=.09; // Ursprung der sitzenden Figur zum Arbeitsplatz
 
 /* --- Arbeitsplätze: zehn pro Gebiet, zwei Reihen zu fünf. Tische und Stühle stehen fest im Modell
    (Platz_<gebiet>_01 bis _10), hier kommen nur die Personen dazu. Maße in Metern ab Raummitte. --- */
@@ -142,9 +122,9 @@ function buildFig(f){const z=zoneMap[f.zone],k=FIGS.filter(o=>o.zone===f.zone&&!
   f.pos=new THREE.Vector3();f.wpos=new THREE.Vector3();
   const g=new THREE.Group();g.scale.set(1/WS,1,1/WS);furn.add(g);f.g=g;
   pileOn(f,g,.7,.92,.06);hitBox(g,2,2);seatFig(f,k);
-  // Anzug in der Farbe des Gebiets: dunkler Stoff, helles Revers, Krawatte im Gebietston
-  {const base=new THREE.Color(z.c),suit=base.clone().lerp(new THREE.Color(0x1f2430),.42).multiplyScalar(.82),lap=base.clone().lerp(new THREE.Color(0x1f2430),.2),tie=base.clone().lerp(new THREE.Color(0xffffff),.35);
-   Object.assign(f,person(g,{shirt:suit.getHex(),pants:suit.clone().multiplyScalar(.8).getHex(),tie:true,tieCol:tie.getHex(),lapel:lap.getHex(),skin:SKIN[(i+k)%5],hair:HAIR[(i*7+k)%6],long:(i+k)%3===1}))}f.p.position.z=-.55;
+  // Anzug in der Farbe des Gebiets
+  const [jacke,hose]=ANZUG[f.zone];
+  Object.assign(f,person(g,{frau:istFrau(personName(f.id)),clip:'SitIdle',farben:{Jacket:jacke,Trousers:hose,Tie:KRAWATTE,Skin:SKIN[(i+k)%5],Hair:HAIR[(i*7+k)%6]}}));f.p.position.set(0,SITZ_Y,SITZ_Z);
   f.c=z.c;f.sel=new THREE.Mesh(new THREE.RingGeometry(1.05,1.2,40),new THREE.MeshBasicMaterial({color:z.c,side:THREE.DoubleSide,transparent:true,opacity:0}));
   f.sel.rotation.x=-Math.PI/2;f.sel.position.set(0,.14,-.2);g.add(f.sel);
   g.traverse(o=>o.userData.fig=f.id);if(figsReady)mergeGroup(g)}
@@ -152,7 +132,7 @@ FIGS.filter(f=>!f.special).forEach(buildFig);
 /* --- Anwalt: Platz_chef im Modell --- */
 {const f=figOf('chef'),x=14.7/WS,zz=11.6/WS;f.pos=new THREE.Vector3(x,0,zz);const g=new THREE.Group();g.position.set(x,.07,zz);furn.add(g);f.g=g;
   pileOn(f,g,1.02,.92,.12);hitBox(g,3,2.6);
-  Object.assign(f,person(g,{shirt:0x22293a,skin:0xe0b48c,hair:0x9a9a9a,tie:true,glasses:true,pants:0x1b2030}));f.p.position.z=-.55}
+  Object.assign(f,person(g,{frau:istFrau(personName('chef')),clip:'SitIdle',farben:{Jacket:0x3c4173,Trousers:0x2c3052,Tie:0xca8a04,Skin:0xe0b48c,Hair:0x9a9a9a}}));f.p.position.set(0,SITZ_Y-.02,SITZ_Z)}
 /* --- Aufzug im linken Flur: Kabine und Türen kommen aus dem Modell (ebene.js) --- */
 const elev={doors:[],t:0,state:'closed',open:0,next:6};
 elev.lamp=box(.05,.12,.44,B(0xf2c94c),-20.7/WS,2.38,0,furn,false);elev.lamp.userData.keep=true;
@@ -165,7 +145,7 @@ const streakWins=[];
 /* --- Sekretariat am Empfang: Platz_sek im Modell --- */
 {const f=figOf('sek'),zz=-.25/WS;f.pos=new THREE.Vector3(0,0,zz);const g=new THREE.Group();g.position.set(0,0,zz);furn.add(g);f.g=g;
   pileOn(f,g,.7,.92,.06);hitBox(g,5,4.4);
-  Object.assign(f,person(g,{shirt:0xf08fb6,skin:0xf1c9a5,hair:0x5a3a22,long:true,headset:true}));f.p.position.z=-.55}
+  Object.assign(f,person(g,{frau:istFrau(personName('sek')),clip:'Typing',farben:{Jacket:0xf08fb6,Trousers:0x595ec0,Tie:KRAWATTE,Skin:0xf1c9a5,Hair:0x5a3a22}}));f.p.position.set(0,SITZ_Y,SITZ_Z)}
 /* --- Raumlicht am Abend --- */
 [...LAW.map(z=>[z.x,3.4,z.z,0xffd9a0,17]),[9,3.4,9,0xffd9a0,17],[0,3.6,9,0xffe2b8,15]].forEach(([x,y,z,c,r])=>{const l=new THREE.PointLight(c,0,r*WS);l.position.set(x,y,z);topF.add(l);roomLights.push(l)});
 furn.traverse(o=>{if(!o.userData.core)o.userData.core=false});

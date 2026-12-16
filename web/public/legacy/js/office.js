@@ -84,7 +84,7 @@ function renderSide(){
     sem:(()=>{const sa=semStart(curSem),sb=semStart(curSem+1),now=new Date();return {n:curSem,view:floor,label:semLabel(floor),curLabel:semLabel(curSem),pct:Math.round(Math.max(0,Math.min(1,(now-sa)/(sb-sa)))*100),left:Math.max(0,Math.ceil((sb-now)/864e5))}})(),
     examOpen:ex&&ex.zone?notesAll.filter(n=>n.sem===ex.sem&&zoneOfFig(n.fig)===ex.zone&&n.status!=='sitzt').length:null,
     examDate:ex?fDate(ex.start):null,exam:ex?{title:ex.title,days:daysTo(ex.start),zone:ex.zone||null}:null,
-    chef:chefName(),sek:personName('sek'),post,zones:zc};
+    chef:chefName(),sek:personName('sek'),post,zones:zc,...(typeof gebaeudeWerte==='function'?gebaeudeWerte():{})};
   dispatchEvent(new CustomEvent('jt:hud',{detail:window.__jtHud}));
 }
 /* Wackelige Themen: Akten, bei denen sich Abfragen am meisten lohnt. Punkte für Fehler in der
@@ -142,7 +142,7 @@ function towerPose(c,g){dirtyShadow();poke();towerFloors.forEach((fl,i)=>{const 
 let floorQueue=null;
 async function goFloor(n){
   if(switching){floorQueue=n;return}
-  if(n===floor)return;stopWalk();
+  if(n===floor)return;
   closePanel();
   if(reduce){floor=n;applyFloor();return}
   switching=true;labelsEl.style.opacity=0;$('veil').classList.remove('show');
