@@ -311,8 +311,17 @@ function rateNote(n,r){const s=stRank(n.status);
 /* ================= Lernzeit ================= */
 let sessions=store.get('kanzlei.sessions',[]),running=store.get('kanzlei.running',null);
 function actualHours(a,b,zid){return sessions.filter(s=>s.start>=+a&&s.start<+b&&(!zid||s.zone===zid)).reduce((x,s)=>x+(s.end-s.start)/36e5,0)}
-function startTimer(fid){const f=figOf(fid);running={fig:fid,zone:f.zone,start:Date.now()};store.set('kanzlei.running',running);renderTimerBtn()}
-function stopTimer(){if(!running)return;const s={...running,end:Date.now()};if(s.end-s.start>60000){sessions.push(s);markLearned()}store.set('kanzlei.sessions',sessions);running=null;store.set('kanzlei.running',null);renderTimerBtn();refreshAll()}
+/* Lernzeit mit Pause: running.seg ist der Beginn des laufenden Abschnitts (null = pausiert),
+   running.parts die abgeschlossenen Abschnitte. Pausen zählen nicht; jeder Abschnitt wird eine eigene Sitzung. */
+function startTimer(fid){const f=figOf(fid),t=Date.now();running={fig:fid,zone:f.zone,start:t,seg:t,parts:[]};store.set('kanzlei.running',running);renderTimerBtn()}
+const runPaused=()=>!!running&&running.seg===null;
+function runParts(){const r=running,p=[...(r.parts||[])];if(r.seg!==null)p.push([r.seg??r.start,Date.now()]);return p}
+const runMs=()=>running?runParts().reduce((a,[x,y])=>a+(y-x),0):0;
+function pauseTimer(){if(!running||runPaused())return;running.parts=runParts();running.seg=null;store.set('kanzlei.running',running);renderTimerBtn();if(panelMode&&panelMode.fig)panelMode()}
+function resumeTimer(){if(!runPaused())return;running.seg=Date.now();store.set('kanzlei.running',running);renderTimerBtn();if(panelMode&&panelMode.fig)panelMode()}
+function stopTimer(){if(!running)return;const p=runParts();
+  if(p.reduce((a,[x,y])=>a+(y-x),0)>60000){p.forEach(([x,y])=>{if(y>x)sessions.push({fig:running.fig,zone:running.zone,start:x,end:y})});markLearned()}
+  store.set('kanzlei.sessions',sessions);running=null;store.set('kanzlei.running',null);renderTimerBtn();refreshAll()}
 /* Lernnotizen: was Nina an einem Tag gelernt hat. Oberfläche in React (features/learnlog),
    die Daten bleiben hier, damit sie mit den übrigen kanzlei.*-Daten in daten.json landen. */
 let learnLog=store.get('kanzlei.learnlog',[]);
@@ -325,14 +334,24 @@ function removeLearnNote(id){learnLog=learnLog.filter(x=>x.id!==id);store.set('k
 emitLearnLog();
 /* Lernzeit-Zähler ganz oben mittig, mit Sekunden; tickt jede Sekunde, solange die Lernzeit läuft */
 let timerTick=0;
-function renderTimerBtn(){const b=$('timerChip');if(!running){b.hidden=true;clearInterval(timerTick);timerTick=0;return}
-  const s=Math.max(0,Math.floor((Date.now()-running.start)/1000)),p=n=>String(n).padStart(2,'0');b.hidden=false;
-  b.innerHTML=`<span class="tdot"></span><b>${Math.floor(s/3600)}:${p(Math.floor(s/60)%60)}:${p(s%60)}</b><span>${esc(personName(running.fig))}</span><em>Stopp</em>`;
-  b.title='Lernzeit stoppen und notieren';if(!timerTick)timerTick=setInterval(renderTimerBtn,1000);
-  // Stopp führt zur Person, dort lässt sich gleich notieren, woran gearbeitet wurde
-  b.onclick=()=>{const fid=running.fig;if(view!=='kanzlei')setView('kanzlei');if(locked||!FIGS.some(f=>f.id===fid)){stopTimer();return}openFig(fid);setTimeout(()=>{const t=$('stopNote');if(t)t.focus()},60)}}
+function renderTimerBtn(){const b=$('timerChip');if(!running){b.hidden=true;b.dataset.k='';clearInterval(timerTick);timerTick=0;return}
+  const s=Math.max(0,Math.floor(runMs()/1000)),p=n=>String(n).padStart(2,'0'),zeit=`${Math.floor(s/3600)}:${p(Math.floor(s/60)%60)}:${p(s%60)}`,pause=runPaused(),f=figOf(running.fig),fach=f?f.name:'';
+  b.hidden=false;b.classList.toggle('pause',pause);
+  // Nur die Zeit tickt; die Knöpfe werden nur neu gebaut, wenn sich Fach oder Pause ändern (sonst verliert ein Klick sein Ziel)
+  const k=running.fig+'|'+pause;
+  if(b.dataset.k!==k){b.dataset.k=k;
+    b.innerHTML=`<button type="button" class="tinfo" title="${esc(fach)}: Lernzeit ansehen und notieren"><b></b><span>${esc(fach)}</span></button>`+
+      `<button type="button" class="tbtn" id="tPause" title="${pause?'Weiter':'Pause'}" aria-label="${pause?'Lernzeit fortsetzen':'Lernzeit pausieren'}">${pause?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="3.6" height="13" rx="1"/><rect x="13.9" y="5.5" width="3.6" height="13" rx="1"/></svg>'}</button>`+
+      `<button type="button" class="tbtn" id="tStop" title="Beenden" aria-label="Lernzeit beenden"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>`;
+    const zuPerson=fokus=>{const fid=running?running.fig:null;if(!fid)return;if(view!=='kanzlei')setView('kanzlei');if(locked||!FIGS.some(f=>f.id===fid))return;openFig(fid);setTimeout(()=>{const t=$(fokus);if(t)t.focus()},60)};
+    b.querySelector('.tinfo').onclick=()=>zuPerson('stopNote');
+    $('tPause').onclick=()=>runPaused()?resumeTimer():pauseTimer();
+    // Beenden stoppt sofort; danach geht es zur Person, wo sich notieren lässt, was gelernt wurde
+    $('tStop').onclick=()=>{const fid=running.fig;stopTimer();if(FIGS.some(f=>f.id===fid)&&!locked){if(view!=='kanzlei')setView('kanzlei');openFig(fid);setTimeout(()=>{const t=$('figNote');if(t)t.focus()},60)}}}
+  b.querySelector('.tinfo b').textContent=zeit;b.setAttribute('aria-label',`Lernzeit ${fach} ${zeit}${pause?', pausiert':''}`);
+  if(!timerTick)timerTick=setInterval(renderTimerBtn,1000)}
 
-/* Die Fehlerakte gibt es seit 0.13.14 nicht mehr. Die alten Einträge unter „kanzlei.fehler“
+/* Die Fehlerakte gibt es seit 0.13.15 nicht mehr. Die alten Einträge unter „kanzlei.fehler“
    bleiben gespeichert, werden aber nicht mehr gelesen, gezeigt oder geändert. */
 const zoneOfNote=t=>{const n=byTitle.get(String(t).toLowerCase());return n?zoneOfFig(n.fig):null};
 

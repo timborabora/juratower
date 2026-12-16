@@ -41,14 +41,19 @@ header .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-
 .btn{position:relative;height:32px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;border-radius:999px;border:1px solid var(--input);background:var(--bg);cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap;box-shadow:var(--shadow)}
 .btn:hover{background:var(--muted)}
 .btn.icon{width:32px;padding:0}
-#timerChip{position:fixed;top:7px;left:50%;transform:translateX(-50%);z-index:31;height:24px;display:inline-flex;align-items:center;gap:7px;padding:0 4px 0 10px;border-radius:999px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;font-size:12px;font-weight:500;cursor:pointer;box-shadow:var(--shadow);white-space:nowrap}
+#timerChip{position:fixed;top:7px;left:50%;transform:translateX(-50%);z-index:31;height:26px;display:inline-flex;align-items:center;gap:2px;padding:0 2px 0 0;border-radius:999px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;font-size:12px;font-weight:500;box-shadow:var(--shadow);white-space:nowrap}
 #timerChip[hidden]{display:none}
-#timerChip b{font-weight:600;font-variant-numeric:tabular-nums}
-#timerChip span:not(.tdot){color:#7f1d1d;max-width:160px;overflow:hidden;text-overflow:ellipsis}
-#timerChip em{font-style:normal;background:#fff;border-radius:999px;padding:1px 8px;border:1px solid #fecaca}
-#timerChip:hover em{background:#b91c1c;color:#fff;border-color:#b91c1c}
-#timerChip .tdot{width:7px;height:7px;border-radius:50%;background:#dc2626;animation:pdot 1.6s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){#timerChip .tdot{animation:none}}
+#timerChip button{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
+#timerChip .tinfo{display:inline-flex;align-items:center;gap:7px;height:24px;padding:0 6px 0 4px;border-radius:999px}
+#timerChip .tinfo:hover span{text-decoration:underline}
+#timerChip b{font-weight:600;font-variant-numeric:tabular-nums;display:inline-block;min-width:50px;text-align:right} /* feste Breite: der mittige Chip wackelt nicht mit jeder Sekunde */
+#timerChip .tinfo span{color:#7f1d1d;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+#timerChip .tbtn{display:grid;place-items:center;width:20px;height:20px;padding:0;border-radius:50%}
+#timerChip .tbtn svg{width:12px;height:12px;fill:currentColor}
+#timerChip .tbtn:hover{background:#b91c1c;color:#fff}
+#timerChip button:focus-visible{outline:2px solid #b91c1c;outline-offset:1px}
+#timerChip.pause{border-color:var(--line);background:var(--card);color:var(--mute)}
+#timerChip.pause .tinfo span{color:var(--mute)}#timerChip.pause .tbtn:hover{background:var(--ink);color:var(--card)}
 #stats{display:none}
 .view{display:none;flex:1;min-height:0;flex-direction:column;gap:10px}
 /* Die Leiste unten schwebt über allem; Listen bekommen unten Platz zum Ausrollen */
@@ -761,7 +766,7 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 .pcd small{display:block;font-size:12.5px;color:var(--mute)}.pcd.ruhig small{font-size:13.5px}
 @media (prefers-reduced-motion:reduce){.pr1{transition:none}}
 
-/* Weniger Baukasten (0.13.14): Gruppen sind Listen mit Linien statt grauer Kästen mit weißen
+/* Weniger Baukasten (0.13.15): Gruppen sind Listen mit Linien statt grauer Kästen mit weißen
    Kärtchen darin, Notizen ohne Datei-Kachel, Themen ohne Initialen-Kreis, Aktionen ohne Icon-Kachel. */
 .grp{background:none;border-radius:0;padding:0;margin:16px 0 12px}
 .grp>.gh{padding:0 2px 6px;border-bottom:1px solid var(--ink);color:var(--ink);font-weight:600}

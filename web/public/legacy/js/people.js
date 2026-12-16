@@ -48,8 +48,8 @@ function openFig(id){
   const mine=running&&running.fig===id,hasAnki=ankiOk&&decksFor(f.zone,id).length,due=dueFig[id]||0;
   let h='';
   // 1. Lernzeit läuft: stoppen und gleich notieren, woran gearbeitet wurde
-  if(mine){const min=Math.max(1,Math.round((Date.now()-running.start)/60000));
-    h+=`<div class="prun" style="--zc:${z.c}"><div class="prh"><span class="pdot"></span><b>Lernzeit läuft</b><span>seit ${esc(fTime(new Date(running.start)))} Uhr · ${min} min</span></div>
+  if(mine){const min=Math.max(1,Math.round(runMs()/60000)),pz=runPaused();
+    h+=`<div class="prun" style="--zc:${z.c}"><div class="prh">${pz?'':'<span class="pdot"></span>'}<b>${pz?'Lernzeit pausiert':'Lernzeit läuft'}</b><span>seit ${esc(fTime(new Date(running.start)))} Uhr · ${min} min</span></div>
       <label for="stopNote">Woran hast du gearbeitet?</label>
       <textarea id="stopNote" rows="3" placeholder="z. B. Rücktritt vom Versuch: Freiwilligkeit, fehlgeschlagener Versuch"></textarea>
       <div class="prb"><button type="button" class="act" id="stopSave">${pai('stop')}Stoppen und notieren</button><button type="button" class="ghost" id="stopOnly">Ohne Notiz stoppen</button></div></div>`}

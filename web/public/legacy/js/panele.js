@@ -72,7 +72,7 @@ function parkZeigen(){
   else h+='<p class="pnext"><b>Höchste Stufe.</b> Halten mit 14 Std. in 7 Tagen.</p>';
   h+=`<div class="pwerte"><div><b>${stdText(p.h)}</b><small>Lernzeit, letzte 7 Tage${s<5?' · Ziel '+stdText(zh):''}</small></div><div><b>${p.tage} von 7</b><small>Lerntage${zt?' · Ziel '+zt:''}</small></div></div>`;
   const ab=s>1?parkAbstieg(s):null;
-  h+=ab?`<div class="pcd"><small>Ohne Lernen fällt der Park auf Stufe ${s-1} in</small><b id="parkCd" data-bis="${+ab}"></b><small>Jede Lernsitzung oder Anki-Runde schiebt das nach hinten.</small></div>`
+  h+=ab?`<div class="pcd"><small>Ohne Lernen fällt der Park auf Stufe ${s-1} in</small><b id="parkCd" data-bis="${+ab}"></b><small>Mehr Lernzeit oder ein neuer Lerntag kann das nach hinten schieben.</small></div>`
     :`<div class="pcd ruhig"><small>${s===1?'Stufe 1 ist die unterste, hier fällt nichts mehr.':'In den nächsten Tagen fällt der Park nicht.'}</small></div>`;
   show('Park',`Stufe ${s} von 5`,h);
   const tick=()=>{const el=$('parkCd');if(!el){clearInterval(parkUhr);parkUhr=0;return}

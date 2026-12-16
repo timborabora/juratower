@@ -55,6 +55,8 @@ Pro Person lässt sich festlegen, in welchen Semestern es die Vorlesung gab und 
 Ein Klick auf eine Person öffnet ihr Panel. Ganz oben stehen die Aktionen: In Anki lernen, Abfragen lassen
 und Lernzeit starten. Läuft die Lernzeit, lässt sie sich dort stoppen und gleich notieren,
 woran gearbeitet wurde. Darunter stehen der Lernstand und alles, was diese Woche zum Thema notiert wurde.
+Oben mittig zeigt ein Chip die laufende Lernzeit mit Sekunden und dem Fach, dazu Pause/Weiter und Beenden.
+Pausen zählen nicht und überstehen einen Neustart; jeder Abschnitt wird als eigene Sitzung gespeichert.
 
 „In Anki lernen“ zählt die Karten beim Klick frisch und öffnet den Stapel, in dem wirklich Karten fällig sind.
 Liegen sie in mehreren Unterstapeln eines Themas, öffnet sich der gemeinsame Oberstapel.
