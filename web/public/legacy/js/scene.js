@@ -141,7 +141,8 @@ const streakWins=[];
 /* --- Sekretariat am Empfang: Platz_sek im Modell --- */
 {const f=figOf('sek'),zz=-.25/WS;f.pos=new THREE.Vector3(0,0,zz);const g=new THREE.Group();g.position.set(0,0,zz);furn.add(g);f.g=g;
   pileOn(f,g,.7,.92,.06);hitBox(g,5,4.4);
-  Object.assign(f,person(g,{frau:istFrau(personName('sek')),clip:'Typing',farben:{Jacket:0xf08fb6,Trousers:0x595ec0,Tie:KRAWATTE,Skin:0xf1c9a5,Hair:0x5a3a22}}));f.p.position.set(0,SITZ_Y,SITZ_Z)}
+  f.arbeit='Empfang'; // eigene Figur mit roten Haaren und eigener Bewegung
+  Object.assign(f,person(g,{art:'sek',clip:f.arbeit}));f.p.position.set(0,SITZ_Y,SITZ_Z)}
 /* --- Raumlicht am Abend --- */
 [...LAW.map(z=>[z.x,3.4,z.z,0xffd9a0,17]),[9,3.4,9,0xffd9a0,17],[0,3.6,9,0xffe2b8,15]].forEach(([x,y,z,c,r])=>{const l=new THREE.PointLight(c,0,r*WS);l.position.set(x,y,z);topF.add(l);roomLights.push(l)});
 furn.traverse(o=>{if(!o.userData.core)o.userData.core=false});
