@@ -43,6 +43,7 @@ export function Timeline() {
                   key={s.n}
                   value={String(s.n)}
                   title={s.title}
+                  onPointerUp={(e) => e.currentTarget.blur()}
                   className={cn(
                     'relative z-[1] flex h-[30px] min-w-[30px] flex-none cursor-pointer items-center justify-center overflow-hidden rounded-full border-0 bg-transparent px-2.5 font-[inherit] transition-colors duration-200',
                     !on && 'hover:bg-muted',

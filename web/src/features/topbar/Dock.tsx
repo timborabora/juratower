@@ -26,6 +26,7 @@ export function Dock() {
                 <TabsTrigger
                   value={id}
                   aria-label={label}
+                  onPointerUp={(e) => e.currentTarget.blur()}
                   className={cn(
                     'relative z-[1] flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent font-[inherit] text-sm font-medium',
                     'transition-[color,padding] duration-[380ms] ease-[cubic-bezier(.32,.72,0,1)] [&_svg]:size-[18px]',
