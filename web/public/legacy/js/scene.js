@@ -256,9 +256,9 @@ const clouds=[];for(let i=0;i<6;i++){const g=new THREE.Group();[[0,0,3.4,.9],[1.
 const fein16={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,type:THREE.HalfFloatType};
 const composer=new THREE.EffectComposer(renderer,new THREE.WebGLRenderTarget(256,256,fein16));composer.addPass(new THREE.RenderPass(scene,cam));
 const bloom=new THREE.UnrealBloomPass(new THREE.Vector2(256,256),.2,.55,.85);[bloom.renderTargetBright,...bloom.renderTargetsHorizontal,...bloom.renderTargetsVertical].forEach(t=>{t.texture.type=THREE.HalfFloatType});composer.addPass(bloom);
-const grade=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},vig:{value:.25},sat:{value:1.08},exposure:{value:1.0}},
+const grade=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},vig:{value:.25},sat:{value:1.08},exposure:{value:1.0},tief:{value:0}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform sampler2D tDiffuse;uniform float vig,sat,exposure;varying vec2 vUv;void main(){vec3 c=texture2D(tDiffuse,vUv).rgb*exposure;c=clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,sat);c=clamp((c-.52)*1.24+.5,0.,1.);c*=1.-vig*smoothstep(.5,1.,distance(vUv,vec2(.5))*1.35);c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c,1.);}'});composer.addPass(grade);
+  fragmentShader:'uniform sampler2D tDiffuse;uniform float vig,sat,exposure,tief;varying vec2 vUv;void main(){vec3 c=texture2D(tDiffuse,vUv).rgb*exposure;c=clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,sat);vec3 u=1.-clamp(c,0.,1.);c+=tief*vec3(.1,.11,.15)*u*u*u;c=clamp((c-.52)*1.24+.5,0.,1.);c*=1.-vig*smoothstep(.5,1.,distance(vUv,vec2(.5))*1.35);c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c,1.);}'});composer.addPass(grade);
 const fxaa=new THREE.ShaderPass(THREE.FXAAShader);composer.addPass(fxaa);
 const mixc=(a,b,t)=>new THREE.Color(a).lerp(new THREE.Color(b),t);
 function sunTimes(d){const n=Math.floor((d-new Date(d.getFullYear(),0,0))/DAY),decl=-23.44*Math.cos(2*Math.PI*(n+10)/365)*Math.PI/180,lat=51*Math.PI/180;
@@ -274,7 +274,8 @@ function applySky(){
   // Wasser: tags klares Blau, abends violett, nachts dunkles Blau. Der Hintergrund trifft die beleuchtete Farbe
   groundM.color.copy(lin(c3(0x1c3a66,0x4a93cf,0x5b6bb0)));wasserU.flach.value.copy(lin(c3(0x2a5a80,0x7accd6,0xc79ab8)));wasserU.kamm.value.copy(lin(c3(0x6f93bd,0xf4fbff,0xffd9c4)));
   bgCol.copy(lin(c3(0x0c1a33,0x2f86cc,0x4a5590)));scene.fog.color.copy(bgCol);
-  hemi.color.copy(c3(0x27304f,0xfdfcfa,0xffd6ad));hemi.groundColor.copy(mixc(0x0b0e16,0x8a847c,d));hemi.intensity=.2+.26*d;
+  // Nachts genug Aufhelllicht, dazu hebt der Farbfilter nur die dunklen Töne an (tief), sonst wird Schwarzes zum Loch
+  hemi.color.copy(c3(0x4c5b90,0xfdfcfa,0xffd6ad));hemi.groundColor.copy(mixc(0x283056,0x8a847c,d));hemi.intensity=.34+.12*d;grade.uniforms.tief.value=L;
   sun.color.copy(c3(0x8ea6ff,0xfff4e6,0xffa860));sun.intensity=.1+.52*d;
   const a=Math.max(0,Math.min(1,(h-sr)/(ss-sr)));
   if(d>.02)sun.position.set(6+24*Math.cos(Math.PI*a),7+25*Math.sin(Math.PI*a),14);else sun.position.set(10,26,16);
