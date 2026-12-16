@@ -81,7 +81,9 @@ function bibZeigen(){
   show('Bibliothek',`${l.length.toLocaleString('de-DE')} ${l.length===1?'Buch':'Bücher'} im Regal`,h,fuss);
   pb.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{bib.quelle=b.dataset.q;bib.max=240;gebNeu()});
   pb.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{bib.zone=bib.zone===b.dataset.z?'':b.dataset.z;bib.max=240;gebNeu()});
-  pb.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{bib.buch=bib.buch===b.dataset.b?null:b.dataset.b;gebNeu()});
+  // Klick auf ein Buch: sofort rechts im Leser öffnen (statt der Karte), Angaben bleiben unten im Panel
+  pb.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const x=alle.find(y=>y.id===b.dataset.b);if(!x)return;bib.buch=x.id;gebNeu();
+    if(x.p)openPdf(x.p);else if(x.n)openNoteReader(x.n)});
   klick('bMehr',()=>{bib.max+=240;gebNeu()});
   klick('bLies',()=>buch.p?openPdf(buch.p):openNoteReader(buch.n));klick('bFrag',()=>openChef({note:buch.n},true))}
 
