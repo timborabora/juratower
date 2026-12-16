@@ -74,6 +74,24 @@ Actions → „Testbuild“ → „Run workflow“ baut aus einem Branch (Standa
 „Juratower Test“-App als .dmg zum Herunterladen. Sie hat eigene Daten, steht neben dem
 normalen Juratower und bekommt keine Updates.
 
+## Das Viertel
+
+Um den Turm stehen vier Gebäude (`web/public/legacy/js/district.js`), jedes steht für etwas:
+Medienhaus mit LED-Wand (zeigt das gewählte Semester und rollt beim Etagenwechsel um),
+Gericht (Banner mit Countdown zur nächsten Klausur, Klick öffnet die Termine), Bibliothek
+(Regale füllen sich mit den Skripten, Klick öffnet die Ablage) und Park (pro Woche Lernserie
+ein Baum, die laufende Woche als Setzling). Sie stehen auf dem Boden und bewegen sich mit
+dem Sockel. Ganz sieht man das Viertel beim Herauszoomen.
+
+## Heute und Wackelig
+
+Die Karte „Heute“ (React, `web/src/features/today`) stellt jeden Tag bis zu vier Aufgaben
+zusammen: fällige Anki-Karten, das wackeligste Thema abfragen, die am längsten liegende Akte
+wiederholen, die Fehlerakte. Was heute gezeigt wurde, bleibt stehen; fällt es aus den
+Vorschlägen, gilt es als erledigt, sonst hakt man es ab. „Wackelig“ zeigt die fünf Akten mit
+den meisten Punkten aus Fehlerakte, langer Pause, Lernstand und naher Klausur
+(`weakTopics` in office.js); Dr. Brandt kann sie gesammelt abfragen.
+
 ## Kamera und Umgebung
 
 Die Kamera schaut im 45°-Winkel von oben auf den Turm. Es gibt keinen Himmel mehr: Der Turm steht

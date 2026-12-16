@@ -371,7 +371,7 @@ function buildTower(n){
       if(((i*7+w*13)%5)<2)box(1.9,1.5,.05,lm,px,-2.2,15.23,g,false);if(((i*11+w*5)%6)<2)box(.05,1.5,1.9,lm,15.23,-2.2,px,g,false)}
     mergeGroup(g);
   }
-  baseG.position.y=baseY(n);ground.position.y=baseY(n)-5.02;applySky();applySeason();
+  baseG.position.y=baseY(n);ground.position.y=baseY(n)-5.02;if(typeof placeDistrict==='function')placeDistrict();applySky();applySeason();
 }
 
 /* ================= Himmel, Tageszeit, Effekte ================= */

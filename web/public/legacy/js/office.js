@@ -78,7 +78,7 @@ function renderSide(){
     streak:{n:sN,today:did(iso(new Date())),week:[...Array(7)].map((_,i)=>{const dt=addD(T0,i-6);return {on:did(iso(dt)),today:i===6,label:dt.toLocaleDateString('de-DE',{weekday:'short'})}})},
     ankiOk:!!ankiOk,ankiDue:ankiOk?ankiDueTotal():0,
     due:notesAll.filter(isDue).sort((a,b)=>(a.rep||0)-(b.rep||0)).slice(0,6).map(n=>({title:n.title,zone:zoneOfFig(n.fig),days:n.rep?-daysTo(n.rep):null})),
-    fehler:fehler.length,weak:weakTopics(),exam:ex?{title:ex.title,days:daysTo(ex.start),zone:ex.zone||null}:null,
+    fehler:fehler.length,weak:weakTopics(),pdfs:pdfs.length,exam:ex?{title:ex.title,days:daysTo(ex.start),zone:ex.zone||null}:null,
     chef:chefName(),sek:personName('sek'),post,zones:zc};
   dispatchEvent(new CustomEvent('jt:hud',{detail:window.__jtHud}));
 }
@@ -168,7 +168,7 @@ let hoverOff=0;function setHover(h){if(h){clearTimeout(hoverOff);hoverOff=0;if(h
 stage.addEventListener('pointermove',e=>{if(down||locked||switching)return;
   // Über Schildern bleibt der Raum hervorgehoben, sonst entscheidet die Position auf dem Boden
   if(e.target!==renderer.domElement){if(e.target.closest&&e.target.closest('.lb,.zs')){clearTimeout(hoverOff);hoverOff=0;return}setHover(null);return}
-  const h=zoneAt(e.clientX,e.clientY);setHover(h);stage.style.cursor=h?'pointer':''});
+  const h=zoneAt(e.clientX,e.clientY);setHover(h);stage.style.cursor=h||(typeof districtAt==='function'&&districtAt(e.clientX,e.clientY))?'pointer':''});
 stage.addEventListener('pointerleave',()=>setHover(null));
 ['pointermove','pointerdown','wheel'].forEach(ev=>stage.addEventListener(ev,poke,{passive:true}));
 stage.addEventListener('pointerdown',e=>{if(e.target!==renderer.domElement)return;down={x:e.clientX,y:e.clientY};moved=0;stage.setPointerCapture(e.pointerId)});
@@ -179,7 +179,9 @@ stage.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down
 stage.addEventListener('pointerup',e=>{if(!down)return;stage.classList.remove('drag');
   if(moved<=4&&!locked){const rc=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);
     ray.setFromCamera(mv,cam);const shown=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};const hit=ray.intersectObjects([furn],true).find(h=>(h.object.userData.fig||h.object.userData.core)&&shown(h.object));
+    const dAct=!hit&&typeof districtAt==='function'?districtAt(e.clientX,e.clientY):null;
     if(hit)hit.object.userData.fig?openFig(hit.object.userData.fig):openVault();
+    else if(dAct)districtClick(dAct);
     else{const zid=zoneAt(e.clientX,e.clientY),z=zid&&zoneMap[zid];if(z&&zid!=='chef'){select(null);focused='zone:'+zid;flyTo(new THREE.Vector3(z.x*WS,.6,z.z*WS),2.1);openZone(zid)}else{if($('ctx').classList.contains('detail'))closePanel();if(focused){focused=null;flyTo(HOME_T,1)}}}}
   down=null});
 stage.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoomBy(e.deltaY<0?1.08:1/1.08)},{passive:false});
