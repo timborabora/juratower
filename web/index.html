@@ -8,6 +8,8 @@
 <style>@import url("/legacy/style.css") layer(legacy);</style>
 </head>
 <body>
+<!-- Startbildschirm: liegt sofort über allem, React füllt ihn (web/src/features/splash) -->
+<div id="splash" data-tauri-drag-region style="position:fixed;inset:0;z-index:100;background:#f1f2f4"></div>
 <div id="winbar" data-tauri-drag-region></div>
 <header data-tauri-drag-region>
   <div id="crumb" data-tauri-drag-region></div>

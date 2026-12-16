@@ -5,20 +5,25 @@ const saveCfg=()=>store.set('kanzlei.cfg',cfg);
 if(T){
   D={fs:{},shell:{openPath:p=>T.opener.openPath(p)},permissions:{state:async()=>'granted',request:async()=>({'full-access':'granted'}),manage:async()=>{}}};
   fullAccess='granted';
-  setTimeout(()=>connectAll(false),400);
-}
+  setTimeout(()=>connectAll(false,true).finally(()=>bootStep('done')),400);
+}else bootStep('done');
 /* Updates: Anzeige und Logik liegen jetzt in React (web/src/features/update.ts).
    Die Einstellungen bekommen Version und Meldungen über das Ereignis jt:update. */
 let appVersion='';
 const checkUpdate=m=>window.jt&&window.jt.checkUpdate(m);
 addEventListener('jt:update',e=>{const d=e.detail||{};if(d.version)appVersion=d.version;if(d.msg!=null)setupMsgs.upd=d.msg;if(view==='set')renderSetup()});
 $('reloadBtn').hidden=!T;$('reloadBtn').onclick=()=>connectAll(false);
-async function connectAll(fromClick){
+/* Meldet dem Startbildschirm, was gerade geladen wird (web/src/features/splash) */
+function bootStep(s){window.__jtBoot=s;dispatchEvent(new CustomEvent('jt:boot',{detail:s}))}
+async function connectAll(fromClick,boot){
   if(!D||!D.fs)return;
   if(fromClick){try{const r=await D.permissions.request(['full-access']);fullAccess=r['full-access']}catch(e){fullAccess='denied'}}
   if(fullAccess!=='granted'){if(view==='set')renderSetup();return}
+  if(boot)bootStep('notes');
   if(cfg.vault)await loadVaultPath().catch(e=>setupMsg('vault','Vault nicht lesbar: '+(e.message||e)));
+  if(boot)bootStep('pdf');
   if(cfg.pdf)await loadPdfPath().catch(e=>setupMsg('pdf','PDF-Ordner nicht lesbar: '+(e.message||e)));
+  if(boot)bootStep('anki');
   await refreshAnki();
   if(view==='set')renderSetup();
 }

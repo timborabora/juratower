@@ -112,7 +112,15 @@ Die Oberfläche zieht Stück für Stück auf React, TypeScript, Tailwind und sha
   (`@animate-ui/…`, eingetragen in `components.json`) und werden auf die Farben der App
   angepasst. Die shadcn-Farben zeigen auf die Variablen der App, so folgen sie der Akzentfarbe.
 
-Schon umgezogen: die Update-Anzeige oben rechts (`web/src/features/`).
+Schon in React: die Update-Anzeige oben rechts und der Startbildschirm (`web/src/features/`).
+
+### Startbildschirm
+
+Beim Start fallen die drei Etagen des Logos nacheinander ein, darunter laufen die echten
+Ladeschritte (Akten, Skripte, Anki), unten steht ein Zitat. Der bestehende Code meldet die
+Schritte über `jt:boot`. Der Bildschirm bleibt mindestens 3 Sekunden und höchstens 12.
+Die Zitate in `web/src/features/splash/quotes.ts` haben alle eine geprüfte Quelle oder sind
+bekannte Rechtsgrundsätze. Das Logo erzeugt `design/icon_generator.py splash`.
 
 Aufbau:
 

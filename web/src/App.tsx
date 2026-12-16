@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom'
 import { UpdatePill } from '@/features/UpdatePill'
+import { Splash } from '@/features/splash/Splash'
 
 /**
  * Die Oberfläche wird Stück für Stück auf React umgezogen. Bis dahin bleibt das
@@ -13,8 +14,11 @@ function Slot({ host, children }: { host: string; children: React.ReactNode }) {
 
 export function App() {
   return (
-    <Slot host="winbar">
-      <UpdatePill />
-    </Slot>
+    <>
+      <Splash />
+      <Slot host="winbar">
+        <UpdatePill />
+      </Slot>
+    </>
   )
 }
