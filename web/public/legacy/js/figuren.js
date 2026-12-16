@@ -1,6 +1,6 @@
 /* ================= Figuren mit Skelett =================
    Mann und Frau kommen aus modelle/figur_mann.glb und figur_frau.glb (Blender-Projekt: Charaktere/Juratower_Charaktere.blend,
-   Export mit export_figuren_app.py), die Sekretärin aus figur_sekretaerin.glb. Bewegungen: Idle, Walk, SitIdle, Typing, Victory,
+   Export mit export_figuren_app.py), die Sekretärin aus figur_sekretaerin.glb. Bewegungen: Idle, Walk, Warten, Typing, Victory,
    bei der Sekretärin dazu Empfang. Maße in Metern, Blick nach +z.
    person() stellt eine Figur auf, auch bevor die Modelle geladen sind. Haut, Haare und Anzug werden je Figur eingefärbt;
    Figuren mit gleichen Farben teilen sich ein Netz, jede braucht nur einen Zeichenaufruf. */
