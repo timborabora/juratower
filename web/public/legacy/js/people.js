@@ -111,10 +111,9 @@ function openZone(zid){if(locked)return;const z=zoneMap[zid];if(!z)return;panelM
     return `<button class="item zt" data-zf="${f.id}" style="--zc:${z.c}"><span class="zav">${esc(personName(f.id).split(/\s+/).map(w=>w[0]).slice(0,2).join(''))}</span><span class="it"><strong>${esc(f.name)}</strong><small>${esc(personName(f.id))} · ${n.length} Vorlesung${n.length===1?'':'en'}${sk?' · '+sk+' Skript'+(sk===1?'':'e'):''}${ankiOk&&d?' · '+d+' Karten':''}</small><i class="zbar"><i style="width:${p}%"></i></i></span><em>${n.length?p+' %':''}</em></button>`}).join('')||'<p class="note">In diesem Semester sitzt hier niemand.</p>');
   if(up.length)h+=grp('clock','Als Nächstes',null,up.map(evItem).join(''));
   if(floor===curSem)h+=`<p class="note" style="margin-top:4px">${fNum(actualHours(m0,addD(m0,7),zid))} von ${fNum(lernHours(zid,m0,addD(m0,7)))} h Lernzeit diese Woche.</p>`;
-  h+=`<div style="margin-top:8px">${zn.length?`<button class="ghost" id="zQuiz">Abfragen lassen</button>`:''}${ankiOk&&decksFor(zid).length?`<button class="ghost" id="zAnki">Anki-Karten abfragen</button>`:''}</div>`;
+  h+=`<div style="margin-top:8px">${ankiOk&&decksFor(zid).length?`<button class="ghost" id="zAnki">Anki-Karten abfragen</button>`:''}</div>`;
   show(z.name,`${floor}. Semester · ${figs.length} ${figs.length===1?'Thema':'Themen'}`,h);
   pb.querySelectorAll('[data-zf]').forEach(b=>b.onclick=()=>openFig(b.dataset.zf));
-  $('zQuiz')&&($('zQuiz').onclick=()=>openChef({zone:zid},true));
   $('zAnki')&&($('zAnki').onclick=()=>{openChef();const d=byDue(decksFor(zid))[0];startAnkiQuiz(d)})}
 function openVault(){if(locked)return;select(null);panelMode=null;
   show(`Akten · ${floor}. Semester`,sampleNotes?'Beispielnotizen · lade deinen Vault oben':'Dein Obsidian-Vault',
