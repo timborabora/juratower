@@ -337,13 +337,8 @@ function renderTimerBtn(){const b=$('timerChip');if(!running){b.hidden=true;clea
   // Stopp führt zur Person, dort lässt sich gleich notieren, woran gearbeitet wurde
   b.onclick=()=>{const fid=running.fig;if(view!=='kanzlei')setView('kanzlei');if(locked||!FIGS.some(f=>f.id===fid)){stopTimer();return}openFig(fid);setTimeout(()=>{const t=$('stopNote');if(t)t.focus()},60)}}
 
-/* ================= Fehlerakte ================= */
-// Schema-Training gibt es nicht mehr. Alte Schema-Einträge bleiben gespeichert, werden aber nicht mehr gezeigt.
-let fehler=store.get('kanzlei.fehler',[]);const fehlerSchema=fehler.filter(f=>f.type==='schema');fehler=fehler.filter(f=>f.type!=='schema');
-const saveF=()=>store.set('kanzlei.fehler',[...fehler,...fehlerSchema]);
-function addFehler(e){const key=e.type+'|'+e.note+'|'+(e.key||'');const old=fehler.find(x=>x.id===key);
-  if(old){old.n=(old.n||1)+1;old.date=Date.now();old.detail=e.detail}else fehler.unshift({...e,id:key,date:Date.now(),n:1});saveF()}
-function clearFehler(type,note,key){const id=type+'|'+note+'|'+(key||'');fehler=fehler.filter(x=>x.id!==id);saveF()}
+/* Die Fehlerakte gibt es seit 0.13.12 nicht mehr. Die alten Einträge unter „kanzlei.fehler“
+   bleiben gespeichert, werden aber nicht mehr gelesen, gezeigt oder geändert. */
 const zoneOfNote=t=>{const n=byTitle.get(String(t).toLowerCase());return n?zoneOfFig(n.fig):null};
 
 /* ================= Training: Extraktion ================= */
@@ -363,8 +358,7 @@ function defsOf(n){
 const pool=(kind,filter)=>{
   const src=notesAll.filter(n=>n.sem<=curSem&&n.fig!=='sek');
   let items=src.flatMap(n=>n.defs||defsOf(n)).map(x=>({...x,zone:zoneOfNote(x.note)}));
-  if(filter==='fehler'){const ids=new Set(fehler.filter(f=>f.type===kind).map(f=>f.note+'|'+f.key));items=items.filter(x=>ids.has(x.note+'|'+x.key))}
-  else if(filter==='exam'){const ex=exams()[0];items=items.filter(x=>ex&&x.zone===ex.zone)}
+  if(filter==='exam'){const ex=exams()[0];items=items.filter(x=>ex&&x.zone===ex.zone)}
   else if(filter&&filter!=='mix')items=items.filter(x=>x.zone===filter);
   return items};
 
@@ -372,23 +366,12 @@ const pool=(kind,filter)=>{
 let trTab='def',trFilter='mix',trItem=null,trDone=null;
 function trainFilterSel(){const ex=exams()[0];
   return `<select id="trF" aria-label="Auswahl" style="height:34px;border-radius:999px;border:1px solid var(--input);background:var(--card);padding:0 14px">
-  <option value="mix">Gemischt aus allen Gebieten</option>${ex&&ex.zone?`<option value="exam">Für ${esc(ex.title)}</option>`:''}${LAW.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('')}<option value="fehler">Nur aus der Fehlerakte</option></select>`}
-function openTrain(tab,item){if(tab)trTab=tab==='schema'?'def':tab;trItem=item||null;trDone=null;openSheet('train')}
+  <option value="mix">Gemischt aus allen Gebieten</option>${ex&&ex.zone?`<option value="exam">Für ${esc(ex.title)}</option>`:''}${LAW.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('')}</select>`}
+function openTrain(tab,item){trTab='def';trItem=item||null;trDone=null;openSheet('train')}
 function renderTrain(){
-  const tabs=[['def','Definitionen'],['fehler',`Fehlerakte · ${fehler.length}`]];
-  $('sheetH').innerHTML=`<h2>Training</h2><div class="tabs" style="margin:0">${tabs.map(([k,l])=>`<button data-tt="${k}" class="${k===trTab?'on':''}">${esc(l)}</button>`).join('')}</div><button data-close aria-label="Schließen">✕</button>`;
-  $('sheetH').querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{trTab=b.dataset.tt;trItem=null;trDone=null;renderTrain()});
+  $('sheetH').innerHTML=`<h2>Training</h2><button data-close aria-label="Schließen">✕</button>`;
   $('sheetH').querySelector('[data-close]').onclick=closeSheet;
   const B_=$('sheetB');
-  if(trTab==='fehler'){
-    B_.innerHTML=
-      (fehler.length?fehler.map((f,i)=>`<div class="grow"><div class="x"><strong>${esc(f.key||f.note)}</strong><small>${esc({def:'Definition',abfrage:'Abfrage'}[f.type])} · ${esc(f.note)} · ${f.n>1?f.n+'× daneben · ':''}${esc(new Date(f.date).toLocaleDateString('de-DE'))}${f.detail?' · '+esc(f.detail):''}</small></div><button class="ghost" data-fp="${i}">Üben</button><button class="ghost" data-fx="${i}">Erledigt</button></div>`).join('')
-       :`<p style="color:var(--mute)">Leer. Stark, ${esc(nm())}.</p>`);
-    B_.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{fehler.splice(+b.dataset.fx,1);saveF();renderTrain();refreshAll()});
-    B_.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{const f=fehler[+b.dataset.fp];
-      if(f.type==='abfrage'){closeSheet();const n=byTitle.get(f.note.toLowerCase());openChef(n?{note:n}:undefined,true);return}
-      const it=pool(f.type).find(x=>x.note===f.note&&x.key===f.key);trTab=f.type;trItem=it||null;trDone=null;renderTrain()});
-    return}
   const items=pool(trTab,trFilter);
   if(!trItem||!items.some(x=>x.note===trItem.note&&x.key===trItem.key))trItem=items.length?items[Math.floor(Math.random()*items.length)]:null;
   let h=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px">${trainFilterSel()}<span style="color:var(--mute);font-size:13px">${items.length}</span></div>`;
@@ -410,8 +393,8 @@ function renderTrain(){
   $('trCheck')&&($('trCheck').onclick=()=>{const txt=$('trIn').value;
     trDone={txt,score:overlap(trItem.def,txt)};
     renderTrain()});
-  $('trOk')&&($('trOk').onclick=()=>{clearFehler('def',trItem.note,trItem.key);refreshAll();nx()});
-  $('trBad')&&($('trBad').onclick=()=>{addFehler({type:'def',note:trItem.note,key:trItem.key});refreshAll();nx()});
+  $('trOk')&&($('trOk').onclick=nx);
+  $('trBad')&&($('trBad').onclick=nx);
   $('trAnki')&&($('trAnki').onclick=async()=>{const b=$('trAnki');b.disabled=true;try{const d=await addCard(trItem.term,clean(trItem.def)+`<br><small>${esc(trItem.note)}</small>`,trItem.zone);$('trAnkiMsg').textContent='';toast('Karte in „'+d+'“ angelegt')}catch(e){$('trAnkiMsg').textContent=' '+(/duplicate/i.test(e.message)?'Karte gibt es schon':e.message);b.disabled=false}});
 }
 function bindTrF(){const s=$('trF');if(!s)return;s.value=trFilter;s.onchange=()=>{trFilter=s.value;trItem=null;trDone=null;renderTrain()}}
@@ -419,9 +402,9 @@ function bindTrF(){const s=$('trF');if(!s)return;s.value=trFilter;s.onchange=()=
 /* ================= Klausurplan ================= */
 function examPlan(ex){
   const zn=notesAll.filter(n=>n.sem===ex.sem&&zoneOfFig(n.fig)===ex.zone),open=zn.filter(n=>n.status!=='sitzt').length,d=Math.max(1,daysTo(ex.start));
-  const fe=fehler.filter(f=>zoneOfNote(f.note)===ex.zone).length,due=dueZone[ex.zone]||0;
+  const due=dueZone[ex.zone]||0;
   return `${open} von ${zn.length} Akten sitzen noch nicht: etwa ${fNum(open/d,1)} pro Tag bis ${esc(fDate(ex.start))}`+
-    (fe?`. ${fe} ${fe===1?'Eintrag':'Einträge'} in der Fehlerakte.`:'.')+(ankiOk?` ${due} Anki-Karten heute fällig.`:'')+
+    '.'+(ankiOk?` ${due} Anki-Karten heute fällig.`:'')+
     ` Geplant: ${fNum(lernHours(ex.zone,T0,ex.start))} h, gelernt seit Montag: ${fNum(actualHours(monday(T0),addD(T0,1),ex.zone))} h.`}
 
 

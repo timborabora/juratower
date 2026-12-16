@@ -9,7 +9,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, State};
 
-/// Höchstgröße der gespeicherten Daten (Noten, Fehlerakte, Lernzeiten …).
+/// Höchstgröße der gespeicherten Daten (Noten, Lernzeiten …).
 const MAX_DATA_BYTES: usize = 20 * 1024 * 1024;
 
 #[derive(Default)]

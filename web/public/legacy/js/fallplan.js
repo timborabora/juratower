@@ -91,18 +91,17 @@ function fpOeffnen(u){
 
 /* ---------- Anzeige im Gericht ---------- */
 let fpAuf=new Set(),fpVorschau=null,fpLaeuft=false;
-// Links stehen immer als Knöpfe da, auch bei zugeklappten Fällen; Adressen im Text werden zu Knöpfen
+// Links und Lösung erscheinen erst im aufgeklappten Fall; Adressen im Text werden zu Knöpfen
 const FP_URL=/https?:\/\/[^\s<>"')\]]+/g;
 const fpHost=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return 'Link'}};
 function fpKarte(f,offen){
-  const z=zoneMap[fpZone(f)],c=z?z.c:'#a8977a',i=fallplan.indexOf(f),auf=offen||fpAuf.has(f.id);
+  const z=zoneMap[fpZone(f)],c=z?z.c:'#a8977a',i=fallplan.indexOf(f),auf=fpAuf.has(f.id);
   const extra=[];const ohne=v=>(v||'').replace(FP_URL,u=>{u=u.replace(/[.,;:]+$/,'');if(u!==f.link&&u!==f.loesung&&!extra.includes(u))extra.push(u);return '(Link unten)'}).replace(/\s{2,}/g,' ').trim();
   const t={worum:ohne(f.worum),schwer:ohne(f.schwer),hinweis:ohne(f.hinweis),ablauf:ohne(f.ablauf),buch:ohne(f.buch)};
   const zeile=(k,v)=>v?`<p><b>${k}</b> ${esc(v)}</p>`:'';
   const knoepfe=`<div class="pknoepfe">${f.link?`<button class="ghost" data-plink="${i}">Fall öffnen</button>`:''}${f.loesung||f.link?`<button class="ghost" data-ploes="${i}">Lösung zeigen</button>`:''}${extra.map(u=>`<button class="ghost" data-purl="${esc(u)}" title="${esc(u)}">${esc(fpHost(u))} öffnen</button>`).join('')}${auf?`<button class="${f.erledigt?'ghost':'act'}" data-perl="${i}">${f.erledigt?'Doch nicht erledigt':'Erledigt'}</button>`:''}</div>`;
-  let h=`<div class="pfall${f.erledigt?' fertig':''}" style="--c:${c}"><button class="pk" data-pauf="${i}" aria-expanded="${auf}"><small>${esc(f.nr)} · ${esc(f.gebiet)}${f.erledigt?' · erledigt':''}</small><strong>${esc(f.titel)}</strong>${f.quelle?`<span>${esc(f.quelle)}</span>`:''}</button>`;
+  let h=`<div class="pfall${f.erledigt?' fertig':''}" style="--c:${c}"><button class="pk" data-pauf="${i}" aria-expanded="${auf}"><span class="paz">${esc(f.nr)}<i></i></span><span class="pkt"><small>${esc(f.gebiet)}</small><strong>${esc(f.titel)}</strong>${f.quelle?`<span>${esc(f.quelle)}</span>`:''}</span><span class="pend">${f.erledigt?'<em class="pstempel">Erledigt</em>':''}<svg class="i pchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>`;
   if(auf)h+=`<div class="pd">${t.worum?`<p>${esc(t.worum)}</p>`:''}${zeile('Schwerpunkte:',t.schwer)}${zeile('Hinweis:',t.hinweis)}${zeile('Ablauf:',t.ablauf)}${zeile('Aus deinen Büchern:',t.buch)}${knoepfe}</div>`;
-  else if(f.link||f.loesung||extra.length)h+=`<div class="pd pzu">${knoepfe}</div>`;
   return h+'</div>'}
 function fpPlanHtml(){
   if(fpVorschau)return fpVorschauHtml();
@@ -117,7 +116,7 @@ function fpPlanHtml(){
   tage.forEach(d=>{h+=`<h4 class="ptag">${esc(fpTagText(d))}</h4><div class="pliste">${bald.filter(f=>f.datum===d).map(f=>fpKarte(f)).join('')}</div>`});
   if(!tage.length&&!alt.length&&!tH.length){const n=fallplan.find(f=>f.datum>heute);h+=n?`<p class="note">Der nächste Fall kommt ${esc(fpTagText(n.datum))}.</p>`:`<p class="note">Alle Fälle im Plan liegen hinter dir. Zeit fürs nächste Fallheft.</p>`}
   const erl=fallplan.filter(f=>f.erledigt).length;
-  h+=`<p class="note pstand">${erl} von ${fallplan.length} Fällen erledigt · Plan bis ${fpTag(fallplan[fallplan.length-1].datum).toLocaleDateString('de-DE',{day:'numeric',month:'long'})}</p>`;
+  h+=`<p class="note pbilanz">${erl} von ${fallplan.length} Fällen erledigt · Plan bis ${fpTag(fallplan[fallplan.length-1].datum).toLocaleDateString('de-DE',{day:'numeric',month:'long'})}</p>`;
   return h}
 function fpVorschauHtml(){
   const v=fpVorschau,an=v.faelle.filter(f=>f.an).length;

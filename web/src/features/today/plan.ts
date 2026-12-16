@@ -3,7 +3,7 @@ import type { Hud } from './store'
 /** Eine Aufgabe im Tagesplan. Die id bleibt über den Tag stabil. */
 export interface Task {
   id: string
-  kind: 'anki' | 'quiz' | 'note' | 'fehler'
+  kind: 'anki' | 'quiz' | 'note'
   ref?: string
   label: string
   meta: string
@@ -14,7 +14,7 @@ export interface Task {
 const MAX = 4
 
 /** Was heute am meisten bringt, in dieser Reihenfolge: fällige Anki-Karten, das wackeligste
- *  Thema abfragen, die am längsten liegende Akte wiederholen, die Fehlerakte. */
+ *  Thema abfragen, die am längsten liegende Akte wiederholen. */
 export function candidates(h: Hud): Task[] {
   const out: Task[] = []
   if (h.ankiOk && h.ankiDue > 0)
@@ -32,7 +32,6 @@ export function candidates(h: Hud): Task[] {
       min: 10,
       zone: d0.zone,
     })
-  if (h.fehler > 0) out.push({ id: 'fehler', kind: 'fehler', label: 'Fehlerakte üben', meta: h.fehler === 1 ? '1 Eintrag' : `${h.fehler} Einträge`, min: 5 })
   for (const w of h.weak.slice(1)) {
     if (out.length >= MAX + 1) break
     if (out.some((t) => t.ref === w.title)) continue
@@ -85,7 +84,8 @@ export interface PlanRow extends Task {
 export function plan(h: Hud, m: Memory): { rows: PlanRow[]; mem: Memory } {
   const cand = candidates(h)
   const byId = new Map(cand.map((t) => [t.id, t]))
-  const shown = [...m.shown]
+  // Die Fehlerakte gibt es nicht mehr: alte Zeilen dazu fallen aus dem gespeicherten Plan.
+  const shown = m.shown.filter((s) => (s.kind as string) !== 'fehler')
   for (const t of cand) {
     if (shown.length >= MAX) break
     if (!shown.some((s) => s.id === t.id)) shown.push(t)

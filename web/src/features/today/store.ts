@@ -15,7 +15,6 @@ export interface Hud {
   ankiOk: boolean
   ankiDue: number
   due: { title: string; zone: string | null; days: number | null }[]
-  fehler: number
   pdfs?: number
   weak: Weak[]
   exam: { title: string; days: number; zone: string | null } | null
