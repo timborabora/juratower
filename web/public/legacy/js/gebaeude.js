@@ -1,9 +1,9 @@
 /* ================= Die vier Gebäude =================
    Gericht, Bibliothek, LED-Turm und Park kommen aus modelle/*.glb (Blender-Projekte: Gebaeude_*, Export mit export_gebaeude_app.py)
    und stehen auf den Feldern Platz_<Name> aus viertel.glb. Was sie zeigen, kommt aus Ninas Daten:
-   - Gericht: Banner mit der Zahl der Einträge in der Fehlerakte, Klick öffnet die Fehlerakte
-   - Bibliothek: ein Regal je Quelle, gefüllt in vier Schritten; ohne Inhalt bleibt es leer. Klick öffnet die Ablage
-   - LED-Turm: zwei Bildschirme, wechseln versetzt zwischen Klausur, Lernzeit, Serie und Semester, Klick öffnet die Lernzeit
+   - Gericht: Banner mit der Zahl der Einträge in der Fehlerakte, Klick öffnet die Gerichtsakte (Panels: panele.js)
+   - Bibliothek: ein Regal je Quelle, gefüllt in vier Schritten; ohne Inhalt bleibt es leer. Klick zeigt das Regal
+   - LED-Turm: zwei Bildschirme, wechseln versetzt zwischen Klausur, Lernzeit, Serie und Semester, Klick öffnet die Anzeigetafel
    - Park: fünf Stufen nach der Lernzeit der letzten sieben Tage */
 const gebR={stufe:1,dach:1},gebStatisch=[],gebBewegt=[],gebLaeufer=[];
 const gebHell=[]; // nachts leuchten die Gebäude etwas von innen, die Bibliothek am meisten

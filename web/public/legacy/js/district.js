@@ -38,7 +38,7 @@ function verkehrStep(dt){if(verkehrAn()){viertel.verkehr.schritt(dt);viertel.zei
     const imAuto=t=>{for(let o=t;o;o=o.parent)if(o.userData.fahrzeug)return o;return null};
     const gruppen=new Map();
     teile.forEach(t=>{const n=nameOf(t);if(/^(Stockwerk|Erdgeschoss|Name_)/.test(n)||imAuto(t)||(/^Rasen_/.test(n)&&!/frei/i.test(n)))return; // die vier Gebäude bringen ihr Grundstück mit
-      const k=t.geometry.uuid;if(!gruppen.has(k))gruppen.set(k,{t,flach:/^(Boden_Insel|Strand|Strasse|Kreuzung|Gehweg|Rasen)/.test(n),M:[]});gruppen.get(k).M.push(t.matrixWorld)});
+      const k=t.geometry.uuid;if(!gruppen.has(k))gruppen.set(k,{t,flach:/^(Boden_Insel|Strand|Strasse|Kreuzung|Gehweg|Rasen|Bruecke(?!nleuchte)|Rampe)/.test(n),M:[]});gruppen.get(k).M.push(t.matrixWorld)});
     const viele=(geo,n,m=mat)=>{const i=still(new THREE.InstancedMesh(geo,m,n));i.frustumCulled=false;district.add(i);return i};
     gruppen.forEach(g=>{const i=viele(g.t.geometry,g.M.length);g.M.forEach((m,k)=>i.setMatrixAt(k,m));i.castShadow=!g.flach;i.receiveShadow=true});
 
@@ -84,9 +84,5 @@ function verkehrStep(dt){if(verkehrAn()){viertel.verkehr.schritt(dt);viertel.zei
 function districtAt(cx,cy){const rc=renderer.domElement.getBoundingClientRect();mv.set((cx-rc.left)/rc.width*2-1,-(cy-rc.top)/rc.height*2+1);ray.setFromCamera(mv,cam);
   const h=ray.intersectObject(district,true)[0];if(!h)return null;const t=ray.intersectObjects([topF,tower,baseG],true)[0];
   return t&&t.distance<h.distance?null:h.object.userData.act||null}
-function districtClick(act){
-  if(act==='court')openTrain('fehler');
-  else if(act==='lib')openSek('ablage');
-  else if(act==='led')openSek('timer');
-  else if(act==='park'){const p=parkStufe();toast(`Park auf Stufe ${p.stufe} von 5. Lernzeit der letzten 7 Tage: ${fNum(p.h)} h.`)}}
+function districtClick(act){openGeb(act)} // Panels: panele.js
 placeDistrict();

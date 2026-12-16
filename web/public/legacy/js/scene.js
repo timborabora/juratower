@@ -179,13 +179,26 @@ const podLit=B(0xd5dfe9);litMats.push(podLit);
  box(9,3,.1,podLit,0,-3.3,16.52,baseG,false);box(.1,3,9,podLit,16.52,-3.3,0,baseG,false);box(10,.25,2.4,M(0x6b635b),0,-1.6,17.6,baseG);box(2.4,.25,10,M(0x6b635b),17.6,-1.6,0,baseG);
  DYN.add(podLit);mergeGroup(baseG)}
 /* Fallender Schnee und Lichterkette (Dezember) */
-const snowPts=(()=>{const n=900,a=new Float32Array(n*3);let sd=3;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<n;i++){let x,z;do{x=(rnd()-.5)*80*WS;z=(rnd()-.5)*80*WS}while(Math.abs(x)<17.5*WS&&Math.abs(z)<17.5*WS);a[3*i]=x;a[3*i+1]=rnd()*40-12;a[3*i+2]=z}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const pt=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,transparent:true,opacity:.85,depthWrite:false}));pt.frustumCulled=false;pt.visible=false;scene.add(pt);return pt})();
+// Die Flocken liegen im Bildausschnitt statt an festen Orten: So schneit es über der ganzen Welt gleich dicht,
+// egal wohin man schiebt oder wie weit man herauszoomt. Beim Verschieben wandern sie mit der Szene mit.
+const snowU={feld:{value:new THREE.Vector2(1,1)},mitte:{value:new THREE.Vector2()},fall:{value:0},zeit:{value:0},pr:{value:1}};
+const snowPts=(()=>{const n=520,a=new Float32Array(n*3);let sd=3;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<n*3;i++)a[i]=rnd();
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));
+  const m=new THREE.ShaderMaterial({uniforms:snowU,transparent:true,depthWrite:false,depthTest:false,
+    vertexShader:`uniform vec2 feld,mitte;uniform float fall,zeit,pr;varying float vA;
+      void main(){float nah=position.z;vec2 p=position.xy-mitte/feld;p.y-=fall*(.6+.6*nah);p.x+=sin(zeit*.5+nah*40.)*.006;
+        gl_Position=vec4(fract(p)*2.1-1.05,0.,1.);gl_PointSize=(2.+3.*nah)*pr;vA=.1+.2*nah;}`,
+    fragmentShader:`varying float vA;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(1.,1.,1.,vA*(1.-smoothstep(.35,1.,r)));}`});
+  const pt=new THREE.Points(g,m);pt.renderOrder=20;pt.frustumCulled=false;pt.visible=false;scene.add(pt);return pt})();
+const snowV=new THREE.Vector3();
+function snowStep(dt){const h=(cam.top-cam.bottom)/cam.zoom;snowU.feld.value.set((cam.right-cam.left)/cam.zoom,h);
+  snowU.mitte.value.set(snowV.setFromMatrixColumn(cam.matrix,0).dot(target),snowV.setFromMatrixColumn(cam.matrix,1).dot(target));
+  snowU.fall.value+=dt*Math.min(.09,Math.max(.03,2.2/h));snowU.zeit.value+=dt;snowU.pr.value=renderer.getPixelRatio()}
 const fairy=(()=>{const a=[],cols=[];const warm=[[1,.82,.45],[1,.6,.35],[1,.92,.7]];let k=0;
   for(let i=-12.6;i<=12.6;i+=.55){a.push(i,1.06,15.02,15.02,1.06,i);cols.push(...warm[k%3],...warm[(k+1)%3]);k++}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
   const pt=new THREE.Points(g,new THREE.PointsMaterial({size:4,sizeAttenuation:false,vertexColors:true,transparent:true,opacity:1,depthWrite:false}));pt.visible=false;topF.add(pt);return pt})();
-// Winter: Schneefall um den Turm, im Dezember abends eine Lichterkette
+// Winter: leichter Schneefall über der ganzen Umgebung, im Dezember abends eine Lichterkette
 const isWinter=()=>[11,0,1].includes(new Date().getMonth());
 function applySeason(){const L=sky.L||0;snowPts.visible=isWinter()&&!reduce&&(typeof cfg==='undefined'||cfg.snow!==false);fairy.visible=new Date().getMonth()===11&&L>.25&&!locked;dirtyShadow()}
 function buildTower(n){

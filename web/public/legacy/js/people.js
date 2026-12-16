@@ -1,7 +1,7 @@
 /* ================= Panel ================= */
 const panel=$('panel'),pt=$('pt'),ps=$('ps'),pb=$('pb'),pf=$('pf');let panelMode=null;
 $('pc').onclick=closePanel;
-function closePanel(){$('ctx').classList.remove('detail');panelMode=null;select(null)}
+function closePanel(){$('ctx').classList.remove('detail');delete panel.dataset.geb;panelMode=null;select(null)}
 const HOME_T=new THREE.Vector3(0,-3,0);let camAnim=null,focused=null;
 function flyTo(t,z){const t0=performance.now(),fromT=target.clone(),fromZ=cam.zoom,dur=reduce?0:650;
   cancelAnimationFrame(camAnim);const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1,e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;
@@ -16,6 +16,7 @@ function evItem(e){const z=zoneMap[e.zone];return `<div class="item evi"><span c
 function noteItem(n){return `<button class="item ni" data-n="${esc(n.title)}"><span class="ii">${pic('file')}</span><span class="it"><strong>${esc(n.title)}</strong><small>${pillFor(n.status)}${esc(n.fig==='sek'?'Posteingang':figOf(n.fig).name)}${n.sem!==floor?' · '+n.sem+'. Sem.':''}${isDue(n)?' · Wiederholung fällig':''}</small></span></button>`}
 function bind(){pb.querySelectorAll('[data-n]').forEach(b=>{b.onclick=()=>openNote(b.dataset.n);b.classList.toggle('on',!!(typeof rd!=='undefined'&&rd.note&&rd.note.title===b.dataset.n))})}
 function show(t,s,h,foot=''){
+  delete panel.dataset.geb;panel.classList.remove('ruhig');
   const tmp=document.createElement('div');tmp.innerHTML=h;const nt=tmp.querySelector(':scope > .tabs'),old=pb.querySelector(':scope > .tabs'),wasOpen=$('ctx').classList.contains('detail');
   const lab=el=>[...el.querySelectorAll('button')].map(b=>b.textContent).join('|');
   if(nt){nt.remove();

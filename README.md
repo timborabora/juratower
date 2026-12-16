@@ -46,16 +46,14 @@ früher ad hoc signiert.
 
 ## Personen
 
-Unter Einstellungen → Personen lassen sich pro Rechtsgebiet bis zu zehn Personen anlegen, umbenennen
+Unter Einstellungen → Personen lassen sich pro Rechtsgebiet bis zu acht Personen anlegen, umbenennen
 und entfernen. Fach und Stichwörter bestimmen, welche Vorlesungen, Skripte und Termine bei wem landen.
-In jedem Raum stehen zehn Schreibtische in zwei Reihen, dazwischen liegt der Teppich mit dem Schriftzug.
+In jedem Raum stehen acht Schreibtische in zwei Reihen, dazwischen liegt der Teppich mit dem Namen des Rechtsgebiets
+und dem Lernstand in Prozent. Über den Personen steht nur der Nachname.
 Pro Person lässt sich festlegen, in welchen Semestern es die Vorlesung gab und welche Ordner dazugehören.
 
 ## Belohnungen
 
-- **Raum-Aufwertung:** Mit dem Lernstand eines Rechtsgebiets wird sein Raum schöner: ab 25 % Pflanzen,
-  ab 50 % ein Bücherregal, ab 75 % ein Bild und eine Leselampe, bei 100 % goldener Schriftzug, goldener
-  Rand und ein Pokal. Die Raumübersicht zeigt Stufe und nächstes Ziel.
 - **Lernserie:** Jeder Tag mit Anki-Wiederholungen, Abfrage, Lernzeit oder einer bearbeiteten Notiz zählt.
   Die Startseite zeigt die Serie und die letzten sieben Tage; ab sieben Tagen stehen Blumen am Empfang.
 
@@ -87,10 +85,13 @@ Export mit `export_gebaeude_app.py`):
 
 | Gebäude | zeigt | Klick |
 | --- | --- | --- |
-| Gericht | Banner mit der Zahl der Einträge in der Fehlerakte | Fehlerakte |
-| Bibliothek | ein Regal je Quelle (Obsidian, Anki, Notion, PDFs, Kalender), in vier Schritten gefüllt, ohne Inhalt leer | Ablage |
-| LED-Turm | wechselt alle 6 Sekunden: Tage bis zur Klausur, Lernzeit der Woche, Lernserie, Semester | Lernzeit |
-| Park | fünf Stufen nach der Lernzeit der letzten sieben Tage | aktuelle Stufe |
+| Gericht | Banner mit der Zahl der Einträge in der Fehlerakte | Gerichtsakte mit den offenen Fällen, Verhandlung Fall für Fall |
+| Bibliothek | ein Regal je Quelle (Obsidian, Anki, Notion, PDFs, Kalender), in vier Schritten gefüllt, ohne Inhalt leer | Bücherregal, ein Buch je Notiz oder PDF |
+| LED-Turm | zwei Bildschirme, wechseln alle 6 Sekunden: Tage bis zur Klausur, Lernzeit der Woche, Lernserie, Semester | Anzeigetafel mit Woche und Stoppuhr |
+| Park | fünf Stufen nach der Lernzeit der letzten sieben Tage | aktuelle Stufe und was bis zur nächsten fehlt |
+
+Der Klick ersetzt die Karten links durch das Panel des Gebäudes (`panele.js`), die Kamera fährt hin. Zurück geht es mit
+dem Pfeil, mit Escape oder einem Klick ins Leere.
 
 Parkstufen: ab 1 h Stufe 2, ab 4 h Stufe 3, ab 8 h Stufe 4, ab 14 h Stufe 5. Wer ohne Stoppuhr lernt, erreicht über
 die Lerntage (1, 3 und 5 Tage) Stufe 2 bis 4. Zurück geht es höchstens eine Stufe pro Tag.
@@ -112,10 +113,11 @@ den meisten Punkten aus Fehlerakte, langer Pause, Lernstand und naher Klausur
 
 ## Kamera und Umgebung
 
-Die Kamera schaut im 45°-Winkel von oben auf den Turm. Es gibt keinen Himmel mehr: Der Turm steht
-auf einem großen Boden, dessen Rand im Nebel in die Hintergrundfarbe übergeht. Tageszeit und
-Jahreszeit ändern Licht und Farben. Beim Verschieben bleibt die Mitte des Turms im inneren Teil des
-Bildes; nah herangezoomt erreicht man trotzdem jede Ecke.
+Die Kamera schaut im 45°-Winkel von oben auf den Turm. Es gibt keinen Himmel: Die Stadt
+liegt auf einer Insel im Wasser, links und rechts führt je eine Brücke hinaus. Das Wasser ist ein Shader
+in `scene.js`. Tageszeit und Jahreszeit ändern Licht und Farben, im Winter schneit es leicht über der
+ganzen Umgebung. Verschieben lässt sich die Ansicht über die ganze Insel; das Ende der Brücken bleibt
+dabei immer außerhalb des Bildes (`clampTarget` in `office.js`).
 
 ## Neue Notizen aus Obsidian
 

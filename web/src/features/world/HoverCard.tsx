@@ -31,7 +31,7 @@ function content(act: Act, h: Extra): { title: string; lines: string[]; hint?: s
     return {
       title: 'Gericht',
       lines: [n ? `${n} ${n === 1 ? 'Fall' : 'Fälle'} offen` : 'Keine offenen Fälle', 'Gezählt wird, was in der Fehlerakte liegt'],
-      hint: 'Klicken: Fehlerakte öffnen',
+      hint: 'Klicken: Akte aufschlagen',
     }
   }
   if (act === 'lib') {
@@ -43,7 +43,7 @@ function content(act: Act, h: Extra): { title: string; lines: string[]; hint?: s
     return {
       title: 'Bibliothek',
       lines: voll.length ? voll.map(([name, n]) => `${name}: ${n.toLocaleString('de-DE')}`) : ['Alle Regale sind noch leer'],
-      hint: 'Klicken: Ablage öffnen',
+      hint: 'Klicken: ans Regal gehen',
     }
   }
   if (act === 'led') {
@@ -55,7 +55,7 @@ function content(act: Act, h: Extra): { title: string; lines: string[]; hint?: s
         ...(w ? [`Diese Woche ${std(w.act)}${w.goal ? ` von ${std(w.goal)}` : ''} gelernt`] : []),
         ...(h.sem ? [`${h.sem.n}. Semester zu ${h.sem.pct} % geschafft`] : []),
       ],
-      hint: 'Klicken: Lernzeit öffnen',
+      hint: 'Klicken: Anzeigetafel öffnen',
     }
   }
   if (act === 'park') {

@@ -276,7 +276,7 @@ function frame(){
     npcs.forEach(n=>n.g.visible=!locked&&!switching);
     figurenStep(dt);
     steam.forEach((m,i)=>{const ph=(t*.45+i/steam.length)%1;m.position.set(STEAM[0]+Math.sin(ph*6+i)*.05,STEAM[1]+ph*.9,STEAM[2]);m.scale.setScalar(.6+ph*1.6);m.material.opacity=.45*Math.sin(ph*Math.PI)});
-    if(snowPts.visible){const a=snowPts.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*2.2;if(y<-12)y=28;a.setY(i,y);let x=a.getX(i)+Math.sin(t+i)*dt*.3;if(Math.abs(x)<17.5*WS&&Math.abs(a.getZ(i))<17.5*WS)x=Math.sign(x||1)*17.6*WS;a.setX(i,x)}a.needsUpdate=true}
+    if(snowPts.visible)snowStep(dt);
   }
   wasserStep(dt);
   if(typeof verkehrStep==='function'){verkehrStep(dt);gebaeudeStep(dt)} // district.js lädt zuletzt
