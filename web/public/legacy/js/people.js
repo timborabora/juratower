@@ -157,8 +157,8 @@ function openSek(tab){
     if(post.length)h+=`<p class="note" style="margin-top:14px">${post.length} ${post.length===1?'Akte':'Akten'} im Posteingang, ohne Rechtsgebiet.</p>`;
   }
   if(sekTab==='timer'){
-    const m0=monday(T0);h+=`<p style="margin:0 0 10px">Woran arbeitest du, ${esc(nm())}?</p>`+(running?`<p class="note">Läuft seit ${esc(fTime(new Date(running.start)))} Uhr: ${esc(figOf(running.fig).name)}</p><button class="act" id="tStop">Stoppen und speichern</button>`:`<div class="f2"><select class="w" id="tFig" aria-label="Thema">${FIGS.filter(f=>!f.special).map(f=>`<option value="${f.id}">${esc(zoneMap[f.zone].name)} · ${esc(f.name)}</option>`).join('')}</select><button class="w" id="tStart">Lernzeit starten</button></div>`);
-    h+=`<div class="sec">Diese Woche</div>`+LAW.map(z=>`<div class="zrow" style="--c:${z.c}"><div class="top"><span>${esc(z.name)}</span><span>${fNum(actualHours(m0,addD(m0,7),z.id))} / ${fNum(lernHours(z.id,m0,addD(m0,7)))} h</span></div><div class="stk"><i style="width:${Math.min(100,actualHours(m0,addD(m0,7),z.id)/Math.max(.01,lernHours(z.id,m0,addD(m0,7)))*100)}%;background:${z.c}"></i></div></div>`).join('')+`<p style="font-size:12.5px;color:var(--mute)">gelernt / geplant</p>`;
+    const m0=monday(T0);h+=`<p style="margin:0 0 10px">Woran arbeitest du, ${esc(nm())}?</p>`+(running?`<p class="note">Läuft seit ${esc(fTime(new Date(running.start)))} Uhr: ${esc(figOf(running.fig).name)}</p><button class="act" id="tStop">Stoppen und speichern</button>`:`<div class="f2"><select class="w" id="tFig" aria-label="Thema">${FIGS.filter(f=>!f.special).map(f=>`<option value="${f.id}">${esc(zoneMap[f.zone].name)} · ${esc(f.name)}</option>`).join('')}</select><button class="w" id="tStart">Lernzeit starten</button></div>`)+`<div id="learnLogAdd"></div>`;
+    h+=`<div class="sec">Diese Woche</div>`+LAW.map(z=>`<div class="zrow" style="--c:${z.c}"><div class="top"><span>${esc(z.name)}</span><span>${fNum(actualHours(m0,addD(m0,7),z.id))} / ${fNum(lernHours(z.id,m0,addD(m0,7)))} h</span></div><div class="stk"><i style="width:${Math.min(100,actualHours(m0,addD(m0,7),z.id)/Math.max(.01,lernHours(z.id,m0,addD(m0,7)))*100)}%;background:${z.c}"></i></div></div>`).join('')+`<p style="font-size:12.5px;color:var(--mute)">gelernt / geplant</p><div id="learnLogWeek"></div>`;
   }
   if(sekTab==='termine'){
     const xs=semExams(floor);
@@ -185,6 +185,7 @@ function openSek(tab){
     h+=post.length?`<p class="note">Ein Tag wie #strafrecht oder ein passender Ordner sortiert sie ein.</p>`+post.map(noteItem).join(''):'<p style="margin:0;color:var(--mute)">Leer.</p>';
   }
   show(name,`Sekretariat · ${floor}. Semester`,h);
+  dispatchEvent(new CustomEvent('jt:panel'));
   pb.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openSek(b.dataset.t));
   bindExamForm('exForm');
   pb.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{manualExams=manualExams.filter(x=>x.id!==b.dataset.x);store.set('kanzlei.exams',manualExams);refreshAll()});
