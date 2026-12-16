@@ -624,7 +624,7 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 #panel[data-geb] textarea{display:block;width:100%;border-radius:14px;border:1px solid var(--input);background:var(--card);padding:10px 14px;font-size:15px;margin:0 0 12px;resize:vertical}
 .gzahl{margin:0 0 12px;font-size:20px;font-weight:600;line-height:1.25;letter-spacing:-.01em}.gzahl b{font-size:34px;font-weight:600;margin-right:2px}
 
-#panel[data-geb=court]{--ink:#2b2118;--card:#fffaf0;--muted:#efe4cd;--mute:#6f5f48;--line:#e0d1b4;--input:#d8c7a6;--primary:#7a1f24;--primary-fg:#fff6ea;background:linear-gradient(90deg,transparent 0 7px,rgb(122 31 36/.2) 7px 8px,transparent 8px),#f7efdd;color-scheme:light}
+#panel[data-geb=court]{--ink:#2b2118;--card:#fffaf0;--muted:#efe4cd;--mute:#6f5f48;--line:#e0d1b4;--input:#d8c7a6;--primary:#7a1f24;--primary-fg:#fff6ea;background:#f7efdd;color-scheme:light}
 #panel[data-geb=court]{position:relative}
 .siegel{float:right;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c4474d,#8c2329 70%);color:#f6d9c8;display:grid;place-items:center;font-size:28px;font-weight:600;box-shadow:0 0 0 4px #a12d33,0 3px 8px rgb(80 20 20/.3);margin:4px 4px 6px 12px;transform:rotate(-8deg)}
 .faelle{clear:both;display:flex;flex-direction:column;gap:12px;padding-top:16px}
