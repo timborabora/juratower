@@ -77,10 +77,13 @@ header .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-
 #hudL:has(#wgEdit>.hc){width:400px}
 #hudL{transition:opacity .2s}
 #ctx.detail #hudL{opacity:0}#ctx.detail #hudL>*{pointer-events:none}
-#hud{--muted:rgb(10 10 10/.055);--line:rgb(10 10 10/.08)}
-#hud .hc{background:rgb(255 255 255/.52);-webkit-backdrop-filter:blur(44px) saturate(2);backdrop-filter:blur(44px) saturate(2);border:1px solid rgb(255 255 255/.6);box-shadow:0 12px 32px -14px rgb(20 20 40/.35),inset 0 1px 0 rgb(255 255 255/.7)}
-#hudL #wgEdit>.hc{background:rgb(255 255 255/.66)}
-#wgEdit .flex.justify-center>button{background:rgb(255 255 255/.78)!important;color:var(--ink)!important;-webkit-backdrop-filter:blur(30px) saturate(2);backdrop-filter:blur(30px) saturate(2)}
+/* Dunkles Glas mit hellem Text (0.13.25): bleibt auf heller Tageskarte wie auf der Nacht lesbar */
+#hud{--ink:#fff;--ink2:rgb(255 255 255/.88);--mute:rgb(255 255 255/.68);--muted:rgb(255 255 255/.12);--line:rgb(255 255 255/.16);--input:rgb(255 255 255/.45);--card:rgb(255 255 255/.12);--primary:rgb(255 255 255/.22);--primary-fg:#fff;--ring:rgb(255 255 255/.6);color:var(--ink)}
+#hud .hc{background:rgb(22 24 38/.5);-webkit-backdrop-filter:blur(44px) saturate(1.7);backdrop-filter:blur(44px) saturate(1.7);border:1px solid rgb(255 255 255/.16);box-shadow:0 14px 36px -16px rgb(0 0 0/.5),inset 0 1px 0 rgb(255 255 255/.18)}
+#hudL #wgEdit>.hc{background:rgb(22 24 38/.62)}
+#wgEdit .flex.justify-center>button{background:rgb(22 24 38/.5)!important;color:#fff!important;-webkit-backdrop-filter:blur(30px) saturate(1.7);backdrop-filter:blur(30px) saturate(1.7)}
+#hud #next:hover{border-color:rgb(255 255 255/.3)}
+#hud .semp .spbar i{background:#fff}
 #dock{position:fixed;left:50%;bottom:25px;/* Unterkante wie das Zoom-Menü rechts unten */transform:translateX(-50%);display:flex;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:0 12px 32px -10px rgb(0 0 0/.25),var(--shadow);z-index:8}
 .db{position:relative;z-index:1;height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:0;padding:0 12px;border-radius:999px;border:0;background:none;cursor:pointer;color:var(--ink2);font-size:14px;font-weight:500;transition:color .3s,padding .38s cubic-bezier(.32,.72,0,1)}
 .db svg.i{width:20px;height:20px}

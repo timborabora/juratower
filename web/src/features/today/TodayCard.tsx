@@ -54,7 +54,7 @@ export function TodayCard() {
             {h.streak.week.map((d, i) => (
               <span
                 key={i}
-                className={cn('size-[7px] rounded-full', d.on ? 'bg-primary' : 'bg-[#e5e5e5]', d.today && !d.on && 'ring-1 ring-primary ring-offset-1')}
+                className={cn('size-[7px] rounded-full', d.on ? 'bg-foreground' : 'bg-muted', d.today && !d.on && 'ring-1 ring-foreground')}
               />
             ))}
           </div>
@@ -65,7 +65,7 @@ export function TodayCard() {
       </div>
 
       {rows.length === 0 ? (
-        <p className="m-0 text-sm leading-relaxed text-[#404040]">
+        <p className="m-0 text-sm leading-relaxed text-foreground">
           Nichts Dringendes heute. Eine Runde bei {h.chef} hält alles frisch.
         </p>
       ) : (
@@ -90,13 +90,13 @@ export function TodayCard() {
                   title={r.auto ? 'Von selbst erledigt' : r.done ? 'Wieder öffnen' : 'Abhaken'}
                   className={cn(
                     'grid size-[18px] flex-none cursor-pointer place-items-center rounded-full border-[1.5px] transition-[background-color,border-color] duration-300',
-                    r.done ? 'border-primary bg-primary text-primary-foreground' : 'border-[#d4d4d4] bg-card hover:border-primary',
+                    r.done ? 'border-foreground bg-foreground text-[#262a3d]' : 'border-input bg-transparent hover:border-foreground',
                     r.auto && 'cursor-default',
                   )}
                 >
                   <AnimatePresence>
                     {r.done && (
-                      <motion.span initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.4, opacity: 0 }} transition={{ type: 'spring', stiffness: 520, damping: 26 }}>
+                      <motion.span className="flex size-full items-center justify-center" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.4, opacity: 0 }} transition={{ type: 'spring', stiffness: 520, damping: 26 }}>
                         <Check className="size-3" strokeWidth={3} aria-hidden="true" />
                       </motion.span>
                     )}
@@ -104,7 +104,7 @@ export function TodayCard() {
                 </button>
                 <button type="button" onClick={() => run(r)} title={r.meta} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left font-[inherit]">
                   {r.zone && h.zones[r.zone] && <i className="size-1.5 flex-none rounded-full" style={{ background: h.zones[r.zone].c }} />}
-                  <span className={cn('min-w-0 flex-1 truncate text-[13px] font-medium transition-colors duration-300', r.done && 'text-muted-foreground line-through decoration-[#a3a3a3]')}>{r.label}</span>
+                  <span className={cn('min-w-0 flex-1 truncate text-[13px] font-medium transition-colors duration-300', r.done && 'text-muted-foreground line-through decoration-[color:var(--mute)]')}>{r.label}</span>
                   <span className="flex-none text-xs text-muted-foreground tabular-nums">{r.min} Min.</span>
                 </button>
               </motion.li>
@@ -115,8 +115,8 @@ export function TodayCard() {
 
       {rows.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <div className="h-1 overflow-hidden rounded-full bg-[#f0f0f0]">
-            <motion.div className="h-full rounded-full bg-primary" animate={{ width: `${(done / rows.length) * 100}%` }} transition={{ duration: 0.5, ease: EASE }} />
+          <div className="h-1 overflow-hidden rounded-full bg-muted">
+            <motion.div className="h-full rounded-full bg-foreground" animate={{ width: `${(done / rows.length) * 100}%` }} transition={{ duration: 0.5, ease: EASE }} />
           </div>
           <span className="text-xs text-muted-foreground">
             {done === rows.length ? 'Alles erledigt. Stark!' : `${done} von ${rows.length} erledigt · noch etwa ${left} Min.`}
