@@ -77,7 +77,10 @@ function readerMode(m){const n=rd.note;$('reader').dataset.mode=m;document.query
   $('rdQuiz').hidden=m!=='note'||!n||n.fig==='sek';$('rdOpen').hidden=ed||an;$('rdOpen').textContent=m==='pdf'?'In Vorschau öffnen':n&&n.src==='notion'?'In Notion öffnen':'In Obsidian öffnen';
   $('rdEdit').hidden=!(m==='note'&&canEdit(n));$('rdSave').hidden=$('rdDone').hidden=!ed}
 const canEdit=n=>!!(n&&T&&cfg.vault&&!sampleNotes&&n.src!=='notion');
-async function loadPdfLib(){if(!pdfLib){pdfLib=await import('../pdfjs/pdf.min.mjs');pdfLib.GlobalWorkerOptions.workerSrc=new URL('pdfjs/pdf.worker.min.mjs',location.href).href}return pdfLib}
+// Ordner des bisherigen Codes (…/legacy/), vom Skript selbst bestimmt: so stimmen die Pfade zu
+// pdf.js, egal wo die Seite liegt (früher src/, jetzt web/public/legacy/ im Vite-Build)
+const LEGACY_BASE=new URL('../',document.currentScript?document.currentScript.src:location.href).href;
+async function loadPdfLib(){if(!pdfLib){pdfLib=await import(LEGACY_BASE+'pdfjs/pdf.min.mjs');pdfLib.GlobalWorkerOptions.workerSrc=LEGACY_BASE+'pdfjs/pdf.worker.min.mjs'}return pdfLib}
 function closeReader(force){const r=$('reader');if(r.hidden)return;if(!force&&typeof ankiQ!=='undefined'&&ankiQ){finishAnki(false);return}if(rd.edit&&!force&&edDirty()){if(rd.warn&&Date.now()-rd.warn<4000){rd.warn=0}else{rd.warn=Date.now();$('rdP').textContent='Ungespeicherte Änderungen. Nochmal schließen, um sie zu verwerfen.';$('rdP').classList.add('warn');return}}rd.edit=null;rd.note=null;document.querySelectorAll('[data-n].on').forEach(b=>b.classList.remove('on'));r.classList.remove('in');setTimeout(()=>{r.hidden=true;$('rdB').innerHTML=''},200);if(rd.obs)rd.obs.disconnect();if(rd.doc)rd.doc.destroy();rd.doc=null;rd.p=null;
   document.querySelectorAll('[data-pdf].on').forEach(b=>b.classList.remove('on'));poke()}
 async function openReader(p){const r=$('reader'),tok=++rd.token;
@@ -185,7 +188,8 @@ function applyNotion(map){const pg=Object.entries(map||{});
   reassignAll()}
 if(T)setTimeout(()=>{applyNotion(store.get('kanzlei.notion',{}));syncNotion()},1500),setInterval(()=>syncNotion(),30*60*1000);
 $('rdQuiz').onclick=()=>{if(rd.note&&rd.note.fig!=='sek')openChef({note:rd.note},true)};$('rdIn').onclick=()=>zoomReader(1.2);$('rdOut').onclick=()=>zoomReader(1/1.2);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('reader').hidden){if(rd.edit)leaveEdit();else closeReader();e.stopPropagation();e.preventDefault()}},true);
+// Escape schließt zuerst die oberste Ebene: liegt ein Blatt (Training …) über dem Leser, zuerst das Blatt
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('reader').hidden&&!(typeof sheetMode!=='undefined'&&sheetMode)){if(rd.edit)leaveEdit();else closeReader();e.stopPropagation();e.preventDefault()}},true);
 function alertLine(t){toast(t)}
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;$('toasts').appendChild(el);setTimeout(()=>el.remove(),3800)}
 

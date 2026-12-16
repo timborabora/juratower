@@ -54,12 +54,13 @@ function renderHud(){
     if(d>0&&!reduce&&lastTick!==d){lastTick=d;const t0=performance.now(),el2=$('tick');const st=now=>{const k=Math.min(1,(now-t0)/700),v=Math.round(d*(1-(1-k)**3));if(el2)el2.textContent=v;if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}}
   {const a=semStart(curSem),b=semStart(curSem+1),now=new Date(),tot=b-a,done=Math.max(0,Math.min(1,(now-a)/tot)),left=Math.max(0,Math.ceil((b-now)/864e5));
    el.insertAdjacentHTML('beforeend',`<div class="semp"><div class="sp1"><span>${curSem}. Semester · ${esc(semLabel(curSem))}</span><b>${Math.round(done*100)} %</b></div><div class="spbar"><i style="width:${(done*100).toFixed(1)}%"></i></div><div class="sp2">noch ${left} ${left===1?'Tag':'Tage'} bis ${esc(b.toLocaleDateString('de-DE',{day:'numeric',month:'long'}))}</div></div>`)}
-  $('lsTitle').textContent='Lernstand';
+  // Die Karte „Lernstand“ zeichnet React (web/src/features/today/LearnCard). Hier nur die Daten.
   const m0=monday(T0);
-  $('progress').innerHTML=locked?'<p style="margin:0;font-size:13px;color:var(--mute)">Noch im Bau.</p>':LAW.filter(z=>zoneOn(z.id)).map(z=>{const zn=zoneNotes(z.id),c=s=>zn.filter(n=>n.status===s).length;
-    return `<div class="zrow" style="--c:${z.c}"><div class="top"><span>${esc(z.name)}${ankiOk&&floor===curSem&&dueZone[z.id]?` <small style="color:var(--mute)">· ${dueZone[z.id]} Karten</small>`:''}</span><span>${pct(zn)} %</span></div><div class="stk">${STATUS.slice(0,3).map(s=>`<i style="width:${zn.length?c(s.k)/zn.length*100:0}%;background:${s.c}"></i>`).join('')}</div></div>`}).join('')+
-
-    (floor===curSem?`<p style="margin:10px 0 0;font-size:12.5px;color:var(--mute)">${fNum(actualHours(m0,addD(m0,7)))} von ${fNum(lernHours(null,m0,addD(m0,7)))} h diese Woche</p>`:'');
+  window.__jtLearn={locked:!!locked,isCur:floor===curSem,floor,
+    zones:LAW.filter(z=>zoneOn(z.id)).map(z=>{const zn=zoneNotes(z.id),c=s=>zn.filter(n=>n.status===s).length;
+      return {id:z.id,name:z.name,c:z.c,pct:pct(zn),n:zn.length,sitzt:c('sitzt'),gelernt:c('gelernt'),gelesen:c('gelesen'),due:ankiOk&&floor===curSem?(dueZone[z.id]||0):0}}),
+    hours:floor===curSem?{act:actualHours(m0,addD(m0,7)),goal:lernHours(null,m0,addD(m0,7))}:null};
+  dispatchEvent(new CustomEvent('jt:learn',{detail:window.__jtLearn}));
   renderSide();
 }
 document.addEventListener('click',e=>{if(e.target.id==='hudF'){e.preventDefault();openTrain('fehler')}});
