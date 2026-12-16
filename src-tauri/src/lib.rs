@@ -249,7 +249,13 @@ async fn fetch_ics(url: String) -> Result<String, String> {
         .user_agent("Juratower")
         .build()
         .map_err(|e| e.to_string())?;
-    let res = client.get(parsed).send().await.map_err(|_| "Der Kalender ist nicht erreichbar.".to_string())?;
+    // Kein Zwischenspeicher unterwegs: immer den aktuellen Stand holen
+    let res = client
+        .get(parsed)
+        .header(reqwest::header::CACHE_CONTROL, "no-cache")
+        .header(reqwest::header::PRAGMA, "no-cache")
+        .send()
+        .await.map_err(|_| "Der Kalender ist nicht erreichbar.".to_string())?;
     if !res.status().is_success() {
         return Err(format!("Der Kalender antwortet mit Fehler {}.", res.status().as_u16()));
     }

@@ -96,14 +96,23 @@ kickPills();
 const CAL_COLS=['#2563eb','#16a34a','#9333ea','#0891b2','#db2777','#ca8a04'];
 const cals=()=>cfg.cals||(cfg.cals=[]);
 const fromStore=(arr,src)=>(arr||[]).map(x=>({title:x.t,start:new Date(x.s),end:new Date(x.e),allDay:x.a,src}));
-function rebuildEvents(){events=[...fromStore(store.get('kanzlei.ics',[]),'file'),...cals().flatMap(c=>fromStore(store.get('kanzlei.cal.'+c.id,[]),c.id))];EV=allEvents()}
+// calMem: frisch geladene Termine. Sie gelten auch dann, wenn der Browserspeicher voll ist und das Speichern scheitert
+const calMem={};
+function rebuildEvents(){events=[...fromStore(store.get('kanzlei.ics',[]),'file'),...cals().flatMap(c=>fromStore(calMem[c.id]||store.get('kanzlei.cal.'+c.id,[]),c.id))];EV=allEvents()}
 function calName(src){return src==='file'?'Importierte Datei':(cals().find(c=>c.id===src)||{}).name||'Kalender'}
 let syncing=false;
 async function syncCal(c){const txt=await inv('fetch_ics',{url:c.url});const list=parseICS(txt);
-  store.set('kanzlei.cal.'+c.id,list.map(x=>({t:x.title,s:+x.start,e:+x.end,a:!!x.allDay})));c.sync=Date.now();c.err='';c.n=list.length;return list.length}
-async function syncCals(force){if(!T||syncing||!cals().length)return;syncing=true;
-  for(const c of cals()){if(!force&&c.sync&&Date.now()-c.sync<25*60*1000)continue;try{await syncCal(c)}catch(e){c.err=String(e)}}
-  syncing=false;saveCfg();rebuildEvents();refreshAll();if(view==='set')renderSetup()}
+  if(!/BEGIN:VCALENDAR/i.test(txt))throw new Error('Unter der Adresse liegt kein Kalender.');
+  const kurz=list.map(x=>({t:x.title,s:+x.start,e:+x.end,a:!!x.allDay}));calMem[c.id]=kurz;
+  const ok=store.set('kanzlei.cal.'+c.id,kurz);
+  c.sync=Date.now();c.n=list.length;c.neu=parseICS.neu||0;c.err=ok?'':'Geladen, aber der App-Speicher ist voll: nach einem Neustart fehlen die neuen Termine.';return list.length}
+// Läuft schon ein Abgleich, wird ein erzwungener danach nachgeholt statt verworfen
+let syncNochmal=false;
+async function syncCals(force){if(!T||!cals().length)return;if(syncing){if(force)syncNochmal=true;while(syncing)await new Promise(r=>setTimeout(r,200));return}syncing=true;
+  try{for(const c of cals()){if(!force&&c.sync&&Date.now()-c.sync<25*60*1000)continue;try{await syncCal(c)}catch(e){c.err=String(e&&e.message||e)}}}
+  finally{syncing=false}
+  saveCfg();rebuildEvents();refreshAll();if(view==='set')renderSetup();
+  if(syncNochmal){syncNochmal=false;return syncCals(true)}}
 async function addCal(name,url){const c={id:'c'+Date.now().toString(36),name:name||'Kalender',url:url.trim(),color:CAL_COLS[cals().length%CAL_COLS.length]};
   const n=await syncCal(c);cals().push(c);saveCfg();rebuildEvents();refreshAll();return n}
 function removeCal(id){cfg.cals=cals().filter(c=>c.id!==id);store.set('kanzlei.cal.'+id,[]);saveCfg();rebuildEvents();refreshAll()}
