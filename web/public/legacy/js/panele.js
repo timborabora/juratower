@@ -1,5 +1,5 @@
 /* ================= Panels der vier Gebäude =================
-   Ein Klick auf Gericht, Bibliothek, LED-Turm oder Park ersetzt die Karten links durch das Panel des
+   Ein Klick auf Gericht, Bibliothek, Statistik Tower oder Park ersetzt die Karten links durch das Panel des
    Gebäudes, die Kamera fährt hin. Zurück geht es mit dem Pfeil, mit Escape oder einem Klick ins Leere.
    Rahmen und Schrift sind überall gleich, nur die Oberfläche wechselt (style.css, #panel[data-geb]). */
 const GEB={court:{zeig:gerichtZeigen,hoch:7},lib:{zeig:bibZeigen,hoch:6},led:{zeig:ledZeigen,hoch:11},park:{zeig:parkZeigen,hoch:3}};
@@ -17,7 +17,7 @@ const stdText=h=>fNum(h)+' h';
 /* ---------- Gericht: Fallplan (fallplan.js) und die Fehlerakte als Gerichtsakte ---------- */
 let gerTab='plan'; // Fallplan oder Fehlerakte
 let ger=null; // laufende Verhandlung: {liste,i,auf,txt,frei,vertagt,stempel}
-const ART={def:'Definition',abfrage:'Abfrage'};
+const ART={abfrage:'Abfrage'};
 const HAMMER='<svg viewBox="0 0 72 64" aria-hidden="true"><rect x="4" y="54" width="34" height="7" rx="2.5" fill="#6e4526"/><g class="hm"><rect x="26" y="35.5" width="42" height="5" rx="2.5" fill="#a87446"/><rect x="13" y="24" width="16" height="28" rx="3" fill="#8a5a33"/><rect x="11" y="22" width="20" height="6" rx="2" fill="#6e4526"/><rect x="11" y="48" width="20" height="6" rx="2" fill="#6e4526"/></g></svg>';
 const SIEGEL='<div class="siegel" aria-hidden="true">§</div>';
 function gerichtZeigen(){
@@ -29,9 +29,9 @@ function gerichtZeigen(){
   let h=tabs+SIEGEL+`<p class="gzahl"><b>${n||'Keine'}</b> ${n===1?'offener Fall':n?'offene Fälle':'offenen Fälle'}</p>`;
   h+=n?`<button class="act" id="gAuf">Verhandlung eröffnen</button><div class="faelle">`+fehler.map((f,i)=>{const z=zoneMap[zoneOfNote(f.note)];
       return `<div class="fall" style="--c:${z?z.c:'#a8977a'}"><button class="fk" data-fall="${i}"><small>${esc(ART[f.type]||'')}${z?' · '+esc(z.name):''}</small><strong>${esc(f.key||f.note)}</strong><span>${f.key&&f.key!==f.note?esc(f.note)+' · ':''}${(f.n||1)>1?f.n+'× daneben · ':''}${esc(new Date(f.date).toLocaleDateString('de-DE'))}</span>${f.detail?`<em>${esc(f.detail)}</em>`:''}</button><button class="fx" data-weg="${i}" title="Fall schließen" aria-label="Fall schließen: ${esc(f.key||f.note)}">✕</button></div>`}).join('')+'</div>'
-    :`<p class="note">Heute wird nicht verhandelt. Was beim Training oder beim Abfragen danebengeht, landet hier.</p><button class="ghost" id="gTrain">Training öffnen</button>`;
+    :`<p class="note">Heute wird nicht verhandelt. Was beim Abfragen danebengeht, landet hier.</p><button class="ghost" id="gChef">Zur Abfrage</button>`;
   show('Gericht',datum,h);tabsBinden();
-  klick('gAuf',()=>eroeffnen(0));klick('gTrain',()=>openTrain('def'));
+  klick('gAuf',()=>eroeffnen(0));klick('gChef',()=>openChef());
   pb.querySelectorAll('[data-fall]').forEach(b=>b.onclick=()=>eroeffnen(+b.dataset.fall));
   pb.querySelectorAll('[data-weg]').forEach(b=>b.onclick=()=>{fehler.splice(+b.dataset.weg,1);saveF();refreshAll()})}
 function eroeffnen(i){ger={liste:[...fehler.slice(i),...fehler.slice(0,i)],i:0,auf:false,txt:'',frei:0,vertagt:0,stempel:null};gebNeu();pb.scrollTop=0}
@@ -39,15 +39,14 @@ function verhandlung(datum){
   const g=ger,f=g.liste[g.i];
   if(!f){show('Gericht',datum,SIEGEL+`<p class="gzahl">Die Sitzung ist geschlossen.</p><p>${g.frei} ${g.frei===1?'Freispruch':'Freisprüche'}, ${g.vertagt} vertagt.</p><button class="act" id="gEnde">Zurück zur Akte</button>`);
     klick('gEnde',()=>{ger=null;gebNeu()});return}
-  const n=byTitle.get(String(f.note).toLowerCase()),it=f.type==='abfrage'?null:pool(f.type).find(x=>x.note===f.note&&x.key===f.key),da=f.type==='abfrage'?n:it,z=zoneMap[zoneOfNote(f.note)],U=g.txt.trim();
+  const n=byTitle.get(String(f.note).toLowerCase()),da=n,z=zoneMap[zoneOfNote(f.note)],U=g.txt.trim();
   let h=`<div class="verh"><p class="gnr">Fall ${g.i+1} von ${g.liste.length}</p><small class="fz" style="--c:${z?z.c:'#a8977a'}">${esc(ART[f.type]||'')} · ${esc(f.note)}</small><h3>${esc(f.key||f.note)}</h3>`;
   if(!da&&!g.stempel)h+=`<p class="note">Die Notiz dazu gibt es nicht mehr.</p><button class="act" id="gWeg">Fall schließen</button>`;
-  else if(!g.auf)h+=`<p class="note">${f.type==='def'?'Wie lautet die Definition? Im Kopf geht auch.':'Was weißt du darüber? Im Kopf geht auch.'}</p><textarea id="gTxt" rows="5" aria-label="Deine Aussage" placeholder="Deine Aussage">${esc(g.txt)}</textarea><button class="act" id="gZeig">Beweis aufdecken</button>`;
+  else if(!g.auf)h+=`<p class="note">Was weißt du darüber? Im Kopf geht auch.</p><textarea id="gTxt" rows="5" aria-label="Deine Aussage" placeholder="Deine Aussage">${esc(g.txt)}</textarea><button class="act" id="gZeig">Beweis aufdecken</button>`;
   else if(da){
     if(U)h+=`<p class="gnr">Deine Aussage</p><p class="aus">${esc(U)}</p>`;
     h+=`<p class="gnr">Aus deiner Notiz</p>`;
-    if(f.type==='def')h+=`<p class="aus">${esc(clean(it.def))}</p>`;
-    else h+=`<div class="bew md">${md(n.body)}</div>`;
+    h+=`<div class="bew md">${md(n.body)}</div>`;
     h+=`<div class="urteil"><button class="act" id="gFrei">Gewusst</button><button class="ghost" id="gVert">Nicht gewusst</button></div>`}
   h+=`</div><button class="ghost" id="gStop">Sitzung beenden</button>${g.stempel?`<div class="spruch ${g.stempel}" role="status">${HAMMER}<b>${g.stempel==='frei'?'Freispruch ⚖︎':'Vertagt'}</b></div>`:''}`;
   show('Gericht',datum,h);
@@ -87,7 +86,7 @@ function bibZeigen(){
   klick('bMehr',()=>{bib.max+=240;gebNeu()});
   klick('bLies',()=>buch.p?openPdf(buch.p):openNoteReader(buch.n));klick('bFrag',()=>openChef({note:buch.n},true))}
 
-/* ---------- LED-Turm: Anzeigetafel ---------- */
+/* ---------- Statistik Tower: Anzeigetafel ---------- */
 function ledZeigen(){
   const ex=exams()[0],m0=monday(T0),act=actualHours(m0,addD(m0,7)),goal=lernHours(null,m0,addD(m0,7)),st=streak(),d=ex?daysTo(ex.start):null;
   const tage=[...Array(7)].map((_,i)=>{const a=addD(m0,i);return {a,h:actualHours(a,addD(a,1))}}),mx=Math.max(1,...tage.map(t=>t.h));
@@ -95,7 +94,7 @@ function ledZeigen(){
   let h='<div class="tafeln">'+(ex?tafel(d<=0?'Heute':d,`${d<=0?'':d===1?'Tag bis: ':'Tage bis: '}${esc(ex.title)}`,'breit'):tafel('–','keine Klausur eingetragen','breit'))
     +tafel(stdText(act),goal?`diese Woche von ${stdText(goal)}`:'diese Woche gelernt')+tafel(st,st===1?'Tag in Folge':'Tage in Folge')+'</div>';
   h+=`<div class="woche" role="img" aria-label="Lernzeit diese Woche: ${tage.map(t=>t.a.toLocaleDateString('de-DE',{weekday:'long'})+' '+stdText(t.h)).join(', ')}">${tage.map(t=>`<div class="${+t.a===+T0?'heute':''}"><em>${t.h?fNum(t.h):''}</em><i style="height:${Math.round(t.h/mx*80)}px"></i><small>${t.a.toLocaleDateString('de-DE',{weekday:'short'})}</small></div>`).join('')}</div>`;
-  show('LED-Turm',`Woche ab ${m0.toLocaleDateString('de-DE',{day:'numeric',month:'long'})}`,h)}
+  show('Statistik Tower',`Woche ab ${m0.toLocaleDateString('de-DE',{day:'numeric',month:'long'})}`,h)}
 
 /* ---------- Park: Stufe und was bis zur nächsten fehlt ---------- */
 const PARK_H=[1,4,8,14],PARK_T=[1,3,5]; // Schwellen wie in parkStufe()

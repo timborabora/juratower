@@ -12,21 +12,23 @@ if(T){
 let appVersion='';
 const checkUpdate=m=>window.jt&&window.jt.checkUpdate(m);
 addEventListener('jt:update',e=>{const d=e.detail||{};if(d.version)appVersion=d.version;if(d.msg!=null)setupMsgs.upd=d.msg;if(view==='set')renderSetup()});
-$('reloadBtn').hidden=!T;$('reloadBtn').onclick=()=>refreshEverything();
-/* Ein Knopf für alles: Obsidian, PDFs, Anki, Kalender-Abos und Notion auf einmal neu laden.
-   Vorher las er nur Notizen, PDFs und Anki; Kalender und Notion kamen erst nach 30 Minuten. */
+/* Zwei Knöpfe oben rechts neben der Update-Anzeige: Kalender (Abos neu laden) und
+   Dateien (Obsidian, PDFs, Anki, Notion). Kalender und Notion kamen sonst erst nach 30 Minuten. */
 let refreshing=false,quietVault=false;const nWord=(n,one,many)=>`${n} ${n===1?one:many}`;
-async function refreshEverything(){if(!T||refreshing)return;refreshing=true;const b=$('reloadBtn');b.classList.add('spin');b.disabled=true;
-  const label=t=>{b.title=t;b.setAttribute('aria-label',t)},bad=[],ok=[],step=async(name,fn)=>{label(name+' wird aktualisiert …');try{await fn()}catch(e){bad.push(name)}};
-  try{
-    if(cfg.vault)await step('Obsidian',async()=>{quietVault=true;try{await loadVaultPath(true)}finally{quietVault=false}ok.push(nWord(notesAll.filter(n=>n.src!=='notion').length,'Notiz','Notizen'))});
-    if(cfg.pdf)await step('PDFs',()=>loadPdfPath());
-    await step('Anki',async()=>{ankiProgAt=0;await refreshAnki();if(!ankiOk)throw new Error(ankiErr);ok.push(nWord(ankiDueTotal(),'Karte','Karten')+' fällig')});
-    if(cals().length)await step('Kalender',async()=>{await syncCals(true);if(cals().some(c=>c.err))throw new Error('Kalender');ok.push(nWord(events.length,'Termin','Termine'))});
-    if(cfg.notionToken)await step('Notion',async()=>{await syncNotion(false);if(/^Notion:/.test(setupMsgs.notion||''))throw new Error('Notion');ok.push(nWord(notionNotes.length,'Notion-Seite','Notion-Seiten'))});
-    refreshAll();
-    toast(bad.length?`Aktualisiert${ok.length?': '+ok.join(' · '):''}. Nicht erreichbar: ${bad.join(', ')}`:`Alles aktualisiert${ok.length?': '+ok.join(' · '):''}`)}
-  finally{refreshing=false;b.classList.remove('spin');b.disabled=false;label('Alles aktualisieren: Obsidian, PDFs, Anki, Kalender, Notion')}}
+async function refreshRun(id,what,steps){if(!T||refreshing)return;refreshing=true;const b=$(id),t0=b.title;b.classList.add('spin');b.disabled=true;
+  const label=t=>{b.title=t;b.setAttribute('aria-label',t)},bad=[],ok=[],step=async(name,fn)=>{label(name+' wird aktualisiert …');try{await fn(ok)}catch(e){bad.push(name)}};
+  try{await steps(step);refreshAll();
+    toast(bad.length?`${what} aktualisiert${ok.length?': '+ok.join(' · '):''}. Nicht erreichbar: ${bad.join(', ')}`:`${what} aktualisiert${ok.length?': '+ok.join(' · '):''}`)}
+  finally{refreshing=false;b.classList.remove('spin');b.disabled=false;label(t0)}}
+function refreshFiles(){return refreshRun('fileBtn','Dateien',async step=>{
+  if(cfg.vault)await step('Obsidian',async ok=>{quietVault=true;try{await loadVaultPath(true)}finally{quietVault=false}ok.push(nWord(notesAll.filter(n=>n.src!=='notion').length,'Notiz','Notizen'))});
+  if(cfg.pdf)await step('PDFs',()=>loadPdfPath());
+  await step('Anki',async ok=>{ankiProgAt=0;await refreshAnki();if(!ankiOk)throw new Error(ankiErr);ok.push(nWord(ankiDueTotal(),'Karte','Karten')+' fällig')});
+  if(cfg.notionToken)await step('Notion',async ok=>{await syncNotion(false);if(/^Notion:/.test(setupMsgs.notion||''))throw new Error('Notion');ok.push(nWord(notionNotes.length,'Notion-Seite','Notion-Seiten'))})})}
+function refreshCals(){if(!cals().length){toast('Noch kein Kalender eingetragen. Unter Einstellungen → Kalender hinzufügen.');return}
+  return refreshRun('calBtn','Kalender',async step=>{
+  await step('Kalender',async ok=>{await syncCals(true);if(cals().some(c=>c.err))throw new Error('Kalender');ok.push(nWord(events.length,'Termin','Termine'))})})}
+$('fileBtn').onclick=()=>refreshFiles();$('calBtn').onclick=()=>refreshCals();
 /* Meldet dem Startbildschirm, was gerade geladen wird (web/src/features/splash) */
 function bootStep(s){window.__jtBoot=s;dispatchEvent(new CustomEvent('jt:boot',{detail:s}))}
 async function connectAll(fromClick,boot){
@@ -44,8 +46,7 @@ async function connectAll(fromClick,boot){
 let setupMsgs={};function setupMsg(k,t){setupMsgs[k]=t;if(view==='set')renderSetup()}
 let watching='';
 const noteFromRust=n=>{const r=n.rep&&n.rep.match(/(\d{4})-(\d{2})-(\d{2})/);
-  return {title:n.title,path:n.path,body:n.body,links:n.links,tags:n.tags,status:n.status,rep:r?new Date(+r[1],r[2]-1,+r[3]):null,fig:null,fmSem:n.fmSem,
-    defs:n.defs.map(x=>({note:n.title,key:x.term,term:x.term,def:x.def}))}};
+  return {title:n.title,path:n.path,body:n.body,links:n.links,tags:n.tags,status:n.status,rep:r?new Date(+r[1],r[2]-1,+r[3]):null,fig:null,fmSem:n.fmSem}};
 async function loadVaultPath(quiet){
   const raw=await inv('scan_vault',{path:cfg.vault});const list=raw.map(noteFromRust);
   if(!list.length)throw new Error('keine .md-Dateien gefunden');
@@ -205,13 +206,13 @@ function applyNotion(map){const pg=Object.entries(map||{});
   reassignAll()}
 if(T)setTimeout(()=>{applyNotion(store.get('kanzlei.notion',{}));syncNotion()},1500),setInterval(()=>syncNotion(),30*60*1000);
 $('rdQuiz').onclick=()=>{if(rd.note&&rd.note.fig!=='sek')openChef({note:rd.note},true)};$('rdIn').onclick=()=>zoomReader(1.2);$('rdOut').onclick=()=>zoomReader(1/1.2);
-// Escape schließt zuerst die oberste Ebene: liegt ein Blatt (Training …) über dem Leser, zuerst das Blatt
+// Escape schließt zuerst die oberste Ebene: liegt ein Blatt (Fehlerakte …) über dem Leser, zuerst das Blatt
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('reader').hidden&&!(typeof sheetMode!=='undefined'&&sheetMode)){if(rd.edit)leaveEdit();else closeReader();e.stopPropagation();e.preventDefault()}},true);
 function alertLine(t){toast(t)}
 function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;$('toasts').appendChild(el);setTimeout(()=>el.remove(),3800)}
 
 /* ================= Anki ================= */
-let ankiRootFound=false,ankiOk=false,ankiErr='',decks=[],deckStats={},reviewsByDay=[],dueFig={},dueZone={},ankiModel=null;
+let ankiRootFound=false,ankiOk=false,ankiErr='',decks=[],deckStats={},reviewsByDay=[],dueFig={},dueZone={};
 async function anki(action,params={}){
   if(!T)throw new Error('Anki ist nur in der App erreichbar.');
   try{return await inv('anki',{action,params})}catch(e){throw new Error(String(e))}}
@@ -288,12 +289,6 @@ async function reviewIn(zid,fid){
     const short=d=>d.split('::').pop();
     toast(t.due?`Anki: ${short(t.deck)} · ${t.due} fällig`+(t.rest.length?` · danach noch ${t.rest.map(d=>short(d)+' ('+deckDue(d)+')').join(', ')}`:''):`Anki: ${short(t.deck)} · nichts fällig, ${t.fresh} neue Karten`)}
   catch(e){alertLine('Anki: '+e.message)}}
-async function addCard(front,back,zid){
-  if(!ankiModel){const ms=await anki('modelNames');const m=ms.find(x=>/^(basic|einfach)$/i.test(x))||ms.find(x=>/basic|einfach/i.test(x))||ms[0];
-    const fs=await anki('modelFieldNames',{modelName:m});ankiModel={m,f:fs}}
-  const deck=(zid&&decksFor(zid)[0])||cfg.defaultDeck||decks[0]||'Default';
-  await anki('addNote',{note:{deckName:deck,modelName:ankiModel.m,fields:{[ankiModel.f[0]]:front,[ankiModel.f[1]]:back},options:{allowDuplicate:false},tags:['kanzlei']}});
-  return deck}
 
 /* ================= Lernstand aus der App =================
    Bisher kam der Lernstand nur aus „status:“ in der Obsidian-Notiz, und den setzt niemand von Hand.
@@ -338,83 +333,25 @@ function renderTimerBtn(){const b=$('timerChip');if(!running){b.hidden=true;clea
   b.onclick=()=>{const fid=running.fig;if(view!=='kanzlei')setView('kanzlei');if(locked||!FIGS.some(f=>f.id===fid)){stopTimer();return}openFig(fid);setTimeout(()=>{const t=$('stopNote');if(t)t.focus()},60)}}
 
 /* ================= Fehlerakte ================= */
-// Schema-Training gibt es nicht mehr. Alte Schema-Einträge bleiben gespeichert, werden aber nicht mehr gezeigt.
-let fehler=store.get('kanzlei.fehler',[]);const fehlerSchema=fehler.filter(f=>f.type==='schema');fehler=fehler.filter(f=>f.type!=='schema');
-const saveF=()=>store.set('kanzlei.fehler',[...fehler,...fehlerSchema]);
+// Schema- und Definitionen-Training gibt es nicht mehr. Alte Einträge dazu bleiben gespeichert, werden aber nicht mehr gezeigt.
+let fehler=store.get('kanzlei.fehler',[]);const fehlerAlt=fehler.filter(f=>f.type!=='abfrage');fehler=fehler.filter(f=>f.type==='abfrage');
+const saveF=()=>store.set('kanzlei.fehler',[...fehler,...fehlerAlt]);
 function addFehler(e){const key=e.type+'|'+e.note+'|'+(e.key||'');const old=fehler.find(x=>x.id===key);
   if(old){old.n=(old.n||1)+1;old.date=Date.now();old.detail=e.detail}else fehler.unshift({...e,id:key,date:Date.now(),n:1});saveF()}
 function clearFehler(type,note,key){const id=type+'|'+note+'|'+(key||'');fehler=fehler.filter(x=>x.id!==id);saveF()}
 const zoneOfNote=t=>{const n=byTitle.get(String(t).toLowerCase());return n?zoneOfFig(n.fig):null};
 
-/* ================= Training: Extraktion ================= */
-const STOP=new Set('der die das ein eine einer eines einem einen und oder nicht ist sind wird werden mit von vom zum zur auf für bei aus als auch des den dem im in an es sie er wenn dass nach bis über unter sowie bzw ggf etc durch'.split(' '));
-const clean=s=>s.replace(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g,(m,a,b)=>b||a).replace(/[*_`]/g,'').trim();
-const toks=s=>clean(s).toLowerCase().replace(/[^\p{L}\d§ ]/gu,' ').split(/\s+/).filter(w=>w&&(w.length>=3||/\d|§/.test(w))&&!STOP.has(w));
-const tokMatch=(a,b)=>a===b||(a.length>=5&&b.length>=5&&(a.startsWith(b.slice(0,5))&&b.startsWith(a.slice(0,5))));
-function overlap(exp,got){const T=toks(exp),U=toks(got);if(!T.length)return 0;return T.filter(t=>U.some(u=>tokMatch(t,u))).length/T.length}
-function defsOf(n){
-  const out=[],seen=new Set();
-  const add=(term,def)=>{term=clean(term);def=clean(def);const k=term.toLowerCase();if(seen.has(k)||def.split(' ').length<3)return;seen.add(k);out.push({note:n.title,key:term,term,def})};
-  const first=n.body.split('\n').find(l=>l.trim()&&!/^[#\-*\d]/.test(l.trim()));
-  if(first){const m=clean(first).match(/^(?:(?:Der|Die|Das|Eine?|Unter)\s+)?([A-ZÄÖÜ][\wäöüß-]+(?:\s[\wäöüß-]+)?)\s+(?:ist|sind|bezeichnet|meint|bedeutet)\s+(.+?[.!])(\s|$)/);if(m)add(m[1],clean(first).split(/(?<=[.!])\s/)[0])}
-  for(const l of n.body.split('\n')){const m=l.match(/^\s*(?:[-*]\s+)?\*{0,2}([^:*\n\[\]]{2,40}?)\*{0,2}:\s+(.{15,})$/);
-    if(m&&m[1].trim().split(/\s+/).length<=5&&!/^(beispiel|siehe|vgl|hinweis|quelle|todo|unklar|\d)/i.test(m[1].trim()))add(m[1],m[2])}
-  return out}
-const pool=(kind,filter)=>{
-  const src=notesAll.filter(n=>n.sem<=curSem&&n.fig!=='sek');
-  let items=src.flatMap(n=>n.defs||defsOf(n)).map(x=>({...x,zone:zoneOfNote(x.note)}));
-  if(filter==='fehler'){const ids=new Set(fehler.filter(f=>f.type===kind).map(f=>f.note+'|'+f.key));items=items.filter(x=>ids.has(x.note+'|'+x.key))}
-  else if(filter==='exam'){const ex=exams()[0];items=items.filter(x=>ex&&x.zone===ex.zone)}
-  else if(filter&&filter!=='mix')items=items.filter(x=>x.zone===filter);
-  return items};
-
-/* ================= Training: Oberfläche ================= */
-let trTab='def',trFilter='mix',trItem=null,trDone=null;
-function trainFilterSel(){const ex=exams()[0];
-  return `<select id="trF" aria-label="Auswahl" style="height:34px;border-radius:999px;border:1px solid var(--input);background:var(--card);padding:0 14px">
-  <option value="mix">Gemischt aus allen Gebieten</option>${ex&&ex.zone?`<option value="exam">Für ${esc(ex.title)}</option>`:''}${LAW.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('')}<option value="fehler">Nur aus der Fehlerakte</option></select>`}
-function openTrain(tab,item){if(tab)trTab=tab==='schema'?'def':tab;trItem=item||null;trDone=null;openSheet('train')}
+/* ================= Fehlerakte als Blatt =================
+   Das Definitionen-Training gibt es nicht mehr. openTrain öffnet nur noch die Fehlerakte. */
+function openTrain(){openSheet('train')}
 function renderTrain(){
-  const tabs=[['def','Definitionen'],['fehler',`Fehlerakte · ${fehler.length}`]];
-  $('sheetH').innerHTML=`<h2>Training</h2><div class="tabs" style="margin:0">${tabs.map(([k,l])=>`<button data-tt="${k}" class="${k===trTab?'on':''}">${esc(l)}</button>`).join('')}</div><button data-close aria-label="Schließen">✕</button>`;
-  $('sheetH').querySelectorAll('[data-tt]').forEach(b=>b.onclick=()=>{trTab=b.dataset.tt;trItem=null;trDone=null;renderTrain()});
+  $('sheetH').innerHTML=`<h2>Fehlerakte · ${fehler.length}</h2><button data-close aria-label="Schließen">✕</button>`;
   $('sheetH').querySelector('[data-close]').onclick=closeSheet;
   const B_=$('sheetB');
-  if(trTab==='fehler'){
-    B_.innerHTML=
-      (fehler.length?fehler.map((f,i)=>`<div class="grow"><div class="x"><strong>${esc(f.key||f.note)}</strong><small>${esc({def:'Definition',abfrage:'Abfrage'}[f.type])} · ${esc(f.note)} · ${f.n>1?f.n+'× daneben · ':''}${esc(new Date(f.date).toLocaleDateString('de-DE'))}${f.detail?' · '+esc(f.detail):''}</small></div><button class="ghost" data-fp="${i}">Üben</button><button class="ghost" data-fx="${i}">Erledigt</button></div>`).join('')
-       :`<p style="color:var(--mute)">Leer. Stark, ${esc(nm())}.</p>`);
-    B_.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{fehler.splice(+b.dataset.fx,1);saveF();renderTrain();refreshAll()});
-    B_.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{const f=fehler[+b.dataset.fp];
-      if(f.type==='abfrage'){closeSheet();const n=byTitle.get(f.note.toLowerCase());openChef(n?{note:n}:undefined,true);return}
-      const it=pool(f.type).find(x=>x.note===f.note&&x.key===f.key);trTab=f.type;trItem=it||null;trDone=null;renderTrain()});
-    return}
-  const items=pool(trTab,trFilter);
-  if(!trItem||!items.some(x=>x.note===trItem.note&&x.key===trItem.key))trItem=items.length?items[Math.floor(Math.random()*items.length)]:null;
-  let h=`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px">${trainFilterSel()}<span style="color:var(--mute);font-size:13px">${items.length}</span></div>`;
-  if(!trItem){B_.innerHTML=h+`<p class="note">${'Keine Definitionen gefunden. Erkannt werden Zeilen wie „Wegnahme: Bruch fremden …“ und erste Sätze wie „Die Willenserklärung ist …“.'}</p>`;bindTrF();return}
-  const z=zoneMap[trItem.zone];
-  h+=`<p style="margin:0;color:${z?z.c:'var(--mute)'};font-weight:700;font-size:14px">${esc(z?z.name:'')} · ${esc(trItem.note)}</p>`;
-  {
-    h+=`<h3 style="font-size:20px;font-weight:600;line-height:1.25;margin:4px 0 10px;letter-spacing:-.01em">${esc(trItem.term)}</h3>`;
-    if(!trDone)h+=`<textarea id="trIn" rows="4" style="width:100%;border-radius:16px;border:1px solid var(--line);background:var(--bg);padding:12px 14px;font-size:16px" placeholder="Definition aus dem Kopf …"></textarea><div style="margin-top:10px"><button class="act" id="trCheck">Aufdecken und vergleichen</button> <button class="ghost" id="trSkip">Andere Definition</button></div>`;
-    else{const ks=[...new Set(toks(trItem.def))],U=toks(trDone.txt);
-      h+=`<p style="margin:0 0 6px;color:var(--mute);font-size:13px">Aus deiner Notiz</p><p style="font-size:17px;margin:0 0 12px">${esc(clean(trItem.def)).replace(/[\p{L}\d§]+/gu,w=>{const t=w.toLowerCase();if(!ks.includes(t))return w;return U.some(u=>tokMatch(t,u))?`<span style="color:#16a34a;font-weight:700">${w}</span>`:`<span style="color:#dc2626;font-weight:700;text-decoration:underline">${w}</span>`})}</p>`+
-       `<p style="margin:0 0 12px">${Math.round(trDone.score*100)} % der Schlüsselbegriffe getroffen. Wie war's?</p><button class="act" id="trOk">Saß</button> <button class="ghost" id="trBad">Saß nicht</button>`+
-       (ankiOk?` <button class="ghost" id="trAnki">Als Anki-Karte anlegen</button><span id="trAnkiMsg" style="font-size:13px;color:var(--mute)"></span>`:'')}
-  }
-  B_.innerHTML=h;bindTrF();
-  const nx=()=>{trItem=null;trDone=null;renderTrain()};
-  $('trSkip')&&($('trSkip').onclick=nx);
-  $('trIn')&&$('trIn').focus();
-  $('trCheck')&&($('trCheck').onclick=()=>{const txt=$('trIn').value;
-    trDone={txt,score:overlap(trItem.def,txt)};
-    renderTrain()});
-  $('trOk')&&($('trOk').onclick=()=>{clearFehler('def',trItem.note,trItem.key);refreshAll();nx()});
-  $('trBad')&&($('trBad').onclick=()=>{addFehler({type:'def',note:trItem.note,key:trItem.key});refreshAll();nx()});
-  $('trAnki')&&($('trAnki').onclick=async()=>{const b=$('trAnki');b.disabled=true;try{const d=await addCard(trItem.term,clean(trItem.def)+`<br><small>${esc(trItem.note)}</small>`,trItem.zone);$('trAnkiMsg').textContent='';toast('Karte in „'+d+'“ angelegt')}catch(e){$('trAnkiMsg').textContent=' '+(/duplicate/i.test(e.message)?'Karte gibt es schon':e.message);b.disabled=false}});
-}
-function bindTrF(){const s=$('trF');if(!s)return;s.value=trFilter;s.onchange=()=>{trFilter=s.value;trItem=null;trDone=null;renderTrain()}}
+  B_.innerHTML=fehler.length?fehler.map((f,i)=>`<div class="grow"><div class="x"><strong>${esc(f.key||f.note)}</strong><small>Abfrage · ${esc(f.note)} · ${f.n>1?f.n+'× daneben · ':''}${esc(new Date(f.date).toLocaleDateString('de-DE'))}${f.detail?' · '+esc(f.detail):''}</small></div><button class="ghost" data-fp="${i}">Üben</button><button class="ghost" data-fx="${i}">Erledigt</button></div>`).join('')
+    :`<p style="color:var(--mute)">Leer. Stark, ${esc(nm())}.</p>`;
+  B_.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{fehler.splice(+b.dataset.fx,1);saveF();renderTrain();refreshAll()});
+  B_.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{const f=fehler[+b.dataset.fp];closeSheet();const n=byTitle.get(f.note.toLowerCase());openChef(n?{note:n}:undefined,true)})}
 
 /* ================= Klausurplan ================= */
 function examPlan(ex){

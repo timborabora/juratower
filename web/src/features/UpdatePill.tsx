@@ -9,7 +9,7 @@ const TITLE: Partial<Record<UpdState, string>> = {
   error: 'Erneut versuchen',
 }
 
-/** Kleine Update-Anzeige oben rechts in der Fensterleiste. */
+/** Kleine Update-Anzeige oben rechts in der Fensterleiste, rechts neben den Aktualisieren-Knöpfen. */
 export function UpdatePill() {
   const { state, pct, version, next } = updates.use((s) => s)
   const v = version ? 'v' + version : ''
@@ -51,7 +51,7 @@ export function UpdatePill() {
       onClick={onClick}
       style={state === 'loading' ? { ['--p' as string]: pct + '%' } : undefined}
       className={cn(
-        'absolute top-1/2 right-3.5 flex h-6 -translate-y-1/2 cursor-pointer items-center gap-1.5 overflow-hidden rounded-full border px-2.5 pl-2 text-xs font-medium',
+        'flex h-6 cursor-pointer items-center gap-1.5 overflow-hidden rounded-full border px-2.5 pl-2 text-xs font-medium',
         'border-border bg-card/70 text-muted-foreground transition-[background-color,color,border-color,filter] duration-200',
         'hover:enabled:bg-card hover:enabled:text-foreground disabled:cursor-default',
         '[&_svg]:size-[13px] [&_svg]:shrink-0',

@@ -1,5 +1,5 @@
 //! Kern von Juratower: liest Notizen aus einem Obsidian-Vault, wertet Frontmatter,
-//! Links und Tags aus und erkennt Definitionen.
+//! Links und Tags aus.
 //! Das Modul kennt kein Tauri und lässt sich auf jedem System testen.
 
 pub mod bundle;
@@ -20,12 +20,6 @@ pub const MAX_DEPTH: usize = 8;
 /// Größere Notizen werden übersprungen (2 MB).
 pub const MAX_NOTE_BYTES: u64 = 2 * 1024 * 1024;
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
-pub struct Definition {
-    pub term: String,
-    pub def: String,
-}
-
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Note {
@@ -41,7 +35,6 @@ pub struct Note {
     /// Letzte Wiederholung als `JJJJ-MM-TT`.
     pub rep: Option<String>,
     pub fm_sem: Option<u32>,
-    pub defs: Vec<Definition>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -157,55 +150,6 @@ pub fn extract_tags(body: &str) -> Vec<String> {
         .collect()
 }
 
-fn first_sentence(s: &str) -> String {
-    let b = s.as_bytes();
-    for (i, c) in s.char_indices() {
-        if (c == '.' || c == '!') && (i + 1 >= b.len() || b[i + 1] == b' ') {
-            return s[..=i].to_string();
-        }
-    }
-    s.to_string()
-}
-
-/// Erkennt Definitionen aus Zeilen wie „Wegnahme: Bruch fremden …“ und aus
-/// ersten Sätzen wie „Die Willenserklärung ist …“.
-pub fn extract_definitions(body: &str) -> Vec<Definition> {
-    static FIRST: OnceLock<Regex> = OnceLock::new();
-    static LINE: OnceLock<Regex> = OnceLock::new();
-    static SKIP: OnceLock<Regex> = OnceLock::new();
-    let first_re = re(&FIRST, r"^(?:(?:Der|Die|Das|Eine?|Unter)\s+)?([A-ZÄÖÜ][\w-]+(?:\s[\w-]+)?)\s+(?:ist|sind|bezeichnet|meint|bedeutet)\s+(.+?[.!])(?:\s|$)");
-    let line_re = re(&LINE, r"^\s*(?:[-*]\s+)?\*{0,2}([^:*\n\[\]]{2,40}?)\*{0,2}:\s+(.{15,})$");
-    let skip_re = re(&SKIP, r"(?i)^(beispiel|siehe|vgl|hinweis|quelle|todo|unklar|\d)");
-    let mut out = vec![];
-    let mut seen = HashSet::new();
-    let mut add = |term: &str, def: &str| {
-        let term = clean(term);
-        let def = clean(def);
-        if def.split_whitespace().count() < 3 || !seen.insert(term.to_lowercase()) {
-            return;
-        }
-        out.push(Definition { term, def });
-    };
-    if let Some(first) = body.lines().find(|l| {
-        let t = l.trim();
-        !t.is_empty() && !t.starts_with(['#', '-', '*']) && !t.starts_with(|c: char| c.is_ascii_digit())
-    }) {
-        let c1 = clean(first);
-        if let Some(c) = first_re.captures(&c1) {
-            add(&c[1], &first_sentence(&c1));
-        }
-    }
-    for line in body.lines() {
-        if let Some(c) = line_re.captures(line) {
-            let term = c[1].trim();
-            if term.split_whitespace().count() <= 5 && !skip_re.is_match(term) {
-                add(term, &c[2]);
-            }
-        }
-    }
-    out
-}
-
 /// Wertet eine einzelne Notiz aus.
 pub fn parse_note(title: &str, rel_path: &str, text: &str) -> Note {
     let (pairs, fm_tags, body) = split_frontmatter(text);
@@ -227,7 +171,6 @@ pub fn parse_note(title: &str, rel_path: &str, text: &str) -> Note {
         status: normalize_status(get("status").unwrap_or("neu")),
         rep,
         fm_sem,
-        defs: extract_definitions(&body),
         body,
     }
 }
@@ -464,15 +407,6 @@ mod tests {
         assert_eq!(normalize_status("am Lernen"), "gelernt");
         assert_eq!(normalize_status("gelesen"), "gelesen");
         assert_eq!(normalize_status("irgendwas"), "neu");
-    }
-
-    #[test]
-    fn definitionen() {
-        let body = "Die Willenserklärung ist die Äußerung eines auf einen Rechtserfolg gerichteten Willens. Mehr Text.\n\n- Wegnahme: Bruch fremden und Begründung neuen Gewahrsams\n- Beispiel: das hier ist keine Definition\n- dolus eventualis: für möglich halten und billigend in Kauf nehmen\n";
-        let d = extract_definitions(body);
-        let terms: Vec<_> = d.iter().map(|x| x.term.as_str()).collect();
-        assert_eq!(terms, vec!["Willenserklärung", "Wegnahme", "dolus eventualis"]);
-        assert_eq!(d[0].def, "Die Willenserklärung ist die Äußerung eines auf einen Rechtserfolg gerichteten Willens.");
     }
 
     #[test]

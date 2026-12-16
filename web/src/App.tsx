@@ -24,7 +24,7 @@ export function App() {
   return (
     <>
       <Splash />
-      <Slot host="winbar">
+      <Slot host="winR">
         <UpdatePill />
       </Slot>
       <Slot host="tl">
