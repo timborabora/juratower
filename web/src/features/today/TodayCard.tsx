@@ -130,7 +130,6 @@ export function TodayCard() {
       )}
 
       <div className="flex flex-wrap gap-1.5 border-t border-[#f0f0f0] pt-3">
-        <Link onClick={() => act()?.openTrain?.('def')}>Training</Link>
         <Link onClick={() => act()?.openChef?.()}>{h.chef}</Link>
         <Link onClick={() => act()?.openSek?.()}>
           {h.sek}

@@ -2,7 +2,7 @@
 
 Eine Lern-Kanzlei als 3D-Hochhaus für das Jurastudium. Jedes Semester ist eine Etage,
 die Rechtsgebiete sind Räume, und die Figuren arbeiten mit den eigenen Obsidian-Notizen.
-Dazu kommen Anki, der Studienkalender, ein Trainingsraum für Definitionen,
+Dazu kommen Anki, der Studienkalender,
 eine Fehlerakte, ein Lernzeit-Timer und ein Sekretariat für Klausuren, Noten und PDFs.
 
 Die App liest den Vault und den PDF-Ordner. Schreiben tut sie nur in Notizen, die du in der App bearbeitest und speicherst. Eigene Daten (Noten, Fehlerakte,
@@ -33,7 +33,7 @@ früher ad hoc signiert.
 ## Akten, Notion und Bearbeiten
 
 - **Akten** sind Notizen im Vault-Ordner `Vorlesungen`, Seiten aus Notion und PDFs im Vault-Ordner
-  `PDF_Skripte`. Definitionen und andere Notizen bleiben für Training und Suche da, liegen aber nicht
+  `PDF_Skripte`. Andere Notizen bleiben für die Suche da, liegen aber nicht
   auf den Tischen. Die Ordnernamen lassen sich unter Einstellungen → Vorlesungen ändern.
 - **Zuordnung:** Unter Einstellungen → Vorlesungen bekommt jede Vorlesung (Unterordner von
   `Vorlesungen`, Notion-Oberseite oder Skript) ein Semester und eine Person. „Automatisch“ nutzt
@@ -126,7 +126,7 @@ Export mit `export_gebaeude_app.py`):
 | --- | --- | --- |
 | Gericht | Banner mit der Zahl der Einträge in der Fehlerakte | Gerichtsakte mit den offenen Fällen, Verhandlung Fall für Fall |
 | Bibliothek | ein Regal je Quelle (Obsidian, Anki, Notion, PDFs, Kalender), in vier Schritten gefüllt, ohne Inhalt leer | Bücherregal, ein Buch je Notiz oder PDF |
-| LED-Turm | zwei Bildschirme, wechseln alle 6 Sekunden: Tage bis zur Klausur, Lernzeit der Woche, Lernserie, Semester | Statistik: Tage bis zur Klausur, Lernzeit der Woche, Lernserie |
+| Statistik Tower | vorn wechseln alle 6 Sekunden Tage bis zur Klausur, Lernzeit der Woche, Lernserie und Semesterfortschritt; links steht immer das gewählte Semester (z. B. „4. Semester“) | Statistik: Tage bis zur Klausur, Lernzeit der Woche, Lernserie |
 | Park | fünf Stufen nach der Lernzeit der letzten sieben Tage | aktuelle Stufe, Fortschrittsbalken und was bis zur nächsten fehlt |
 
 Der Klick ersetzt die Karten links durch das Panel des Gebäudes (`panele.js`), die Kamera fährt hin. Zurück geht es mit
@@ -223,8 +223,8 @@ bekannte Rechtsgrundsätze. Das Logo erzeugt `design/icon_generator.py splash`.
 
 Aufbau:
 
-- `core/`: Rust-Kern ohne Tauri. Liest den Vault, wertet Frontmatter, Links und Tags aus und
-  erkennt Definitionen. Tests: `cd core && cargo test`.
+- `core/`: Rust-Kern ohne Tauri. Liest den Vault, wertet Frontmatter, Links und Tags aus.
+  Tests: `cd core && cargo test`.
   Probelauf auf einem Ordner: `cargo run --example scan -- ~/Pfad/zum/Vault`.
 - `src-tauri/`: Tauri-2-App. Befehle `scan_vault`, `scan_pdfs`, `watch_vault` (meldet Änderungen
   als Ereignis `vault-changed`), `anki` (nur 127.0.0.1:8765), `load_data`/`save_data` (atomar,
