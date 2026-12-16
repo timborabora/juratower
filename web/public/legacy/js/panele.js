@@ -8,7 +8,7 @@ function openGeb(act){if(locked||!GEB[act])return;
   const neu=panelMode!==gebNeu||gebOffen!==act;gebOffen=act;
   if(neu){select(null);const f=district.children.find(m=>m.userData.act===act);
     if(f){const p=f.getWorldPosition(new THREE.Vector3());p.y+=GEB[act].hoch;focused='geb:'+act;flyTo(p,.92)}
-    if(act==='court')ger=null;if(act==='park')parkBild=0;if(act==='lib')bib.buch=null}
+    if(act==='court')ger=null;if(act==='lib')bib.buch=null}
   const oben=neu?0:pb.scrollTop;panelMode=gebNeu;GEB[act].zeig();panel.dataset.geb=act;panel.classList.toggle('ruhig',!neu);pb.scrollTop=oben}
 function gebNeu(){openGeb(gebOffen)}
 const klick=(id,f)=>{const b=$(id);if(b)b.onclick=f};
@@ -88,31 +88,26 @@ function bibZeigen(){
   klick('bLies',()=>buch.p?openPdf(buch.p):openNoteReader(buch.n));klick('bFrag',()=>openChef({note:buch.n},true))}
 
 /* ---------- LED-Turm: Anzeigetafel ---------- */
-const uhr=ms=>{const s=Math.max(0,Math.floor(ms/1000)),z=n=>String(n).padStart(2,'0');return `${Math.floor(s/3600)}:${z(Math.floor(s/60)%60)}:${z(s%60)}`};
 function ledZeigen(){
-  const ex=exams()[0],m0=monday(T0),act=actualHours(m0,addD(m0,7)),goal=lernHours(null,m0,addD(m0,7)),st=streak(),d=ex?daysTo(ex.start):null,wahl=$('lFig')&&$('lFig').value;
+  const ex=exams()[0],m0=monday(T0),act=actualHours(m0,addD(m0,7)),goal=lernHours(null,m0,addD(m0,7)),st=streak(),d=ex?daysTo(ex.start):null;
   const tage=[...Array(7)].map((_,i)=>{const a=addD(m0,i);return {a,h:actualHours(a,addD(a,1))}}),mx=Math.max(1,...tage.map(t=>t.h));
   const tafel=(b,s,k='')=>`<div class="tf ${k}"><b>${b}</b><span>${s}</span></div>`;
   let h='<div class="tafeln">'+(ex?tafel(d<=0?'Heute':d,`${d<=0?'':d===1?'Tag bis: ':'Tage bis: '}${esc(ex.title)}`,'breit'):tafel('–','keine Klausur eingetragen','breit'))
     +tafel(stdText(act),goal?`diese Woche von ${stdText(goal)}`:'diese Woche gelernt')+tafel(st,st===1?'Tag in Folge':'Tage in Folge')+'</div>';
   h+=`<div class="woche" role="img" aria-label="Lernzeit diese Woche: ${tage.map(t=>t.a.toLocaleDateString('de-DE',{weekday:'long'})+' '+stdText(t.h)).join(', ')}">${tage.map(t=>`<div class="${+t.a===+T0?'heute':''}"><em>${t.h?fNum(t.h):''}</em><i style="height:${Math.round(t.h/mx*80)}px"></i><small>${t.a.toLocaleDateString('de-DE',{weekday:'short'})}</small></div>`).join('')}</div>`;
-  h+=running?`<div class="tf breit lauf"><b data-uhr>${uhr(Date.now()-running.start)}</b><span>${esc(figOf(running.fig).name)}</span></div><button class="act" id="lStop">Stoppen und speichern</button>`
-    :`<div class="lstart"><select id="lFig" aria-label="Thema">${FIGS.filter(f=>!f.special&&!f.hidden).map(f=>`<option value="${esc(f.id)}"${f.id===wahl?' selected':''}>${esc(zoneMap[f.zone].name)} · ${esc(f.name)}</option>`).join('')}</select><button class="act" id="lStart">Lernzeit starten</button></div>`;
-  show('LED-Turm',`Woche ab ${m0.toLocaleDateString('de-DE',{day:'numeric',month:'long'})}`,h);
-  klick('lStop',()=>stopTimer());klick('lStart',()=>{startTimer($('lFig').value);gebNeu()})}
+  show('LED-Turm',`Woche ab ${m0.toLocaleDateString('de-DE',{day:'numeric',month:'long'})}`,h)}
 
 /* ---------- Park: Stufe und was bis zur nächsten fehlt ---------- */
-const PARK_H=[1,4,8,14],PARK_T=[1,3,5];let parkBild=0; // Schwellen wie in parkStufe()
+const PARK_H=[1,4,8,14],PARK_T=[1,3,5]; // Schwellen wie in parkStufe()
 function parkZeigen(){
-  const p=parkStufe(),s=p.stufe,i=parkBild||s,tg=n=>n===1?'1 Tag':n+' Tagen';
-  const soll=n=>n===1?'So sieht der Park ohne Lernzeit aus.':`Ab ${PARK_H[n-2]} h Lernzeit in 7 Tagen${PARK_T[n-2]?`, oder wenn du an ${tg(PARK_T[n-2])} lernst`:''}.`;
-  let h=`<img class="pbild" src="/legacy/bilder/park_${i}.webp" width="880" height="660" alt="Der Park auf Stufe ${i}"><div class="stufen">${[1,2,3,4,5].map(n=>`<button data-s="${n}" class="${n<=s?'an':''}${n===i?' on':''}" aria-pressed="${n===i}" aria-label="Stufe ${n} ansehen">${n}</button>`).join('')}</div>`;
-  if(i!==s)h+=`<p class="gzahl">Stufe ${i}</p><p>${soll(i)}</p>`;
-  else if(s<5){const fh=PARK_H[s-1]-p.h,ft=PARK_T[s-1]?PARK_T[s-1]-p.tage:0;
-    h+=`<p class="gzahl">Noch ${fh>=1?fNum(fh)+' Std.':Math.max(1,Math.ceil(fh*60))+' Min.'} bis Stufe ${s+1}</p>${ft>0?`<p>Oder du lernst an ${ft===1?'einem weiteren Tag':ft+' weiteren Tagen'}.</p>`:''}`}
-  else h+='<p class="gzahl">Mehr Trubel geht nicht</p>';
-  h+=`<p class="note">Letzte 7 Tage: ${stdText(p.h)} Lernzeit, an ${tg(p.tage)} gelernt.</p>`;
-  show('Park',`Stufe ${s} von 5`,h);
-  pb.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{parkBild=+b.dataset.s;gebNeu()})}
+  const p=parkStufe(),s=p.stufe,tg=n=>n===1?'1 Tag':n+' Tagen',dauer=h=>h>=1?fNum(h)+' Std.':Math.max(1,Math.ceil(h*60))+' Min.';
+  const balken=(titel,ist,ziel,text)=>{const w=Math.max(0,Math.min(100,Math.round(ist/ziel*100)));
+    return `<div class="pfort"><div class="pf1"><b>${titel}</b><span>${text}</span></div><i class="pbar" role="progressbar" aria-label="${esc(titel)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${w}"><i style="width:${w}%"></i></i></div>`};
+  let h=`<div class="pstufen" aria-label="Stufe ${s} von 5">${[1,2,3,4,5].map(n=>`<i class="${n<=s?'an':''}${n===s?' jetzt':''}"><span>${n}</span></i>`).join('')}</div>`;
+  if(s<5){const zh=PARK_H[s-1],zt=PARK_T[s-1],fh=Math.max(0,zh-p.h);
+    h+=`<p class="gzahl">Noch ${dauer(fh)} bis Stufe ${s+1}</p>`;
+    h+=balken('Lernzeit, letzte 7 Tage',p.h,zh,`${stdText(p.h)} von ${stdText(zh)}`);
+    if(zt){const ft=Math.max(0,zt-p.tage);h+=`<p class="note">Oder: An ${tg(zt)} lernen reicht auch für Stufe ${s+1}${ft?`, noch ${ft===1?'ein Tag':ft+' Tage'}`:''}.</p>`+balken('Lerntage, letzte 7 Tage',p.tage,zt,`${p.tage} von ${zt}`)}}
+  else h+='<p class="gzahl">Höchste Stufe erreicht</p>'+balken('Lernzeit, letzte 7 Tage',p.h,PARK_H[3],`${stdText(p.h)}, Ziel ${stdText(PARK_H[3])}`)+'<p class="note">Damit es so bleibt: mindestens 14 Std. in 7 Tagen.</p>';
+  show('Park',`Stufe ${s} von 5`,h)}
 
-setInterval(()=>{if(running)document.querySelectorAll('[data-uhr]').forEach(e=>{e.textContent=uhr(Date.now()-running.start)})},1000);
