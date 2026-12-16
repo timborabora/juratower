@@ -6,6 +6,12 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Wo bauen? github = GitHub-Mac, lokal = selbst gehosteter Runner (z. B. Tims MacBook)"
+        type: choice
+        options: [github, lokal]
+        default: github
 
 permissions:
   contents: write
@@ -16,7 +22,8 @@ concurrency:
 
 jobs:
   macos:
-    runs-on: macos-latest
+    # Tag-Push und Standard: GitHub-Mac. Manuell mit runner=lokal: eigener Mac (Einmal-Runner).
+    runs-on: ${{ inputs.runner == 'lokal' && fromJSON('["self-hosted","macOS","ARM64"]') || 'macos-latest' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -71,7 +78,7 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KCPW" "$KC" >/dev/null
           security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
           security find-certificate -c "Juratower Signatur" -p "$KC" > "$RUNNER_TEMP/cert.pem"
-          sudo security add-trusted-cert -d -r trustRoot -p codeSign -k /Library/Keychains/System.keychain "$RUNNER_TEMP/cert.pem" || echo "::warning::Vertrauen ließ sich nicht setzen"
+          sudo -n security add-trusted-cert -d -r trustRoot -p codeSign -k /Library/Keychains/System.keychain "$RUNNER_TEMP/cert.pem" || echo "::warning::Vertrauen ließ sich nicht setzen"
           rm -f "$RUNNER_TEMP/cert.p12"
           security find-identity -v -p codesigning "$KC"
           echo "APPLE_SIGNING_IDENTITY=Juratower Signatur" >> "$GITHUB_ENV"
@@ -100,3 +107,10 @@ jobs:
           APP=src-tauri/target/aarch64-apple-darwin/release/bundle/macos/Juratower.app
           codesign -dv "$APP" 2>&1 | grep -E "Authority|Signature|Identifier|TeamIdentifier" || true
           codesign -d -r- "$APP" 2>&1 | tail -1 || true
+
+      # Auf einem eigenen Mac die temporäre Keychain wieder entfernen
+      - name: Temporäre Keychain aufräumen
+        if: always() && inputs.runner == 'lokal'
+        run: |
+          KC="$RUNNER_TEMP/juratower.keychain-db"
+          [ -f "$KC" ] && security delete-keychain "$KC" || true
