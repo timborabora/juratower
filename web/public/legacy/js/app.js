@@ -332,7 +332,7 @@ function renderTimerBtn(){const b=$('timerChip');if(!running){b.hidden=true;clea
   // Stopp führt zur Person, dort lässt sich gleich notieren, woran gearbeitet wurde
   b.onclick=()=>{const fid=running.fig;if(view!=='kanzlei')setView('kanzlei');if(locked||!FIGS.some(f=>f.id===fid)){stopTimer();return}openFig(fid);setTimeout(()=>{const t=$('stopNote');if(t)t.focus()},60)}}
 
-/* Die Fehlerakte gibt es seit 0.13.13 nicht mehr. Die alten Einträge unter „kanzlei.fehler“
+/* Die Fehlerakte gibt es seit 0.13.14 nicht mehr. Die alten Einträge unter „kanzlei.fehler“
    bleiben gespeichert, werden aber nicht mehr gelesen, gezeigt oder geändert. */
 const zoneOfNote=t=>{const n=byTitle.get(String(t).toLowerCase());return n?zoneOfFig(n.fig):null};
 

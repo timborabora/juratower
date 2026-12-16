@@ -125,9 +125,9 @@ Export mit `export_gebaeude_app.py`):
 | Gebäude | zeigt | Klick |
 | --- | --- | --- |
 | Gericht | Banner mit der Zahl der Einträge in der Fehlerakte | Gerichtsakte mit den offenen Fällen, Verhandlung Fall für Fall |
-| Bibliothek | ein Regal je Quelle (Obsidian, Anki, Notion, PDFs, Kalender), in vier Schritten gefüllt, ohne Inhalt leer | Bücherregal, ein Buch je Notiz oder PDF |
-| Statistik Tower | vorn wechseln alle 6 Sekunden Tage bis zur Klausur, Lernzeit der Woche, Lernserie und Semesterfortschritt; links steht immer das gewählte Semester (z. B. „4. Semester“) | Statistik: Tage bis zur Klausur, Lernzeit der Woche, Lernserie |
-| Park | fünf Stufen nach der Lernzeit der letzten sieben Tage | aktuelle Stufe, Fortschrittsbalken und was bis zur nächsten fehlt |
+| Bibliothek | ein Regal je Quelle (Obsidian, Anki, Notion, PDFs, Kalender), in vier Schritten gefüllt, ohne Inhalt leer | Dateiliste mit Suche und Filtern nach Dateityp und Rechtsgebiet; ein Klick öffnet die Datei rechts |
+| Statistik Tower | vorn wechseln alle 6 Sekunden Tage bis zur Klausur, Lernzeit der Woche, Lernserie und Semesterfortschritt; links steht immer das gewählte Semester (z. B. „4. Semester“) | kein Klick, die Bildschirme zeigen alles |
+| Park | fünf Stufen nach der Lernzeit der letzten sieben Tage | Ring bis zur nächsten Stufe, was dafür fehlt, und ein Countdown, wann der Park ohne Lernen eine Stufe fällt (höchstens eine pro Tag) |
 
 Der Klick ersetzt die Karten links durch das Panel des Gebäudes (`panele.js`), die Kamera fährt hin. Zurück geht es mit
 dem Pfeil, mit Escape oder einem Klick ins Leere.

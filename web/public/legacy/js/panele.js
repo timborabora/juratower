@@ -2,7 +2,7 @@
    Ein Klick auf Gericht, Bibliothek, Statistik Tower oder Park ersetzt die Karten links durch das Panel des
    Gebäudes, die Kamera fährt hin. Zurück geht es mit dem Pfeil, mit Escape oder einem Klick ins Leere.
    Rahmen und Schrift sind überall gleich, nur die Oberfläche wechselt (style.css, #panel[data-geb]). */
-const GEB={court:{zeig:gerichtZeigen,hoch:7},lib:{zeig:bibZeigen,hoch:6},led:{zeig:ledZeigen,hoch:11},park:{zeig:parkZeigen,hoch:3}};
+const GEB={court:{zeig:gerichtZeigen,hoch:7},lib:{zeig:bibZeigen,hoch:6},park:{zeig:parkZeigen,hoch:3}};
 let gebOffen=null;
 function openGeb(act){if(locked||!GEB[act])return;
   const neu=panelMode!==gebNeu||gebOffen!==act;gebOffen=act;
@@ -20,54 +20,63 @@ function gerichtZeigen(){
   const datum='Sitzung vom '+T0.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
   show('Gericht',datum,SIEGEL+fpPlanHtml(),fpFuss());fpBinden()}
 
-/* ---------- Bibliothek: jede Datei ein Buch, Farbe nach Rechtsgebiet ---------- */
-const bib={quelle:'alle',zone:'',buch:null,max:240};
+/* ---------- Bibliothek: alle Dateien als Liste, filterbar nach Dateityp und Rechtsgebiet, mit Suche ---------- */
+const bib={quelle:'alle',zone:'',such:'',buch:null,max:120};
+const BIB_Q={notiz:['Notiz','file'],notion:['Notion','notion'],pdf:['PDF','pdf']};
 function buecher(){
-  const a=notesAll.map(n=>({id:'n:'+n.title,t:n.title,q:n.src==='notion'?'notion':'notiz',zone:zoneOfFig(n.fig)||'',fig:n.fig,sem:n.sem,dick:(n.body||'').length/260,n}));
-  pdfs.forEach((p,i)=>a.push({id:'p:'+i,t:p.name.replace(/\.pdf$/i,''),q:'pdf',zone:zoneOfFig(p.fig)||'',fig:p.fig,sem:p.sem||curSem,dick:p.mb*2||0,p}));
+  const a=notesAll.map(n=>({id:'n:'+n.title,t:n.title,q:n.src==='notion'?'notion':'notiz',zone:zoneOfFig(n.fig)||'',fig:n.fig,sem:n.sem,n}));
+  pdfs.forEach((p,i)=>a.push({id:'p:'+i,t:p.name.replace(/\.pdf$/i,''),q:'pdf',zone:zoneOfFig(p.fig)||'',fig:p.fig,sem:p.sem||curSem,p}));
   const r=Object.fromEntries(LAW.map((z,i)=>[z.id,i]));a.forEach(b=>{if(!(b.zone in r))b.zone=''});
   return a.sort((x,y)=>(r[x.zone]??99)-(r[y.zone]??99)||x.sem-y.sem||x.t.localeCompare(y.t,'de'))}
 function bibZeigen(){
-  const alle=buecher(),qs=[['alle','Alle'],['notiz','Notizen'],['notion','Notion'],['pdf','PDFs']].filter(([k])=>k==='alle'||alle.some(b=>b.q===k));
-  const l=alle.filter(b=>(bib.quelle==='alle'||b.q===bib.quelle)&&(!bib.zone||b.zone===bib.zone)),buch=alle.find(b=>b.id===bib.buch);
-  let h=`<div class="filt">${qs.length>2?qs.map(([k,t])=>`<button data-q="${k}" class="${k===bib.quelle?'on':''}" aria-pressed="${k===bib.quelle}">${t}</button>`).join('')+'<i></i>':''}${LAW.filter(z=>alle.some(b=>b.zone===z.id)).map(z=>`<button data-z="${esc(z.id)}" class="${z.id===bib.zone?'on':''}" aria-pressed="${z.id===bib.zone}" style="--c:${z.c}"><s></s>${esc(z.name)}</button>`).join('')}</div>`;
-  h+=l.length?`<div class="regal">`+l.slice(0,bib.max).map(b=>{const s=[...b.t].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
-      return `<button class="buch${b===buch?' raus':''}" data-b="${esc(b.id)}" title="${esc(b.t)}" aria-label="${esc(b.t)}" style="--c:${b.zone?zoneMap[b.zone].c:'#8b8378'};width:${Math.round(26+Math.min(16,b.dick))}px;height:${112+s%5*6}px"><span>${esc(b.t)}</span></button>`}).join('')+'</div>'
-    :'<p class="note">Hier steht noch nichts.</p>';
-  if(l.length>bib.max)h+=`<button class="ghost" id="bMehr">Weitere ${l.length-bib.max} Bücher zeigen</button>`;
-  let fuss='';
-  if(buch){const z=zoneMap[buch.zone],f=figOf(buch.fig),n=buch.n;
-    fuss=`<div class="bd" style="--c:${z?z.c:'#8b8378'}"><strong>${esc(buch.t)}</strong><small>${[z&&z.name,f&&!f.special&&f.name,buch.sem+'. Semester',buch.p&&fNum(buch.p.mb)+' MB'].filter(Boolean).map(esc).join(' · ')}</small>${n?`<small>${pillFor(n.status)}${isDue(n)?'Wiederholung fällig':''}</small>`:''}<div><button class="act" id="bLies">${buch.p?'PDF öffnen':'Lesen'}</button>${n&&n.fig!=='sek'?'<button class="ghost" id="bFrag">Abfragen lassen</button>':''}</div></div>`}
-  show('Bibliothek',`${l.length.toLocaleString('de-DE')} ${l.length===1?'Buch':'Bücher'} im Regal`,h,fuss);
-  pb.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{bib.quelle=b.dataset.q;bib.max=240;gebNeu()});
-  pb.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{bib.zone=bib.zone===b.dataset.z?'':b.dataset.z;bib.max=240;gebNeu()});
-  // Klick auf ein Buch: sofort rechts im Leser öffnen (statt der Karte), Angaben bleiben unten im Panel
-  pb.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const x=alle.find(y=>y.id===b.dataset.b);if(!x)return;bib.buch=x.id;gebNeu();
-    if(x.p)openPdf(x.p);else if(x.n)openNoteReader(x.n)});
-  klick('bMehr',()=>{bib.max+=240;gebNeu()});
-  klick('bLies',()=>buch.p?openPdf(buch.p):openNoteReader(buch.n));klick('bFrag',()=>openChef({note:buch.n},true))}
+  const fok=document.activeElement&&document.activeElement.id==='bQ'?document.activeElement.selectionStart:null; // Suche behält beim Neuzeichnen den Fokus
+  const alle=buecher(),qs=[['alle','Alle'],['pdf','PDFs'],['notiz','Notizen'],['notion','Notion']].filter(([k])=>k==='alle'||alle.some(b=>b.q===k));
+  const zahl=k=>alle.filter(b=>(k==='alle'||b.q===k)&&(!bib.zone||b.zone===bib.zone)).length;
+  const zs=LAW.filter(z=>alle.some(b=>b.zone===z.id));
+  let h=`<div class="bsuch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bQ" type="search" placeholder="Dateien durchsuchen" aria-label="Dateien durchsuchen" value="${esc(bib.such)}"></div>`;
+  h+=`<div class="bfg"><span>Dateityp</span><div class="filt">${qs.map(([k,t])=>`<button data-q="${k}" class="${k===bib.quelle?'on':''}" aria-pressed="${k===bib.quelle}">${t} <small>${zahl(k)}</small></button>`).join('')}</div></div>`;
+  if(zs.length)h+=`<div class="bfg"><span>Rechtsgebiet</span><div class="filt"><button data-z="" class="${!bib.zone?'on':''}" aria-pressed="${!bib.zone}">Alle</button>${zs.map(z=>`<button data-z="${esc(z.id)}" class="${z.id===bib.zone?'on':''}" aria-pressed="${z.id===bib.zone}" style="--c:${z.c}"><s></s>${esc(z.name)}</button>`).join('')}</div></div>`;
+  h+='<div id="bL"></div>';
+  show('Bibliothek',`${alle.length.toLocaleString('de-DE')} ${alle.length===1?'Datei':'Dateien'}`,h);
+  const liste=()=>{const q=bib.such.trim().toLowerCase(),w=q.split(/\s+/).filter(Boolean);
+    const l=alle.filter(b=>(bib.quelle==='alle'||b.q===bib.quelle)&&(!bib.zone||b.zone===bib.zone)&&w.every(x=>b.t.toLowerCase().includes(x)||(b.p&&b.p.name.toLowerCase().includes(x))));
+    const el=$('bL');if(!el)return;
+    el.innerHTML=(l.length?`<p class="bzahl">${l.length.toLocaleString('de-DE')} ${l.length===1?'Datei':'Dateien'}${q?` für „${esc(bib.such.trim())}“`:''}</p><div class="blist">`+l.slice(0,bib.max).map(b=>{const z=zoneMap[b.zone],f=figOf(b.fig),[typ,ic]=BIB_Q[b.q];
+        return `<button class="bz${b.id===bib.buch?' on':''}" data-b="${esc(b.id)}" style="--c:${z?z.c:'#8b8378'}"><span class="bi">${pic(ic)}</span><span class="bt"><b>${esc(b.t)}</b><small>${[typ,z&&z.name,f&&!f.special&&f.name,b.sem+'. Sem.',b.p&&b.p.mb?fNum(b.p.mb)+' MB':''].filter(Boolean).map(esc).join(' · ')}</small></span>${b.n&&b.n.fig!=='sek'?`<span class="bfr" data-frag="${esc(b.id)}" role="button" tabindex="0" title="Abfragen lassen" aria-label="Abfragen lassen: ${esc(b.t)}">?</span>`:''}</button>`}).join('')+'</div>'
+      :`<p class="note">${q?'Keine Datei passt zur Suche.':'Hier liegt noch nichts.'}</p>`)
+      +(l.length>bib.max?`<button class="ghost" id="bMehr">Weitere ${l.length-bib.max} zeigen</button>`:'');
+    // Klick auf eine Datei: sofort rechts im Leser öffnen
+    el.querySelectorAll('[data-b]').forEach(b=>b.onclick=e=>{const x=alle.find(y=>y.id===b.dataset.b);if(!x)return;
+      if(e.target.closest('[data-frag]')){openChef({note:x.n},true);return}
+      bib.buch=x.id;el.querySelectorAll('.bz.on').forEach(o=>o.classList.remove('on'));b.classList.add('on');
+      if(x.p)openPdf(x.p);else if(x.n)openNoteReader(x.n)});
+    klick('bMehr',()=>{bib.max+=120;liste()})};
+  liste();
+  const qi=$('bQ');if(fok!=null){qi.focus();qi.setSelectionRange(fok,fok)}qi.oninput=()=>{bib.such=qi.value;bib.max=120;liste()};
+  pb.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{bib.quelle=b.dataset.q;bib.max=120;gebNeu()});
+  pb.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{bib.zone=b.dataset.z;bib.max=120;gebNeu()})}
 
-/* ---------- Statistik Tower: Anzeigetafel ---------- */
-function ledZeigen(){
-  const ex=exams()[0],m0=monday(T0),act=actualHours(m0,addD(m0,7)),goal=lernHours(null,m0,addD(m0,7)),st=streak(),d=ex?daysTo(ex.start):null;
-  const tage=[...Array(7)].map((_,i)=>{const a=addD(m0,i);return {a,h:actualHours(a,addD(a,1))}}),mx=Math.max(1,...tage.map(t=>t.h));
-  const tafel=(b,s,k='')=>`<div class="tf ${k}"><b>${b}</b><span>${s}</span></div>`;
-  let h='<div class="tafeln">'+(ex?tafel(d<=0?'Heute':d,`${d<=0?'':d===1?'Tag bis: ':'Tage bis: '}${esc(ex.title)}`,'breit'):tafel('–','keine Klausur eingetragen','breit'))
-    +tafel(stdText(act),goal?`diese Woche von ${stdText(goal)}`:'diese Woche gelernt')+tafel(st,st===1?'Tag in Folge':'Tage in Folge')+'</div>';
-  h+=`<div class="woche" role="img" aria-label="Lernzeit diese Woche: ${tage.map(t=>t.a.toLocaleDateString('de-DE',{weekday:'long'})+' '+stdText(t.h)).join(', ')}">${tage.map(t=>`<div class="${+t.a===+T0?'heute':''}"><em>${t.h?fNum(t.h):''}</em><i style="height:${Math.round(t.h/mx*80)}px"></i><small>${t.a.toLocaleDateString('de-DE',{weekday:'short'})}</small></div>`).join('')}</div>`;
-  show('Statistik Tower',`Woche ab ${m0.toLocaleDateString('de-DE',{day:'numeric',month:'long'})}`,h)}
-
-/* ---------- Park: Stufe und was bis zur nächsten fehlt ---------- */
-const PARK_H=[1,4,8,14],PARK_T=[1,3,5]; // Schwellen wie in parkStufe()
+/* ---------- Park: Ring bis zur nächsten Stufe und Countdown, bis er ohne Lernen eine Stufe fällt ---------- */
+const PARK_H=[1,4,8,14],PARK_T=[1,3,5]; // Schwellen wie in parkZiel()
+let parkUhr=0;
 function parkZeigen(){
-  const p=parkStufe(),s=p.stufe,tg=n=>n===1?'1 Tag':n+' Tagen',dauer=h=>h>=1?fNum(h)+' Std.':Math.max(1,Math.ceil(h*60))+' Min.';
-  const balken=(titel,ist,ziel,text)=>{const w=Math.max(0,Math.min(100,Math.round(ist/ziel*100)));
-    return `<div class="pfort"><div class="pf1"><b>${titel}</b><span>${text}</span></div><i class="pbar" role="progressbar" aria-label="${esc(titel)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${w}"><i style="width:${w}%"></i></i></div>`};
-  let h=`<div class="pstufen" aria-label="Stufe ${s} von 5">${[1,2,3,4,5].map(n=>`<i class="${n<=s?'an':''}${n===s?' jetzt':''}"><span>${n}</span></i>`).join('')}</div>`;
-  if(s<5){const zh=PARK_H[s-1],zt=PARK_T[s-1],fh=Math.max(0,zh-p.h);
-    h+=`<p class="gzahl">Noch ${dauer(fh)} bis Stufe ${s+1}</p>`;
-    h+=balken('Lernzeit, letzte 7 Tage',p.h,zh,`${stdText(p.h)} von ${stdText(zh)}`);
-    if(zt){const ft=Math.max(0,zt-p.tage);h+=`<p class="note">Oder: An ${tg(zt)} lernen reicht auch für Stufe ${s+1}${ft?`, noch ${ft===1?'ein Tag':ft+' Tage'}`:''}.</p>`+balken('Lerntage, letzte 7 Tage',p.tage,zt,`${p.tage} von ${zt}`)}}
-  else h+='<p class="gzahl">Höchste Stufe erreicht</p>'+balken('Lernzeit, letzte 7 Tage',p.h,PARK_H[3],`${stdText(p.h)}, Ziel ${stdText(PARK_H[3])}`)+'<p class="note">Damit es so bleibt: mindestens 14 Std. in 7 Tagen.</p>';
-  show('Park',`Stufe ${s} von 5`,h)}
+  const p=parkStufe(),s=p.stufe,dauer=h=>h>=1?fNum(Math.ceil(h*10)/10)+' Std.':Math.max(1,Math.ceil(h*60))+' Min.';
+  const zh=PARK_H[Math.min(s,5)-1]||PARK_H[3],zt=s<5?PARK_T[s-1]:0;
+  const anteil=s<5?Math.min(1,Math.max(p.h/zh,zt?p.tage/zt:0)):Math.min(1,p.h/PARK_H[3]);
+  const R=62,U=2*Math.PI*R,pz=Math.round(anteil*100);
+  // Fünf Marken am Ring zeigen die Stufen; der Bogen zeigt den Weg zur nächsten
+  let h=`<div class="pring" role="img" aria-label="Stufe ${s} von 5, ${pz} % bis ${s<5?'Stufe '+(s+1):'zum Halten der Stufe'}"><svg viewBox="0 0 160 160" aria-hidden="true"><circle class="pr0" cx="80" cy="80" r="${R}"/><circle class="pr1" cx="80" cy="80" r="${R}" stroke-dasharray="${(U*anteil).toFixed(1)} ${U.toFixed(1)}" transform="rotate(-90 80 80)"/></svg><div class="prt"><small>Stufe</small><b>${s}</b><small>von 5</small></div></div>`;
+  h+=`<div class="pdots" aria-hidden="true">${[1,2,3,4,5].map(n=>`<i class="${n<=s?'an':''}${n===s?' jetzt':''}"></i>`).join('')}</div>`;
+  if(s<5){const fh=Math.max(0,zh-p.h),ft=zt?Math.max(0,zt-p.tage):0;
+    h+=`<p class="pnext">Noch <b>${dauer(fh)}</b> Lernzeit${zt?` oder <b>${ft===1?'1 Lerntag':ft+' Lerntage'}</b>`:''} bis Stufe ${s+1}</p>`}
+  else h+='<p class="pnext"><b>Höchste Stufe.</b> Halten mit 14 Std. in 7 Tagen.</p>';
+  h+=`<div class="pwerte"><div><b>${stdText(p.h)}</b><small>Lernzeit, letzte 7 Tage${s<5?' · Ziel '+stdText(zh):''}</small></div><div><b>${p.tage} von 7</b><small>Lerntage${zt?' · Ziel '+zt:''}</small></div></div>`;
+  const ab=s>1?parkAbstieg(s):null;
+  h+=ab?`<div class="pcd"><small>Ohne Lernen fällt der Park auf Stufe ${s-1} in</small><b id="parkCd" data-bis="${+ab}"></b><small>Jede Lernsitzung oder Anki-Runde schiebt das nach hinten.</small></div>`
+    :`<div class="pcd ruhig"><small>${s===1?'Stufe 1 ist die unterste, hier fällt nichts mehr.':'In den nächsten Tagen fällt der Park nicht.'}</small></div>`;
+  show('Park',`Stufe ${s} von 5`,h);
+  const tick=()=>{const el=$('parkCd');if(!el){clearInterval(parkUhr);parkUhr=0;return}
+    const ms=Math.max(0,+el.dataset.bis-Date.now()),t=Math.floor(ms/864e5),r=ms%864e5,z=n=>String(n).padStart(2,'0');
+    el.textContent=(t?t+(t===1?' Tag ':' Tage '):'')+`${z(Math.floor(r/36e5))}:${z(Math.floor(r%36e5/6e4))}:${z(Math.floor(r%6e4/1e3))}`};
+  tick();if(!parkUhr&&$('parkCd'))parkUhr=setInterval(tick,1000)}
 

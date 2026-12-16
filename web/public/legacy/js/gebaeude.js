@@ -11,12 +11,16 @@ let gebLicht=null,gebWuermer=null,parkWurzel=null,gebZeit=0;
 
 /* --- Werte aus den Daten --- */
 const fuell=(n,s)=>n>0?1+s.filter(x=>n>=x).length:0;
-function parkStufe(){const h=actualHours(addD(T0,-6),addD(T0,1)),tage=[...Array(7)].filter((_,i)=>{const d=iso(addD(T0,-i));return learnDays.has(d)||reviewsByDay.some(r=>r[0]===d&&r[1]>0)}).length;
+// Stufe, die die letzten 7 Tage bis einschließlich Tag d hergeben (ohne die Regel „höchstens eine Stufe pro Tag zurück“)
+function parkZiel(d){const h=actualHours(addD(d,-6),addD(d,1)),tage=[...Array(7)].filter((_,i)=>{const x=iso(addD(d,-i));return learnDays.has(x)||reviewsByDay.some(r=>r[0]===x&&r[1]>0)}).length;
   // Wer ohne Stoppuhr lernt, bringt den Park über die Lerntage bis Stufe 4; die höchste Stufe braucht Lernzeit
-  const ziel=Math.max(1+[1,4,8,14].filter(x=>h>=x).length,1+[1,3,5].filter(x=>tage>=x).length),heute=iso(T0),alt=store.get('kanzlei.park',null);
+  return {h,tage,ziel:Math.max(1+[1,4,8,14].filter(x=>h>=x).length,1+[1,3,5].filter(x=>tage>=x).length)}}
+function parkStufe(){const {h,tage,ziel}=parkZiel(T0),heute=iso(T0),alt=store.get('kanzlei.park',null);
   let stufe=ziel;if(alt&&alt.stufe>ziel){const her=Math.max(0,Math.round((T0-new Date(alt.tag+'T00:00'))/864e5));stufe=Math.max(ziel,alt.stufe-her)} // höchstens eine Stufe pro Tag zurück
   if(!sampleNotes&&(!alt||alt.stufe!==stufe||alt.tag!==heute))store.set('kanzlei.park',{stufe,tag:heute});
   return {stufe,h,tage}}
+// Ab wann fällt der Park eine Stufe, wenn ab jetzt nicht mehr gelernt wird? Mitternacht des Tages, oder null
+function parkAbstieg(s){let st=s;for(let k=1;k<=8;k++){const d=addD(T0,k);st=Math.max(parkZiel(d).ziel,st-1);if(st<s)return d}return null}
 function gebaeudeWerte(){const p=parkStufe(),karten=ankiOk?decks.reduce((a,d)=>a+((deckStats[d]||{}).total_in_deck||0),0)||decks.length:0,zahl={obsidian:notesAll.filter(n=>n.src!=='notion').length,anki:karten,notion:notesAll.filter(n=>n.src==='notion').length,pdf:pdfs.length,kalender:events.length};
   return {park:p,quellen:zahl,woche:{act:actualHours(monday(T0),addD(monday(T0),7)),goal:lernHours(null,monday(T0),addD(monday(T0),7))}}}
 
