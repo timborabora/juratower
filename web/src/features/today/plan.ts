@@ -48,19 +48,30 @@ interface Memory {
   shown: Task[]
   manual: string[]
 }
-const KEY = 'jt.plan'
+/* Häkchen gingen bei jedem Start verloren: Beim Start zeigt die App kurz Beispieldaten, bis der
+   Vault gelesen ist. Der Beispiel-Plan überschrieb dabei den echten Plan unter demselben Schlüssel.
+   Jetzt hat jeder seinen eigenen Schlüssel, und der echte liegt unter kanzlei.*, damit er auch in
+   der Sicherung daten.json landet (übersteht ein Update mit leerem Browserspeicher). */
+const KEY = 'kanzlei.plan'
+const KEY_SAMPLE = 'jt.plan.sample'
+const OLD_KEY = 'jt.plan'
 const today = () => new Date().toLocaleDateString('sv-SE')
 
-export function load(sample: boolean): Memory {
+function read(key: string, sample: boolean): Memory | null {
   try {
-    const m = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Memory | null
-    if (m && m.date === today() && m.sample === sample) return m
+    const m = JSON.parse(localStorage.getItem(key) ?? 'null') as Memory | null
+    if (m && m.date === today() && !!m.sample === sample) return m
   } catch {}
-  return { date: today(), sample, shown: [], manual: [] }
+  return null
+}
+export function load(sample: boolean): Memory {
+  const m = sample ? read(KEY_SAMPLE, true) : read(KEY, false) ?? read(OLD_KEY, false)
+  return m ?? { date: today(), sample, shown: [], manual: [] }
 }
 export function save(m: Memory) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(m))
+    localStorage.setItem(m.sample ? KEY_SAMPLE : KEY, JSON.stringify(m))
+    if (!m.sample) (window as unknown as { backupSoon?: () => void }).backupSoon?.()
   } catch {}
 }
 
