@@ -54,7 +54,7 @@ function ledStep(dt){[led,led2].forEach(l=>{if(!l.tafeln.length)return;l.z+=dt;
   else if(l.z>LED_T&&l.tafeln.length>1){l.z=0;l.alt=l.tafeln[l.i];l.i=(l.i+1)%l.tafeln.length;l.k=reduce?1:0;ledZeichnen(l)}})}
 // Vorn wechseln die Zahlen, links steht fest das gewählte Semester (wechselt mit der Etage)
 function ledDaten(t,s){led.tafeln=t;led.i%=t.length;
-  if(s){const b=[s.view+'.','Semester',s.label||''],a=led2.tafeln[0];
+  if(s){const b=[s.view+'.','Semester'],a=led2.tafeln[0];
     if(!a||a.join()!==b.join()){led2.alt=a||null;led2.tafeln=[b];led2.i=0;led2.z=0;led2.k=a&&!reduce?0:1}}
   [led,led2].forEach(l=>{if(l.k>=1)ledZeichnen(l)})}
 
