@@ -11,7 +11,11 @@ const fLong=d=>d.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'nu
 const fTime=d=>d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 const tage=n=>n===1?'1 Tag':n+' Tage';
 const fNum=(n,k=1)=>n.toLocaleString('de-DE',{maximumFractionDigits:k});
-const store={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}if(typeof backupSoon==='function')backupSoon()}};
+// set gibt false zurück, wenn der Browserspeicher voll ist (vorher ging das still verloren)
+let storeVoll=false;
+const store={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}},set(k,v){let ok=true;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){ok=false;
+  if(!storeVoll){storeVoll=true;console.warn('Speicher voll',k,e);setTimeout(()=>typeof toast==='function'&&toast('Der App-Speicher ist voll. Neues wird gerade nicht dauerhaft gesichert.'),0)}}
+  if(typeof backupSoon==='function')backupSoon();return ok}};
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ================= Tauri ================= */
@@ -185,17 +189,32 @@ if(sampleCal&&!Object.keys(grades).length)PAST_EXAMS.forEach(([sem,d,t,p])=>{gra
 function icsDate(v){const m=v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?/);if(!m)return null;
   if(!m[4])return {d:new Date(+m[1],m[2]-1,+m[3]),allDay:true};
   const a=[+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]];return {d:m[7]?new Date(Date.UTC(...a)):new Date(...a),allDay:false}}
+/* Liest VEVENTs. Wiederholungen: täglich, wöchentlich (auch mehrere Wochentage), monatlich, jährlich;
+   EXDATE und verschobene Einzeltermine (RECURRENCE-ID) ersetzen die Serie, abgesagte Termine fallen weg.
+   parseICS.neu ist die jüngste Änderung im Kalender (LAST-MODIFIED/CREATED): zeigt, ob der Anbieter Neues schon liefert. */
 function parseICS(txt){
-  txt=txt.replace(/\r?\n[ \t]/g,'');const out=[],lo=addD(T0,-1500),hi=addD(T0,800);
+  txt=txt.replace(/\r?\n[ \t]/g,'');const out=[],lo=addD(T0,-1500),hi=addD(T0,800),ev=[],weg=new Set();let neu=0;
+  const BYD={SU:0,MO:1,TU:2,WE:3,TH:4,FR:5,SA:6};
   for(const blk of txt.split('BEGIN:VEVENT').slice(1)){
-    const P={};blk.split('END:VEVENT')[0].split(/\r?\n/).forEach(l=>{const m=l.match(/^([A-Z-]+)((?:;[^:]*)?):(.*)$/);if(m&&!(m[1] in P))P[m[1]]=m[3]});
+    const P={},M={};blk.split('END:VEVENT')[0].split(/\r?\n/).forEach(l=>{const m=l.match(/^([A-Z-]+)((?:;[^:]*)?):(.*)$/);if(!m)return;
+      if(m[1]==='EXDATE')(M.EXDATE=M.EXDATE||[]).push(...m[3].split(','));else if(!(m[1] in P))P[m[1]]=m[3]});
+    for(const k of ['LAST-MODIFIED','CREATED']){const d=P[k]&&icsDate(P[k]);if(d&&+d.d>neu)neu=+d.d}
     if(!P.DTSTART)continue;const s=icsDate(P.DTSTART);if(!s)continue;
+    const uid=P.UID||'';if(P['RECURRENCE-ID']){const r=icsDate(P['RECURRENCE-ID']);if(r)weg.add(uid+'|'+(+r.d))}
+    if(/^CANCELLED$/i.test(P.STATUS||'')){continue}
+    ev.push({P,s,uid,ex:new Set((M.EXDATE||[]).map(v=>{const d=icsDate(v);return d?+d.d:0}))})}
+  for(const {P,s,uid,ex} of ev){
     const e=P.DTEND?icsDate(P.DTEND):null,dur=e?e.d-s.d:(s.allDay?DAY:36e5);
     const title=(P.SUMMARY||'Termin').replace(/\\n/g,' ').replace(/\\([,;\\])/g,'$1');
-    const push=st=>{if(st>=lo&&st<=hi)out.push({title,start:st,end:new Date(st.getTime()+dur),allDay:s.allDay})};
-    if(P.RRULE){const R=Object.fromEntries(P.RRULE.split(';').map(x=>x.split('=')));const step=R.FREQ==='DAILY'?1:R.FREQ==='WEEKLY'?7:0;
-      if(step){const iv=(+R.INTERVAL||1)*step,cnt=+R.COUNT||600,until=R.UNTIL?icsDate(R.UNTIL).d:hi;
-        for(let k=0,st=new Date(s.d);k<cnt&&st<=until&&st<=hi;k++,st=addD(st,iv))push(new Date(st));continue}}
+    const push=st=>{if(st>=lo&&st<=hi&&!ex.has(+st)&&(P['RECURRENCE-ID']||!weg.has(uid+'|'+(+st))))out.push({title,start:st,end:new Date(st.getTime()+dur),allDay:s.allDay})};
+    if(P.RRULE&&!P['RECURRENCE-ID']){const R=Object.fromEntries(P.RRULE.split(';').map(x=>x.split('=')));
+      const iv=+R.INTERVAL||1,cnt=+R.COUNT||1000,until=R.UNTIL&&icsDate(R.UNTIL)?icsDate(R.UNTIL).d:hi,end=until<hi?until:hi;let k=0;
+      const nimm=st=>{if(st<s.d||st>end||k>=cnt)return false;k++;push(new Date(st));return true};
+      if(R.FREQ==='DAILY'){for(let st=new Date(s.d);st<=end&&k<cnt;st=addD(st,iv))nimm(st);continue}
+      if(R.FREQ==='WEEKLY'){const tage=R.BYDAY?R.BYDAY.split(',').map(x=>BYD[x.slice(-2)]).filter(x=>x!=null).sort():[s.d.getDay()];
+        const w0=addD(s.d,-s.d.getDay());for(let w=w0;w<=end&&k<cnt;w=addD(w,7*iv))for(const t of tage){const st=addD(w,t);st.setHours(s.d.getHours(),s.d.getMinutes(),s.d.getSeconds());nimm(st)}continue}
+      if(R.FREQ==='MONTHLY'&&!R.BYDAY){for(let i=0;k<cnt;i+=iv){const st=new Date(s.d.getFullYear(),s.d.getMonth()+i,s.d.getDate(),s.d.getHours(),s.d.getMinutes());if(st>end)break;if(st.getDate()===s.d.getDate())nimm(st)}continue}
+      if(R.FREQ==='YEARLY'){for(let i=0;k<cnt;i+=iv){const st=new Date(s.d.getFullYear()+i,s.d.getMonth(),s.d.getDate(),s.d.getHours(),s.d.getMinutes());if(st>end)break;nimm(st)}continue}}
     push(s.d)}
-  return out}
+  parseICS.neu=neu;return out}
 

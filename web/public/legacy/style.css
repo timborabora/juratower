@@ -324,7 +324,7 @@ body.tauri .web{display:none}
 .cals{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
 .calrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .calrow>i{flex:none;width:10px;height:10px;border-radius:50%}
-.calrow>div{flex:1;min-width:0}.calrow b{display:block;font-weight:500;font-size:14px}.calrow small{color:var(--mute);font-size:12.5px}
+.calrow>div{flex:1;min-width:0}.calrow b{display:block;font-weight:500;font-size:14px}.calrow small{display:block;color:var(--mute);font-size:12.5px}
 .calAdd{display:flex;gap:8px;flex-wrap:wrap}.calAdd input{flex:1;min-width:180px;height:38px;border-radius:999px;border:1px solid var(--input);background:var(--card);padding:0 16px;font:inherit;font-size:14px;color:var(--ink)}
 .calAdd input[name=n]{flex:0 1 200px}
 .blk{cursor:pointer}.blk:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
