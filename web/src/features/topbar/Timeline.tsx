@@ -1,13 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
-import { Tabs, TabsList, TabsTrigger, TabsHighlight, TabsHighlightItem } from '@/components/animate-ui/primitives/radix/tabs'
+import { Tabs, TabsList, TabsTrigger } from '@/components/animate-ui/primitives/radix/tabs'
+import { Pill } from './Pill'
 import { cn } from '@/lib/utils'
-import { timeline, EASE } from './store'
+import { timeline } from './store'
 
 /** Zeitleiste der Semester in der Top-Bar. Die aktive Etage trägt eine gleitende Pill. */
 export function Timeline() {
   const { floor, items } = timeline.use((s) => s)
-  // Sofort umschalten, auch wenn der Turm noch umbaut; danach zählt wieder der echte Stand
+  // Sofort umschalten, auch wenn der Turm noch umbaut. Klicks während eines Wechsels merkt
+  // sich der Turm vor; die Markierung bleibt auf der letzten Wahl, bis er dort angekommen ist.
   const [pending, setPending] = useState<number | null>(null)
+  useEffect(() => {
+    if (pending !== null && floor === pending) setPending(null)
+  }, [floor, pending])
+  useEffect(() => {
+    if (pending === null) return
+    const t = window.setTimeout(() => setPending(null), 6000)
+    return () => clearTimeout(t)
+  }, [pending])
   const active = pending ?? floor
   const listRef = useRef<HTMLDivElement>(null)
 
@@ -18,24 +28,23 @@ export function Timeline() {
 
   const go = (v: string) => {
     const n = Number(v)
-    if (n === floor) return
-    setPending(n)
-    Promise.resolve(window.legacy?.goFloor(n)).finally(() => setPending(null))
+    setPending(n === floor ? null : n)
+    window.legacy?.goFloor(n)
   }
 
   return (
     <Tabs value={String(active)} onValueChange={go} activationMode="manual">
-      <TabsHighlight className="absolute inset-0 rounded-full bg-primary shadow-[0_4px_12px_-6px_rgb(0_0_0/0.35)]" transition={EASE}>
-        <TabsList ref={listRef} aria-label="Semester" className="flex gap-[3px] p-[2px]">
+      <TabsList ref={listRef} aria-label="Semester" className="relative flex gap-[3px] p-[2px]">
+        <Pill listRef={listRef} active={String(active)} className="bg-primary shadow-[0_4px_12px_-6px_rgb(0_0_0/0.35)]" />
           {items.map((s) => {
             const on = s.n === active
             return (
-              <TabsHighlightItem key={s.n} value={String(s.n)}>
                 <TabsTrigger
+                  key={s.n}
                   value={String(s.n)}
                   title={s.title}
                   className={cn(
-                    'relative flex h-[30px] min-w-[30px] flex-none cursor-pointer items-center justify-center overflow-hidden rounded-full border-0 bg-transparent px-2.5 font-[inherit] transition-colors duration-200',
+                    'relative z-[1] flex h-[30px] min-w-[30px] flex-none cursor-pointer items-center justify-center overflow-hidden rounded-full border-0 bg-transparent px-2.5 font-[inherit] transition-colors duration-200',
                     !on && 'hover:bg-muted',
                     s.lock && !on && 'opacity-60',
                   )}
@@ -70,11 +79,9 @@ export function Timeline() {
                     />
                   )}
                 </TabsTrigger>
-              </TabsHighlightItem>
             )
           })}
-        </TabsList>
-      </TabsHighlight>
+      </TabsList>
     </Tabs>
   )
 }

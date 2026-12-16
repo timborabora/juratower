@@ -1,8 +1,10 @@
 import { Building2, CalendarDays, SlidersHorizontal } from 'lucide-react'
-import { Tabs, TabsList, TabsTrigger, TabsHighlight, TabsHighlightItem } from '@/components/animate-ui/primitives/radix/tabs'
+import { useRef } from 'react'
+import { Tabs, TabsList, TabsTrigger } from '@/components/animate-ui/primitives/radix/tabs'
+import { Pill } from './Pill'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/animate-ui/components/radix/tooltip'
 import { cn } from '@/lib/utils'
-import { view, EASE, type View } from './store'
+import { view, type View } from './store'
 
 const ITEMS: { v: View; label: string; key: string; Icon: typeof Building2 }[] = [
   { v: 'kanzlei', label: 'Kanzlei', key: '1', Icon: Building2 },
@@ -13,10 +15,11 @@ const ITEMS: { v: View; label: string; key: string; Icon: typeof Building2 }[] =
 /** Schwebendes Dock unten: die drei Ansichten, die aktive mit Beschriftung. */
 export function Dock() {
   const v = view.use((s) => s.v)
+  const listRef = useRef<HTMLDivElement>(null)
   return (
       <Tabs value={v} onValueChange={(nv) => window.legacy?.setView(nv as View)}>
-        <TabsHighlight className="absolute inset-0 rounded-full bg-primary shadow-[0_6px_16px_-8px_rgb(0_0_0/0.35)]" transition={EASE}>
-          <TabsList aria-label="Ansichten" className="flex gap-1">
+          <TabsList ref={listRef} aria-label="Ansichten" className="relative flex gap-1">
+            <Pill listRef={listRef} active={v} className="bg-primary shadow-[0_6px_16px_-8px_rgb(0_0_0/0.35)]" />
             {ITEMS.map(({ v: id, label, key, Icon }) => {
               const on = id === v
               const trigger = (
@@ -24,7 +27,7 @@ export function Dock() {
                   value={id}
                   aria-label={label}
                   className={cn(
-                    'flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent font-[inherit] text-sm font-medium',
+                    'relative z-[1] flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent font-[inherit] text-sm font-medium',
                     'transition-[color,padding] duration-[380ms] ease-[cubic-bezier(.32,.72,0,1)] [&_svg]:size-[18px]',
                     on ? 'px-[18px] pl-4 text-primary-foreground' : 'px-3 text-(--ink2) hover:text-foreground',
                   )}
@@ -42,7 +45,7 @@ export function Dock() {
                 </TabsTrigger>
               )
               return (
-                <TabsHighlightItem key={id} value={id}>
+                <span key={id} className="contents">
                   {on ? (
                     trigger
                   ) : (
@@ -53,11 +56,10 @@ export function Dock() {
                       </TooltipContent>
                     </Tooltip>
                   )}
-                </TabsHighlightItem>
+                </span>
               )
             })}
           </TabsList>
-        </TabsHighlight>
       </Tabs>
   )
 }

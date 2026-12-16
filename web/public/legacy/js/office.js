@@ -118,8 +118,12 @@ function setBuild(p,out){dirtyShadow();poke();(furn.visible?furn:site).children.
 function towerPose(c,g){dirtyShadow();poke();towerFloors.forEach((fl,i)=>{const k=i+1;
   if(k<=c){fl.scale.y=Math.max(clamp01((g-4*(k-1))/4),.0001);fl.position.y=-.5-Math.min(g,4*(k-1))}else{fl.scale.y=1;fl.position.y=baseY(k)+4*c-g}});
   baseG.position.y=baseY(towerFloors.length+1)+4*c-g}
+/* Klicks während eines Etagenwechsels werden vorgemerkt: danach geht es zur zuletzt
+   gewählten Etage weiter, statt den Klick zu verwerfen. */
+let floorQueue=null;
 async function goFloor(n){
-  if(n===floor||switching)return;stopWalk();
+  if(switching){floorQueue=n;return}
+  if(n===floor)return;stopWalk();
   closePanel();
   if(reduce){floor=n;applyFloor();return}
   switching=true;labelsEl.style.opacity=0;$('veil').classList.remove('show');
@@ -130,6 +134,7 @@ async function goFloor(n){
   $('veil').classList.remove('show');setBuild(0);towerPose(0,0);
   await tween(950,k=>setBuild(k));
   setBuild(1);$('veil').classList.toggle('show',locked);labelsEl.style.opacity=1;switching=false;
+  if(floorQueue!=null){const q=floorQueue;floorQueue=null;if(q!==floor)return goFloor(q)}
 }
 
 /* ================= Kamera & Eingabe ================= */
