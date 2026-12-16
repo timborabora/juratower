@@ -129,7 +129,9 @@ function setBuild(p,out){dirtyShadow();poke();(furn.visible?furn:site).children.
 // Schiebt c neue Etagen unter der obersten heraus (g von 0 bis 4c) oder fährt sie wieder ein
 function towerPose(c,g){dirtyShadow();poke();towerFloors.forEach((fl,i)=>{const k=i+1;
   if(k<=c){fl.scale.y=Math.max(clamp01((g-4*(k-1))/4),.0001);fl.position.y=-.5-Math.min(g,4*(k-1))}else{fl.scale.y=1;fl.position.y=baseY(k)+4*c-g}});
-  baseG.position.y=baseY(towerFloors.length+1)+4*c-g}
+  baseG.position.y=baseY(towerFloors.length+1)+4*c-g;
+  // Boden (und alles darauf) bleibt am Sockel: der Eingang steht immer gleich auf dem Boden
+  ground.position.y=baseG.position.y-5.02;if(typeof placeDistrict==='function')placeDistrict()}
 /* Klicks während eines Etagenwechsels werden vorgemerkt: danach geht es zur zuletzt
    gewählten Etage weiter, statt den Klick zu verwerfen. */
 let floorQueue=null;
