@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, ChevronRight } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { hud, act } from './store'
 import { load, plan, save, type PlanRow } from './plan'
@@ -46,7 +46,7 @@ export function TodayCard() {
   }
 
   return createPortal(
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       <div className="flex items-start justify-between gap-3">
         <h3 className="m-0 text-[13px] font-medium text-muted-foreground">Heute, {h.name}</h3>
         <div className="flex items-center gap-2" title={`${h.streak.n} ${h.streak.n === 1 ? 'Tag' : 'Tage'} in Folge gelernt`}>
@@ -69,7 +69,7 @@ export function TodayCard() {
           Nichts Dringendes heute. Eine Runde bei {h.chef} hält alles frisch.
         </p>
       ) : (
-        <ul className="m-0 flex list-none flex-col gap-1 p-0">
+        <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
           <AnimatePresence initial={false}>
             {rows.map((r) => (
               <motion.li
@@ -79,7 +79,7 @@ export function TodayCard() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.32, ease: EASE }}
-                className={cn('group flex items-center gap-3 rounded-[14px] px-2 py-2 transition-colors', !r.done && 'hover:bg-muted')}
+                className={cn('group flex items-center gap-2.5 rounded-[10px] px-1.5 py-1 transition-colors', !r.done && 'hover:bg-muted')}
               >
                 <button
                   type="button"
@@ -89,7 +89,7 @@ export function TodayCard() {
                   aria-label={r.done ? `${r.label}: erledigt` : `${r.label} abhaken`}
                   title={r.auto ? 'Von selbst erledigt' : r.done ? 'Wieder öffnen' : 'Abhaken'}
                   className={cn(
-                    'grid size-[22px] flex-none cursor-pointer place-items-center rounded-full border-[1.5px] transition-[background-color,border-color] duration-300',
+                    'grid size-[18px] flex-none cursor-pointer place-items-center rounded-full border-[1.5px] transition-[background-color,border-color] duration-300',
                     r.done ? 'border-primary bg-primary text-primary-foreground' : 'border-[#d4d4d4] bg-card hover:border-primary',
                     r.auto && 'cursor-default',
                   )}
@@ -97,20 +97,16 @@ export function TodayCard() {
                   <AnimatePresence>
                     {r.done && (
                       <motion.span initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.4, opacity: 0 }} transition={{ type: 'spring', stiffness: 520, damping: 26 }}>
-                        <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
+                        <Check className="size-3" strokeWidth={3} aria-hidden="true" />
                       </motion.span>
                     )}
                   </AnimatePresence>
                 </button>
-                <button type="button" onClick={() => run(r)} className="flex min-w-0 flex-1 cursor-pointer flex-col items-start border-0 bg-transparent p-0 text-left font-[inherit]">
-                  <span className={cn('max-w-full truncate text-sm font-medium transition-colors duration-300', r.done && 'text-muted-foreground line-through decoration-[#a3a3a3]')}>{r.label}</span>
-                  <span className="flex max-w-full items-center gap-1.5 truncate text-xs text-muted-foreground">
-                    {r.zone && h.zones[r.zone] && <i className="size-1.5 flex-none rounded-full" style={{ background: h.zones[r.zone].c }} />}
-                    <span className="truncate">{r.meta}</span>
-                    <span className="flex-none">· {r.min} Min.</span>
-                  </span>
+                <button type="button" onClick={() => run(r)} title={r.meta} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left font-[inherit]">
+                  {r.zone && h.zones[r.zone] && <i className="size-1.5 flex-none rounded-full" style={{ background: h.zones[r.zone].c }} />}
+                  <span className={cn('min-w-0 flex-1 truncate text-[13px] font-medium transition-colors duration-300', r.done && 'text-muted-foreground line-through decoration-[#a3a3a3]')}>{r.label}</span>
+                  <span className="flex-none text-xs text-muted-foreground tabular-nums">{r.min} Min.</span>
                 </button>
-                {!r.done && <ChevronRight className="size-4 flex-none text-[#a3a3a3] opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />}
               </motion.li>
             ))}
           </AnimatePresence>

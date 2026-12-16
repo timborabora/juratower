@@ -65,9 +65,22 @@ header .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-
 .card.side{width:320px;flex:none;padding:16px;overflow-y:auto}
 .cbody{overflow:auto;padding:16px 18px 20px;flex:1}
 .setcard{flex:1;width:100%}
-#ctx{width:440px;flex:none;display:flex;flex-direction:column;min-height:0}
-#hud{display:flex;flex-direction:column;gap:10px;overflow-y:auto}
-#ctx.detail #hud{display:none}
+/* Kanzlei (0.13.21): Karte über die volle Breite. Die Karten schweben als Glas in einer linken und
+   einer rechten Spalte darüber; Raum- und Personen-Panel legen sich links über die ganze Höhe. */
+#viewKanzlei .row{position:relative}
+#ctx{position:absolute;inset:0;z-index:5;pointer-events:none;--pw:440px}
+#hud{position:absolute;inset:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.hside{width:280px;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:10px;pointer-events:none;scrollbar-width:none;padding:2px;margin:-2px}
+.hside::-webkit-scrollbar{display:none}
+.hside>*{pointer-events:auto;flex:none}
+#hudR{max-height:calc(100% - 140px)}
+#hudL:has(#wgEdit>.hc){width:400px}
+#hudL{transition:opacity .2s}
+#ctx.detail #hudL{opacity:0}#ctx.detail #hudL>*{pointer-events:none}
+#hud{--muted:rgb(10 10 10/.055);--line:rgb(10 10 10/.08)}
+#hud .hc{background:rgb(255 255 255/.74);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);border:1px solid rgb(255 255 255/.6);box-shadow:0 12px 32px -14px rgb(20 20 40/.35),inset 0 1px 0 rgb(255 255 255/.7)}
+#hudL #wgEdit>.hc{background:rgb(255 255 255/.8)}
+#wgEdit .flex.justify-center>button{background:rgb(255 255 255/.78)!important;color:var(--ink)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 #dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:0 12px 32px -10px rgb(0 0 0/.25),var(--shadow);z-index:8}
 .db{position:relative;z-index:1;height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:0;padding:0 12px;border-radius:999px;border:0;background:none;cursor:pointer;color:var(--ink2);font-size:14px;font-weight:500;transition:color .3s,padding .38s cubic-bezier(.32,.72,0,1)}
 .db svg.i{width:20px;height:20px}
@@ -76,7 +89,7 @@ header .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-
 .db.on{background:none;color:var(--primary-fg);padding:0 18px 0 16px}
 .db.on span{max-width:120px;opacity:1;margin-left:8px;transition-delay:0s,.08s,0s}
 .db.on:hover{background:none;color:var(--primary-fg)}
-@media(max-width:1200px){#ctx{width:380px}}
+@media(max-width:1200px){#ctx{--pw:380px}.hside{width:256px}}
 /* Zeitstrahl */
 #tl{max-width:min(720px,52vw);overflow-x:auto;scrollbar-width:none}
 #tl::-webkit-scrollbar{display:none}
@@ -155,8 +168,10 @@ header .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-
 .lgd i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px}
 
 /* Seitenblatt rechts (Sheet) */
-#panel{display:none;flex:1;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:22px;flex-direction:column;box-shadow:var(--shadow)}
-#ctx.detail #panel{display:flex}
+#panel{display:none;position:absolute;left:0;top:0;bottom:0;width:var(--pw);pointer-events:auto;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:22px;flex-direction:column;box-shadow:var(--shadow)}
+#panel{display:flex;transform:translateX(calc(-100% - 24px));visibility:hidden;transition:transform .34s cubic-bezier(.32,.72,0,1),visibility 0s linear .34s}
+#ctx.detail #panel{transform:none;visibility:visible;transition:transform .38s cubic-bezier(.32,.72,0,1),visibility 0s}
+@media (prefers-reduced-motion:reduce){#panel,#ctx.detail #panel{transition:none}}
 #ph{display:flex;align-items:flex-start;gap:10px;padding:18px 18px 12px}
 #ph .t{flex:1}
 #ph h2{margin:0;font-size:17px;font-weight:600;line-height:1.3}
@@ -280,7 +295,6 @@ body.tauri .web{display:none}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes slideIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 .view.on{animation:fadeUp .28s ease both}
-#ctx.detail #panel{animation:slideIn .26s cubic-bezier(.2,.8,.2,1) both}
 #ctx:not(.detail) #hud{animation:fadeUp .26s ease both}
 #pb>*:not(.tabs){animation:fadeUp .25s ease both}
 .tabc.in{animation:fadeUp .22s ease both}
@@ -778,14 +792,14 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 /* Personen-Panel 0.13.20: Zurück zur Raumübersicht oben links, Kennzahlen auf einen Blick,
    Gruppen wieder als abgerundete Flächen ohne Trennlinien (ersetzt die Linien aus 0.13.16). */
 #ph #pbk{display:none}
-#panel.back #ph{flex-wrap:wrap;row-gap:12px;align-items:center}
-#panel.back #pbk{display:inline-flex;align-items:center;gap:2px;width:auto;height:30px;padding:0 12px 0 6px;margin-right:auto;border-radius:999px;background:var(--muted);color:var(--ink);font:inherit;font-size:13px;font-weight:500}
-#panel.back #pbk:hover{background:color-mix(in srgb,var(--ink) 9%,var(--muted))}
-#panel.back #pbk:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
-#panel.back #pbk svg{width:17px;height:17px}
-#panel.back #pc{order:1;width:30px;height:30px}
-#panel.back #ph .t{order:2;flex-basis:100%}
-#panel.back #ph h2{font-size:20px}
+#panel.pback #ph{flex-wrap:wrap;row-gap:12px;align-items:center}
+#panel.pback #pbk{display:inline-flex;align-items:center;gap:2px;width:auto;height:30px;padding:0 12px 0 6px;margin-right:auto;border-radius:999px;background:var(--muted);color:var(--ink);font:inherit;font-size:13px;font-weight:500}
+#panel.pback #pbk:hover{background:color-mix(in srgb,var(--ink) 9%,var(--muted))}
+#panel.pback #pbk:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+#panel.pback #pbk svg{width:17px;height:17px}
+#panel.pback #pc{order:1;width:30px;height:30px}
+#panel.pback #ph .t{order:2;flex-basis:100%}
+#panel.pback #ph h2{font-size:20px}
 #panel[data-geb] #pbk{display:none!important}
 
 .pglance{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 6px}
@@ -810,3 +824,12 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 .grp .plog{padding-top:6px;margin-bottom:10px}
 .grp #figNoteGo{margin:0;box-shadow:none}
 .grp .prb{margin-top:8px}
+
+/* Kompakte Karten über der Karte (0.13.20): weniger Polster, kleinere Zahlen */
+#hud .hc{padding:11px 13px;border-radius:16px}
+#hud .hc h3{margin:0 0 4px;font-size:12px}
+#hud #next .big{font-size:26px}
+#hud #next .big small{font-size:12.5px}
+#hud #next .what{font-size:13px;margin-top:4px}
+#hud #next .when{font-size:12px}
+#hud .semp{margin-top:8px;padding-top:8px}
