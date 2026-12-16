@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { createStore } from '@/lib/store'
 import { X } from 'lucide-react'
@@ -135,7 +135,7 @@ function WeekNotes() {
                 <div className="mb-1 text-[12.5px] font-medium">
                   {k === today ? 'Heute' : d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'short' })}
                 </div>
-                <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+                <ul className="m-0 flex list-none flex-col gap-2.5 p-0 pt-1">
                   {mine
                     .filter((n) => n.day === k)
                     .sort((a, b) => a.at - b.at)
@@ -145,8 +145,8 @@ function WeekNotes() {
                       return (
                         <li
                           key={n.id}
-                          className="group flex items-start gap-2 rounded-xl border border-[var(--input)] border-l-[3px] bg-card px-3 py-2 text-[13.5px] leading-snug"
-                          style={{ borderLeftColor: z?.c ?? 'var(--input)' }}
+                          className="akte group flex items-start gap-2 px-3 pt-2.5 pb-2 text-[13.5px] leading-snug"
+                          style={{ '--c': z?.c ?? 'var(--input)' } as CSSProperties}
                         >
                           <div className="min-w-0 flex-1">
                             <p className="m-0 whitespace-pre-wrap break-words">{n.text}</p>
