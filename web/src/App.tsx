@@ -8,6 +8,7 @@ import { WeakCard } from '@/features/today/WeakCard'
 import { HoverCard } from '@/features/world/HoverCard'
 import { LearnCard } from '@/features/today/LearnCard'
 import { Widgets } from '@/features/today/Widgets'
+import { LearnLog } from '@/features/learnlog/LearnLog'
 
 /**
  * Die Oberfläche wird Stück für Stück auf React umgezogen. Bis dahin bleibt das
@@ -37,6 +38,7 @@ export function App() {
       <LearnCard />
       <Widgets />
       <HoverCard />
+      <LearnLog />
     </>
   )
 }

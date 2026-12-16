@@ -248,6 +248,16 @@ let sessions=store.get('kanzlei.sessions',[]),running=store.get('kanzlei.running
 function actualHours(a,b,zid){return sessions.filter(s=>s.start>=+a&&s.start<+b&&(!zid||s.zone===zid)).reduce((x,s)=>x+(s.end-s.start)/36e5,0)}
 function startTimer(fid){const f=figOf(fid);running={fig:fid,zone:f.zone,start:Date.now()};store.set('kanzlei.running',running);renderTimerBtn()}
 function stopTimer(){if(!running)return;const s={...running,end:Date.now()};if(s.end-s.start>60000){sessions.push(s);markLearned()}store.set('kanzlei.sessions',sessions);running=null;store.set('kanzlei.running',null);renderTimerBtn();refreshAll()}
+/* Lernnotizen: was Nina an einem Tag gelernt hat. Oberfläche in React (features/learnlog),
+   die Daten bleiben hier, damit sie mit den übrigen kanzlei.*-Daten in daten.json landen. */
+let learnLog=store.get('kanzlei.learnlog',[]);
+function emitLearnLog(){window.__jtLearnLog=learnLog;dispatchEvent(new CustomEvent('jt:learnlog',{detail:learnLog}))}
+function addLearnNote(text){text=String(text||'').trim();if(!text)return;
+  const now=new Date(),fig=running?running.fig:null;
+  learnLog.push({id:now.getTime().toString(36)+Math.random().toString(36).slice(2,6),day:iso(now),at:now.getTime(),text,fig,zone:fig?figOf(fig).zone:null});
+  store.set('kanzlei.learnlog',learnLog);markLearned();emitLearnLog()}
+function removeLearnNote(id){learnLog=learnLog.filter(x=>x.id!==id);store.set('kanzlei.learnlog',learnLog);emitLearnLog()}
+emitLearnLog();
 function renderTimerBtn(){const b=$('timerChip');if(!running){b.hidden=true;return}
   const m=Math.floor((Date.now()-running.start)/60000);b.hidden=false;b.textContent=`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} · ${personName(running.fig)} · Stopp`;b.onclick=stopTimer}
 
