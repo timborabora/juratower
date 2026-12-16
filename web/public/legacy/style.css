@@ -285,6 +285,8 @@ body.tauri .web{display:none}
 .btn:active,.ghost:active,.act:active,.db:active{transform:scale(.97)}
 .sw{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 6px}
 .swb{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;cursor:pointer;font-size:12px;color:var(--mute);padding:0}
+/* Gleiche Breite für jeden Farbkreis, damit die Abstände gleich bleiben, egal wie lang der Name ist */
+.swb{width:64px;flex:none;text-align:center;line-height:1.25}
 .swb i{width:36px;height:36px;border-radius:50%;border:1px solid rgb(0 0 0/.1);box-shadow:var(--shadow);display:grid;place-items:center}
 .swb.on{color:var(--ink);font-weight:500}
 .swb.on i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--primary)}
