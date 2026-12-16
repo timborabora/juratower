@@ -19,6 +19,7 @@ type Extra = Hud & {
   park?: { stufe: number; h: number; tage: number }
   quellen?: { obsidian: number; anki: number; notion: number; pdf: number; kalender: number }
   woche?: { act: number; goal: number }
+  fplan?: { heute: number; offen: number; plan: number }
 }
 
 const tage = (n: number) => (n === 1 ? '1 Tag' : `${n} Tage`)
@@ -28,6 +29,14 @@ const std = (n: number) => `${n.toLocaleString('de-DE', { maximumFractionDigits:
 function content(act: Act, h: Extra): { title: string; lines: string[]; hint?: string } {
   if (act === 'court') {
     const n = h.fehler ?? 0
+    const p = h.fplan
+    const akte = n ? `Fehlerakte: ${n} ${n === 1 ? 'Eintrag' : 'Einträge'}` : 'Fehlerakte leer'
+    if (p && p.plan) {
+      const lines = [p.heute ? `${p.heute} ${p.heute === 1 ? 'Fall' : 'Fälle'} heute` : 'Heute kein Fall im Plan']
+      if (p.offen) lines.push(`${p.offen} von früher noch offen`)
+      lines.push(akte)
+      return { title: 'Gericht', lines, hint: 'Klicken: Fallplan öffnen' }
+    }
     return {
       title: 'Gericht',
       lines: [n ? `${n} ${n === 1 ? 'Fall' : 'Fälle'} offen` : 'Keine offenen Fälle', 'Gezählt wird, was in der Fehlerakte liegt'],

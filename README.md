@@ -72,6 +72,23 @@ Actions → „Testbuild“ → „Run workflow“ baut aus einem Branch (Standa
 „Juratower Test“-App als .dmg zum Herunterladen. Sie hat eigene Daten, steht neben dem
 normalen Juratower und bekommt keine Updates.
 
+## Fallplan im Gericht
+
+Im Gericht liegt links der Fallplan: die Übungsfälle für heute, darunter was von früheren Tagen noch offen ist
+und die nächsten Tage. Jeder Fall zeigt Kurzfassung, Schwerpunkte, Hinweis und passende Buchfälle, dazu
+„Fall öffnen“, „Lösung zeigen“ (öffnet den Link im Browser) und „Erledigt“. Ein erledigter Fall zählt als Lerntag.
+
+**Monat einlesen:** Unten im Gericht „Fallheft einlesen (PDF)“ wählen. Die App liest das Heft selbst aus, ohne
+Internet: Tagesüberschriften wie „17. Dezember“, darunter je Fall eine Zeile mit Kürzel, Rechtsgebiet und Titel
+(„S1 STRAFRECHT Ein zauderndes Trio“), dann Quelle, „Worum es geht:“, „Schwerpunkte:“, „Hinweis:“, „Aus deinen
+Büchern:“ und der Link. Ein eigener Lösungslink geht mit einer Zeile „Lösung: https://…“. Vor dem Speichern
+zeigt eine Vorschau alle Fälle; Datum, Titel und Links lassen sich dort ändern, einzelne Fälle abwählen. Ein neues
+Heft ersetzt die Fälle desselben Monats, „Erledigt“ bleibt bei gleichen Fällen erhalten. Gespeichert wird in
+`daten.json`, das PDF selbst behält die App nicht.
+
+Das Banner am Gericht zeigt, wie viele Fälle heute und von früher offen sind. Ohne Fallplan zählt es wie bisher
+die Fehlerakte, die als zweiter Reiter im Gericht bleibt.
+
 ## Das Viertel
 
 Rund um den Turm liegen acht Felder, jedes ringsum von Straße umgeben. Straßen, Felder, Laternen, Bäume,

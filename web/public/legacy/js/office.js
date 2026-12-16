@@ -80,7 +80,7 @@ function renderSide(){
     streak:{n:sN,today:did(iso(new Date())),week:[...Array(7)].map((_,i)=>{const dt=addD(T0,i-6);return {on:did(iso(dt)),today:i===6,label:dt.toLocaleDateString('de-DE',{weekday:'short'})}})},
     ankiOk:!!ankiOk,ankiDue:ankiOk?ankiDueTotal():0,
     due:notesAll.filter(isDue).sort((a,b)=>(a.rep||0)-(b.rep||0)).slice(0,6).map(n=>({title:n.title,zone:zoneOfFig(n.fig),days:n.rep?-daysTo(n.rep):null})),
-    fehler:fehler.length,weak:weakTopics(),pdfs:pdfs.length,office:officeName(),overall:pct(notesAll.filter(n=>n.sem<=curSem)),dueN:notesAll.filter(isDue).length,
+    fehler:fehler.length,fplan:typeof fpZahlen==='function'?fpZahlen():null,weak:weakTopics(),pdfs:pdfs.length,office:officeName(),overall:pct(notesAll.filter(n=>n.sem<=curSem)),dueN:notesAll.filter(isDue).length,
     sem:(()=>{const sa=semStart(curSem),sb=semStart(curSem+1),now=new Date();return {n:curSem,view:floor,label:semLabel(floor),curLabel:semLabel(curSem),pct:Math.round(Math.max(0,Math.min(1,(now-sa)/(sb-sa)))*100),left:Math.max(0,Math.ceil((sb-now)/864e5))}})(),
     examOpen:ex&&ex.zone?notesAll.filter(n=>n.sem===ex.sem&&zoneOfFig(n.fig)===ex.zone&&n.status!=='sitzt').length:null,
     examDate:ex?fDate(ex.start):null,exam:ex?{title:ex.title,days:daysTo(ex.start),zone:ex.zone||null}:null,
