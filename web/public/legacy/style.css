@@ -766,7 +766,7 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 .pcd small{display:block;font-size:12.5px;color:var(--mute)}.pcd.ruhig small{font-size:13.5px}
 @media (prefers-reduced-motion:reduce){.pr1{transition:none}}
 
-/* Weniger Baukasten (0.13.15): Gruppen sind Listen mit Linien statt grauer Kästen mit weißen
+/* Weniger Baukasten (0.13.16): Gruppen sind Listen mit Linien statt grauer Kästen mit weißen
    Kärtchen darin, Notizen ohne Datei-Kachel, Themen ohne Initialen-Kreis, Aktionen ohne Icon-Kachel. */
 .grp{background:none;border-radius:0;padding:0;margin:16px 0 12px}
 .grp>.gh{padding:0 2px 6px;border-bottom:1px solid var(--ink);color:var(--ink);font-weight:600}

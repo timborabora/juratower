@@ -351,7 +351,7 @@ function renderTimerBtn(){const b=$('timerChip');if(!running){b.hidden=true;b.da
   b.querySelector('.tinfo b').textContent=zeit;b.setAttribute('aria-label',`Lernzeit ${fach} ${zeit}${pause?', pausiert':''}`);
   if(!timerTick)timerTick=setInterval(renderTimerBtn,1000)}
 
-/* Die Fehlerakte gibt es seit 0.13.15 nicht mehr. Die alten Einträge unter „kanzlei.fehler“
+/* Die Fehlerakte gibt es seit 0.13.16 nicht mehr. Die alten Einträge unter „kanzlei.fehler“
    bleiben gespeichert, werden aber nicht mehr gelesen, gezeigt oder geändert. */
 const zoneOfNote=t=>{const n=byTitle.get(String(t).toLowerCase());return n?zoneOfFig(n.fig):null};
 
