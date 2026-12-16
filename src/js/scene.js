@@ -6,7 +6,8 @@ stage.prepend(renderer.domElement);
 const scene=new THREE.Scene();
 // Größerer Turm: Räume sind 1,4-mal so breit, Personen und Möbel behalten ihre Größe
 const WS=1.4,FR=37*WS,cam=new THREE.OrthographicCamera(-1,1,1,-1,-300,400);
-const target=new THREE.Vector3(0,-3,0),camOff=new THREE.Vector3(30,30,30);
+// Kamera schräg von oben (45°): man sieht nur Boden, keinen Himmel
+const target=new THREE.Vector3(0,-3,0),camOff=new THREE.Vector3(25.98,36.74,25.98);
 const placeCam=()=>{cam.position.copy(target).add(camOff);cam.lookAt(target)};
 const hemi=new THREE.HemisphereLight(0xfdfcfa,0x8a847c,.62);scene.add(hemi);scene.add(cam);
 const sun=new THREE.DirectionalLight(0xfff4e6,.58);sun.position.set(14,30,8);sun.castShadow=true;
@@ -370,12 +371,16 @@ function buildTower(n){
       if(((i*7+w*13)%5)<2)box(1.9,1.5,.05,lm,px,-2.2,15.23,g,false);if(((i*11+w*5)%6)<2)box(.05,1.5,1.9,lm,15.23,-2.2,px,g,false)}
     mergeGroup(g);
   }
-  baseG.position.y=baseY(n);applySky();applySeason();
+  baseG.position.y=baseY(n);ground.position.y=baseY(n)-5.02;applySky();applySeason();
 }
 
 /* ================= Himmel, Tageszeit, Effekte ================= */
-const skyCv=document.createElement('canvas');skyCv.width=4;skyCv.height=256;const skyTx=new THREE.CanvasTexture(skyCv);scene.background=skyTx;
-scene.fog=new THREE.Fog(0xdcecf7,118,260);
+/* Geschlossene Umgebung: ein großer Boden unter dem Turm, dessen Rand im Nebel in die
+   Hintergrundfarbe übergeht. Kein Himmel, keine Sonne, keine Wolken. */
+const bgCol=new THREE.Color(0xe7e1d8);scene.background=bgCol;
+scene.fog=new THREE.Fog(0xe7e1d8,70,190);
+const groundM=new THREE.MeshLambertMaterial({color:0xe9e2d6});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),groundM);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const sunDisc=new THREE.Mesh(new THREE.CircleGeometry(2.3,40),new THREE.MeshBasicMaterial({color:0xfff3c4,fog:false}));cam.add(sunDisc);
 const moon=new THREE.Mesh(new THREE.CircleGeometry(1.5,32),new THREE.MeshBasicMaterial({color:0xf2f5ff,fog:false,transparent:true,opacity:0}));cam.add(moon);
 const stars=(()=>{const a=[];let sd=5;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<280;i++)a.push((rnd()-.5)*120,(rnd()-.5)*64,-345);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));
@@ -400,15 +405,16 @@ function applySky(){
   const d=Math.min(sm(sr-.5,sr+.8,h),1-sm(ss-.8,ss+.5,h)),g=1-Math.abs(2*d-1),L=1-d;
   const c3=(N,D,G)=>mixc(N,D,d).lerp(new THREE.Color(G),g*.75),lin=c=>c.convertSRGBToLinear();
   const topC=lin(c3(0x060a16,0x7fb6ea,0x3d4f86)),botC=lin(c3(0x141b33,0xdbeaf6,0xf2a268));
-  const x=skyCv.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#'+topC.getHexString());gr.addColorStop(.75,'#'+botC.getHexString());gr.addColorStop(1,'#'+botC.getHexString());x.fillStyle=gr;x.fillRect(0,0,4,256);skyTx.needsUpdate=true;
-  scene.fog.color.copy(botC).lerp(topC,.2);
+  // Boden und Hintergrund: tags warmes Hellbeige, abends wärmer, nachts gedämpftes Blaugrau
+  groundM.color.copy(lin(c3(0x39404d,0xe9e2d6,0xe8cdb2)));
+  bgCol.copy(lin(c3(0x2b3240,0xe7e1d8,0xe3c6aa)));scene.fog.color.copy(bgCol);
   hemi.color.copy(c3(0x27304f,0xfdfcfa,0xffd6ad));hemi.groundColor.copy(mixc(0x0b0e16,0x8a847c,d));hemi.intensity=.2+.26*d;
   sun.color.copy(c3(0x8ea6ff,0xfff4e6,0xffa860));sun.intensity=.1+.52*d;
   const a=Math.max(0,Math.min(1,(h-sr)/(ss-sr)));
   if(d>.02)sun.position.set(6+24*Math.cos(Math.PI*a),7+25*Math.sin(Math.PI*a),14);else sun.position.set(10,26,16);
-  sunDisc.visible=d>.02;sunDisc.position.set(-25+50*a,2+12*Math.sin(Math.PI*a),-340);sunDisc.material.color.copy(lin(mixc(0xffa24d,0xfff6d6,d)));
-  moon.visible=false;stars.material.opacity=L*.9;
-  cloudM.color.copy(lin(c3(0x232b45,0xffffff,0xffc9a3)));cloudM.opacity=.22+.68*d;
+  sunDisc.visible=false;sunDisc.position.set(-25+50*a,2+12*Math.sin(Math.PI*a),-340);sunDisc.material.color.copy(lin(mixc(0xffa24d,0xfff6d6,d)));
+  moon.visible=false;stars.visible=false;
+  clouds.forEach(c=>c.visible=false);
   const on=L*(locked?0:1);
   bulbM.color.copy(mixc(0xd9d5cf,0xffe3a6,L));roomLights.forEach(l=>l.intensity=.8*on);
   winGlow.color.copy(c3(0x0e1730,0xb7cbe0,0xf0b98a));

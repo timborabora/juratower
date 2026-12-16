@@ -59,6 +59,13 @@ Pro Person lässt sich festlegen, in welchen Semestern es die Vorlesung gab und 
 - **Lernserie:** Jeder Tag mit Anki-Wiederholungen, Abfrage, Lernzeit oder einer bearbeiteten Notiz zählt.
   Die Startseite zeigt die Serie und die letzten sieben Tage; ab sieben Tagen stehen Blumen am Empfang.
 
+## Kamera und Umgebung
+
+Die Kamera schaut im 45°-Winkel von oben auf den Turm. Es gibt keinen Himmel mehr: Der Turm steht
+auf einem großen Boden, dessen Rand im Nebel in die Hintergrundfarbe übergeht. Tageszeit und
+Jahreszeit ändern Licht und Farben. Beim Verschieben bleibt die Mitte des Turms im inneren Teil des
+Bildes; nah herangezoomt erreicht man trotzdem jede Ecke.
+
 ## Neue Notizen aus Obsidian
 
 Die Kanzlei hört auf Änderungen im Vault und liest neue oder geänderte Notizen von selbst ein. Weil macOS bei iCloud-Ordnern, USB-Sticks oder nach dem Ruhezustand nicht jede Änderung meldet, schaut sie zusätzlich nach, sobald du ins Fenster zurückwechselst, und sonst jede Minute. Dafür liest sie nur Anzahl, Größe und Änderungszeit der Dateien, keine Inhalte. Eingelesen wird nur, wenn sich wirklich etwas geändert hat. Das gilt auch für den PDF-Ordner.
