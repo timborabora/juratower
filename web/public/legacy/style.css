@@ -737,3 +737,7 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 #reloadBtn:disabled{cursor:progress}
 @keyframes rspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#reloadBtn.spin svg{animation:none;opacity:.5}}
+
+/* Kennzahlen im Raum-Panel (ging mit 0.13.0 verloren, als die Raum-Schilder entfernt wurden) */
+.zstat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.zstat>div{background:var(--muted);border-radius:14px;padding:10px}.zstat b{display:block;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}.zstat small{font-size:11px;color:var(--mute)}
