@@ -271,7 +271,7 @@ function frame(){
   const t=clock.getElapsedTime();
   if(!reduce&&!locked){
     // Wer Akten hat, tippt, vor einer Klausur schneller; sonst wird gewartet
-    FIGS.forEach(f=>{if(f.id==='chef')return;const busyF=f.special||figNotes(f.id).length;bewege(f.figur,busyF?f.arbeit||'Typing':'SitIdle',f.zone&&zoneMap[f.zone].examSoon?1.6:1)});
+    FIGS.forEach(f=>{if(f.id==='chef')return;const busyF=f.special||figNotes(f.id).length;bewege(f.figur,busyF?f.arbeit||'Typing':'Warten',f.zone&&zoneMap[f.zone].examSoon?1.6:1)});
     if(t-lastAmb>2.4&&notes.length&&!switching){lastAmb=t;const b=FIGS.filter(f=>figNotes(f.id).length);if(b.length)pulse(null,b[Math.floor(Math.random()*b.length)].id)}
     if(!locked&&!switching){elevStep(dt);npcs.forEach(n=>npcStep(n,dt,t))}
     npcs.forEach(n=>n.g.visible=!locked&&!switching);

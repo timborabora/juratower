@@ -48,7 +48,8 @@ function bodenProzent(z){if(!ebene||z.pcAlt===z.pc)return;z.pcAlt=z.pc;
     const V3=new THREE.Vector3(),blumen=[],ziffern={};
     ZONES.forEach(z=>{z.nurAktiv=[];z.glass=glas.clone()});
 
-    teile.forEach(t=>{const n=name(t),m=matOf(t),c=V3.setFromMatrixPosition(t.matrixWorld),x=c.x,zz=c.z,zid=(n.match(/_(zivil|straf|oeff|chef)(_|$)/)||[])[1],z=zid&&zoneMap[zid];
+    teile.forEach(t=>{const n=name(t);if(/^Stuhl_(zivil|straf|oeff|chef|sek)/.test(n))t.matrixWorld.elements[14]+=STUHL_VOR; // im Modell stehen die Stühle abgerückt
+      const m=matOf(t),c=V3.setFromMatrixPosition(t.matrixWorld),x=c.x,zz=c.z,zid=(n.match(/_(zivil|straf|oeff|chef)(_|$)/)||[])[1],z=zid&&zoneMap[zid];
       if(/^Ziffer_/.test(n)){const geo=t.geometry.clone();geo.computeBoundingBox();geo.translate(0,-geo.boundingBox.min.y,0);Object.keys(geo.attributes).forEach(k=>{if(!['position','normal','uv'].includes(k))geo.deleteAttribute(k)});
         let o=t;while(o.userData.breite===undefined&&o.parent)o=o.parent;ziffern[n.slice(7)]={geo,breite:o.userData.breite};return}
       if(n==='Boden'){fuse([t],mat,0,0,{parent:topF,ray:true});return}

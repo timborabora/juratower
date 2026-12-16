@@ -102,7 +102,8 @@ const calHead=rbox(1.5,.24,.08,.02,B(0xf97316),1.15,2.2,-14.89);
 const SKIN=[0xf1c9a5,0xd9a577,0xa8724a,0x7a4e30,0xf5d6b8],HAIR=[0x2b1d14,0x5a3a22,0xe2c06a,0x141414,0x8a4b2a,0xb0b0b0];
 // Mann oder Frau nach der Anrede, sonst nach dem Vornamen
 const istFrau=n=>/^frau\b/i.test(n)||(!/^(herr|dr\.?)\b/i.test(n)&&/(a|e|i|ah|th)$/i.test(n.split(' ')[0])&&!/^(luca|noah|jonah|elia|elias|joshua|mika|ole|arne|uwe|kai|levi|toni|andrea[s]?|malte|mike|henri|joe|rene|hauke|helge)$/i.test(n.split(' ')[0]))||/^(doris|iris|ingrid|astrid|birgit|carmen|karin|miriam|helen|ellen|lilian|sarah|hannah|judith|ruth|elisabeth|marion)$/i.test(n.split(' ')[0]);
-const SITZ_Z=-.42,SITZ_Y=.09; // Ursprung der sitzenden Figur zum Arbeitsplatz
+// Ursprung der sitzenden Figur zum Arbeitsplatz. Typing, Warten und Empfang sind auf diese Maße und den Laptop abgestimmt
+const SITZ_Z=-.15,SITZ_Y=-.1,STUHL_VOR=.27; // STUHL_VOR: so weit rückt ebene.js die Stühle an den Tisch
 
 /* --- Arbeitsplätze: acht pro Gebiet, zwei Reihen zu vier. Tische und Stühle stehen fest im Modell
    (Platz_<gebiet>_01 bis _08), hier kommen nur die Personen dazu. Maße in Metern ab Raummitte. --- */
@@ -124,7 +125,7 @@ function buildFig(f){const z=zoneMap[f.zone],k=FIGS.filter(o=>o.zone===f.zone&&!
   pileOn(f,g,.7,.92,.06);hitBox(g,2,2);seatFig(f,k);
   // Anzug in der Farbe des Gebiets
   const [jacke,hose]=ANZUG[f.zone];
-  Object.assign(f,person(g,{frau:istFrau(personName(f.id)),clip:'SitIdle',farben:{Jacket:jacke,Trousers:hose,Tie:KRAWATTE,Skin:SKIN[(i+k)%5],Hair:HAIR[(i*7+k)%6]}}));f.p.position.set(0,SITZ_Y,SITZ_Z);
+  Object.assign(f,person(g,{frau:istFrau(personName(f.id)),clip:'Warten',farben:{Jacket:jacke,Trousers:hose,Tie:KRAWATTE,Skin:SKIN[(i+k)%5],Hair:HAIR[(i*7+k)%6]}}));f.p.position.set(0,SITZ_Y,SITZ_Z);
   f.c=z.c;f.sel=new THREE.Mesh(new THREE.RingGeometry(1.05,1.2,40),new THREE.MeshBasicMaterial({color:z.c,side:THREE.DoubleSide,transparent:true,opacity:0}));
   f.sel.rotation.x=-Math.PI/2;f.sel.position.set(0,.14,-.2);g.add(f.sel);
   g.traverse(o=>o.userData.fig=f.id);if(figsReady)mergeGroup(g)}
@@ -132,7 +133,7 @@ FIGS.filter(f=>!f.special).forEach(buildFig);
 /* --- Anwalt: Platz_chef im Modell --- */
 {const f=figOf('chef'),x=12.62/WS,zz=9.92/WS;f.pos=new THREE.Vector3(x,0,zz);const g=new THREE.Group();g.position.set(x,.07,zz);furn.add(g);f.g=g;
   pileOn(f,g,1.02,.92,.12);hitBox(g,3,2.6);
-  Object.assign(f,person(g,{frau:istFrau(personName('chef')),clip:'SitIdle',farben:{Jacket:0x3c4173,Trousers:0x2c3052,Tie:0xca8a04,Skin:0xe0b48c,Hair:0x9a9a9a}}));f.p.position.set(0,SITZ_Y-.02,SITZ_Z)}
+  Object.assign(f,person(g,{frau:istFrau(personName('chef')),clip:'Warten',farben:{Jacket:0x3c4173,Trousers:0x2c3052,Tie:0xca8a04,Skin:0xe0b48c,Hair:0x9a9a9a}}));f.p.position.set(0,-.098,-.1)}
 /* --- Aufzug im linken Flur: Kabine und Türen kommen aus dem Modell (ebene.js) --- */
 const elev={doors:[],t:0,state:'closed',open:0,next:6};
 elev.lamp=box(.05,.12,.44,B(0xf2c94c),-17.9/WS,2.38,0,furn,false);elev.lamp.userData.keep=true;
