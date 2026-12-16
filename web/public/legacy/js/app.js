@@ -5,34 +5,13 @@ const saveCfg=()=>store.set('kanzlei.cfg',cfg);
 if(T){
   D={fs:{},shell:{openPath:p=>T.opener.openPath(p)},permissions:{state:async()=>'granted',request:async()=>({'full-access':'granted'}),manage:async()=>{}}};
   fullAccess='granted';
-  setTimeout(()=>{connectAll(false);checkUpdate(false)},400);
-  setInterval(()=>checkUpdate(false),6*3600*1000);
+  setTimeout(()=>connectAll(false),400);
 }
-/* --- Updates über GitHub Releases --- */
-let upd=null,appVersion='';
-/* Updates: kleine Anzeige oben rechts in der Fensterleiste */
-let updState='idle',updPct=0,updMsgT=0;
-const IC={ref:'<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/>',dl:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',ok:'<path d="M20 6 9 17l-5-5"/>',go:'<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',err:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>'};
-const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-function renderUpd(){const b=$('updPill');if(!b)return;const v=appVersion?'v'+appVersion:'';b.className='st-'+updState;b.disabled=updState==='checking'||updState==='loading';b.style.setProperty('--p',updPct+'%');
-  b.innerHTML={idle:`${ic('ref')}<span>${v||'Updates'}</span>`,checking:`<i class="spin"></i><span>Suche …</span>`,latest:`${ic('ok')}<span>Aktuell ${v}</span>`,
-    avail:`${ic('dl')}<span>Update ${upd?esc(upd.version):''} laden</span>`,loading:`<i class="spin"></i><span>Lädt … ${updPct} %</span>`,ready:`${ic('go')}<span>Neu starten</span>`,error:`${ic('err')}<span>Fehlgeschlagen · nochmal</span>`}[updState];
-  b.title={idle:'Nach Updates suchen',avail:'Update herunterladen und installieren',ready:'Juratower neu starten, um das Update zu nutzen',error:'Erneut versuchen'}[updState]||''}
-async function checkUpdate(manual){
-  if(!T||!T.updater||updState==='loading'||updState==='ready')return;
-  if(manual){updState='checking';renderUpd()}
-  try{upd=await T.updater.check();
-    if(upd){updState='avail';setupMsgs.upd=`Version ${upd.version} ist verfügbar.`}
-    else{updState=manual?'latest':'idle';if(manual){setupMsgs.upd='Du hast die neueste Version.';clearTimeout(updMsgT);updMsgT=setTimeout(()=>{if(updState==='latest'){updState='idle';renderUpd()}},3500)}}
-  }catch(e){if(manual){updState='error';setupMsgs.upd='Update-Prüfung fehlgeschlagen: '+e}else updState='idle'}
-  renderUpd();if(view==='set')renderSetup()}
-async function installUpdate(){if(!upd)return;updState='loading';updPct=0;renderUpd();
-  try{let got=0,total=0;await upd.downloadAndInstall(ev=>{if(ev.event==='Started')total=ev.data.contentLength||0;else if(ev.event==='Progress'){got+=ev.data.chunkLength;if(total){updPct=Math.min(100,Math.round(got/total*100));renderUpd()}}});
-    updState='ready';renderUpd()}
-  catch(e){updState='error';renderUpd();console.error(e)}}
-$('updPill').onclick=()=>{if(updState==='avail')installUpdate();else if(updState==='ready')T.process.relaunch();else checkUpdate(true)};
-if(T&&T.app)T.app.getVersion().then(v=>{appVersion=v;renderUpd()}).catch(()=>{});
-renderUpd();
+/* Updates: Anzeige und Logik liegen jetzt in React (web/src/features/update.ts).
+   Die Einstellungen bekommen Version und Meldungen über das Ereignis jt:update. */
+let appVersion='';
+const checkUpdate=m=>window.jt&&window.jt.checkUpdate(m);
+addEventListener('jt:update',e=>{const d=e.detail||{};if(d.version)appVersion=d.version;if(d.msg!=null)setupMsgs.upd=d.msg;if(view==='set')renderSetup()});
 $('reloadBtn').hidden=!T;$('reloadBtn').onclick=()=>connectAll(false);
 async function connectAll(fromClick){
   if(!D||!D.fs)return;

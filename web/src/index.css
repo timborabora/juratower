@@ -1,0 +1,49 @@
+/*
+ * Reihenfolge der Ebenen: Der bestehende Stil (legacy) liegt ganz unten, damit Tailwind
+ * und die shadcn-Komponenten ihn überschreiben, wo sie eingesetzt werden. Das Preflight
+ * von Tailwind (globale Zurücksetzung) bleibt aus, bis der alte Stil abgelöst ist.
+ */
+@layer legacy, theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@custom-variant dark (&:is(.dark *));
+
+/* shadcn-Farben zeigen auf die Variablen der App, so folgen sie auch der Akzentfarbe. */
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-card: var(--card);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-fg);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--mute);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: #dc2626;
+  --color-ok: var(--ok);
+  --color-border: var(--line);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: var(--r);
+  --radius-xl: 14px;
+  --font-sans: Geist, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  /* Nur Ankerpunkt für React, nimmt im Layout keinen Platz ein */
+  #react-root {
+    display: contents;
+  }
+  #react-root button {
+    font: inherit;
+  }
+}

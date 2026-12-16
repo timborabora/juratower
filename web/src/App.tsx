@@ -1,0 +1,20 @@
+import { createPortal } from 'react-dom'
+import { UpdatePill } from '@/features/UpdatePill'
+
+/**
+ * Die Oberfläche wird Stück für Stück auf React umgezogen. Bis dahin bleibt das
+ * bestehende Markup in index.html, und React hängt seine Teile per Portal an die
+ * passenden Stellen. Die 3D-Kanzlei läuft unverändert mit Three.js.
+ */
+function Slot({ host, children }: { host: string; children: React.ReactNode }) {
+  const el = document.getElementById(host)
+  return el ? createPortal(children, el) : null
+}
+
+export function App() {
+  return (
+    <Slot host="winbar">
+      <UpdatePill />
+    </Slot>
+  )
+}

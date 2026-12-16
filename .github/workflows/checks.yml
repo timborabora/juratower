@@ -4,7 +4,7 @@ name: Prüfungen
 # auf bekannte Sicherheitslücken. Zusätzlich wird die Größe der Oberfläche gemessen.
 on:
   push:
-    branches: [main]
+    branches: [main, react]
   pull_request:
   schedule:
     - cron: "17 4 * * *"
@@ -72,14 +72,24 @@ jobs:
 
   performance:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typen prüfen und Oberfläche bauen
+        run: npm run build
       - name: Größe der Oberfläche
         run: |
-          du -ch src/* | tail -1
-          SIZE=$(du -sk src | cut -f1)
+          du -ch dist/* | tail -1
+          SIZE=$(du -sk dist | cut -f1)
           echo "Oberfläche: ${SIZE} KB"
-          if [ "$SIZE" -gt 3072 ]; then echo "::warning::Die Oberfläche ist größer als 3 MB."; fi
-      - name: Syntax der Skripte
-        run: for f in src/js/*.js src/three-post.js; do node --check "$f"; done
+          if [ "$SIZE" -gt 4096 ]; then echo "::warning::Die Oberfläche ist größer als 4 MB."; fi
+          JS=$(du -ck dist/assets/*.js | tail -1 | cut -f1)
+          echo "React-Teil: ${JS} KB"
+          if [ "$JS" -gt 600 ]; then echo "::warning::Der React-Teil ist größer als 600 KB."; fi
+      - name: Syntax des bestehenden Codes
+        run: for f in web/public/legacy/js/*.js web/public/legacy/three-post.js; do node --check "$f"; done

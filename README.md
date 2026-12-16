@@ -84,9 +84,28 @@ In Anki: Extras → Erweiterungen → Erweiterungen herunterladen, Code `2055492
 
 ```
 npm install
-npm run dev        # App mit Live-Neuladen (auf einem Mac)
-npm run build      # .app und .dmg für Apple Silicon
+npm run app        # App mit Live-Neuladen (auf einem Mac)
+npm run app:build  # .app und .dmg für Apple Silicon
+npm run dev        # nur die Oberfläche im Browser (ohne Mac-Funktionen)
+npm run build      # Typen prüfen und Oberfläche nach dist/ bauen
 ```
+
+### Umzug auf React
+
+Die Oberfläche zieht Stück für Stück auf React, TypeScript, Tailwind und shadcn/ui um. Die
+3D-Kanzlei bleibt Three.js. Bis alles umgezogen ist, laufen alter und neuer Teil nebeneinander:
+
+- `web/index.html` enthält noch das bisherige Markup. React hängt seine Komponenten per Portal
+  an die passenden Stellen (`web/src/App.tsx`).
+- Der bisherige Code liegt unverändert in `web/public/legacy/` und läuft weiter als normale
+  Skripte. Sein Stil liegt in der untersten CSS-Ebene, damit Tailwind ihn überschreiben kann.
+- Alter und neuer Teil reden über `window.jt` (Funktionen der React-Seite) und Ereignisse mit
+  dem Präfix `jt:` (`web/src/legacy.ts`).
+- Komponenten kommen per `npx shadcn@latest add …` aus shadcn/ui oder aus Animate UI
+  (`@animate-ui/…`, eingetragen in `components.json`) und werden auf die Farben der App
+  angepasst. Die shadcn-Farben zeigen auf die Variablen der App, so folgen sie der Akzentfarbe.
+
+Schon umgezogen: die Update-Anzeige oben rechts (`web/src/features/`).
 
 Aufbau:
 
@@ -96,8 +115,8 @@ Aufbau:
 - `src-tauri/`: Tauri-2-App. Befehle `scan_vault`, `scan_pdfs`, `watch_vault` (meldet Änderungen
   als Ereignis `vault-changed`), `anki` (nur 127.0.0.1:8765), `load_data`/`save_data` (atomar,
   mit `daten.bak.json`). Rust liest nur im Benutzerordner und unter `/Volumes`.
-- `src/index.html`: das Gerüst der Oberfläche, die Gestaltung liegt in `src/style.css`.
-- `src/js/`: die Oberfläche in Teilen, in Ladereihenfolge: `base.js` (Grundlagen, Semester, Beispieldaten, Kalenderimport), `scene.js` (3D-Kanzlei, Himmel, Jahreszeiten), `office.js` (Lernstand, Zeitstrahl, Etagenwechsel, Kamera), `people.js` (Personen, Sekretariat, Dr. Brandt), `app.js` (Mac-App, Updates, Anki, Training), `settings.js` (Einstellungen, Bildschleife), `start.js` (Ersteinrichtung, Tastenkürzel, Start). Es sind normale Skripte ohne Build-Schritt, sie teilen sich einen gemeinsamen Gültigkeitsbereich.
+- `web/public/legacy/style.css`: die bisherige Gestaltung.
+- `web/public/legacy/js/`: die Oberfläche in Teilen, in Ladereihenfolge: `base.js` (Grundlagen, Semester, Beispieldaten, Kalenderimport), `scene.js` (3D-Kanzlei, Himmel, Jahreszeiten), `office.js` (Lernstand, Zeitstrahl, Etagenwechsel, Kamera), `people.js` (Personen, Sekretariat, Dr. Brandt), `app.js` (Mac-App, Updates, Anki, Training), `settings.js` (Einstellungen, Bildschleife), `start.js` (Ersteinrichtung, Tastenkürzel, Start). Es sind normale Skripte, sie teilen sich einen gemeinsamen Gültigkeitsbereich. Die Updates liegen inzwischen in React.
 - `src/pdfjs/`: pdf.js 4.10 (Apache-2.0) für den eingebauten PDF-Leser, lokal und ohne Skriptausführung in PDFs.
 - Three.js, die Nachbearbeitungs-Effekte (`three-post.js`) und die Schrift liegen lokal daneben, die App lädt nichts aus dem Netz.
 

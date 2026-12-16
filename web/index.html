@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Juratower</title>
-<link rel="stylesheet" href="style.css">
+<!-- Bestehender Stil, in die unterste Ebene gelegt (siehe src/index.css) -->
+<style>@import url("/legacy/style.css") layer(legacy);</style>
 </head>
 <body>
-<div id="winbar" data-tauri-drag-region><button id="updPill" type="button" aria-live="polite"></button></div>
+<div id="winbar" data-tauri-drag-region></div>
 <header data-tauri-drag-region>
   <div id="crumb" data-tauri-drag-region></div>
   <nav id="tl" class="scroll" aria-label="Semester"><div id="tlIn"><div id="segs"></div></div></nav>
@@ -74,14 +75,17 @@
 <div id="sheet" role="dialog" aria-modal="true"><div id="sheetIn"><div class="shh" id="sheetH"></div><div id="sheetB"></div></div></div>
 <div id="toasts" aria-live="polite"></div>
 
-<script src="three.min.js"></script>
-<script src="three-post.js"></script>
-<script src="js/base.js"></script>
-<script src="js/scene.js"></script>
-<script src="js/office.js"></script>
-<script src="js/people.js"></script>
-<script src="js/app.js"></script>
-<script src="js/settings.js"></script>
-<script src="js/start.js"></script>
+<div id="react-root"></div>
+<!-- Bestehender Code, wird Stück für Stück durch React ersetzt -->
+<script src="/legacy/three.min.js"></script>
+<script src="/legacy/three-post.js"></script>
+<script src="/legacy/js/base.js"></script>
+<script src="/legacy/js/scene.js"></script>
+<script src="/legacy/js/office.js"></script>
+<script src="/legacy/js/people.js"></script>
+<script src="/legacy/js/app.js"></script>
+<script src="/legacy/js/settings.js"></script>
+<script src="/legacy/js/start.js"></script>
+<script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
