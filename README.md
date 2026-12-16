@@ -59,6 +59,13 @@ woran gearbeitet wurde. Darunter stehen der Lernstand und alles, was diese Woche
 „In Anki lernen“ zählt die Karten beim Klick frisch und öffnet den Stapel, in dem wirklich Karten fällig sind.
 Liegen sie in mehreren Unterstapeln eines Themas, öffnet sich der gemeinsame Oberstapel.
 
+## Anki-Abfrage in der App
+
+Fragt der Kanzleichef Anki-Karten ab, läuft das über Ankis eigenen Lernbildschirm: Anki wählt die Karte,
+„Aufdecken“ und die Bewertung gehen an Anki, als hätte Nina dort geklickt. So zählen die Wiederholungen
+auch für Add-ons, die auf Ankis Lernbildschirm hören. Kommt eine Bewertung nicht an, sagt die App es sofort.
+Nach der Runde gleicht die App mit AnkiWeb ab.
+
 ## Lernstand
 
 Der Lernstand einer Akte ist neu, gelesen, gelernt oder sitzt. Er kommt aus `status:` in der Notiz und
