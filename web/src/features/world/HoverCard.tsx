@@ -52,19 +52,7 @@ function content(act: Act, h: Extra): { title: string; lines: string[]; hint?: s
     return {
       title: 'Bibliothek',
       lines: voll.length ? voll.map(([name, n]) => `${name}: ${n.toLocaleString('de-DE')}`) : ['Alle Regale sind noch leer'],
-      hint: 'Klicken: ans Regal gehen',
-    }
-  }
-  if (act === 'led') {
-    const w = h.woche
-    return {
-      title: 'Statistik Tower',
-      lines: [
-        ...(h.exam ? [`${h.exam.title}: ${h.exam.days <= 0 ? 'heute' : h.exam.days === 1 ? 'morgen' : `in ${h.exam.days} Tagen`}`] : []),
-        ...(w ? [`Diese Woche ${std(w.act)}${w.goal ? ` von ${std(w.goal)}` : ''} gelernt`] : []),
-        ...(h.sem ? [`${h.sem.n}. Semester zu ${h.sem.pct} % geschafft`] : []),
-      ],
-      hint: 'Klicken: Anzeigetafel öffnen',
+      hint: 'Klicken: Dateien durchsuchen',
     }
   }
   if (act === 'park') {

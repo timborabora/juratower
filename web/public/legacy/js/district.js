@@ -83,6 +83,7 @@ function verkehrStep(dt){if(verkehrAn()){viertel.verkehr.schritt(dt);viertel.zei
 /* --- Klick und Zeiger: welches Feld liegt unter der Maus? Der Turm verdeckt die Felder dahinter. --- */
 function districtAt(cx,cy){const rc=renderer.domElement.getBoundingClientRect();mv.set((cx-rc.left)/rc.width*2-1,-(cy-rc.top)/rc.height*2+1);ray.setFromCamera(mv,cam);
   const h=ray.intersectObject(district,true)[0];if(!h)return null;const t=ray.intersectObjects([topF,tower,baseG],true)[0];
-  return t&&t.distance<h.distance?null:h.object.userData.act||null}
+  const a=h.object.userData.act||null;
+  return t&&t.distance<h.distance||a==='led'?null:a} // Statistik Tower: kein Klick, kein Hover, die Bildschirme zeigen schon alles
 function districtClick(act){openGeb(act)} // Panels: panele.js
 placeDistrict();
