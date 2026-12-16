@@ -33,16 +33,17 @@ function openFig(id){
   const list=figNotes(id),up=floor===curSem?EV.filter(e=>e.fig===id&&e.end>=new Date()).slice(0,3):[];
   let h=list.length?`<p style="margin:0 0 8px;font-size:14px"><strong style="font-size:24px">${pct(list)} %</strong> gelernt</p>`:'';
   if(up.length)h+=grp('clock','Als Nächstes geplant',null,up.map(evItem).join(''));
+  h+=`<section class="grp" id="figZeit" data-fig="${esc(id)}"></section>`;
   const sk=figPdfs(id);
   if(list.length)h+=grp('folder','Vorlesungen',list.length,list.map(noteItem).join(''));
   if(sk.length)h+=grp('pdf','Skripte',sk.length,sk.map(p=>`<button class="item ni" data-pdf="${pdfs.indexOf(p)}"><span class="ii">${pic('pdf')}</span><span class="it"><strong>${esc(p.name.replace(/\.pdf$/i,''))}</strong><small>${esc(p.dir)}${fNum(p.mb)} MB</small></span></button>`).join(''));
   if(!list.length&&!sk.length)h+='<p class="note">Hier liegt in diesem Semester nichts.</p>';
-  h+=`<div style="margin-top:6px">${list.length?`<button class="ghost" id="quizHere">Abfragen lassen</button>`:''}${ankiOk&&decksFor(f.zone,id).length?`<button class="ghost" id="ankiHere">In Anki lernen${dueFig[id]?' ('+dueFig[id]+')':''}</button>`:''}<button class="ghost" id="timeHere">${running&&running.fig===id?'Lernzeit stoppen':'Lernzeit starten'}</button><button class="ghost" id="trainHere">Schemata üben</button></div>`;
+  h+=`<div style="margin-top:6px">${list.length?`<button class="ghost" id="quizHere">Abfragen lassen</button>`:''}${ankiOk&&decksFor(f.zone,id).length?`<button class="ghost" id="ankiHere">In Anki lernen${dueFig[id]?' ('+dueFig[id]+')':''}</button>`:''}<button class="ghost" id="trainHere">Schemata üben</button></div>`;
   show(personName(id),`${f.name} · ${z.name}`,h);
   pb.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>openPdf(pdfs[+b.dataset.pdf]));
   $('quizHere')&&($('quizHere').onclick=()=>openChef(id,true));
   $('ankiHere')&&($('ankiHere').onclick=()=>reviewIn(f.zone,id));
-  $('timeHere').onclick=()=>{if(running&&running.fig===id)stopTimer();else{if(running)stopTimer();startTimer(id)}openFig(id)};
+  figZeit();
   $('trainHere').onclick=()=>{trFilter=f.zone;openTrain('schema')};
 }
 // Übersicht eines Rechtsgebiets: alle Themen des Raums mit Stand, Akten, Skripten und Karten

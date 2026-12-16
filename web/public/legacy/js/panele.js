@@ -110,4 +110,22 @@ function parkZeigen(){
   show('Park',`Stufe ${s} von 5`,h);
   pb.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{parkBild=+b.dataset.s;gebNeu()})}
 
+/* ================= Lernzeit bei einer Person =================
+   Steht im Panel jeder Person im Rechtsgebiet: starten, notieren, stoppen und was diese Woche dazu gelernt wurde. */
+const figText={};
+function figZeit(){const el=$('figZeit');if(!el)return;const id=el.dataset.fig,an=running&&running.fig===id,m0=+monday(T0),m1=+addD(monday(T0),7);
+  const N=learnLog.filter(n=>n.fig===id&&n.at>=m0&&n.at<m1),S=sessions.filter(s=>s.fig===id&&s.start>=m0&&s.start<m1);
+  const L=[...N.map(n=>({at:n.von||n.at,n,s:S.find(s=>s.start===n.von)})),...S.filter(s=>!N.some(n=>n.von===s.start)).map(s=>({at:s.start,s}))].sort((a,b)=>b.at-a.at);
+  const dauer=ms=>{const m=Math.round(ms/6e4);return m<60?m+' Min.':`${Math.floor(m/60)} Std.${m%60?' '+m%60+' Min.':''}`},sum=S.reduce((a,s)=>a+s.end-s.start,0);
+  let h=`<div class="gh">${pic('clock')}<span>Lernzeit</span>${sum?`<em>${dauer(sum)}</em>`:''}</div>`;
+  h+=an?`<p class="lz"><b data-uhr>${uhr(Date.now()-running.start)}</b> seit ${esc(fTime(new Date(running.start)))} Uhr</p>`:running?`<p class="note">Gerade läuft ${esc(figOf(running.fig).name)}. Startest du hier, wird das gestoppt und gespeichert.</p>`:'';
+  h+=`<textarea id="fzText" rows="2" aria-label="Woran hast du gearbeitet?" placeholder="Woran hast du gearbeitet?">${esc(figText[id]||'')}</textarea><div class="fzk">${an?'<button class="act" id="fzStop">Stoppen und speichern</button>':'<button class="act" id="fzStart">Lernzeit starten</button>'}<button class="ghost" id="fzNote">Nur notieren</button></div>`;
+  h+=`<div class="sec">Diese Woche gelernt</div>`;
+  let tag='';h+=L.length?L.map(x=>{const d=new Date(x.at),k=iso(d),kopf=k!==tag?`<p class="fzt">${k===iso(new Date())?'Heute':esc(d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'short'}))}</p>`:'';tag=k;
+      return kopf+`<div class="fze"><div>${x.n?`<p>${esc(x.n.text)}</p>`:''}<small>${x.s?`${esc(fTime(new Date(x.s.start)))} bis ${esc(fTime(new Date(x.s.end)))} Uhr · ${dauer(x.s.end-x.s.start)}`:esc(fTime(new Date(x.n.at)))+' Uhr'}</small></div>${x.n?`<button data-nw="${esc(x.n.id)}" aria-label="Notiz löschen" title="Notiz löschen">✕</button>`:''}</div>`}).join(''):'<p class="note">Noch nichts.</p>';
+  el.innerHTML=h;
+  const t=$('fzText'),b=$('fzNote'),nimm=()=>{const v=t.value.trim();figText[id]='';return v};
+  t.oninput=()=>{figText[id]=t.value;b.disabled=!t.value.trim()};b.disabled=!t.value.trim();
+  klick('fzStart',()=>{if(running)stopTimer();startTimer(id)});klick('fzStop',()=>stopTimer(nimm()));klick('fzNote',()=>addLearnNote(nimm(),id));
+  el.querySelectorAll('[data-nw]').forEach(x=>x.onclick=()=>{if(confirm('Diese Notiz löschen?'))removeLearnNote(x.dataset.nw)})}
 setInterval(()=>{if(running)document.querySelectorAll('[data-uhr]').forEach(e=>{e.textContent=uhr(Date.now()-running.start)})},1000);

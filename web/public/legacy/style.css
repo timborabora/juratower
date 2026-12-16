@@ -664,3 +664,10 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 .pbild{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:#adb3c3}
 .stufen{display:flex;gap:6px;margin:12px 0 16px}.stufen button{flex:1;height:34px;border-radius:999px;border:1px solid var(--input);background:var(--card);cursor:pointer;font-weight:600;font-size:13px}
 .stufen .an{background:#bfe3bd;border-color:#a5d3a3}.stufen .on{box-shadow:0 0 0 2px var(--primary)}
+
+/* Lernzeit bei einer Person */
+#figZeit textarea{display:block;width:100%;border-radius:14px;border:1px solid var(--input);background:var(--bg);padding:9px 13px;font-size:14px;resize:vertical;margin:8px 0}
+.fzk{display:flex;gap:8px}.fzk .ghost{height:38px;margin:0}
+.lz{margin:6px 0 0;color:var(--mute);font-size:13px}.lz b{font-size:24px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:4px}
+.fzt{margin:8px 0 4px;font-size:12.5px;font-weight:500}.fze{display:flex;align-items:flex-start;gap:8px;border:1px solid var(--input);border-radius:12px;padding:8px 6px 8px 12px;margin-bottom:6px}.fze>div{flex:1}.fze p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.fze small{color:var(--mute);font-size:12px}
+.fze button{border:0;background:none;cursor:pointer;color:var(--mute);width:26px;height:26px;border-radius:999px}.fze button:hover{background:var(--muted);color:var(--ink)}
