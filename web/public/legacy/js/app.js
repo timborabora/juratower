@@ -417,6 +417,6 @@ function zoneTier(zid){const ns=FIGS.filter(f=>f.zone===zid&&!f.hidden).flatMap(
 function applyTiers(){const seen=store.get('kanzlei.tiers',{}),key=s=>s+':';let changed=false;
   LAW.forEach(z=>{const t=locked?0:zoneTier(z.id);z.tier=t;
     z.tierItems.forEach((list,i)=>list.forEach(g=>{g.userData.off=i>=t;g.visible=i<t}));
-    const gold=t>=4;if(z.gold!==gold){z.gold=gold;const old=z.textMesh.material.map;z.textMesh.material.map=floorText(z.label,gold?'#b8860b':'#'+z.col.clone().multiplyScalar(.62).getHexString());z.textMesh.material.needsUpdate=true;old&&old.dispose()}
+    const gold=t>=4;if(z.gold!==gold){z.gold=gold;zoneGold(z)}
     const k=floor+':'+z.id;if(!locked&&floor===curSem&&t>(seen[k]||0)){if(seen[k]!==undefined)toast(`${z.name}: Raum aufgewertet – ${TIER_TXT[t-1]}`);seen[k]=t;changed=true}});
   if(changed)store.set('kanzlei.tiers',seen);dirtyShadow();poke()}

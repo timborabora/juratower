@@ -219,8 +219,9 @@ tags: [strafrecht]
 
 window.__dbg=()=>{let m=0;scene.traverse(o=>{if(o.isMesh&&o.visible)m++});return{calls:renderer.info.render.calls,tris:renderer.info.render.triangles,meshes:m,merged:mergedCount,q:quality}};
 /* ================= Kleine Szenen: Kaffeegang, Dampf ================= */
-const steam=[];{const sm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.0,depthWrite:false});
-  for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),sm.clone());m.position.set(.5,1.5,-14.2);topF.add(m);steam.push(m)}}
+const STEAM=[.6/WS,1.2,-20.1/WS],steam=[];{ // über der Tasse an der Kaffeemaschine
+ const sm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.0,depthWrite:false});
+  for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),sm.clone());m.position.set(STEAM[0],STEAM[1],STEAM[2]);topF.add(m);steam.push(m)}}
 let walker=null,nextWalk=performance.now()+20000;
 function walkPath(f){const z=zoneMap[f.zone],sx=Math.sign(z.x),S=new THREE.Vector3(f.pos.x,0,f.pos.z-.55);
   return [S,new THREE.Vector3(S.x-1.1,0,S.z),new THREE.Vector3(z.x,0,z.z-sx*0+0),new THREE.Vector3(sx*4.2,0,-9),new THREE.Vector3(sx*1.7,0,-9),new THREE.Vector3(sx*1.7,0,-12.6),new THREE.Vector3(1.2+sx*.4,0,-13.35)]}
@@ -240,7 +241,7 @@ function walkStep(dt,t){const w=walker,f=w.f,speed=1.7;
 
 /* ================= Anwälte im Flur, Aufzug ================= */
 const npcs=[];
-const NG={E:[-13.4,0],I:[-16.3,0],W:[-7,.6],R0:[-2.5,-2.5],R1:[-2.5,2.5],R2:[2.5,2.5],R3:[2.5,-2.5],N:[-.8,-9.5],S:[.9,9.6],O:[9.8,-.9],C:[-1.4,-12.6]};
+const NG={E:[-13.4,0],I:[-16,0],W:[-7,.6],R0:[-2.5,-2.5],R1:[-2.5,2.5],R2:[2.5,2.5],R3:[2.5,-2.5],N:[-.8,-9.5],S:[.2,9.6],O:[9.8,-.9],C:[-1.4,-12.6]};
 const NE={E:['W','I'],I:['E'],W:['E','R0','R1'],R0:['W','R1','R3','N'],R1:['W','R0','R2','S'],R2:['R1','R3','S','O'],R3:['R0','R2','O','N'],N:['R0','R3','C'],S:['R1','R2'],O:['R2','R3'],C:['N']};
 function npath(a,b){const prev={[a]:null},q=[a];while(q.length){const x=q.shift();if(x===b)break;for(const y of NE[x])if(!(y in prev)){prev[y]=x;q.push(y)}}const out=[];for(let x=b;x;x=prev[x])out.unshift(x);return out}
 const SUITS=[0x252b36,0x1f2a44,0x3b4150,0x2f2a26,0x44474f];
@@ -261,12 +262,12 @@ function npcStep(n,dt,t){
   n.arms[0].rotation.x=Math.sin(t*8)*.5;n.arms[1].rotation.x=-Math.sin(t*8)*.5;n.legs[0].rotation.x=-Math.sin(t*8)*.55;n.legs[1].rotation.x=Math.sin(t*8)*.55;n.head.rotation.y=0;
   if(n.u>=1){n.seg++;n.u=0;if(n.state==='in'&&n.route[n.seg]==='I')n.done=true}}
 function elevStep(dt){elev.t+=dt;
-  if(elev.state==='closed'&&elev.t>elev.next){elev.state='opening';elev.t=0;if(npcs.length<4&&Math.random()<.85)elev.spawn=true}
+  if(elev.state==='closed'&&elev.doors.length&&elev.t>elev.next){elev.state='opening';elev.t=0;if(npcs.length<4&&Math.random()<.85)elev.spawn=true}
   else if(elev.state==='opening'){elev.open=Math.min(1,elev.t/1.1);if(elev.open>=1){elev.state='open';elev.t=0;if(elev.spawn){spawnNpc();elev.spawn=false}}}
   else if(elev.state==='open'&&elev.t>3.6&&!npcs.some(n=>!n.done&&(n.state==='in'||(n.route[n.seg]==='I'&&n.state==='out')))){elev.state='closing';elev.t=0}
   else if(elev.state==='closing'){elev.open=Math.max(0,1-elev.t/1.1);if(elev.open<=0){elev.state='closed';elev.t=0;elev.next=7+Math.random()*9;
     for(let i=npcs.length-1;i>=0;i--)if(npcs[i].done){topF.remove(npcs[i].g);npcs.splice(i,1)}}}
-  elev.doors.forEach(d=>{d.position.z=d.userData.sd*(DG/2+elev.open*(DG+.05))});elev.lamp.material.color.setHex(elev.state==='closed'?0xf2c94c:0x86efac)}
+  elev.doors.forEach(d=>{d.position.z=d.userData.sd*elev.open*1.5/WS});elev.lamp.material.color.setHex(elev.state==='closed'?0xf2c94c:0x86efac)}
 
 /* ================= Impulse & Schleife ================= */
 const pulses=[],pg=new THREE.SphereGeometry(.18,10,10);
@@ -292,11 +293,9 @@ function frame(){
       else{f.head.rotation.x=.35;f.head.rotation.y=0;f.arms[0].rotation.x=f.arms[1].rotation.x=-.9}});
     if(t-lastAmb>2.4&&notes.length&&!switching){lastAmb=t;const b=FIGS.filter(f=>figNotes(f.id).length);if(b.length)pulse(null,b[Math.floor(Math.random()*b.length)].id)}
     if(!locked&&!switching){elevStep(dt);npcs.forEach(n=>npcStep(n,dt,t))}
-    {const wp=walker?new THREE.Vector3().setFromMatrixPosition(walker.f.p.matrixWorld).divide(new THREE.Vector3(WS,1,WS)):null;let moved=false;
-     doors.forEach(d=>{const near=wp&&Math.hypot(wp.x-d.x,wp.z-d.z)<2.2;const k=Math.max(0,Math.min(1,d.k+(near?dt*2.5:-dt*1.6)));if(k!==d.k){d.k=k;d.g.rotation.y=d.r0+(d.r1-d.r0)*(k*k*(3-2*k));moved=true}});if(moved)dirtyShadow()}npcs.forEach(n=>n.g.visible=!locked&&!switching);
+    npcs.forEach(n=>n.g.visible=!locked&&!switching);
     if(walker)stopWalk(); // Personen im Raum bleiben am Platz
-    plants.forEach((g,i)=>g.rotation.z=Math.sin(t*.8+i)*.025);
-    steam.forEach((m,i)=>{const ph=(t*.45+i/steam.length)%1;m.position.set(.5+Math.sin(ph*6+i)*.05,1.48+ph*.9,-14.2);m.scale.setScalar(.6+ph*1.6);m.material.opacity=.45*Math.sin(ph*Math.PI)});
+    steam.forEach((m,i)=>{const ph=(t*.45+i/steam.length)%1;m.position.set(STEAM[0]+Math.sin(ph*6+i)*.05,STEAM[1]+ph*.9,STEAM[2]);m.scale.setScalar(.6+ph*1.6);m.material.opacity=.45*Math.sin(ph*Math.PI)});
     if(snowPts.visible){const a=snowPts.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*2.2;if(y<-12)y=28;a.setY(i,y);let x=a.getX(i)+Math.sin(t+i)*dt*.3;if(Math.abs(x)<17.5*WS&&Math.abs(a.getZ(i))<17.5*WS)x=Math.sign(x||1)*17.6*WS;a.setX(i,x)}a.needsUpdate=true}
   }
   for(let i=pulses.length-1;i>=0;i--){const p=pulses[i];p.t+=dt;if(p.t>=1){furn.remove(p.m);p.m.material.dispose();pulses.splice(i,1);continue}
@@ -317,7 +316,7 @@ function frame(){
     if(f._show!==show){f._show=show;f.el.classList.toggle('hid',!show)}f.el.classList.toggle('full',full||f.id===focused);f.el.classList.toggle('mini',!!f.special&&!near&&f.id!==focused&&!(f.zone&&f.zone===hoverZone))});
   zEls.forEach((e,i)=>{const z=LAW[i];if(z.id===hoverZone)z._seen=nowMs;const hov=nowMs-(z._seen||0)<260;e.classList.toggle('hid',zm>1.9||focused==='zone:'+z.id||hov);e.classList.toggle('on',LAW[i].id===hoverZone)});
   ZONES.forEach(z=>{const on=z.id===hoverZone;z.floorMat.emissive.copy(z.col).multiplyScalar(on?.14:0);
-    if(z.rimMat){if(z.off)z.rimMat.color.set(0xcfcbc5);else{z.rimMat.color.copy(z.gold?new THREE.Color(0xd4a63a):z.col);if(on)z.rimMat.color.lerp(new THREE.Color(0xffffff),.25)}}
+    if(z.rim){const an=!z.off&&(on||z.gold);z.rim.userData.off=!an;if(!switching)z.rim.visible=an;z.rimMat.color.copy(z.gold?GOLD:z.col);if(on)z.rimMat.color.lerp(WEISS,.45)}
     if(z.glass)z.glass.opacity=hoverZone&&!on?.18:on?.42:.3});
   floorEls.forEach(f=>put(f.el,-15.3*WS,f.y+ty,15.3*WS));
 }

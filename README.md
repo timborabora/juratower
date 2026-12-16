@@ -46,9 +46,9 @@ früher ad hoc signiert.
 
 ## Personen
 
-Unter Einstellungen → Personen lassen sich pro Rechtsgebiet bis zu acht Personen anlegen, umbenennen
+Unter Einstellungen → Personen lassen sich pro Rechtsgebiet bis zu zehn Personen anlegen, umbenennen
 und entfernen. Fach und Stichwörter bestimmen, welche Vorlesungen, Skripte und Termine bei wem landen.
-Die Räume bieten Platz für acht Schreibtische im Raster 3 × 3, die Mitte bleibt für den Schriftzug frei.
+In jedem Raum stehen zehn Schreibtische in zwei Reihen, dazwischen liegt der Teppich mit dem Schriftzug.
 Pro Person lässt sich festlegen, in welchen Semestern es die Vorlesung gab und welche Ordner dazugehören.
 
 ## Belohnungen

@@ -114,12 +114,12 @@ function applyFloor(){
   $('ftitle').innerHTML='';applyCrumb();
   applyZonesOn();buildTower(floor);refreshAll();applyStreak();
 }
-function applyZonesOn(){const grey=new THREE.Color(0xdedbd6);
-  LAW.forEach((z,i)=>{const on=zoneOn(z.id);z.off=!on;z.floorBase=z.floorBase||z.floorMat.color.clone();z.floorMat.color.copy(on?z.floorBase:grey);if(z.carpetMat){z.carpetBase=z.carpetBase||z.carpetMat.color.clone();z.carpetMat.color.copy(on?z.carpetBase:new THREE.Color(0xe8e5e0))}if(z.glass){z.glassBase=z.glassBase||z.glass.color.clone();z.glass.color.copy(on?z.glassBase:new THREE.Color(0xffffff))}
-    z.textMesh.visible=on;z.bar.userData.off=!on;if(!on)z.bar.visible=false;zEls[i].style.display=(locked||!on)?'none':'';
-    const sx=Math.sign(z.x),sz=Math.sign(z.z);let k=0;
-    FIGS.filter(f=>f.zone===z.id).forEach(f=>{const vis=on&&figInSem(f,floor)&&k<MAX_PER_ZONE;f.g.visible=vis;f.el.style.display=(locked||!vis)?'none':'';f.hidden=!vis;
-      if(vis){const sl=SLOTS[k++],x=z.x+sx*sl[0]*SLOT_W/WS,zz=z.z+sz*sl[1]*SLOT_W/WS;f.pos.set(x,0,zz);f.wpos.set(x*WS,0,zz*WS);f.g.position.x=x;f.g.position.z=zz;if(f.g.userData.b)f.g.userData.b.d=(3*.17+Math.hypot(x,zz)/21*.2)*.78}})});
+function applyZonesOn(){
+  LAW.forEach((z,i)=>{const on=zoneOn(z.id);z.off=!on;zonePaint(z,on);
+    z.bar.userData.off=!on;if(!on)z.bar.visible=false;z.barTrack.userData.off=!on;z.barTrack.visible=on;zEls[i].style.display=(locked||!on)?'none':'';
+    let k=0;
+    FIGS.filter(f=>f.zone===z.id).forEach(f=>{const vis=on&&figInSem(f,floor)&&k<MAX_PER_ZONE;f.g.visible=vis;f.g.userData.off=!vis;f.el.style.display=(locked||!vis)?'none':'';f.hidden=!vis;
+      if(vis){seatFig(f,k++);if(f.g.userData.b)f.g.userData.b.d=(3*.17+Math.hypot(f.pos.x,f.pos.z)/21*.2)*.78}})});
   if(hoverZone&&!zoneOn(hoverZone))hoverZone=null;dirtyShadow();poke()}
 let switching=false;
 const clamp01=x=>Math.max(0,Math.min(1,x)),easeBack=x=>{const c=1.5;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},easeIO=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2;
@@ -127,7 +127,7 @@ const tween=(dur,fn)=>new Promise(r=>{const t0=performance.now(),st=now=>{const 
 // Baut die Einrichtung gestaffelt auf (p von 0 nach 1) oder ab: erst Böden, dann Wände, Möbel, zuletzt die Personen
 function setBuild(p,out){dirtyShadow();poke();(furn.visible?furn:site).children.forEach(c=>{if(c.isLight)return;if(c.userData.nob){c.visible=p>.55&&!c.userData.off;return}let b=c.userData.b;
   if(!b){const layer=c.userData.layer!==undefined?c.userData.layer:c.isGroup?(c.userData.fig?3:2):(c.position.y<.13?0:1);b=c.userData.b={y:c.position.y,s:c.scale.clone(),d:(layer*.17+Math.hypot(c.position.x,c.position.z)/21*.2)*.78,layer}}
-  const l=clamp01((p-b.d)/.4),e=out?l*l:(b.layer?easeBack(l):easeIO(l)),k=Math.max(e,.0001);c.visible=l>0;
+  const l=clamp01((p-b.d)/.4),e=out?l*l:(b.layer?easeBack(l):easeIO(l)),k=Math.max(e,.0001);c.visible=l>0&&!c.userData.off;
   if(b.layer===0)c.scale.set(b.s.x*k,b.s.y,b.s.z*k);
   else if(b.layer===1){c.scale.set(b.s.x,b.s.y*k,b.s.z);c.position.y=b.y*k}
   else{c.scale.copy(b.s).multiplyScalar(k);c.position.y=b.y+(1-Math.min(e,1))*2.2}})}

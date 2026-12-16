@@ -75,7 +75,7 @@ const FIGS=[
 ];
 const figOf=id=>FIGS.find(f=>f.id===id)||(id&&id!=='sek'?FIGS.find(f=>f.id==='sek'):undefined);
 const zoneOfFig=id=>(figOf(id)||{}).zone;
-// Standard-Besetzung; in den Einstellungen lassen sich bis zu 8 Personen pro Gebiet anlegen
+// Standard-Besetzung; in den Einstellungen lassen sich bis zu 10 Personen pro Gebiet anlegen
 const DEF_PEOPLE=FIGS.filter(f=>!f.special).map(f=>({id:f.id,zone:f.zone,name:f.name,role:f.role,words:''})),DEF_KW=Object.fromEntries(FIGS.filter(f=>f.kw).map(f=>[f.id,f.kw.source]));
 const escRe=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function peopleList(){return (typeof cfg!=='undefined'&&cfg.people)||DEF_PEOPLE}
