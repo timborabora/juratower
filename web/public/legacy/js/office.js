@@ -79,7 +79,10 @@ function renderSide(){
     streak:{n:sN,today:did(iso(new Date())),week:[...Array(7)].map((_,i)=>{const dt=addD(T0,i-6);return {on:did(iso(dt)),today:i===6,label:dt.toLocaleDateString('de-DE',{weekday:'short'})}})},
     ankiOk:!!ankiOk,ankiDue:ankiOk?ankiDueTotal():0,
     due:notesAll.filter(isDue).sort((a,b)=>(a.rep||0)-(b.rep||0)).slice(0,6).map(n=>({title:n.title,zone:zoneOfFig(n.fig),days:n.rep?-daysTo(n.rep):null})),
-    fehler:fehler.length,weak:weakTopics(),pdfs:pdfs.length,exam:ex?{title:ex.title,days:daysTo(ex.start),zone:ex.zone||null}:null,
+    fehler:fehler.length,weak:weakTopics(),pdfs:pdfs.length,office:officeName(),overall:pct(notesAll.filter(n=>n.sem<=curSem)),dueN:notesAll.filter(isDue).length,
+    sem:(()=>{const sa=semStart(curSem),sb=semStart(curSem+1),now=new Date();return {n:curSem,view:floor,label:semLabel(floor),curLabel:semLabel(curSem),pct:Math.round(Math.max(0,Math.min(1,(now-sa)/(sb-sa)))*100),left:Math.max(0,Math.ceil((sb-now)/864e5))}})(),
+    examOpen:ex&&ex.zone?notesAll.filter(n=>n.sem===ex.sem&&zoneOfFig(n.fig)===ex.zone&&n.status!=='sitzt').length:null,
+    examDate:ex?fDate(ex.start):null,exam:ex?{title:ex.title,days:daysTo(ex.start),zone:ex.zone||null}:null,
     chef:chefName(),sek:personName('sek'),post,zones:zc};
   dispatchEvent(new CustomEvent('jt:hud',{detail:window.__jtHud}));
 }
@@ -169,10 +172,16 @@ let hoverOff=0;function setHover(h){if(h){clearTimeout(hoverOff);hoverOff=0;if(h
 stage.addEventListener('pointermove',e=>{if(down||locked||switching)return;
   // Über Schildern bleibt der Raum hervorgehoben, sonst entscheidet die Position auf dem Boden
   if(e.target!==renderer.domElement){if(e.target.closest&&e.target.closest('.lb,.zs')){clearTimeout(hoverOff);hoverOff=0;return}setHover(null);return}
-  const h=zoneAt(e.clientX,e.clientY);setHover(h);stage.style.cursor=h||(typeof districtAt==='function'&&districtAt(e.clientX,e.clientY))?'pointer':''});
-stage.addEventListener('pointerleave',()=>setHover(null));
+  const h=zoneAt(e.clientX,e.clientY);setHover(h);
+  const dA=!h&&typeof districtAt==='function'?districtAt(e.clientX,e.clientY):null,tA=!h&&!dA&&towerAt(e.clientX,e.clientY);
+  stage.style.cursor=h||dA?'pointer':'';hoverInfo(dA||(tA?'tower':null),e.clientX,e.clientY)});
+/* Info-Karte beim Überfahren von Gebäuden (React, web/src/features/world/HoverCard) */
+let hoverAct=null;function hoverInfo(act,x,y){if(act!==hoverAct||act){hoverAct=act;dispatchEvent(new CustomEvent('jt:hover',{detail:act?{act,x,y}:null}))}}
+function towerAt(cx,cy){const rc=renderer.domElement.getBoundingClientRect();mv.set((cx-rc.left)/rc.width*2-1,-(cy-rc.top)/rc.height*2+1);ray.setFromCamera(mv,cam);
+  return ray.intersectObjects([topF,tower,baseG],true).length>0}
+stage.addEventListener('pointerleave',()=>{setHover(null);hoverInfo(null)});
 ['pointermove','pointerdown','wheel'].forEach(ev=>stage.addEventListener(ev,poke,{passive:true}));
-stage.addEventListener('pointerdown',e=>{if(e.target!==renderer.domElement)return;down={x:e.clientX,y:e.clientY};moved=0;stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointerdown',e=>{if(e.target!==renderer.domElement)return;hoverInfo(null);down={x:e.clientX,y:e.clientY};moved=0;stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;moved+=Math.abs(dx)+Math.abs(dy);down={x:e.clientX,y:e.clientY};
   if(moved>4){stage.classList.add('drag');const u=(cam.top-cam.bottom)/cam.zoom/stage.clientHeight;
     const r=new THREE.Vector3().setFromMatrixColumn(cam.matrix,0),up=new THREE.Vector3().setFromMatrixColumn(cam.matrix,1);

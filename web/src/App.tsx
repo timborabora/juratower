@@ -5,6 +5,7 @@ import { Timeline } from '@/features/topbar/Timeline'
 import { Dock } from '@/features/topbar/Dock'
 import { TodayCard } from '@/features/today/TodayCard'
 import { WeakCard } from '@/features/today/WeakCard'
+import { HoverCard } from '@/features/world/HoverCard'
 
 /**
  * Die Oberfläche wird Stück für Stück auf React umgezogen. Bis dahin bleibt das
@@ -31,6 +32,7 @@ export function App() {
       </Slot>
       <TodayCard />
       <WeakCard />
+      <HoverCard />
     </>
   )
 }
