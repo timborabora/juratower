@@ -463,9 +463,13 @@ async function revealAnki(){const q=ankiQ;if(!q||q.shown)return;q.shown=true;ren
   if(q.mode==='gui'){try{await anki('guiShowAnswer')}catch(e){}}}
 async function rateAnki(ease){markLearned();const q=ankiQ,id=q.info&&q.info.cardId;let ok=false;
   if(q.mode==='gui'){
+    // guiAnswerCard bewertet immer die Karte, die Anki gerade zeigt. Deshalb nur, wenn es noch dieselbe ist
+    const jetzt=await guiCard();if(jetzt&&jetzt.cardId!==id){toast('In Anki ist schon eine andere Karte dran. Weiter mit dieser.');await showAnkiCard(jetzt);openChef();renderAnkiReader();return}
     const btns=(q.info.buttons||[1,2,3,4]).length,e=Math.min(ease,btns); // alte Lernkarten haben nur drei Knöpfe
-    try{ok=await anki('guiAnswerCard',{ease:e})===true}catch(e){ok=false}
-    if(!ok){try{await anki('guiShowAnswer');ok=await anki('guiAnswerCard',{ease:e})===true}catch(e){}}}
+    const dran=async()=>{const c=await guiCard();return !!c&&c.cardId===id};
+    try{ok=await anki('guiAnswerCard',{ease:e})===true;
+      if(!ok&&await dran()){await anki('guiShowAnswer');ok=await anki('guiAnswerCard',{ease:e})===true}}
+    catch(x){const c=await guiCard();ok=!!c&&c.cardId!==id}} // keine Antwort bekommen, Anki ist aber weiter: Bewertung kam an
   else{try{const r=await anki('answerCards',{answers:[{cardId:id,ease}]});ok=Array.isArray(r)?r[0]!==false:r!==false}catch(e){ok=false}}
   q.stats[ease]++;q.hist.push({q:q.qt,ease,ok});q.i++;
   if(!ok){q.fail++;q.rated=false;toast('Diese Bewertung kam in Anki nicht an. Bitte dort nachholen.')}
