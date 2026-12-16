@@ -9,7 +9,7 @@ function flyTo(t,z){const t0=performance.now(),fromT=target.clone(),fromZ=cam.zo
 function select(id){FIGS.forEach(f=>{f.el.classList.toggle('sel',f.id===id);f.sel.material.opacity=f.id===id?.9:0});
   if(id&&id!==focused){const f=figOf(id);focused=id;flyTo(new THREE.Vector3(f.wpos.x,1.1,f.wpos.z),3.4*WS)}
   else if(!id&&focused){focused=null;flyTo(HOME_T,1)}}
-const PI={file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',pdf:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M8.5 15.5h1.2a1.2 1.2 0 0 0 0-2.4H8.5V17M13 13.1V17h.8a1.9 1.9 0 0 0 0-3.9Z"/>'};
+const PI={pen:'<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',pdf:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M8.5 15.5h1.2a1.2 1.2 0 0 0 0-2.4H8.5V17M13 13.1V17h.8a1.9 1.9 0 0 0 0-3.9Z"/>'};
 const pic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PI[k]}</svg>`;
 function grp(icon,title,count,inner){return `<section class="grp"><div class="gh">${pic(icon)}<span>${esc(title)}</span>${count!=null?`<em>${count}</em>`:''}</div>${inner}</section>`}
 function evItem(e){const z=zoneMap[e.zone];return `<div class="item evi"><span class="ii" style="--ic:${z?z.c:'var(--mute)'}">${pic('cal')}</span><span class="it"><strong>${esc(e.title)}</strong><small>${esc(fDate(e.start))} · ${e.allDay?'ganztägig':esc(fTime(e.start))+' Uhr'}</small></span></div>`}
@@ -27,23 +27,68 @@ function show(t,s,h,foot=''){
     pb.innerHTML='';pb.appendChild(nt);const c=document.createElement('div');c.className='tabc in';c.innerHTML=tmp.innerHTML;pb.appendChild(c)}
   else pb.innerHTML=h;
   pt.textContent=t;ps.textContent=s;pf.innerHTML=foot;bind();$('ctx').classList.add('detail');pb.scrollTop=0}
+/* Symbole für die Aktionen im Personen-Panel (Strichstil wie PI). Anki: Karteikarten mit Stern. */
+const PA={
+  anki:'<rect x="3.5" y="6" width="12" height="15" rx="2.2" transform="rotate(-8 9.5 13.5)"/><rect x="8.5" y="3" width="12" height="15" rx="2.2" fill="var(--card)"/><path d="m14.5 6.6 1.1 2.3 2.5.4-1.8 1.8.4 2.5-2.2-1.2-2.2 1.2.4-2.5-1.8-1.8 2.5-.4Z" fill="currentColor" stroke-width="1.2"/>',
+  quiz:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12Z"/><path d="M10.2 9.6a2 2 0 0 1 3.8.8c0 1.4-2 1.8-2 3"/><path d="M12 16.2h.01"/>',
+  play:'<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5Z" fill="currentColor"/>',
+  stop:'<circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor"/>',
+  schema:'<path d="M5 4h6v5H5zM13 15h6v5h-6zM5 9v8.5h8M8 9v3h5"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/>'};
+const pai=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PA[k]}</svg>`;
+const paBtn=(id,icon,title,sub,cls='')=>`<button type="button" class="pa ${cls}" id="${id}"><span class="pai">${pai(icon)}</span><span class="pat"><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></button>`;
+let figNoteOpen=false;
 function openFig(id){
   if(locked)return;if(id==='sek')return openSek();if(id==='chef')return openChef();
-  const f=figOf(id),z=zoneMap[f.zone];select(id);panelMode=null;
+  const f=figOf(id),z=zoneMap[f.zone],same=focused===id&&panelMode&&panelMode.fig===id;select(id);
+  panelMode=()=>{const a=document.activeElement;if(a&&pb.contains(a)&&a.tagName==='TEXTAREA')return;const y=pb.scrollTop;openFig(id);pb.scrollTop=y};panelMode.fig=id;
+  if(!same)figNoteOpen=false;
   const list=figNotes(id),up=floor===curSem?EV.filter(e=>e.fig===id&&e.end>=new Date()).slice(0,3):[];
-  let h=list.length?`<p style="margin:0 0 8px;font-size:14px"><strong style="font-size:24px">${pct(list)} %</strong> gelernt</p>`:'';
+  const m0=monday(T0),wkS=sessions.filter(x=>x.fig===id&&x.start>=+m0&&x.start<+addD(m0,7)),wkH=wkS.reduce((a,x)=>a+(x.end-x.start)/36e5,0);
+  const wkL=learnLog.filter(x=>x.fig===id&&x.at>=+m0&&x.at<+addD(m0,7)).sort((a,b)=>a.at-b.at);
+  const mine=running&&running.fig===id,hasAnki=ankiOk&&decksFor(f.zone,id).length,due=dueFig[id]||0;
+  let h='';
+  // 1. Lernzeit läuft: stoppen und gleich notieren, woran gearbeitet wurde
+  if(mine){const min=Math.max(1,Math.round((Date.now()-running.start)/60000));
+    h+=`<div class="prun" style="--zc:${z.c}"><div class="prh"><span class="pdot"></span><b>Lernzeit läuft</b><span>seit ${esc(fTime(new Date(running.start)))} Uhr · ${min} min</span></div>
+      <label for="stopNote">Woran hast du gearbeitet?</label>
+      <textarea id="stopNote" rows="3" placeholder="z. B. Rücktritt vom Versuch: Freiwilligkeit, fehlgeschlagener Versuch"></textarea>
+      <div class="prb"><button type="button" class="act" id="stopSave">${pai('stop')}Stoppen und notieren</button><button type="button" class="ghost" id="stopOnly">Ohne Notiz stoppen</button></div></div>`}
+  // 2. Aktionen ganz oben
+  h+=`<div class="pacts">`+
+    (hasAnki?paBtn('ankiHere','anki','In Anki lernen',due?`${due} ${due===1?'Karte':'Karten'} fällig`:'nichts fällig','anki'):'')+
+    (list.length?paBtn('quizHere','quiz','Abfragen lassen',`${list.length} ${list.length===1?'Akte':'Akten'}`):'')+
+    (mine?'':paBtn('timeHere','play','Lernzeit starten',running?`stoppt ${figOf(running.fig).name}`:`${fNum(wkH)} h diese Woche`))+
+    paBtn('trainHere','schema','Schemata üben',z.name)+
+    `</div>`;
+  // 3. Lernstand
+  if(list.length){const p=pct(list),a=ankiOk&&ankiFig[id];
+    h+=`<div class="pstand" style="--zc:${z.c}"><div><b>${p} %</b><span>gelernt</span></div><i class="zbar"><i style="width:${p}%"></i></i><small>${['sitzt','gelernt','gelesen','neu'].map(k=>{const c=list.filter(n=>n.status===k).length;return c?`${c} ${k}`:''}).filter(Boolean).join(' · ')}${a&&a.n?` · Anki: ${a.seen} von ${a.n} Karten schon gelernt`:''}</small></div>`}
+  // 4. Diese Woche zu diesem Thema
+  h+=grp('pen','Diese Woche',wkL.length||null,
+    `<p class="note" style="margin:0 0 6px">${wkH?`${fNum(wkH)} h Lernzeit`:'Noch keine Lernzeit'}${wkS.length?` in ${wkS.length} ${wkS.length===1?'Einheit':'Einheiten'}`:''}.</p>`+
+    (wkL.length?`<ul class="plog">${wkL.map(x=>`<li style="--zc:${z.c}"><small>${esc(new Date(x.at).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'}))}</small><p>${esc(x.text)}</p></li>`).join('')}</ul>`:'')+
+    (mine?'':figNoteOpen?`<textarea id="figNote" rows="3" placeholder="Was hast du zu ${esc(f.name)} gelernt?" style="width:100%;margin-top:4px"></textarea><div class="prb"><button type="button" class="act" id="figNoteSave">Speichern</button><button type="button" class="ghost" id="figNoteX">Abbrechen</button></div>`
+      :`<button type="button" class="ghost" id="figNoteGo">${pai('pen')}Gelerntes notieren</button>`));
   if(up.length)h+=grp('clock','Als Nächstes geplant',null,up.map(evItem).join(''));
   const sk=figPdfs(id);
   if(list.length)h+=grp('folder','Vorlesungen',list.length,list.map(noteItem).join(''));
   if(sk.length)h+=grp('pdf','Skripte',sk.length,sk.map(p=>`<button class="item ni" data-pdf="${pdfs.indexOf(p)}"><span class="ii">${pic('pdf')}</span><span class="it"><strong>${esc(p.name.replace(/\.pdf$/i,''))}</strong><small>${esc(p.dir)}${fNum(p.mb)} MB</small></span></button>`).join(''));
   if(!list.length&&!sk.length)h+='<p class="note">Hier liegt in diesem Semester nichts.</p>';
-  h+=`<div style="margin-top:6px">${list.length?`<button class="ghost" id="quizHere">Abfragen lassen</button>`:''}${ankiOk&&decksFor(f.zone,id).length?`<button class="ghost" id="ankiHere">In Anki lernen${dueFig[id]?' ('+dueFig[id]+')':''}</button>`:''}<button class="ghost" id="timeHere">${running&&running.fig===id?'Lernzeit stoppen':'Lernzeit starten'}</button><button class="ghost" id="trainHere">Schemata üben</button></div>`;
   show(personName(id),`${f.name} · ${z.name}`,h);
   pb.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>openPdf(pdfs[+b.dataset.pdf]));
   $('quizHere')&&($('quizHere').onclick=()=>openChef(id,true));
-  $('ankiHere')&&($('ankiHere').onclick=()=>reviewIn(f.zone,id));
-  $('timeHere').onclick=()=>{if(running&&running.fig===id)stopTimer();else{if(running)stopTimer();startTimer(id)}openFig(id)};
+  $('ankiHere')&&($('ankiHere').onclick=async()=>{const b=$('ankiHere');b.disabled=true;try{await reviewIn(f.zone,id)}finally{b.disabled=false}});
+  $('timeHere')&&($('timeHere').onclick=()=>{if(running)stopTimer();startTimer(id);openFig(id)});
   $('trainHere').onclick=()=>{trFilter=f.zone;openTrain('schema')};
+  const stop=withNote=>{const t=withNote?$('stopNote').value.trim():'';if(t)addLearnNote(t);stopTimer();if(t)toast('Gestoppt und notiert');openFig(id)};
+  $('stopSave')&&($('stopSave').onclick=()=>stop(true));$('stopOnly')&&($('stopOnly').onclick=()=>stop(false));
+  $('stopNote')&&($('stopNote').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();stop(true)}});
+  $('figNoteGo')&&($('figNoteGo').onclick=()=>{figNoteOpen=true;openFig(id);$('figNote')&&$('figNote').focus()});
+  $('figNoteX')&&($('figNoteX').onclick=()=>{figNoteOpen=false;openFig(id)});
+  const saveFig=()=>{const t=$('figNote').value.trim();if(!t)return;addLearnNote(t,id);figNoteOpen=false;openFig(id)};
+  $('figNoteSave')&&($('figNoteSave').onclick=saveFig);
+  $('figNote')&&($('figNote').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();saveFig()}});
 }
 // Übersicht eines Rechtsgebiets: alle Themen des Raums mit Stand, Akten, Skripten und Karten
 function openZone(zid){if(locked)return;const z=zoneMap[zid];if(!z)return;panelMode=()=>openZone(zid);
@@ -59,7 +104,7 @@ function openZone(zid){if(locked)return;const z=zoneMap[zid];if(!z)return;panelM
   show(z.name,`${floor}. Semester · ${figs.length} ${figs.length===1?'Thema':'Themen'}`,h);
   pb.querySelectorAll('[data-zf]').forEach(b=>b.onclick=()=>openFig(b.dataset.zf));
   $('zQuiz')&&($('zQuiz').onclick=()=>openChef({zone:zid},true));$('zTrain').onclick=()=>{trFilter=zid;openTrain('schema')};
-  $('zAnki')&&($('zAnki').onclick=()=>{openChef();const d=decksFor(zid).sort((a,b)=>(((deckStats[b]||{}).review_count||0)-((deckStats[a]||{}).review_count||0)))[0];startAnkiQuiz(d)})}
+  $('zAnki')&&($('zAnki').onclick=()=>{openChef();const d=byDue(decksFor(zid))[0];startAnkiQuiz(d)})}
 function openVault(){if(locked)return;select(null);panelMode=null;
   show(`Akten · ${floor}. Semester`,sampleNotes?'Beispielnotizen · lade deinen Vault oben':'Dein Obsidian-Vault',
     FIGS.filter(f=>figNotes(f.id).length).map(f=>grp('folder',f.id==='sek'?'Posteingang':f.name,figNotes(f.id).length,figNotes(f.id).map(noteItem).join(''))).join('')||'<p class="note">Keine Notizen in diesem Semester.</p>')}
@@ -257,7 +302,7 @@ function openChef(topic,startQuiz){
   $('startQ')&&($('startQ').onclick=()=>{chatTopic={fig:$('topicSel').value};card=null;drawCard();openChef()});
   $('reveal')&&($('reveal').onclick=()=>{card.shown=true;openChef()});
   $('endCards')&&($('endCards').onclick=()=>{card=null;chatTopic=null;openChef()});
-  pb.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{markLearned();const r=b.dataset.r,n=card.n;
+  pb.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{markLearned();const r=b.dataset.r,n=card.n;rateNote(n,r);
     if(r==='ok'){cardCount.ok++;clearFehler('abfrage',n.title,n.title)}
     else{cardCount[r]++;addFehler({type:'abfrage',note:n.title,key:n.title,detail:r==='part'?'teilweise':'noch nicht'})}
     renderHud();drawCard();openChef()});

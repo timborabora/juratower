@@ -111,9 +111,12 @@ function openNoteReader(n){const r=$('reader'),tok=++rd.token;if(rd.obs)rd.obs.d
   $('rdT').textContent=n.title;$('rdP').textContent=`${n.sem}. Semester · ${n.fig==='sek'?'Posteingang':f.name}${n.src==='notion'?' · aus Notion':''}`;
   const back=notesAll.filter(o=>o.links.some(l=>l.toLowerCase()===n.title.toLowerCase()));
   const B=$('rdB');B.onscroll=null;
-  B.innerHTML=`<article class="md doc"><p class="meta">${pillFor(n.status)}${n.rep?'zuletzt wiederholt '+esc(fDate(n.rep)):'noch nicht wiederholt'}${n.tags.length?' · '+n.tags.slice(0,6).map(t=>'<span class="tg">#'+esc(t)+'</span>').join(' '):''}</p>${md(n.body)||'<p style="color:var(--mute)">Diese Notiz ist leer.</p>'}${back.length?`<div class="backl"><small>Verlinkt von</small>${back.map(o=>`<span class="wl" data-l="${esc(o.title)}">${esc(o.title)}</span>`).join('')}</div>`:''}</article>`;
+  B.innerHTML=`<article class="md doc"><div class="stset" role="group" aria-label="Lernstand dieser Akte">${ST_ORDER.map(k=>`<button type="button" data-st="${k}" class="${k===n.status?'on':''}" style="--sc:${stInfo(k).c}" aria-pressed="${k===n.status}">${k}</button>`).join('')}</div><p class="meta">${n.rep?'zuletzt wiederholt '+esc(fDate(n.rep)):'noch nicht wiederholt'}${n.tags.length?' · '+n.tags.slice(0,6).map(t=>'<span class="tg">#'+esc(t)+'</span>').join(' '):''}</p>${md(n.body)||'<p style="color:var(--mute)">Diese Notiz ist leer.</p>'}${back.length?`<div class="backl"><small>Verlinkt von</small>${back.map(o=>`<span class="wl" data-l="${esc(o.title)}">${esc(o.title)}</span>`).join('')}</div>`:''}</article>`;
   B.scrollTop=0;r.hidden=false;void r.offsetWidth;r.classList.add('in');
   B.querySelectorAll('.wl[data-l]').forEach(x=>x.onclick=()=>openNote(x.dataset.l,n.fig));
+  B.querySelectorAll('[data-st]').forEach(x=>x.onclick=()=>{setProgress(n,x.dataset.st,{manual:true});B.querySelectorAll('[data-st]').forEach(y=>{y.classList.toggle('on',y===x);y.setAttribute('aria-pressed',y===x)});refreshAll();toast(`„${n.title}“: ${x.dataset.st}`)});
+  // 30 Sekunden offen gelesen: aus „neu“ wird „gelesen“
+  if(n.status==='neu')setTimeout(()=>{if(rd.token===tok&&rd.note===n&&!$('reader').hidden&&n.status==='neu'){setProgress(n,'gelesen');const b=B.querySelector('[data-st="gelesen"]');if(b){B.querySelectorAll('[data-st]').forEach(y=>y.classList.toggle('on',y===b))}refreshAll()}},30000);
   B.querySelectorAll('.xl[data-u]').forEach(x=>x.onclick=e=>{e.preventDefault();if(T&&T.opener&&T.opener.openUrl)T.opener.openUrl(x.dataset.u).catch(()=>{})});
   document.querySelectorAll('[data-pdf].on').forEach(b=>b.classList.remove('on'));
   document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',b.dataset.n===n.title))}
@@ -219,11 +222,26 @@ async function refreshAnki(){
       if(t.startsWith('fig:')){const id=t.slice(4);dueFig[id]=(dueFig[id]||0)+due;const z=zoneOfFig(id);dueZone[z]=(dueZone[z]||0)+due}
       else if(t.startsWith('zone:')){const z=t.slice(5);dueZone[z]=(dueZone[z]||0)+due}});
     ankiOk=true;ankiErr='';
+    await ankiProgress(hasRoot?root:'');
   }catch(e){ankiOk=false;ankiErr=e.message}
   refreshAll();if(view==='set')renderSetup();
 }
+/* Lernstand aus Anki: pro Thema der Anteil der Karten, die Nina schon gelernt hat.
+   Junge Karten (schon gesehen, Abstand unter 21 Tagen) zählen halb, reife Karten ganz. */
+let ankiFig={},ankiProgAt=0;
+async function ankiProgress(root){
+  if(Date.now()-ankiProgAt<4*60*1000&&Object.keys(ankiFig).length)return;
+  try{const q=root?`deck:"${root.replace(/"/g,'')}" `:'';
+    const count=async query=>{const ids=await anki('findCards',{query});if(!ids.length)return {};const by=await anki('getDecks',{cards:ids});
+      return Object.fromEntries(Object.entries(by).map(([d,c])=>[d,c.length]))};
+    const seen=await count(q+'-is:new -is:suspended'),mature=await count(q+'prop:ivl>=21 -is:suspended');
+    const next={};decks.forEach(d=>{const t=deckTarget(d);if(!t.startsWith('fig:'))return;const f=t.slice(4),tot=(deckStats[d]||{}).total_in_deck||0;if(!tot)return;
+      const m=mature[d]||0,y=Math.max(0,(seen[d]||0)-m);const a=next[f]||(next[f]={v:0,n:0,seen:0});a.v+=m+y*.5;a.n+=tot;a.seen+=m+y});
+    ankiFig=next;ankiProgAt=Date.now()}catch(e){}}
 setInterval(()=>{if(ankiOk)refreshAnki()},5*60*1000);
-const ankiDueTotal=()=>decks.reduce((a,d)=>a+((deckStats[d]||{}).review_count||0)+((deckStats[d]||{}).learn_count||0),0);
+// Zurück aus Anki: Zahlen sofort auffrischen, nicht erst nach 5 Minuten
+let ankiFocusAt=0;addEventListener('focus',()=>{if(ankiOk&&Date.now()-ankiFocusAt>15000){ankiFocusAt=Date.now();refreshAnki()}});
+const ankiDueTotal=()=>decks.reduce((a,d)=>a+deckDue(d),0);
 let learnDays=new Set(store.get('kanzlei.learndays',[]));
 function markLearned(){const d=iso(new Date());if(learnDays.has(d))return;const before=streak();learnDays.add(d);store.set('kanzlei.learndays',[...learnDays]);const now=streak();
   if(now>before){toast(now===1?'Lerntag gezählt. Die Serie beginnt.':`Lernserie: ${now} Tage in Folge`);applyStreak(true)}renderSide()}
@@ -233,9 +251,29 @@ function streak(){
   let n=0,d=new Date(T0);if(!days.has(iso(d)))d=addD(d,-1);
   while(days.has(iso(d))){n++;d=addD(d,-1)}return n}
 function decksFor(zid,fid){return decks.filter(d=>{const t=deckTarget(d);return fid?t==='fig:'+fid:(t==='zone:'+zid||(t.startsWith('fig:')&&zoneOfFig(t.slice(4))===zid))})}
-async function reviewIn(zid,fid){const ds=decksFor(zid,fid).sort((a,b)=>(((deckStats[b]||{}).review_count||0)-((deckStats[a]||{}).review_count||0)));
-  if(!ds.length)return alertLine('Kein Anki-Stapel diesem Bereich zugeordnet. Zuordnung unter „Einrichtung“.');
-  try{await anki('guiDeckReview',{name:ds[0]})}catch(e){alertLine('Anki: '+e.message)}}
+const deckDue=d=>{const s=deckStats[d]||{};return (s.review_count||0)+(s.learn_count||0)};
+const byDue=ds=>[...ds].sort((a,b)=>deckDue(b)-deckDue(a)||((deckStats[b]||{}).new_count||0)-((deckStats[a]||{}).new_count||0));
+/* Welchen Stapel öffnet „In Anki lernen“? Erst frisch zählen (die Zahl im Panel kann bis zu
+   5 Minuten alt sein), dann den Stapel mit fälligen Karten. Liegen die fälligen Karten in
+   mehreren Stapeln mit gemeinsamem Oberstapel, der nur dieses Thema enthält, öffnet sich
+   der Oberstapel, damit Anki alle fälligen Karten des Themas am Stück zeigt. */
+function ankiTargetDeck(ds){
+  const due=byDue(ds).filter(d=>deckDue(d)>0);
+  if(due.length>1){const parts=due.map(d=>d.split('::'));let k=0;while(parts.every(p=>p.length>k+1&&p[k]===parts[0][k]))k++;
+    const parent=parts[0].slice(0,k).join('::');
+    if(k&&decks.filter(d=>d.startsWith(parent+'::')).every(d=>ds.includes(d)))return {deck:parent,due:due.reduce((a,d)=>a+deckDue(d),0),rest:[]}}
+  if(due.length)return {deck:due[0],due:deckDue(due[0]),rest:due.slice(1)};
+  const fresh=byDue(ds).find(d=>((deckStats[d]||{}).new_count||0)>0);
+  return fresh?{deck:fresh,due:0,fresh:(deckStats[fresh]||{}).new_count,rest:[]}:null}
+async function reviewIn(zid,fid){
+  if(!decksFor(zid,fid).length)return alertLine('Kein Anki-Stapel diesem Bereich zugeordnet. Zuordnung unter „Einrichtung“.');
+  await refreshAnki();if(!ankiOk)return alertLine('Anki: '+ankiErr);
+  const t=ankiTargetDeck(decksFor(zid,fid));
+  if(!t)return toast(`Heute ist hier nichts mehr fällig. Gut gemacht, ${nm()}.`);
+  try{await anki('guiDeckReview',{name:t.deck});
+    const short=d=>d.split('::').pop();
+    toast(t.due?`Anki: ${short(t.deck)} · ${t.due} fällig`+(t.rest.length?` · danach noch ${t.rest.map(d=>short(d)+' ('+deckDue(d)+')').join(', ')}`:''):`Anki: ${short(t.deck)} · nichts fällig, ${t.fresh} neue Karten`)}
+  catch(e){alertLine('Anki: '+e.message)}}
 async function addCard(front,back,zid){
   if(!ankiModel){const ms=await anki('modelNames');const m=ms.find(x=>/^(basic|einfach)$/i.test(x))||ms.find(x=>/basic|einfach/i.test(x))||ms[0];
     const fs=await anki('modelFieldNames',{modelName:m});ankiModel={m,f:fs}}
@@ -243,6 +281,24 @@ async function addCard(front,back,zid){
   await anki('addNote',{note:{deckName:deck,modelName:ankiModel.m,fields:{[ankiModel.f[0]]:front,[ankiModel.f[1]]:back},options:{allowDuplicate:false},tags:['kanzlei']}});
   return deck}
 
+/* ================= Lernstand aus der App =================
+   Bisher kam der Lernstand nur aus „status:“ in der Obsidian-Notiz, und den setzt niemand von Hand.
+   Jetzt schreibt die App mit: Lesen (30 s offen) hebt „neu“ auf „gelesen“, „Saß“ beim Abfragen
+   hebt eine Stufe, „Saß nicht“ nimmt „sitzt“ zurück. Im Reader lässt sich der Stand auch direkt setzen.
+   Gespeichert in kanzlei.progress (landet mit im Backup daten.json); die Notiz selbst bleibt unberührt. */
+let progress=store.get('kanzlei.progress',{});
+const ST_ORDER=['neu','gelesen','gelernt','sitzt'],stRank=s=>Math.max(0,ST_ORDER.indexOf(s));
+function applyProgress(n){if(!('fmStatus' in n)){n.fmStatus=n.status;n.fmRep=n.rep}
+  const p=progress[n.title.toLowerCase()];let st=n.fmStatus,rep=n.fmRep;
+  if(p){if(p.set||stRank(p.s)>stRank(st))st=p.s;if(p.d){const d=new Date(p.d+'T00:00:00');if(!rep||d>rep)rep=d}}
+  n.status=st;n.rep=rep}
+function setProgress(n,st,{manual=false,repeated=false}={}){if(!n)return;
+  const k=n.title.toLowerCase(),old=progress[k]||{},down=stRank(st)<stRank(n.fmStatus);
+  const p={s:st,set:manual||down};if(repeated)p.d=iso(new Date());else if(old.d)p.d=old.d;
+  if(!sampleNotes){progress[k]=p;store.set('kanzlei.progress',progress)}
+  notesAll.filter(x=>x.title.toLowerCase()===k).forEach(x=>{if(sampleNotes){x.status=st;if(repeated)x.rep=sod(new Date())}else applyProgress(x)})}
+function rateNote(n,r){const s=stRank(n.status);
+  setProgress(n,r==='ok'?ST_ORDER[Math.min(3,Math.max(2,s+1))]:r==='part'?ST_ORDER[Math.max(1,s)]:ST_ORDER[Math.min(Math.max(1,s),2)],{repeated:true})}
 /* ================= Lernzeit ================= */
 let sessions=store.get('kanzlei.sessions',[]),running=store.get('kanzlei.running',null);
 function actualHours(a,b,zid){return sessions.filter(s=>s.start>=+a&&s.start<+b&&(!zid||s.zone===zid)).reduce((x,s)=>x+(s.end-s.start)/36e5,0)}
@@ -252,14 +308,16 @@ function stopTimer(){if(!running)return;const s={...running,end:Date.now()};if(s
    die Daten bleiben hier, damit sie mit den übrigen kanzlei.*-Daten in daten.json landen. */
 let learnLog=store.get('kanzlei.learnlog',[]);
 function emitLearnLog(){window.__jtLearnLog=learnLog;dispatchEvent(new CustomEvent('jt:learnlog',{detail:learnLog}))}
-function addLearnNote(text){text=String(text||'').trim();if(!text)return;
-  const now=new Date(),fig=running?running.fig:null;
+function addLearnNote(text,forFig){text=String(text||'').trim();if(!text)return;
+  const now=new Date(),fig=forFig||(running?running.fig:null);
   learnLog.push({id:now.getTime().toString(36)+Math.random().toString(36).slice(2,6),day:iso(now),at:now.getTime(),text,fig,zone:fig?figOf(fig).zone:null});
   store.set('kanzlei.learnlog',learnLog);markLearned();emitLearnLog()}
 function removeLearnNote(id){learnLog=learnLog.filter(x=>x.id!==id);store.set('kanzlei.learnlog',learnLog);emitLearnLog()}
 emitLearnLog();
 function renderTimerBtn(){const b=$('timerChip');if(!running){b.hidden=true;return}
-  const m=Math.floor((Date.now()-running.start)/60000);b.hidden=false;b.textContent=`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} · ${personName(running.fig)} · Stopp`;b.onclick=stopTimer}
+  const m=Math.floor((Date.now()-running.start)/60000);b.hidden=false;b.textContent=`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} · ${personName(running.fig)} · Stopp`;
+  // Stopp führt zur Person, dort lässt sich gleich notieren, woran gearbeitet wurde
+  b.onclick=()=>{const fid=running.fig;if(view!=='kanzlei')setView('kanzlei');if(locked||!FIGS.some(f=>f.id===fid)){stopTimer();return}openFig(fid);setTimeout(()=>{const t=$('stopNote');if(t)t.focus()},60)}}
 
 /* ================= Fehlerakte ================= */
 let fehler=store.get('kanzlei.fehler',[]);
