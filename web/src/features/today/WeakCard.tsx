@@ -22,7 +22,7 @@ export function WeakCard() {
               title={`${w.title}: ${w.why.join(', ')}`}
               className="group flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] border-0 bg-transparent px-1.5 py-1 text-left font-[inherit] transition-colors hover:bg-muted"
             >
-              <i className="size-2 flex-none rounded-full" style={{ background: (w.zone && h.zones[w.zone]?.c) || '#a3a3a3' }} />
+              <i className="size-2 flex-none rounded-full" style={{ background: `color-mix(in srgb, ${(w.zone && h.zones[w.zone]?.c) || '#a3a3a3'} 68%, white)` }} />
               <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{w.title}</span>
               <span className="flex-none rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground opacity-0 transition-opacity group-hover:opacity-100">Abfragen</span>
             </button>
