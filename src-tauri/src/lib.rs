@@ -55,6 +55,48 @@ async fn dir_stamp(app: AppHandle, path: String, kind: String) -> Result<String,
         .map_err(|e| e.to_string())?
 }
 
+/// Lädt das Update (die Signatur prüft der Updater dabei) und installiert es so, dass ein im
+/// Dock angeheftetes Juratower angeheftet bleibt: Unter macOS wird nur der Inhalt des
+/// Bundles getauscht, nicht das Bundle selbst. Klappt das nicht (z. B. weil Admin-Rechte
+/// nötig sind), übernimmt der normale Updater. Fortschritt kommt als `upd-progress`.
+#[tauri::command]
+async fn install_update(app: AppHandle) -> Result<(), String> {
+    use tauri_plugin_updater::UpdaterExt;
+    let update = app
+        .updater()
+        .map_err(|e| e.to_string())?
+        .check()
+        .await
+        .map_err(|e| e.to_string())?
+        .ok_or("Kein Update verfügbar")?;
+    let handle = app.clone();
+    let mut got = 0usize;
+    let bytes = update
+        .download(
+            move |chunk, total| {
+                got += chunk;
+                let _ = handle.emit("upd-progress", (got, total));
+            },
+            || {},
+        )
+        .await
+        .map_err(|e| e.to_string())?;
+    #[cfg(target_os = "macos")]
+    {
+        let bundle = std::env::current_exe()
+            .ok()
+            .and_then(|p| p.canonicalize().ok())
+            .and_then(|p| juratower_core::bundle::bundle_of(&p));
+        if let Some(bundle) = bundle {
+            match juratower_core::bundle::install_contents(&bundle, &bytes) {
+                Ok(()) => return Ok(()),
+                Err(e) => eprintln!("Update im Bundle nicht möglich, normaler Weg: {e}"),
+            }
+        }
+    }
+    update.install(bytes).map_err(|e| e.to_string())
+}
+
 /// Beobachtet den Vault und meldet geänderte Notizen als Ereignis `vault-changed`.
 #[tauri::command]
 fn watch_vault(app: AppHandle, state: State<'_, Watcher>, path: String) -> Result<(), String> {
@@ -296,7 +338,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(Watcher::default())
-        .invoke_handler(tauri::generate_handler![scan_vault, scan_pdfs, dir_stamp, watch_vault, list_volumes, anki, fetch_ics, read_pdf, read_note, write_note, notion, load_data, save_data])
+        .invoke_handler(tauri::generate_handler![scan_vault, scan_pdfs, dir_stamp, install_update, watch_vault, list_volumes, anki, fetch_ics, read_pdf, read_note, write_note, notion, load_data, save_data])
         .run(tauri::generate_context!())
         .expect("Juratower konnte nicht gestartet werden");
 }

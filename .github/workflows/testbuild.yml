@@ -1,0 +1,48 @@
+name: Testbuild
+
+# Baut eine Testversion aus einem Branch (Standard: react) als „Juratower Test“.
+# Sie hat eine eigene App-Kennung und eigene Daten, steht neben dem normalen Juratower
+# in „Programme“ und bekommt keine Updates. Kein Release: die .dmg liegt als Artefakt
+# am Lauf (Actions → Testbuild → Artifacts), 14 Tage lang.
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch, aus dem gebaut wird
+        default: react
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - run: npm ci
+      - name: Testversion bauen
+        run: |
+          npx tauri build --target aarch64-apple-darwin --bundles dmg --config '{
+            "productName": "Juratower Test",
+            "identifier": "de.timborabora.juratower.test",
+            "version": "0.99.0",
+            "bundle": { "createUpdaterArtifacts": false }
+          }'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Juratower-Test-${{ inputs.branch }}
+          path: src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
+          retention-days: 14

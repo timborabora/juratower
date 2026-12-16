@@ -1846,7 +1846,7 @@ dependencies = [
 
 [[package]]
 name = "juratower"
-version = "0.10.5"
+version = "0.10.6"
 dependencies = [
  "juratower-core",
  "notify-debouncer-mini",
@@ -1865,8 +1865,12 @@ dependencies = [
 name = "juratower-core"
 version = "0.2.0"
 dependencies = [
+ "flate2",
+ "libc",
  "regex",
  "serde",
+ "tar",
+ "tempfile",
  "walkdir",
 ]
 

@@ -59,6 +59,21 @@ Pro Person lässt sich festlegen, in welchen Semestern es die Vorlesung gab und 
 - **Lernserie:** Jeder Tag mit Anki-Wiederholungen, Abfrage, Lernzeit oder einer bearbeiteten Notiz zählt.
   Die Startseite zeigt die Serie und die letzten sieben Tage; ab sieben Tagen stehen Blumen am Empfang.
 
+## Updates und das Dock
+
+Der Updater von Tauri tauscht das ganze `Juratower.app` aus. Das Dock merkt sich ein
+angeheftetes Programm aber über dieses Verzeichnis und zeigte danach ein zweites Symbol.
+Juratower installiert Updates deshalb selbst (`install_update` in `src-tauri`,
+`juratower_core::bundle`): Die Signatur prüft weiter der Updater beim Laden, danach wird nur
+`Juratower.app/Contents` getauscht, das Bundle selbst bleibt. Gehen dabei Rechte nicht
+(Admin nötig), übernimmt der normale Updater.
+
+## Testversion
+
+Actions → „Testbuild“ → „Run workflow“ baut aus einem Branch (Standard `react`) eine
+„Juratower Test“-App als .dmg zum Herunterladen. Sie hat eigene Daten, steht neben dem
+normalen Juratower und bekommt keine Updates.
+
 ## Kamera und Umgebung
 
 Die Kamera schaut im 45°-Winkel von oben auf den Turm. Es gibt keinen Himmel mehr: Der Turm steht

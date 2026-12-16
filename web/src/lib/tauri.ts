@@ -18,6 +18,7 @@ interface TauriGlobal {
   process?: { relaunch(): Promise<void> }
   app?: { getVersion(): Promise<string> }
   core: { invoke<T = unknown>(cmd: string, args?: Record<string, unknown>): Promise<T> }
+  event?: { listen<T>(name: string, cb: (e: { payload: T }) => void): Promise<() => void> }
 }
 
 declare global {

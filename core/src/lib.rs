@@ -2,6 +2,8 @@
 //! Links und Tags aus und erkennt Prüfungsschemata und Definitionen.
 //! Das Modul kennt kein Tauri und lässt sich auf jedem System testen.
 
+pub mod bundle;
+
 use regex::Regex;
 use serde::Serialize;
 use std::collections::HashSet;

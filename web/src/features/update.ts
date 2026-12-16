@@ -43,23 +43,26 @@ export async function checkUpdate(manual = false) {
   }
 }
 
+/**
+ * Installiert über den eigenen Befehl `install_update` (src-tauri): Unter macOS wird nur der
+ * Inhalt der App getauscht, damit ein im Dock angeheftetes Juratower angeheftet bleibt.
+ */
 export async function installUpdate() {
-  if (!pending) return
+  if (!pending || !tauri) return
   updates.set({ state: 'loading', pct: 0 })
+  let off: (() => void) | undefined
   try {
-    let got = 0
-    let total = 0
-    await pending.downloadAndInstall((ev) => {
-      if (ev.event === 'Started') total = ev.data.contentLength ?? 0
-      else if (ev.event === 'Progress') {
-        got += ev.data.chunkLength
-        if (total) updates.set({ pct: Math.min(100, Math.round((got / total) * 100)) })
-      }
+    off = await tauri.event?.listen<[number, number | null]>('upd-progress', (e) => {
+      const [got, total] = e.payload ?? [0, null]
+      if (total) updates.set({ pct: Math.min(100, Math.round((got / total) * 100)) })
     })
+    await tauri.core.invoke('install_update')
     updates.set({ state: 'ready' })
   } catch (e) {
     console.error(e)
     updates.set({ state: 'error' })
+  } finally {
+    off?.()
   }
 }
 
