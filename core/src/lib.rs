@@ -1,5 +1,5 @@
 //! Kern von Juratower: liest Notizen aus einem Obsidian-Vault, wertet Frontmatter,
-//! Links und Tags aus und erkennt Prüfungsschemata und Definitionen.
+//! Links und Tags aus und erkennt Definitionen.
 //! Das Modul kennt kein Tauri und lässt sich auf jedem System testen.
 
 pub mod bundle;
@@ -19,12 +19,6 @@ pub const MAX_FILES: usize = 4000;
 pub const MAX_DEPTH: usize = 8;
 /// Größere Notizen werden übersprungen (2 MB).
 pub const MAX_NOTE_BYTES: u64 = 2 * 1024 * 1024;
-
-#[derive(Debug, Clone, Serialize, PartialEq)]
-pub struct Schema {
-    pub key: String,
-    pub items: Vec<String>,
-}
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
 pub struct Definition {
@@ -47,7 +41,6 @@ pub struct Note {
     /// Letzte Wiederholung als `JJJJ-MM-TT`.
     pub rep: Option<String>,
     pub fm_sem: Option<u32>,
-    pub schemas: Vec<Schema>,
     pub defs: Vec<Definition>,
 }
 
@@ -164,66 +157,6 @@ pub fn extract_tags(body: &str) -> Vec<String> {
         .collect()
 }
 
-/// Nummerierte Listen (ab drei Punkten) und Aufzählungen unter einer Überschrift
-/// werden als Prüfungsschema erkannt. Eingerückte Unterpunkte zählen nicht mit.
-pub fn extract_schemas(title: &str, body: &str) -> Vec<Schema> {
-    static HEAD: OnceLock<Regex> = OnceLock::new();
-    static OL: OnceLock<Regex> = OnceLock::new();
-    static UL: OnceLock<Regex> = OnceLock::new();
-    let head_re = re(&HEAD, r"^#{1,4}\s+(.*)");
-    let ol_re = re(&OL, r"^\d+[.)]\s+(.*)");
-    let ul_re = re(&UL, r"^[-*]\s+(.*)");
-    let mut out = vec![];
-    let mut head = title.to_string();
-    let mut cur: Option<Vec<String>> = None;
-    let mut kind = "";
-    let close = |cur: &mut Option<Vec<String>>, kind: &mut &str, head: &str, out: &mut Vec<Schema>| {
-        if let Some(items) = cur.take() {
-            if items.len() >= 3 {
-                out.push(Schema { key: head.to_string(), items });
-            }
-        }
-        *kind = "";
-    };
-    for line in body.lines() {
-        if let Some(c) = head_re.captures(line) {
-            close(&mut cur, &mut kind, &head, &mut out);
-            head = clean(&c[1]);
-            continue;
-        }
-        if let Some(c) = ol_re.captures(line) {
-            if kind != "ol" {
-                close(&mut cur, &mut kind, &head, &mut out);
-                cur = Some(vec![]);
-                kind = "ol";
-            }
-            cur.as_mut().unwrap().push(clean(&c[1]));
-            continue;
-        }
-        if let Some(c) = ul_re.captures(line) {
-            if kind == "ol" {
-                continue;
-            }
-            if kind != "ul" {
-                close(&mut cur, &mut kind, &head, &mut out);
-                cur = Some(vec![]);
-                kind = "ul";
-            }
-            cur.as_mut().unwrap().push(clean(&c[1]));
-            continue;
-        }
-        if line.starts_with(char::is_whitespace) && !kind.is_empty() && !line.trim().is_empty() {
-            continue;
-        }
-        if !line.trim().is_empty() {
-            close(&mut cur, &mut kind, &head, &mut out);
-        }
-    }
-    close(&mut cur, &mut kind, &head, &mut out);
-    out.retain(|s| s.items.iter().all(|i| i.chars().count() < 160));
-    out
-}
-
 fn first_sentence(s: &str) -> String {
     let b = s.as_bytes();
     for (i, c) in s.char_indices() {
@@ -294,7 +227,6 @@ pub fn parse_note(title: &str, rel_path: &str, text: &str) -> Note {
         status: normalize_status(get("status").unwrap_or("neu")),
         rep,
         fm_sem,
-        schemas: extract_schemas(title, &body),
         defs: extract_definitions(&body),
         body,
     }
@@ -535,25 +467,6 @@ mod tests {
     }
 
     #[test]
-    fn schemata_aus_listen() {
-        let body = "## Prüfung §§ 119 ff. BGB\n1. Anfechtungserklärung (§ 143)\n2. Anfechtungsgrund\n3. Anfechtungsfrist\n4. Kein Ausschluss\n\n## Tatbestand\n- objektiv\n  - Unterpunkt\n- subjektiv\n- Kausalität\n\n## Zwei Punkte\n1. a\n2. b\n";
-        let s = extract_schemas("Anfechtung", body);
-        assert_eq!(s.len(), 2);
-        assert_eq!(s[0].key, "Prüfung §§ 119 ff. BGB");
-        assert_eq!(s[0].items.len(), 4);
-        assert_eq!(s[1].items, vec!["objektiv", "subjektiv", "Kausalität"]);
-    }
-
-    #[test]
-    fn eingerueckte_unterpunkte_beenden_schema_nicht() {
-        let body = "1. Tatbestand\n   - objektiv\n   - subjektiv: [[Vorsatz]]\n2. Rechtswidrigkeit\n3. Schuld\n";
-        let s = extract_schemas("Deliktsaufbau", body);
-        assert_eq!(s.len(), 1);
-        assert_eq!(s[0].key, "Deliktsaufbau");
-        assert_eq!(s[0].items, vec!["Tatbestand", "Rechtswidrigkeit", "Schuld"]);
-    }
-
-    #[test]
     fn definitionen() {
         let body = "Die Willenserklärung ist die Äußerung eines auf einen Rechtserfolg gerichteten Willens. Mehr Text.\n\n- Wegnahme: Bruch fremden und Begründung neuen Gewahrsams\n- Beispiel: das hier ist keine Definition\n- dolus eventualis: für möglich halten und billigend in Kauf nehmen\n";
         let d = extract_definitions(body);
@@ -575,7 +488,6 @@ mod tests {
         assert_eq!(notes.len(), 1);
         assert_eq!(notes[0].path, "3. Semester/Strafrecht/Betrug.md");
         assert_eq!(notes[0].title, "Betrug");
-        assert_eq!(notes[0].schemas.len(), 1);
     }
 
     #[test]

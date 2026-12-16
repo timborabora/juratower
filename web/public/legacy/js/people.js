@@ -33,7 +33,6 @@ const PA={
   quiz:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12Z"/><path d="M10.2 9.6a2 2 0 0 1 3.8.8c0 1.4-2 1.8-2 3"/><path d="M12 16.2h.01"/>',
   play:'<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5Z" fill="currentColor"/>',
   stop:'<circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx="1" fill="currentColor"/>',
-  schema:'<path d="M5 4h6v5H5zM13 15h6v5h-6zM5 9v8.5h8M8 9v3h5"/>',
   pen:'<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/>'};
 const pai=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PA[k]}</svg>`;
 const paBtn=(id,icon,title,sub,cls='')=>`<button type="button" class="pa ${cls}" id="${id}"><span class="pai">${pai(icon)}</span><span class="pat"><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></button>`;
@@ -59,7 +58,6 @@ function openFig(id){
     (hasAnki?paBtn('ankiHere','anki','In Anki lernen',due?`${due} ${due===1?'Karte':'Karten'} fällig`:'nichts fällig','anki'):'')+
     (list.length?paBtn('quizHere','quiz','Abfragen lassen',`${list.length} ${list.length===1?'Akte':'Akten'}`):'')+
     (mine?'':paBtn('timeHere','play','Lernzeit starten',running?`stoppt ${figOf(running.fig).name}`:`${fNum(wkH)} h diese Woche`))+
-    paBtn('trainHere','schema','Schemata üben',z.name)+
     `</div>`;
   // 3. Lernstand
   if(list.length){const p=pct(list),a=ankiOk&&ankiFig[id];
@@ -80,7 +78,6 @@ function openFig(id){
   $('quizHere')&&($('quizHere').onclick=()=>openChef(id,true));
   $('ankiHere')&&($('ankiHere').onclick=async()=>{const b=$('ankiHere');b.disabled=true;try{await reviewIn(f.zone,id)}finally{b.disabled=false}});
   $('timeHere')&&($('timeHere').onclick=()=>{if(running)stopTimer();startTimer(id);openFig(id)});
-  $('trainHere').onclick=()=>{trFilter=f.zone;openTrain('schema')};
   const stop=withNote=>{const t=withNote?$('stopNote').value.trim():'';if(t)addLearnNote(t);stopTimer();if(t)toast('Gestoppt und notiert');openFig(id)};
   $('stopSave')&&($('stopSave').onclick=()=>stop(true));$('stopOnly')&&($('stopOnly').onclick=()=>stop(false));
   $('stopNote')&&($('stopNote').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();stop(true)}});
@@ -100,10 +97,10 @@ function openZone(zid){if(locked)return;const z=zoneMap[zid];if(!z)return;panelM
     return `<button class="item zt" data-zf="${f.id}" style="--zc:${z.c}"><span class="zav">${esc(personName(f.id).split(/\s+/).map(w=>w[0]).slice(0,2).join(''))}</span><span class="it"><strong>${esc(f.name)}</strong><small>${esc(personName(f.id))} · ${n.length} Vorlesung${n.length===1?'':'en'}${sk?' · '+sk+' Skript'+(sk===1?'':'e'):''}${ankiOk&&d?' · '+d+' Karten':''}</small><i class="zbar"><i style="width:${p}%"></i></i></span><em>${n.length?p+' %':''}</em></button>`}).join('')||'<p class="note">In diesem Semester sitzt hier niemand.</p>');
   if(up.length)h+=grp('clock','Als Nächstes',null,up.map(evItem).join(''));
   if(floor===curSem)h+=`<p class="note" style="margin-top:4px">${fNum(actualHours(m0,addD(m0,7),zid))} von ${fNum(lernHours(zid,m0,addD(m0,7)))} h Lernzeit diese Woche.</p>`;
-  h+=`<div style="margin-top:8px">${zn.length?`<button class="ghost" id="zQuiz">Abfragen lassen</button>`:''}<button class="ghost" id="zTrain">Schemata üben</button>${ankiOk&&decksFor(zid).length?`<button class="ghost" id="zAnki">Anki-Karten abfragen</button>`:''}</div>`;
+  h+=`<div style="margin-top:8px">${zn.length?`<button class="ghost" id="zQuiz">Abfragen lassen</button>`:''}${ankiOk&&decksFor(zid).length?`<button class="ghost" id="zAnki">Anki-Karten abfragen</button>`:''}</div>`;
   show(z.name,`${floor}. Semester · ${figs.length} ${figs.length===1?'Thema':'Themen'}`,h);
   pb.querySelectorAll('[data-zf]').forEach(b=>b.onclick=()=>openFig(b.dataset.zf));
-  $('zQuiz')&&($('zQuiz').onclick=()=>openChef({zone:zid},true));$('zTrain').onclick=()=>{trFilter=zid;openTrain('schema')};
+  $('zQuiz')&&($('zQuiz').onclick=()=>openChef({zone:zid},true));
   $('zAnki')&&($('zAnki').onclick=()=>{openChef();const d=byDue(decksFor(zid))[0];startAnkiQuiz(d)})}
 function openVault(){if(locked)return;select(null);panelMode=null;
   show(`Akten · ${floor}. Semester`,sampleNotes?'Beispielnotizen · lade deinen Vault oben':'Dein Obsidian-Vault',
@@ -196,7 +193,7 @@ function openSek(tab){
       h+=`<p style="margin:0 0 2px;font-size:20px;font-weight:600;letter-spacing:-.01em">${greet}, ${esc(nm())}.</p><p style="margin:0 0 6px;color:var(--mute)">${esc(T0.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}</p>`;
       h+=`<div class="sec">Heute</div>`+(tl.length?tl.map(evRow).join(''):'<p style="margin:0;color:var(--mute)">Nichts eingetragen.</p>');
       if(ex)h+=`<div class="sec">Nächste Klausur</div><p style="margin:0;font-size:15px"><strong style="color:var(--exam)">${esc(ex.title)}</strong> in ${daysTo(ex.start)} Tagen. ${ex.zone?examPlan(ex):''}</p>`;
-      h+=`<div class="sec">Erledigen</div><div>${ankiOk?`<button class="ghost" id="sAnki">${ankiDueTotal()} Anki-Karten</button>`:''}<button class="ghost" id="sTrain">Schema-Training</button>${fehler.length?`<button class="ghost" id="sFehler">Fehlerakte (${fehler.length})</button>`:''}<button class="ghost" id="sTimer">${running?'Lernzeit läuft':'Lernzeit starten'}</button></div>`;
+      h+=`<div class="sec">Erledigen</div><div>${ankiOk?`<button class="ghost" id="sAnki">${ankiDueTotal()} Anki-Karten</button>`:''}<button class="ghost" id="sTrain">Definitionen üben</button>${fehler.length?`<button class="ghost" id="sFehler">Fehlerakte (${fehler.length})</button>`:''}<button class="ghost" id="sTimer">${running?'Lernzeit läuft':'Lernzeit starten'}</button></div>`;
     }else h+=`<p style="margin:0 0 10px">Archiv des ${floor}. Semesters (${esc(semLabel(floor))}). ${notes.length} Akten, ${pct(notes)} % gelernt.</p>`;
     h+=`<div class="sec">Wiederholung fällig · ${due.length}</div>`+(due.length?due.slice(0,6).map(noteItem).join(''):'<p style="margin:0;color:var(--mute)">Alles frisch wiederholt.</p>');
     if(post.length)h+=`<p class="note" style="margin-top:14px">${post.length} ${post.length===1?'Akte':'Akten'} im Posteingang, ohne Rechtsgebiet.</p>`;
@@ -238,7 +235,7 @@ function openSek(tab){
   $('openWeek')&&($('openWeek').onclick=openWeek);
   pb.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>openPdf(pdfs[+b.dataset.pdf]));
   $('sAnki')&&($('sAnki').onclick=async()=>{try{await anki('guiDeckBrowser')}catch(e){alertLine('Anki: '+e.message)}});
-  $('sTrain')&&($('sTrain').onclick=()=>openTrain('schema'));$('sFehler')&&($('sFehler').onclick=()=>openTrain('fehler'));
+  $('sTrain')&&($('sTrain').onclick=()=>openTrain('def'));$('sFehler')&&($('sFehler').onclick=()=>openTrain('fehler'));
   $('sTimer')&&($('sTimer').onclick=()=>openSek('timer'));
   $('tStart')&&($('tStart').onclick=()=>{startTimer($('tFig').value);openSek('timer')});$('tStop')&&($('tStop').onclick=()=>{stopTimer();openSek('timer')});
 }
@@ -264,7 +261,7 @@ function todayAdvice(){
   const out=[],ex=exams()[0];
   if(ankiOk&&ankiDueTotal()){const z=LAW.slice().sort((a,b)=>(dueZone[b.id]||0)-(dueZone[a.id]||0))[0];out.push(`<strong>${ankiDueTotal()} Anki-Karten</strong> abarbeiten${dueZone[z.id]?`, die meisten in ${esc(z.name)}`:''}.`)}
   if(ex&&ex.zone&&daysTo(ex.start)<=28){const zn=notesAll.filter(n=>n.sem===ex.sem&&zoneOfFig(n.fig)===ex.zone&&n.status!=='sitzt');const d=Math.max(1,daysTo(ex.start));
-    out.push(`<strong>${esc(ex.title)}</strong> in ${daysTo(ex.start)} Tagen: heute ${Math.max(1,Math.ceil(zn.length/d))} von ${zn.length} offenen Akten dafür abfragen, dazu ein Schema.`)}
+    out.push(`<strong>${esc(ex.title)}</strong> in ${daysTo(ex.start)} Tagen: heute ${Math.max(1,Math.ceil(zn.length/d))} von ${zn.length} offenen Akten dafür abfragen.`)}
   if(fehler.length)out.push(`<strong>${fehler.length} Einträge</strong> in der Fehlerakte durchgehen.`);
   const due=notesAll.filter(isDue).sort((a,b)=>(a.rep||0)-(b.rep||0)).slice(0,3);
   if(due.length)out.push(`Wiederholen: ${due.map(n=>esc(n.title)).join(', ')}.`);
@@ -292,7 +289,7 @@ function openChef(topic,startQuiz){
     h+=`<div class="f2"><select id="topicSel" class="w" aria-label="Thema">${FIGS.filter(f=>!f.special).map(f=>`<option value="${f.id}">${esc(zoneMap[f.zone].name)} · ${esc(f.name)} (${cardPool({fig:f.id}).length} Akten)</option>`).join('')}</select><button class="w" id="startQ">Karteikarten zu diesem Thema</button></div>`;
     if(ankiOk&&decks.length){const ds=[...decks].sort((x,y)=>((deckStats[y]||{}).review_count||0)+((deckStats[y]||{}).learn_count||0)-((deckStats[x]||{}).review_count||0)-((deckStats[x]||{}).learn_count||0));
       h+=`<div class="sec">Anki-Karten</div><div class="f2"><select id="ankiSel" class="w" aria-label="Anki-Stapel">${ds.map(d=>{const st=deckStats[d]||{},due=(st.review_count||0)+(st.learn_count||0);return `<option value="${esc(d)}">${esc(d.split('::').pop())} · ${due} fällig${st.new_count?' · '+st.new_count+' neu':''}</option>`}).join('')}</select><button class="act w" id="ankiGo">Anki-Karten abfragen</button></div>`}
-    h+=`<div class="sec">Training</div><div><button class="ghost" id="cSchema">Schemata${ex&&ex.zone?' für die Klausur':''}</button><button class="ghost" id="cDef">Definitionen</button>${ankiOk?`<button class="ghost" id="cAnki">Anki öffnen</button>`:''}</div>`;
+    h+=`<div class="sec">Training</div><div><button class="ghost" id="cDef">Definitionen</button>${ankiOk?`<button class="ghost" id="cAnki">Anki öffnen</button>`:''}</div>`;
     if(weakFig&&!chatTopic)setTimeout(()=>{const s=$('topicSel');if(s)s.value=weakFig.f.id},0);
   }
   show(chefName(),'Kanzleichef · Abfrage',h);
@@ -306,7 +303,6 @@ function openChef(topic,startQuiz){
     if(r==='ok'){cardCount.ok++;clearFehler('abfrage',n.title,n.title)}
     else{cardCount[r]++;addFehler({type:'abfrage',note:n.title,key:n.title,detail:r==='part'?'teilweise':'noch nicht'})}
     renderHud();drawCard();openChef()});
-  $('cSchema')&&($('cSchema').onclick=()=>{trFilter=ex&&ex.zone?'exam':'mix';openTrain('schema')});
   $('cDef')&&($('cDef').onclick=()=>{trFilter='mix';openTrain('def')});
   $('cAnki')&&($('cAnki').onclick=async()=>{try{await anki('guiDeckBrowser')}catch(e){alertLine('Anki: '+e.message)}});
 }

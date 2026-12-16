@@ -2,7 +2,7 @@
 
 Eine Lern-Kanzlei als 3D-Hochhaus für das Jurastudium. Jedes Semester ist eine Etage,
 die Rechtsgebiete sind Räume, und die Figuren arbeiten mit den eigenen Obsidian-Notizen.
-Dazu kommen Anki, der Studienkalender, ein Trainingsraum für Schemata und Definitionen,
+Dazu kommen Anki, der Studienkalender, ein Trainingsraum für Definitionen,
 eine Fehlerakte, ein Lernzeit-Timer und ein Sekretariat für Klausuren, Noten und PDFs.
 
 Die App liest den Vault und den PDF-Ordner. Schreiben tut sie nur in Notizen, die du in der App bearbeitest und speicherst. Eigene Daten (Noten, Fehlerakte,
@@ -52,8 +52,8 @@ In jedem Raum stehen acht Schreibtische in zwei Reihen, dazwischen liegt der Tep
 und dem Lernstand in Prozent. Über den Personen steht nur der Nachname.
 Pro Person lässt sich festlegen, in welchen Semestern es die Vorlesung gab und welche Ordner dazugehören.
 
-Ein Klick auf eine Person öffnet ihr Panel. Ganz oben stehen die Aktionen: In Anki lernen, Abfragen lassen,
-Lernzeit starten und Schemata üben. Läuft die Lernzeit, lässt sie sich dort stoppen und gleich notieren,
+Ein Klick auf eine Person öffnet ihr Panel. Ganz oben stehen die Aktionen: In Anki lernen, Abfragen lassen
+und Lernzeit starten. Läuft die Lernzeit, lässt sie sich dort stoppen und gleich notieren,
 woran gearbeitet wurde. Darunter stehen der Lernstand und alles, was diese Woche zum Thema notiert wurde.
 
 „In Anki lernen“ zählt die Karten beim Klick frisch und öffnet den Stapel, in dem wirklich Karten fällig sind.
@@ -217,7 +217,7 @@ bekannte Rechtsgrundsätze. Das Logo erzeugt `design/icon_generator.py splash`.
 Aufbau:
 
 - `core/`: Rust-Kern ohne Tauri. Liest den Vault, wertet Frontmatter, Links und Tags aus und
-  erkennt Prüfungsschemata und Definitionen. Tests: `cd core && cargo test`.
+  erkennt Definitionen. Tests: `cd core && cargo test`.
   Probelauf auf einem Ordner: `cargo run --example scan -- ~/Pfad/zum/Vault`.
 - `src-tauri/`: Tauri-2-App. Befehle `scan_vault`, `scan_pdfs`, `watch_vault` (meldet Änderungen
   als Ereignis `vault-changed`), `anki` (nur 127.0.0.1:8765), `load_data`/`save_data` (atomar,
