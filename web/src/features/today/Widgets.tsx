@@ -4,9 +4,10 @@ import { AnimatePresence, motion, Reorder, useDragControls } from 'motion/react'
 import { GripVertical, SlidersHorizontal } from 'lucide-react'
 
 /**
- * Nina sucht sich aus, welche Karten links stehen und in welcher Reihenfolge.
- * Die Karten selbst bleiben, wo sie gezeichnet werden (Legacy oder React). Hier
- * wird nur ihre Reihenfolge (CSS order) und Sichtbarkeit gesetzt.
+ * Nina sucht sich aus, welche Karten auf der Karte schweben, auf welcher Seite
+ * (links oder rechts) und in welcher Reihenfolge. Die Karten selbst bleiben, wo
+ * sie gezeichnet werden (Legacy oder React). Hier wird nur die Spalte (#hudL
+ * oder #hudR), die Reihenfolge (CSS order) und die Sichtbarkeit gesetzt.
  * Gespeichert wird unter kanzlei.widgets, damit es mit in daten.json landet.
  */
 const ALL = [
@@ -16,19 +17,23 @@ const ALL = [
   { id: 'learnCard', name: 'Lernstand', hint: 'Ringe pro Rechtsgebiet und Lernzeit' },
 ] as const
 type Id = (typeof ALL)[number]['id']
-interface Pref { order: Id[]; off: Id[] }
+type Side = 'l' | 'r'
+interface Pref { order: Id[]; off: Id[]; side: Record<Id, Side> }
+const SIDE0: Record<Id, Side> = { next: 'l', todayCard: 'l', weakCard: 'r', learnCard: 'r' }
 const KEY = 'kanzlei.widgets'
 
 function load(): Pref {
   try {
     const p = JSON.parse(localStorage.getItem(KEY) || 'null') as Pref | null
     const known = ALL.map((w) => w.id) as Id[]
-    if (!p) return { order: known, off: [] }
+    if (!p) return { order: known, off: [], side: { ...SIDE0 } }
     const order = p.order.filter((id) => known.includes(id))
     known.forEach((id) => !order.includes(id) && order.push(id))
-    return { order, off: (p.off || []).filter((id) => known.includes(id)) }
+    const side = { ...SIDE0 }
+    known.forEach((id) => { const v = p.side?.[id]; if (v === 'l' || v === 'r') side[id] = v })
+    return { order, off: (p.off || []).filter((id) => known.includes(id)), side }
   } catch {
-    return { order: ALL.map((w) => w.id), off: [] }
+    return { order: ALL.map((w) => w.id), off: [], side: { ...SIDE0 } }
   }
 }
 function save(p: Pref) {
@@ -38,15 +43,38 @@ function save(p: Pref) {
   ;(window as unknown as { backupSoon?: () => void }).backupSoon?.()
 }
 function apply(p: Pref, editing: boolean) {
+  const cols = { l: document.getElementById('hudL'), r: document.getElementById('hudR') }
+  const tools = document.getElementById('wgEdit')
   p.order.forEach((id, i) => {
     const el = document.getElementById(id)
     if (!el) return
+    const col = cols[p.side[id]]
+    if (col && el.parentElement !== col) col.insertBefore(el, tools && tools.parentElement === col ? tools : null)
     el.style.order = String(i)
     el.classList.toggle('wg-off', editing || p.off.includes(id))
   })
 }
 
-function Row({ id, on, toggle }: { id: Id; on: boolean; toggle: () => void }) {
+function SidePick({ name, side, set }: { name: string; side: Side; set: (s: Side) => void }) {
+  return (
+    <span role="radiogroup" aria-label={`${name}: Seite`} className="flex flex-none rounded-full bg-muted p-0.5">
+      {(['l', 'r'] as const).map((s) => (
+        <button
+          key={s}
+          type="button"
+          role="radio"
+          aria-checked={side === s}
+          onClick={() => set(s)}
+          className={`h-6 cursor-pointer rounded-full border-0 px-2 font-[inherit] text-[11.5px] font-medium transition-colors ${side === s ? 'bg-card text-foreground shadow-sm' : 'bg-transparent text-muted-foreground hover:text-foreground'}`}
+        >
+          {s === 'l' ? 'Links' : 'Rechts'}
+        </button>
+      ))}
+    </span>
+  )
+}
+
+function Row({ id, on, toggle, side, setSide }: { id: Id; on: boolean; toggle: () => void; side: Side; setSide: (s: Side) => void }) {
   const w = ALL.find((x) => x.id === id)!
   const drag = useDragControls()
   return (
@@ -70,6 +98,7 @@ function Row({ id, on, toggle }: { id: Id; on: boolean; toggle: () => void }) {
         <span className="truncate text-sm font-medium">{w.name}</span>
         <span className="truncate text-xs text-muted-foreground">{w.hint}</span>
       </span>
+      <SidePick name={w.name} side={side} set={setSide} />
       <button
         type="button"
         role="switch"
@@ -118,7 +147,7 @@ export function Widgets() {
         >
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="m-0 text-[13px] font-medium text-muted-foreground">Deine Karten</h3>
-            <span className="text-xs text-muted-foreground">ziehen zum Sortieren</span>
+            <span className="text-xs text-muted-foreground">ziehen zum Sortieren, Seite wählen</span>
           </div>
           <Reorder.Group axis="y" values={pref.order} onReorder={(order) => update({ ...pref, order })} className="m-0 flex flex-col gap-1 p-0">
             {pref.order.map((id) => (
@@ -127,13 +156,15 @@ export function Widgets() {
                 id={id}
                 on={!pref.off.includes(id)}
                 toggle={() => update({ ...pref, off: pref.off.includes(id) ? pref.off.filter((x) => x !== id) : [...pref.off, id] })}
+                side={pref.side[id]}
+                setSide={(s) => update({ ...pref, side: { ...pref.side, [id]: s } })}
               />
             ))}
           </Reorder.Group>
           <div className="flex gap-2">
             <button
               type="button"
-              onClick={() => update({ order: ALL.map((w) => w.id), off: [] })}
+              onClick={() => update({ order: ALL.map((w) => w.id), off: [], side: { ...SIDE0 } })}
               className="h-9 flex-1 cursor-pointer rounded-full border-0 bg-muted font-[inherit] text-[13px] font-medium text-foreground transition-[filter] hover:brightness-95"
             >
               Zurücksetzen
