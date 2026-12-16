@@ -71,18 +71,30 @@ function applyCrumb(){$('crumb').innerHTML=`<b>${esc(officeName())}</b> &nbsp;<s
 function renderSide(){
   applyCrumb();
   const post=notesAll.filter(n=>n.sem===curSem&&n.fig==='sek').length,dueN=notesAll.filter(isDue).length;
-  const card=$('todayCard');if(!card)return;
-  const row=(id,label,val)=>`<button class="trow" id="${id}"><span>${label}</span><b>${val}</b></button>`;
-  const sN=typeof streak==='function'?streak():0,today=typeof learnDays!=='undefined'&&(learnDays.has(iso(new Date()))||(typeof reviewsByDay!=='undefined'&&reviewsByDay.some(r=>r[0]===iso(new Date())&&r[1]>0)));
-  const streakHtml=`<div class="streak${today?' done':''}"><div class="sk1"><b>${sN}</b><span>${sN===1?'Tag':'Tage'} in Folge</span></div><div class="sk2">${[...Array(7)].map((_,i)=>{const d=iso(addD(T0,i-6)),on=(typeof learnDays!=='undefined'&&learnDays.has(d))||(typeof reviewsByDay!=='undefined'&&reviewsByDay.some(r=>r[0]===d&&r[1]>0))||(typeof sessions!=='undefined'&&sessions.some(s=>iso(new Date(s.start))===d));return `<i class="${on?'on':''}${i===6?' t':''}" title="${esc(addD(T0,i-6).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'short'}))}"></i>`}).join('')}</div><small>${today?'Heute schon gelernt.':sN?'Heute noch lernen, dann wächst die Serie.':'Lerne heute etwas, dann startet die Serie.'}</small></div>`;
-  card.innerHTML=`<h3>Heute, ${esc(nm())}</h3>`+streakHtml+
-    (ankiOk?row('hAnki','Anki-Karten',ankiDueTotal()):'')+
-    row('hRep','Wiederholung fällig',dueN)+row('hFehler','Fehlerakte',fehler.length)+
-    row('hTrain','Training','›')+row('hChef',esc(chefName()),'›')+row('hSek',esc(personName('sek'))+(post?` · ${post} offen`:''),'›');
-  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
-  on('hAnki',async()=>{try{await anki('guiDeckBrowser')}catch(e){toast('Anki: '+e.message)}});
-  on('hRep',()=>openSek('brief'));on('hFehler',()=>openTrain('fehler'));on('hTrain',()=>openTrain('schema'));on('hChef',()=>openChef());on('hSek',()=>openSek('brief'));
+  // Die Karten „Heute“ und „Wackelig“ zeichnet React (web/src/features/today). Hier nur die Daten.
+  const sN=typeof streak==='function'?streak():0,did=d=>(typeof learnDays!=='undefined'&&learnDays.has(d))||(typeof reviewsByDay!=='undefined'&&reviewsByDay.some(r=>r[0]===d&&r[1]>0))||(typeof sessions!=='undefined'&&sessions.some(s=>iso(new Date(s.start))===d));
+  const ex=exams()[0],zc={};LAW.forEach(z=>zc[z.id]={name:z.name,c:z.c});
+  window.__jtHud={name:nm(),sample:!!sampleNotes,locked:!!locked,
+    streak:{n:sN,today:did(iso(new Date())),week:[...Array(7)].map((_,i)=>{const dt=addD(T0,i-6);return {on:did(iso(dt)),today:i===6,label:dt.toLocaleDateString('de-DE',{weekday:'short'})}})},
+    ankiOk:!!ankiOk,ankiDue:ankiOk?ankiDueTotal():0,
+    due:notesAll.filter(isDue).sort((a,b)=>(a.rep||0)-(b.rep||0)).slice(0,6).map(n=>({title:n.title,zone:zoneOfFig(n.fig),days:n.rep?-daysTo(n.rep):null})),
+    fehler:fehler.length,weak:weakTopics(),exam:ex?{title:ex.title,days:daysTo(ex.start),zone:ex.zone||null}:null,
+    chef:chefName(),sek:personName('sek'),post,zones:zc};
+  dispatchEvent(new CustomEvent('jt:hud',{detail:window.__jtHud}));
 }
+/* Wackelige Themen: Akten, bei denen sich Abfragen am meisten lohnt. Punkte für Fehler in der
+   Fehlerakte, lange nicht wiederholt, unsicherer Lernstand, aktuelles Semester und eine nahe
+   Klausur im selben Rechtsgebiet. Liefert die fünf mit den meisten Punkten und die Gründe. */
+function weakTopics(){const ex=exams()[0],exZ=ex&&ex.zone&&daysTo(ex.start)<=30?ex.zone:null,SW={neu:2,gelesen:1.5,gelernt:1,sitzt:0};
+  return notesAll.filter(n=>n.sem<=curSem&&n.fig!=='sek').map(n=>{
+    const fe=fehler.filter(f=>f.note===n.title).reduce((a,f)=>a+(f.n||1),0),z=zoneOfFig(n.fig),od=n.rep?-daysTo(n.rep):null,why=[];
+    let sc=SW[n.status]??1;
+    if(fe){sc+=3*fe;why.push(fe===1?'einmal danebengelegen':fe+'-mal danebengelegen')}
+    if(isDue(n)){sc+=Math.min(3,(od||28)/14);why.push(od?`seit ${od} Tagen nicht wiederholt`:'noch nie wiederholt')}
+    if(n.status==='neu')why.push('noch neu');
+    if(n.sem===curSem)sc+=.5;
+    if(exZ&&z===exZ){sc+=1.5;why.push(`Klausur in ${daysTo(ex.start)} Tagen`)}
+    return {title:n.title,zone:z,score:Math.round(sc*10)/10,why}}).filter(x=>x.score>=2.5&&x.why.length).sort((a,b)=>b.score-a.score).slice(0,5)}
 function setNav(){}
 function updateStats(){$('stats').textContent=`${notesAll.length} Notizen · ${pdfs.length} PDFs · ${exams().length} Klausuren offen`+(sampleNotes?' · Beispieldaten':'')}
 function refreshAll(){EV=allEvents();updateStats();refreshLabels();renderHud();renderTimeline();if(view==='cal')renderWeek();if(panelMode)panelMode()}

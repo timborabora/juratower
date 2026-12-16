@@ -134,4 +134,11 @@ maybeOnboard();
 syncCals();setInterval(()=>syncCals(),30*60*1000);
 
 /* Für die React-Teile (web/src/legacy.ts): Etagen- und Ansichtswechsel */
-window.legacy={goFloor:n=>goFloor(n),setView:v=>setView(v)};
+window.legacy={goFloor:n=>goFloor(n),setView:v=>setView(v),
+  // für die Karten „Heute“ und „Wackelig“
+  openNote:t=>{setView('kanzlei');openNote(t)},
+  quizNote:t=>{const n=byTitle.get(String(t).toLowerCase());setView('kanzlei');if(n)openChef({note:n},true);else openChef()},
+  quizWeak:()=>{setView('kanzlei');openChef({weak:true},true)},
+  ankiQuiz:()=>{setView('kanzlei');openChef();const d=[...decks].sort((x,y)=>((deckStats[y]||{}).review_count||0)+((deckStats[y]||{}).learn_count||0)-((deckStats[x]||{}).review_count||0)-((deckStats[x]||{}).learn_count||0))[0];if(d)startAnkiQuiz(d)},
+  openTrain:t=>{setView('kanzlei');openTrain(t)},openChef:()=>{setView('kanzlei');openChef()},openSek:()=>{setView('kanzlei');openSek('brief')},
+  markLearned:()=>{markLearned();renderSide()}};

@@ -205,8 +205,9 @@ function cardPool(t){const src=notesAll.filter(n=>n.sem<=curSem&&n.fig!=='sek');
   if(t&&t.note)return [t.note];if(t&&t.fig)return src.filter(n=>n.fig===t.fig);
   if(t&&t.zone)return src.filter(n=>zoneOfFig(n.fig)===t.zone);
   if(t&&t.fehler)return src.filter(n=>fehler.some(f=>f.type==='abfrage'&&f.note===n.title));
+  if(t&&t.weak){const w=new Set(weakTopics().map(x=>x.title));return src.filter(n=>w.has(n.title))}
   return src}
-function topicName(t){return t&&t.note?t.note.title:t&&t.fig?figOf(t.fig).name:t&&t.zone?zoneMap[t.zone].name:t&&t.fehler?'Fehlerakte':'Gemischt'}
+function topicName(t){return t&&t.note?t.note.title:t&&t.fig?figOf(t.fig).name:t&&t.zone?zoneMap[t.zone].name:t&&t.fehler?'Fehlerakte':t&&t.weak?'Wackelige Themen':'Gemischt'}
 function drawCard(){const p=cardPool(chatTopic);if(!p.length){card=null;return}
   // fällige und unsichere Akten zuerst, sonst zufällig
   const w=p.map(n=>({n,w:(isDue(n)?3:1)+(n.status==='neu'?2:n.status==='gelesen'?1.5:n.status==='gelernt'?1:.5)+(fehler.some(f=>f.note===n.title)?3:0)}));
@@ -241,7 +242,7 @@ function openChef(topic,startQuiz){
     h+=`<p style="margin:0 0 8px;font-size:20px;font-weight:600;letter-spacing:-.01em">Setz dich, ${esc(nm())}.</p><div class="sec" style="margin-top:4px">Heute dran</div>`;
     const adv=todayAdvice();h+=adv.length?`<ol style="padding-left:20px;margin:0 0 12px">${adv.map(a=>`<li style="font-size:15px;margin-bottom:4px">${a}</li>`).join('')}</ol>`:`<p style="color:var(--mute)">Nichts Dringendes, ${esc(nm())}.</p>`;
     const weakFig=FIGS.filter(f=>!f.special&&cardPool({fig:f.id}).length).map(f=>({f,p:pct(cardPool({fig:f.id}))})).sort((a,b)=>a.p-b.p)[0];
-    h+=`<div class="sec">Abfragen</div><div>${weakFig?`<button class="ghost" data-q="fig:${weakFig.f.id}">Karteikarten ${esc(weakFig.f.name)}</button>`:''}${ex&&ex.zone?`<button class="ghost" data-q="exam">Für ${esc(ex.title)}</button>`:''}<button class="ghost" data-q="mix">Gemischt</button>${fehler.some(f=>f.type==='abfrage')?`<button class="ghost" data-q="fehler">Fehlerakte</button>`:''}</div>`;
+    h+=`<div class="sec">Abfragen</div><div>${weakFig?`<button class="ghost" data-q="fig:${weakFig.f.id}">Karteikarten ${esc(weakFig.f.name)}</button>`:''}${ex&&ex.zone?`<button class="ghost" data-q="exam">Für ${esc(ex.title)}</button>`:''}${weakTopics().length?`<button class="ghost" data-q="weak">Wackelige Themen</button>`:''}<button class="ghost" data-q="mix">Gemischt</button>${fehler.some(f=>f.type==='abfrage')?`<button class="ghost" data-q="fehler">Fehlerakte</button>`:''}</div>`;
     h+=`<div class="f2"><select id="topicSel" class="w" aria-label="Thema">${FIGS.filter(f=>!f.special).map(f=>`<option value="${f.id}">${esc(zoneMap[f.zone].name)} · ${esc(f.name)} (${cardPool({fig:f.id}).length} Akten)</option>`).join('')}</select><button class="w" id="startQ">Karteikarten zu diesem Thema</button></div>`;
     if(ankiOk&&decks.length){const ds=[...decks].sort((x,y)=>((deckStats[y]||{}).review_count||0)+((deckStats[y]||{}).learn_count||0)-((deckStats[x]||{}).review_count||0)-((deckStats[x]||{}).learn_count||0));
       h+=`<div class="sec">Anki-Karten</div><div class="f2"><select id="ankiSel" class="w" aria-label="Anki-Stapel">${ds.map(d=>{const st=deckStats[d]||{},due=(st.review_count||0)+(st.learn_count||0);return `<option value="${esc(d)}">${esc(d.split('::').pop())} · ${due} fällig${st.new_count?' · '+st.new_count+' neu':''}</option>`}).join('')}</select><button class="act w" id="ankiGo">Anki-Karten abfragen</button></div>`}
@@ -251,7 +252,7 @@ function openChef(topic,startQuiz){
   show(chefName(),'Kanzleichef · Abfrage',h);
   if(typeof ankiQ!=='undefined'&&ankiQ)bindAnkiQuiz();$('ankiGo')&&($('ankiGo').onclick=()=>startAnkiQuiz($('ankiSel').value));
   pb.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;
-    chatTopic=q.startsWith('fig:')?{fig:q.slice(4)}:q==='exam'?{zone:ex.zone}:q==='fehler'?{fehler:true}:null;card=null;drawCard();openChef()});
+    chatTopic=q.startsWith('fig:')?{fig:q.slice(4)}:q==='exam'?{zone:ex.zone}:q==='fehler'?{fehler:true}:q==='weak'?{weak:true}:null;card=null;drawCard();openChef()});
   $('startQ')&&($('startQ').onclick=()=>{chatTopic={fig:$('topicSel').value};card=null;drawCard();openChef()});
   $('reveal')&&($('reveal').onclick=()=>{card.shown=true;openChef()});
   $('endCards')&&($('endCards').onclick=()=>{card=null;chatTopic=null;openChef()});

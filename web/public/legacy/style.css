@@ -132,6 +132,7 @@ header .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-
 .zoom button:hover{background:var(--muted)}
 
 /* Karten rechts neben der Szene */
+.hc:empty{display:none}
 .hc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
 .hc h3{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:500}
 #next{cursor:pointer}
