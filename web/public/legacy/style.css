@@ -78,9 +78,9 @@ header .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-
 #hudL{transition:opacity .2s}
 #ctx.detail #hudL{opacity:0}#ctx.detail #hudL>*{pointer-events:none}
 #hud{--muted:rgb(10 10 10/.055);--line:rgb(10 10 10/.08)}
-#hud .hc{background:rgb(255 255 255/.74);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);border:1px solid rgb(255 255 255/.6);box-shadow:0 12px 32px -14px rgb(20 20 40/.35),inset 0 1px 0 rgb(255 255 255/.7)}
-#hudL #wgEdit>.hc{background:rgb(255 255 255/.8)}
-#wgEdit .flex.justify-center>button{background:rgb(255 255 255/.78)!important;color:var(--ink)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#hud .hc{background:rgb(255 255 255/.52);-webkit-backdrop-filter:blur(44px) saturate(2);backdrop-filter:blur(44px) saturate(2);border:1px solid rgb(255 255 255/.6);box-shadow:0 12px 32px -14px rgb(20 20 40/.35),inset 0 1px 0 rgb(255 255 255/.7)}
+#hudL #wgEdit>.hc{background:rgb(255 255 255/.66)}
+#wgEdit .flex.justify-center>button{background:rgb(255 255 255/.78)!important;color:var(--ink)!important;-webkit-backdrop-filter:blur(30px) saturate(2);backdrop-filter:blur(30px) saturate(2)}
 #dock{position:fixed;left:50%;bottom:25px;/* Unterkante wie das Zoom-Menü rechts unten */transform:translateX(-50%);display:flex;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:0 12px 32px -10px rgb(0 0 0/.25),var(--shadow);z-index:8}
 .db{position:relative;z-index:1;height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;gap:0;padding:0 12px;border-radius:999px;border:0;background:none;cursor:pointer;color:var(--ink2);font-size:14px;font-weight:500;transition:color .3s,padding .38s cubic-bezier(.32,.72,0,1)}
 .db svg.i{width:20px;height:20px}
@@ -295,7 +295,7 @@ body.tauri .web{display:none}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes slideIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 .view.on{animation:fadeUp .28s ease both}
-#ctx:not(.detail) #hud{animation:fadeUp .26s ease both}
+#ctx:not(.detail) #hud{animation:fadeUp .26s ease}/* ohne fill-mode: eine stehengebliebene Animation schaltet den Weichzeichner der Glas-Karten ab */
 #pb>*:not(.tabs){animation:fadeUp .25s ease both}
 .tabc.in{animation:fadeUp .22s ease both}
 .stk i,.sg .pr{transition:width .6s cubic-bezier(.2,.8,.2,1)}
