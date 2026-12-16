@@ -419,14 +419,8 @@ document.addEventListener('keydown',e=>{if(!ankiQ||$('reader').hidden||$('reader
   if(!ankiQ.shown&&(e.key===' '||e.key==='Enter')){e.preventDefault();e.stopImmediatePropagation();ankiQ.shown=true;renderAnkiReader()}
   else if(ankiQ.shown&&/^[1-4]$/.test(e.key)){e.preventDefault();e.stopImmediatePropagation();const b=document.querySelector(`#rdB [data-ease="${e.key}"]`);if(b&&!b.disabled)b.click()}},true);
 
-/* ================= Belohnungen: Lernserie und Raum-Aufwertungen ================= */
+/* ================= Belohnung: Lernserie ================= */
 function applyStreak(flash){const n=streak(),lit=Math.min(n,streakWins.length),dark=!locked&&floor===curSem;
   streakWins.forEach((m,i)=>{m.userData.off=!(dark&&i<lit);m.visible=!m.userData.off});
   const sek=FIGS.find(f=>f.id==='sek');if(sek&&sek.flowers)sek.flowers.visible=dark&&n>=7;dirtyShadow();poke()}
-function zoneTier(zid){const ns=FIGS.filter(f=>f.zone===zid&&!f.hidden).flatMap(f=>figNotes(f.id));if(!ns.length)return 0;const p=pct(ns);return TIERS.filter(t=>p>=t).length}
-function applyTiers(){const seen=store.get('kanzlei.tiers',{}),key=s=>s+':';let changed=false;
-  LAW.forEach(z=>{const t=locked?0:zoneTier(z.id);z.tier=t;
-    z.tierItems.forEach((list,i)=>list.forEach(g=>{g.userData.off=i>=t;g.visible=i<t}));
-    const gold=t>=4;if(z.gold!==gold){z.gold=gold;zoneGold(z)}
-    const k=floor+':'+z.id;if(!locked&&floor===curSem&&t>(seen[k]||0)){if(seen[k]!==undefined)toast(`${z.name}: Raum aufgewertet – ${TIER_TXT[t-1]}`);seen[k]=t;changed=true}});
-  if(changed)store.set('kanzlei.tiers',seen);dirtyShadow();poke()}
+

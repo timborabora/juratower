@@ -45,6 +45,8 @@ calcSem();
 const SEKS=['Frau Albers','Herr Yilmaz','Frau Nowak','Herr Petersen','Frau Okafor','Frau Lindqvist','Herr Bauer','Frau Demir','Herr Haas','Frau Vogt','Herr Sommer','Frau Kranz'];
 const sekName=i=>SEKS[(i-1)%SEKS.length];
 const DEFNAMES={bgbat:'Jonas Weber',schuld:'Mira Schulz',sachen:'Paul Becker',stgbat:'Clara Wagner',stgbbt:'Tom Richter',stpo:'Emma Koch',grr:'Noah Klein',staat:'Sophie Wolf',verw:'Ben Neumann',chef:'Dr. Brandt',sek:'Frau Nowak'};
+// Nachname für die Schilder, samt „von“, „de“ und Ähnlichem
+const nachname=n=>{const w=n.trim().split(/\s+/);let i=w.length-1;while(i>1&&/^(von|van|vom|de|der|den|del|della|di|da|la|le|zu|zum|zur|ten|ter)$/i.test(w[i-1]))i--;return w.slice(i).join(' ')};
 const personName=id=>(typeof cfg!=='undefined'&&cfg.names&&cfg.names[id])||DEFNAMES[id]||id;
 const chefName=()=>personName('chef');
 const CHEF='Dr. Brandt';

@@ -3,7 +3,7 @@
    und stehen auf den Feldern Platz_<Name> aus viertel.glb. Was sie zeigen, kommt aus Ninas Daten:
    - Gericht: Banner mit der Zahl der Einträge in der Fehlerakte, Klick öffnet die Fehlerakte
    - Bibliothek: ein Regal je Quelle, gefüllt in vier Schritten; ohne Inhalt bleibt es leer. Klick öffnet die Ablage
-   - LED-Turm: wechselt alle paar Sekunden zwischen Klausur, Lernzeit, Serie und Semester, Klick öffnet die Lernzeit
+   - LED-Turm: zwei Bildschirme, wechseln versetzt zwischen Klausur, Lernzeit, Serie und Semester, Klick öffnet die Lernzeit
    - Park: fünf Stufen nach der Lernzeit der letzten sieben Tage */
 const gebR={stufe:1,dach:1},gebStatisch=[],gebBewegt=[],gebLaeufer=[];
 const gebHell=[]; // nachts leuchten die Gebäude etwas von innen, die Bibliothek am meisten
@@ -28,7 +28,7 @@ function bannerZeichnen(n){if(n===banner.n)return;banner.n=n;const x=banner.x;x.
   banner.t.needsUpdate=true;poke()}
 
 /* --- Anzeige am LED-Turm --- */
-const LED_T=6,led=(()=>{const c=document.createElement('canvas');c.width=512;c.height=640;const t=new THREE.CanvasTexture(c);t.flipY=false;t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return {c,x:c.getContext('2d'),t,tafeln:[],i:0,z:0,k:1,alt:null}})();
+const LED_T=6,neueLed=()=>{const c=document.createElement('canvas');c.width=512;c.height=640;const t=new THREE.CanvasTexture(c);t.flipY=false;t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return {c,x:c.getContext('2d'),t,tafeln:[],i:0,z:0,k:1,alt:null}},led=neueLed(),led2=neueLed(); // vorn und linke Seite
 const ledRaster=(()=>{const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.fillStyle='rgba(9,11,18,.5)';x.fillRect(0,0,8,1);x.fillRect(0,0,1,8);return led.x.createPattern(c,'repeat')})();
 function ledTafeln(h,w){const a=[],std=x=>x.toLocaleString('de-DE',{maximumFractionDigits:1});
   if(h.exam)a.push(h.exam.days<=0?['Heute',h.exam.title]:[String(h.exam.days),`${h.exam.days===1?'Tag':'Tage'} bis: ${h.exam.title}`]);
@@ -37,23 +37,27 @@ function ledTafeln(h,w){const a=[],std=x=>x.toLocaleString('de-DE',{maximumFract
   a.push([h.sem.pct+' %',`vom ${h.sem.n}. Semester geschafft`]);
   if(w.woche.goal&&w.woche.act>=w.woche.goal)a.push(['Stark!','Wochenziel geschafft']);
   return a}
-function ledMalen(t,dy,a){const x=led.x;x.globalAlpha=a;x.textAlign='center';x.textBaseline='middle';
+function ledMalen(x,t,dy,a){x.globalAlpha=a;x.textAlign='center';x.textBaseline='middle';
   let g=230;x.fillStyle='#ffba4e';do{x.font=`700 ${g}px Geist, system-ui, sans-serif`;g-=8}while(x.measureText(t[0]).width>450);x.fillText(t[0],256,220+dy);
   x.fillStyle='#fff';x.font='600 58px Geist, system-ui, sans-serif';const z=[''];t[1].split(' ').forEach(w=>{const s=(z[z.length-1]+' '+w).trim();if(x.measureText(s).width>450&&z[z.length-1])z.push(w);else z[z.length-1]=s});
   if(z.length>3){z.length=3;z[2]+=' …'}z.forEach((s,i)=>x.fillText(s,256,410+i*70+dy,470));x.globalAlpha=1}
-function ledZeichnen(){const x=led.x,e=led.k<1?1-(1-led.k)**3:1;x.fillStyle='#171a24';x.fillRect(0,0,512,640);
-  if(led.alt&&e<1)ledMalen(led.alt,-640*e,1-e);const t=led.tafeln[led.i];if(t)ledMalen(t,640*(1-e),e);
-  x.fillStyle=ledRaster;x.fillRect(0,0,512,640);led.t.needsUpdate=true}
-function ledStep(dt){if(!led.tafeln.length)return;led.z+=dt;
-  if(led.k<1){led.k=Math.min(1,led.k+dt/.7);ledZeichnen()}
-  else if(led.z>LED_T&&led.tafeln.length>1){led.z=0;led.alt=led.tafeln[led.i];led.i=(led.i+1)%led.tafeln.length;led.k=reduce?1:0;ledZeichnen()}}
+function ledZeichnen(l){const x=l.x,e=l.k<1?1-(1-l.k)**3:1;x.fillStyle='#171a24';x.fillRect(0,0,512,640);
+  if(l.alt&&e<1)ledMalen(x,l.alt,-640*e,1-e);const t=l.tafeln[l.i];if(t)ledMalen(x,t,640*(1-e),e);
+  x.fillStyle=ledRaster;x.fillRect(0,0,512,640);l.t.needsUpdate=true}
+function ledStep(dt){[led,led2].forEach(l=>{if(!l.tafeln.length)return;l.z+=dt;
+  if(l.k<1){l.k=Math.min(1,l.k+dt/.7);ledZeichnen(l)}
+  else if(l.z>LED_T&&l.tafeln.length>1){l.z=0;l.alt=l.tafeln[l.i];l.i=(l.i+1)%l.tafeln.length;l.k=reduce?1:0;ledZeichnen(l)}})}
+// Beide Bildschirme zeigen nie dasselbe: der zweite ist zwei Tafeln weiter und wechselt um die halbe Zeit versetzt
+function ledDaten(t){const neu=led.tafeln.length!==t.length;led.tafeln=led2.tafeln=t;led.i%=t.length;
+  if(neu){const v=t.length>2;led2.i=(led.i+(v?2:1))%t.length;led2.z=led.z-(v?LED_T/2:0);led2.k=led.k}
+  [led,led2].forEach(l=>{if(l.k>=1)ledZeichnen(l)})}
 
 /* --- Was gerade zu sehen ist --- */
 const gebAn=g=>!g.regler||(gebR[g.regler]||0)>=g.ab;
 function gebaeudeSichtbar(){gebStatisch.forEach(m=>{m.visible=gebAn(m.userData)});const nacht=(sky.L||0)>.4;
   gebBewegt.forEach(b=>{b.bild.visible=gebAn(b)&&(!b.nachts||nacht)});gebLaeufer.forEach(l=>{l.fig.p.visible=gebAn(l)});dirtyShadow();poke()}
 function gebaeudeDaten(h){if(!h||!h.sem||!h.quellen)return;
-  bannerZeichnen(h.fehler||0);led.tafeln=ledTafeln(h,h);led.i%=led.tafeln.length;if(led.k>=1)ledZeichnen();
+  bannerZeichnen(h.fehler||0);ledDaten(ledTafeln(h,h));
   const s={obsidian:[10,40,100],anki:[50,250,1000],notion:[10,40,100],pdf:[5,15,40],kalender:[10,40,100]},neu={stufe:h.park.stufe};
   Object.entries(h.quellen).forEach(([q,n])=>{neu['fuellung_'+q]=fuell(n,s[q])});
   if(Object.entries(neu).some(([k,v])=>gebR[k]!==v)){Object.assign(gebR,neu);gebaeudeSichtbar()}}
@@ -76,8 +80,8 @@ function gebaeudeLaden(platz,map){
   gebLicht=gedaempft(L({map,emissive:0xffffff,emissiveMap:map}));
   const glas=L({map,transparent:true,opacity:.11,depthWrite:false}),wasser=gedaempft(L({map,transparent:true,opacity:.85})),bunt=L({vertexColors:true});
   gebWuermer=new THREE.MeshBasicMaterial({color:0xffe27a});
-  const bannerM=L({map:banner.t,side:THREE.DoubleSide,emissive:0xffffff,emissiveMap:banner.t,emissiveIntensity:0});gebHell.push([bannerM,.45]);const ledM=new THREE.MeshBasicMaterial({map:led.t,toneMapped:false,fog:false});
-  const stoff={M_Licht:gebLicht,M_Glas_Klar:glas,M_Wasser:wasser,M_Gluehwuermchen:gebWuermer,M_Banner_Dynamisch:bannerM,M_LED_Dynamisch:ledM};
+  const bannerM=L({map:banner.t,side:THREE.DoubleSide,emissive:0xffffff,emissiveMap:banner.t,emissiveIntensity:0});gebHell.push([bannerM,.45]);const [ledM,ledM2]=[led,led2].map(l=>new THREE.MeshBasicMaterial({map:l.t,toneMapped:false,fog:false})),istLed=m=>m===ledM||m===ledM2;
+  const stoff={M_Licht:gebLicht,M_Glas_Klar:glas,M_Wasser:wasser,M_Gluehwuermchen:gebWuermer,M_Banner_Dynamisch:bannerM,M_LED_Dynamisch:ledM,M_LED_Dynamisch_2:ledM2};
   const KLICK={Baukoerper:1,Gebaelk_Dach:1,Turm:1,LED_Rahmen:1,Kern:1,Glashalle_Rahmen:1,Pavillon_Bau:1};
   const bau=(datei,feld,act,hell)=>new THREE.GLTFLoader().load(`/legacy/modelle/${datei}.glb`,g=>{
     const root=g.scene,mat=gedaempft(L({map,emissive:0xffd9a0,emissiveMap:map,emissiveIntensity:0}));gebHell.push([mat,hell]);
@@ -99,7 +103,7 @@ function gebaeudeLaden(platz,map){
       // Klick: ein Quader um jeden großen Bauteil statt einzelner Dreiecke
       let e=o;while(e&&!KLICK[e.name])e=e.parent;if(e&&!e.userData.klick){e.userData.klick=true;const B=new THREE.Box3().setFromObject(e),s=B.getSize(new THREE.Vector3()),h=new THREE.Mesh(new THREE.BoxGeometry(s.x,s.y,s.z),hitM);B.getCenter(h.position);h.userData.act=act;district.add(h)}});
     gruppen.forEach(G=>{const geo=THREE.BufferGeometryUtils.mergeBufferGeometries(G.geos,false);G.geos.forEach(q=>q.dispose());
-      const n=still(new THREE.Mesh(geo,G.m));Object.assign(n.userData,G.r);n.castShadow=G.m!==glas&&G.m!==wasser&&G.m!==ledM;n.receiveShadow=G.m!==ledM;gebStatisch.push(n)});
+      const n=still(new THREE.Mesh(geo,G.m));Object.assign(n.userData,G.r);n.castShadow=G.m!==glas&&G.m!==wasser&&!istLed(G.m);n.receiveShadow=!istLed(G.m);gebStatisch.push(n)});
     bewegt.forEach(b=>{const i=still(new THREE.InstancedMesh(b.geo,b.m,b.knoten.length));i.frustumCulled=false;b.knoten.forEach((o,k)=>i.setMatrixAt(k,o.matrixWorld));gebBewegt.push({bild:i,knoten:b.knoten,nachts:b.m===gebWuermer,...b.r})});
     if(datei==='park'){ // nur bewegte Teile müssen weiter mitgerechnet werden
       const weg=[];root.traverse(o=>{if(o.isMesh&&!dauerhaft.has(o)&&!o.children.length)weg.push(o)});weg.forEach(o=>o.parent.remove(o));parkWurzel=root}

@@ -8,7 +8,7 @@ const todayEv=()=>EV.filter(e=>sod(e.start).getTime()===T0.getTime());
 const lernHours=(zid,a,b)=>EV.filter(e=>(e.kind==='lern'||e.kind==='anki')&&(!zid||e.zone===zid)&&e.start>=a&&e.start<b).reduce((s,e)=>s+(e.end-e.start)/36e5,0);
 const semPdfs=i=>pdfs.filter(p=>(p.sem||curSem)===i);
 
-function refreshLabels(){if(typeof applyTiers==='function'&&typeof TIERS!=='undefined')setTimeout(applyTiers,0);
+function refreshLabels(){
   const now=new Date(),tev=floor===curSem?todayEv():[];
   FIGS.forEach(f=>{
     const n=figNotes(f.id).length;let st,today=false,title=f.name;
@@ -20,14 +20,14 @@ function refreshLabels(){if(typeof applyTiers==='function'&&typeof TIERS!=='unde
     else{const sk=figPdfs(f.id).length;st=n?`${f.name} · ${pct(figNotes(f.id))} %`:sk?`${f.name} · ${sk} Skript${sk===1?'':'e'}`:`${f.name} · leer`}
     if(!f.special&&floor===curSem&&dueFig[f.id])st+=` · ${dueFig[f.id]} Karten`;
     const ico=f.id==='sek'?'<svg class="i" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>':f.id==='chef'?'<svg class="i" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>':'';
-    const short=f.special?title:title.split(' ')[0];
+    const short=f.special?title:nachname(title);
     f.el.innerHTML=`${ico}<b>${esc(short)}</b><span>${esc(st)}</span>`;f.el.title=`${title} · ${st}`;
     f.el.classList.toggle('today',today);f.el.classList.toggle('idle',!f.special&&!n&&!today);
     const load=n+(floor===curSem?Math.ceil((dueFig[f.id]||0)/8):0);(f.pile||[]).forEach((s,k)=>s.visible=k<Math.min(6,Math.ceil(load/2)));
   });
   coreEl.style.display='none';
   LAW.forEach((z,i)=>{const ex=floor===curSem?exams().find(e=>e.zone===z.id):null;z.examSoon=!!ex&&daysTo(ex.start)<=14;
-    const pc=pct(zoneNotes(z.id));zEls[i].innerHTML=`<b>${esc(z.name)}</b><span>${pc} %</span>${ex?`<em>Klausur in ${daysTo(ex.start)} T.</em>`:''}`;
+    const pc=pct(zoneNotes(z.id));z.pc=pc;if(typeof bodenProzent==='function')bodenProzent(z);
     const fr=Math.max(pc/100,.001);z.bar.scale.x=fr;z.bar.position.x=z.barX0+z.barL*fr/2;z.bar.visible=pc>0});
   refreshExamDisplay();
 }
@@ -108,7 +108,7 @@ function refreshAll(){EV=allEvents();updateStats();refreshLabels();renderHud();r
 function applyFloor(){
   locked=floor>curSem;notes=locked?[]:notesAll.filter(n=>n.sem===floor);
   furn.visible=!locked;site.visible=locked;
-  FIGS.forEach(f=>f.el.style.display=locked?'none':'');zEls.forEach(e=>e.style.display=locked?'none':'');coreEl.style.display='none';
+  FIGS.forEach(f=>f.el.style.display=locked?'none':'');coreEl.style.display='none';
   $('veil').classList.toggle('show',locked);
   if(locked){const d=semStart(floor);$('vt').textContent=`Etage ${floor} ist im Bau`;$('vp').textContent=`Ab ${fLong(d)}`}
   $('ftitle').innerHTML='';applyCrumb();
@@ -116,7 +116,7 @@ function applyFloor(){
 }
 function applyZonesOn(){
   LAW.forEach((z,i)=>{const on=zoneOn(z.id);z.off=!on;zonePaint(z,on);
-    z.bar.userData.off=!on;if(!on)z.bar.visible=false;z.barTrack.userData.off=!on;z.barTrack.visible=on;zEls[i].style.display=(locked||!on)?'none':'';
+    z.bar.userData.off=!on;if(!on)z.bar.visible=false;z.barTrack.userData.off=!on;z.barTrack.visible=on;
     let k=0;
     FIGS.filter(f=>f.zone===z.id).forEach(f=>{const vis=on&&figInSem(f,floor)&&k<MAX_PER_ZONE;f.g.visible=vis;f.g.userData.off=!vis;f.el.style.display=(locked||!vis)?'none':'';f.hidden=!vis;
       if(vis){seatFig(f,k++);if(f.g.userData.b)f.g.userData.b.d=(3*.17+Math.hypot(f.pos.x,f.pos.z)/21*.2)*.78}})});
@@ -158,7 +158,7 @@ async function goFloor(n){
 
 /* ================= Kamera & Eingabe ================= */
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const a=w/h,s=w<700?FR*1.3:FR,sh=0;
-  cam.left=-s*a/2-sh;cam.right=s*a/2-sh;cam.top=s/2;cam.bottom=-s/2;cam.updateProjectionMatrix();renderer.setSize(w,h);const pr=renderer.getPixelRatio();composer.setPixelRatio(pr);composer.setSize(w,h);fxaa.material.uniforms.resolution.value.set(1/(w*pr),1/(h*pr))}
+  cam.left=-s*a/2-sh;cam.right=s*a/2-sh;cam.top=s/2;cam.bottom=-s/2;cam.zoom=Math.max(cam.zoom,zoomMin());cam.updateProjectionMatrix();renderer.setSize(w,h);const pr=renderer.getPixelRatio();composer.setPixelRatio(pr);composer.setSize(w,h);fxaa.material.uniforms.resolution.value.set(1/(w*pr),1/(h*pr))}
 let quality=Math.min(devicePixelRatio,2),slowFrames=0;
 function adaptQuality(ms){if(ms>30)slowFrames++;else slowFrames=Math.max(0,slowFrames-1);
   if(slowFrames>45&&quality>1){quality=Math.max(1,quality-.5);slowFrames=0;renderer.setPixelRatio(quality);resize()}}
@@ -172,7 +172,7 @@ let hoverOff=0;function setHover(h){if(h){clearTimeout(hoverOff);hoverOff=0;if(h
   else if(hoverZone&&!hoverOff)hoverOff=setTimeout(()=>{hoverOff=0;hoverZone=null;poke()},220)}
 stage.addEventListener('pointermove',e=>{if(down||locked||switching)return;
   // Über Schildern bleibt der Raum hervorgehoben, sonst entscheidet die Position auf dem Boden
-  if(e.target!==renderer.domElement){if(e.target.closest&&e.target.closest('.lb,.zs')){clearTimeout(hoverOff);hoverOff=0;return}setHover(null);return}
+  if(e.target!==renderer.domElement){if(e.target.closest&&e.target.closest('.lb')){clearTimeout(hoverOff);hoverOff=0;return}setHover(null);return}
   const h=zoneAt(e.clientX,e.clientY);setHover(h);
   const dA=!h&&typeof districtAt==='function'?districtAt(e.clientX,e.clientY):null,tA=!h&&!dA&&towerAt(e.clientX,e.clientY);
   stage.style.cursor=h||dA?'pointer':'';hoverInfo(dA||(tA?'tower':null),e.clientX,e.clientY)});
@@ -196,18 +196,15 @@ stage.addEventListener('pointerup',e=>{if(!down)return;stage.classList.remove('d
     else{const zid=zoneAt(e.clientX,e.clientY),z=zid&&zoneMap[zid];if(z&&zid!=='chef'){select(null);focused='zone:'+zid;flyTo(new THREE.Vector3(z.x*WS,.6,z.z*WS),2.1);openZone(zid)}else{if($('ctx').classList.contains('detail'))closePanel();if(focused){focused=null;flyTo(HOME_T,1)}}}}
   down=null});
 stage.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoomBy(e.deltaY<0?1.08:1/1.08)},{passive:false});
-function zoomBy(k){poke();cam.zoom=Math.min(3.5,Math.max(.22,cam.zoom*k));cam.updateProjectionMatrix();clampTarget();placeCam()}
-/* Verschieben begrenzen: Die Mitte des Turms bleibt im inneren Teil des Bildes (bis 50 % zum
-   Rand). Nah herangezoomt darf man weiter, damit jede Ecke und jede Person erreichbar bleibt.
-   Gerechnet in Bildschirmachsen, bezogen auf die Mitte der obersten Etage. */
-const camR=new THREE.Vector3(),camU=new THREE.Vector3();
-function clampTarget(){cam.updateMatrixWorld();camR.setFromMatrixColumn(cam.matrixWorld,0);camU.setFromMatrixColumn(cam.matrixWorld,1);
-  const hw=(cam.right-cam.left)/2/cam.zoom,hh=(cam.top-cam.bottom)/2/cam.zoom,e=17.5*WS,yb=baseY(floor)-5;
-  let eR=0,uUp=0,uDn=0;
-  for(const x of[-e,e])for(const z of[-e,e])for(const y of[yb,3]){const r=camR.x*x+camR.y*y+camR.z*z,u=camU.x*x+camU.y*y+camU.z*z;eR=Math.max(eR,Math.abs(r));uUp=Math.max(uUp,u);uDn=Math.min(uDn,u)}
-  const lim=(ext,half)=>Math.max(.5*half,ext-.3*half),lR=lim(eR,hw),lUp=lim(uUp,hh),lDn=lim(-uDn,hh);
-  const tr=target.dot(camR),tu=target.dot(camU),cr=Math.min(lR,Math.max(-lR,tr)),cu=Math.min(lUp,Math.max(-lDn,tu));
-  target.addScaledVector(camR,cr-tr).addScaledVector(camU,cu-tu)}
+function zoomBy(k){poke();cam.zoom=Math.min(3.5,Math.max(zoomMin(),cam.zoom*k));cam.updateProjectionMatrix();clampTarget();placeCam()}
+/* Verschieben begrenzen: Der Punkt in der Bildmitte bleibt auf der Insel, weit herausgezoomt weiter innen.
+   Die Brücken enden 865 m vor der Mitte. Seitlich ist davon höchstens 440 m plus die Verschiebung zu sehen,
+   deshalb liegt das Ende in jeder Fenstergröße außerhalb des Bildes. */
+const camF=new THREE.Vector3();
+function zoomMin(){return Math.max(.18,(cam.right-cam.left)/880)}
+function clampTarget(){camF.copy(camOff).normalize();
+  const hh=(cam.top-cam.bottom)/2/cam.zoom,t=(target.y-ground.position.y)/camF.y,x=target.x-camF.x*t,z=target.z-camF.z*t,L=Math.min(108,Math.max(50,120-.4*hh)),c=v=>Math.min(L,Math.max(-L,v));
+  target.x+=c(x)-x;target.z+=c(z)-z}
 $('zin').onclick=()=>zoomBy(1.2);$('zout').onclick=()=>zoomBy(1/1.2);
 $('zreset').onclick=()=>{focused=null;flyTo(HOME_T,1)};
 

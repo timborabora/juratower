@@ -219,12 +219,12 @@ tags: [strafrecht]
 
 window.__dbg=()=>{let m=0;scene.traverse(o=>{if(o.isMesh&&o.visible)m++});return{calls:renderer.info.render.calls,tris:renderer.info.render.triangles,meshes:m,merged:mergedCount,q:quality}};
 /* ================= Kleine Szenen: Dampf ================= */
-const STEAM=[.6/WS,1.2,-20.1/WS],steam=[];{ // über der Tasse an der Kaffeemaschine
+const STEAM=[.5/WS,1.2,-17.3/WS],steam=[];{ // über der Tasse an der Kaffeemaschine
  const sm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.0,depthWrite:false});
   for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),sm.clone());m.position.set(STEAM[0],STEAM[1],STEAM[2]);topF.add(m);steam.push(m)}}
 /* ================= Anwälte im Flur, Aufzug ================= */
 const npcs=[];
-const NG={E:[-13.4,0],I:[-16,0],W:[-7,.6],R0:[-2.5,-2.5],R1:[-2.5,2.5],R2:[2.5,2.5],R3:[2.5,-2.5],N:[-.8,-9.5],S:[.2,9.6],O:[9.8,-.9],C:[-1.4,-12.6]};
+const NG={E:[-13.4,0],I:[-16,0],W:[-7,.6],R0:[-2.6,-2.6],R1:[-2.6,2.6],R2:[2.6,2.6],R3:[2.6,-2.6],N:[-.8,-9.5],S:[.2,9.6],O:[9.8,-.9],C:[-1.4,-12.6]};
 const NE={E:['W','I'],I:['E'],W:['E','R0','R1'],R0:['W','R1','R3','N'],R1:['W','R0','R2','S'],R2:['R1','R3','S','O'],R3:['R0','R2','O','N'],N:['R0','R3','C'],S:['R1','R2'],O:['R2','R3'],C:['N']};
 function npath(a,b){const prev={[a]:null},q=[a];while(q.length){const x=q.shift();if(x===b)break;for(const y of NE[x])if(!(y in prev)){prev[y]=x;q.push(y)}}const out=[];for(let x=b;x;x=prev[x])out.unshift(x);return out}
 const SUITS=[0x252b36,0x1f2a44,0x3b4150,0x2f2a26,0x44474f];
@@ -278,6 +278,7 @@ function frame(){
     steam.forEach((m,i)=>{const ph=(t*.45+i/steam.length)%1;m.position.set(STEAM[0]+Math.sin(ph*6+i)*.05,STEAM[1]+ph*.9,STEAM[2]);m.scale.setScalar(.6+ph*1.6);m.material.opacity=.45*Math.sin(ph*Math.PI)});
     if(snowPts.visible){const a=snowPts.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*2.2;if(y<-12)y=28;a.setY(i,y);let x=a.getX(i)+Math.sin(t+i)*dt*.3;if(Math.abs(x)<17.5*WS&&Math.abs(a.getZ(i))<17.5*WS)x=Math.sign(x||1)*17.6*WS;a.setX(i,x)}a.needsUpdate=true}
   }
+  wasserStep(dt);
   if(typeof verkehrStep==='function'){verkehrStep(dt);gebaeudeStep(dt)} // district.js lädt zuletzt
   for(let i=pulses.length-1;i>=0;i--){const p=pulses[i];p.t+=dt;if(p.t>=1){furn.remove(p.m);p.m.material.dispose();pulses.splice(i,1);continue}
     p.m.position.lerpVectors(p.a,p.b,p.t);p.m.position.y+=Math.sin(Math.PI*p.t)*3}
@@ -287,17 +288,15 @@ function frame(){
   const w=stage.clientWidth,h=stage.clientHeight,oy=topF.position.y,ty=tower.position.y;
   const put=(el,x,y,z)=>{V.set(x,y,z).project(cam);const l=Math.round((V.x+1)/2*w),tp=Math.round((1-V.y)/2*h);if(el._l!==l){el._l=l;el.style.left=l+'px'}if(el._t!==tp){el._t=tp;el.style.top=tp+'px'}};
   FIGS.forEach(f=>put(f.el,f.wpos.x,2.4+oy,f.wpos.z-.55));
-  LAW.forEach((z,i)=>put(zEls[i],z.x*WS,3.3+oy,z.z*WS));
-  // Detailstufen: weit weg nur Gebiete, näher die Personen eines Raums, ganz nah alles
+  // Detailstufen: weit weg nur Anwalt und Sekretariat, näher die Personen eines Raums, ganz nah alles
   const zm=cam.zoom,near=zm>1.75,full=zm>2.8;
   LAW.forEach(z=>{if(z.id===hoverZone)z._seen=nowMs});
   FIGS.forEach(f=>{if(f.hidden)return;const want=near||f.special||f.id===focused||(f.zone&&(f.zone===hoverZone||focused==='zone:'+f.zone));
     // Einblenden sofort, Ausblenden erst nach kurzer Ruhe
     if(want)f._seen=nowMs;const zz=f.zone&&zoneMap[f.zone],show=want||nowMs-(f._seen||0)<260||(zz&&!near&&nowMs-(zz._seen||0)<260);
     if(f._show!==show){f._show=show;f.el.classList.toggle('hid',!show)}f.el.classList.toggle('full',full||f.id===focused);f.el.classList.toggle('mini',!!f.special&&!near&&f.id!==focused&&!(f.zone&&f.zone===hoverZone))});
-  zEls.forEach((e,i)=>{const z=LAW[i];if(z.id===hoverZone)z._seen=nowMs;const hov=nowMs-(z._seen||0)<260;e.classList.toggle('hid',zm>1.9||zm<.5||focused==='zone:'+z.id||hov);e.classList.toggle('on',LAW[i].id===hoverZone)});
   ZONES.forEach(z=>{const on=z.id===hoverZone;z.floorMat.emissive.copy(z.col).multiplyScalar(on?.14:0);
-    if(z.rim){const an=!z.off&&(on||z.gold);z.rim.userData.off=!an;if(!switching)z.rim.visible=an;z.rimMat.color.copy(z.gold?GOLD:z.col);if(on)z.rimMat.color.lerp(WEISS,.45)}
+    if(z.rim){const an=!z.off&&on;z.rim.userData.off=!an;if(!switching)z.rim.visible=an;z.rimMat.color.copy(z.col);if(on)z.rimMat.color.lerp(WEISS,.45)}
     if(z.glass)z.glass.opacity=hoverZone&&!on?.18:on?.42:.3});
   floorEls.forEach(f=>put(f.el,-15.3*WS,f.y+ty,15.3*WS));
 }

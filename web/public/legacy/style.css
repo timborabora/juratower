@@ -108,13 +108,6 @@ header .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-
 .lb.big b::before{display:none}
 .lb svg.i{width:14px;height:14px}
 .lb.mini{padding:6px;gap:0}.lb.mini b,.lb.mini span{display:none}
-.zs{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;padding:7px 14px 7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);box-shadow:0 6px 18px -8px rgb(0 0 0/.3);white-space:nowrap;cursor:pointer;font:inherit;color:var(--ink);transition:opacity .3s,transform .25s,box-shadow .2s}
-.zs::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
-.zs b{font-size:14px;font-weight:600}
-.zs span{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
-.zs em{font-style:normal;font-size:12px;font-weight:500;color:var(--exam-fg,#fff);background:var(--exam);border-radius:999px;padding:1px 8px}
-.zs.on{box-shadow:0 0 0 2px var(--c),0 8px 22px -8px rgb(0 0 0/.35)}
-.zs.hid{opacity:0;pointer-events:none;transform:translate(-50%,-30%)}
 .fl{display:none;position:absolute;transform:translate(-100%,-50%);font-size:12px;color:var(--mute);white-space:nowrap;pointer-events:auto;cursor:pointer;background:none;border:0;padding:4px 6px;text-align:right}
 .fl:hover{color:var(--ink)}
 .fl b{color:var(--ink);font-weight:500}
@@ -597,8 +590,6 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 .dkrow select[data-dk]{height:36px!important;border-radius:999px!important;border:1px solid var(--input)!important;padding:0 34px 0 12px!important;font-size:13px;appearance:none;-webkit-appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center!important}
 
 /* Raumübersicht */
-.zstat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
-.zstat>div{background:var(--muted);border-radius:14px;padding:10px}.zstat b{display:block;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}.zstat small{font-size:11px;color:var(--mute)}
 .zex{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--exam) 9%,var(--card));border:1px solid color-mix(in srgb,var(--exam) 25%,var(--line));margin-bottom:6px}
 .zex span svg{width:18px;height:18px;color:var(--exam)}.zex b{display:block;font-size:13.5px;font-weight:600}.zex small{font-size:12px;color:var(--mute)}
 .item.zt{display:flex;gap:10px;align-items:center}
@@ -606,7 +597,6 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 .zt .zbar{display:block;height:4px;border-radius:9px;background:var(--muted);margin-top:6px;overflow:hidden}.zt .zbar i{display:block;height:100%;background:var(--zc);border-radius:9px}
 .zt>em{flex:none;font-style:normal;font-size:12px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
 
-.zs{transition:opacity .2s,box-shadow .2s}
 
 /* Lernserie */
 .streak{border-radius:16px;background:var(--muted);padding:12px 14px;margin:2px 0 10px}
@@ -616,7 +606,3 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 .streak .sk2 i.on{background:linear-gradient(90deg,#f59e0b,#f97316)}.streak .sk2 i.t:not(.on){box-shadow:inset 0 0 0 1.5px #f59e0b}
 .streak small{font-size:12px;color:var(--mute)}
 .streak.done .sk1 b{color:#c2410c}
-/* Raum-Stufe */
-.ztier{border-radius:14px;padding:10px 12px;margin-bottom:8px;background:color-mix(in srgb,var(--zc) 8%,var(--card));border:1px solid color-mix(in srgb,var(--zc) 22%,var(--line))}
-.ztier .zt1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.ztier b{font-size:13px;font-weight:600}.ztier span{font-size:12px;color:var(--mute);text-align:right}
-.ztier .zt2{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}.ztier .zt2 i{height:6px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent)}.ztier .zt2 i.on{background:var(--zc)}

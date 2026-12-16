@@ -29,25 +29,27 @@ function verkehrStep(dt){if(verkehrAn()){viertel.verkehr.schritt(dt);viertel.zei
 
     /* Turm: Stockwerk als Vorlage zum Stapeln, Erdgeschoss ersetzt den Sockel */
     const turm=(re,oben)=>teile.filter(t=>re.test(nameOf(t))).map(t=>{const g=t.geometry.clone();g.applyMatrix4(t.matrixWorld);g.translate(0,-oben,0);return [g,matOf(t)]});
-    const stock=turm(/^Stockwerk_1/,9),erd=turm(/^(Erdgeschoss|Schild_Kanzlei)/,5);
+    const stock=turm(/^Stockwerk_1/,9),erd=turm(/^Erdgeschoss/,5);
     const stelle=(v,p,h)=>{v.forEach(([g,m])=>{const o=still(new THREE.Mesh(g,m));o.scale.set(F,1,F);o.castShadow=o.receiveShadow=true;p.add(o)});
-      const k=new THREE.Mesh(new THREE.BoxGeometry(42.8*F,h,42.8*F),hitM);k.position.y=-h/2;p.add(k)};
+      const k=new THREE.Mesh(new THREE.BoxGeometry(37.2*F,h,37.2*F),hitM);k.position.y=-h/2;p.add(k)};
     baseG.clear();stelle(erd,baseG,5);
 
     /* Straßen, Felder, Laternen, Bäume: gleiche Teile in einem Aufruf zeichnen */
     const imAuto=t=>{for(let o=t;o;o=o.parent)if(o.userData.fahrzeug)return o;return null};
     const gruppen=new Map();
-    teile.forEach(t=>{const n=nameOf(t);if(/^(Stockwerk|Erdgeschoss|Schild_Kanzlei)/.test(n)||imAuto(t)||(/^(Name|Rasen)_/.test(n)&&!/frei/i.test(n)))return; // die vier Gebäude bringen ihr Grundstück mit
-      const k=t.geometry.uuid;if(!gruppen.has(k))gruppen.set(k,{t,flach:/^(Boden_Insel|Strasse|Kreuzung|Gehweg|Rasen|Name_)/.test(n),M:[]});gruppen.get(k).M.push(t.matrixWorld)});
+    teile.forEach(t=>{const n=nameOf(t);if(/^(Stockwerk|Erdgeschoss|Name_)/.test(n)||imAuto(t)||(/^Rasen_/.test(n)&&!/frei/i.test(n)))return; // die vier Gebäude bringen ihr Grundstück mit
+      const k=t.geometry.uuid;if(!gruppen.has(k))gruppen.set(k,{t,flach:/^(Boden_Insel|Strand|Strasse|Kreuzung|Gehweg|Rasen)/.test(n),M:[]});gruppen.get(k).M.push(t.matrixWorld)});
     const viele=(geo,n,m=mat)=>{const i=still(new THREE.InstancedMesh(geo,m,n));i.frustumCulled=false;district.add(i);return i};
     gruppen.forEach(g=>{const i=viele(g.t.geometry,g.M.length);g.M.forEach((m,k)=>i.setMatrixAt(k,m));i.castShadow=!g.flach;i.receiveShadow=true});
 
     /* Laternen: Lichtkegel auf dem Boden und heller Lampenkopf, nur abends sichtbar */
-    const lat=teile.filter(t=>/^Leuchte_/.test(nameOf(t))),schein=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
-      g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+    const lat=teile.filter(t=>/^Leuchte_/.test(nameOf(t))),alle=teile.filter(t=>/^(Leuchte|Brueckenleuchte)_/.test(nameOf(t)));
     lat[0].geometry.computeBoundingBox();const bb=lat[0].geometry.boundingBox,arm=bb.min.z,hoch=bb.max.y; // Ausleger zeigt nach -z
-    const leucht=(geo,o,hell,y,z)=>{const i=viele(geo,lat.length,new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,...o}));i.renderOrder=2;i.userData.hell=hell;const P=new THREE.Matrix4().makeTranslation(0,y,z);lat.forEach((t,k)=>i.setMatrixAt(k,new THREE.Matrix4().multiplyMatrices(t.matrixWorld,P)));return i};
-    const licht=[leucht(new THREE.PlaneGeometry(17,17).rotateX(-Math.PI/2),{map:schein,color:0xffb860,blending:THREE.AdditiveBlending},.34,.06,arm+.6),leucht(new THREE.BoxGeometry(.42,.07,.8),{color:0xffe2a8},1,hoch-.42,arm+.55)];
+    const leucht=(lat,geo,o,hell,y,z)=>{const i=viele(geo,lat.length,Object.assign(new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}),o));i.renderOrder=2;i.userData.hell=hell;const P=new THREE.Matrix4().makeTranslation(0,y,z);lat.forEach((t,k)=>i.setMatrixAt(k,new THREE.Matrix4().multiplyMatrices(t.matrixWorld,P)));return i};
+    // Der Verlauf des Lichtkegels wird gerechnet. Als Bild mit Transparenz rauscht er in WebKit (Mac) bunt.
+    const kegel=s=>{s.vertexShader='varying vec2 vQ;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=uv*2.-1.;');
+      s.fragmentShader='varying vec2 vQ;\n'+s.fragmentShader.replace('#include <map_fragment>','float kr=max(0.,1.-length(vQ));diffuseColor.a*=kr*kr;')};
+    const licht=[leucht(lat,new THREE.PlaneGeometry(17,17).rotateX(-Math.PI/2),{color:new THREE.Color(0xffb860),blending:THREE.AdditiveBlending,onBeforeCompile:kegel},.34,.06,arm+.6),leucht(alle,new THREE.BoxGeometry(.42,.07,.8),{color:new THREE.Color(0xffe2a8)},1,hoch-.42,arm+.55)];
 
     /* Unsichtbare Klickflächen auf den vier Feldern */
     Object.entries(FELD_AKT).forEach(([n,act])=>{const p=root.getObjectByName(n),m=new THREE.Mesh(new THREE.BoxGeometry(42,.4,42),hitM);p.getWorldPosition(m.position);m.userData.act=act;district.add(m)});

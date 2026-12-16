@@ -2,8 +2,8 @@
    Boden, Wände, Möbel und Aufzug kommen fertig aus modelle/kanzlei.glb
    (Blender-Projekt: Juratower_Kanzlei_Ebene.blend, Export ohne Figuren mit export_app.py).
    Maße im Modell: Meter, y nach oben. Hier werden die Teile nach Raum zusammengefasst und mit der App verbunden:
-   Farbe bei Überfahren, inaktive Gebiete, Aufzugtüren, Lampen am Abend, Raum-Aufwertungen, Blumen am Empfang. */
-const GOLD=new THREE.Color(0xd4a63a),WEISS=new THREE.Color(0xffffff),GRAU=new THREE.Color(0xdedbd6),GOLDSCHRIFT=new THREE.Color(0x9a6a08).convertSRGBToLinear();
+   Farbe bei Überfahren, inaktive Gebiete, Aufzugtüren, Lampen am Abend, Lernstand neben dem Schriftzug im Boden, Blumen am Empfang. */
+const WEISS=new THREE.Color(0xffffff),GRAU=new THREE.Color(0xdedbd6);
 // Die Nachbearbeitung der App hebt Kontrast und Sättigung an; das Modell geht dafür etwas gedämpfter hinein
 const gedaempft=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n#ifdef USE_MAP\ndiffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,TONS)*TONH;\n#endif'.replace('TONS','.86').replace('TONH','.8'))};return m};
 let ebene=null; // gesetzt, sobald das Modell steht
@@ -13,7 +13,14 @@ function zoneMatOn(m,map,on,off){if(m.map!==(on?map:null)){m.map=on?map:null;m.n
 function zonePaint(z,on){if(!ebene)return;
   zoneMatOn(z.floorMat,ebene.map,on,GRAU);zoneMatOn(z.glass,ebene.map,on,WEISS);
   z.nurAktiv.forEach(o=>{o.userData.off=!on;o.visible=on})}
-function zoneGold(z){if(ebene)zoneMatOn(z.textMesh.material,ebene.map,!z.gold,GOLDSCHRIFT)}
+/* Lernstand neben dem Namen im Boden: aus den Ziffern im Modell zusammengesetzt, beides zusammen mittig auf dem Teppich */
+function bodenProzent(z){if(!ebene||z.pcAlt===z.pc)return;z.pcAlt=z.pc;
+  const F=1/WS,t=z.textMesh,g=t.geometry;g.boundingBox||g.computeBoundingBox();const b=g.boundingBox,w=b.max.x-b.min.x,y=b.min.y,uv=g.attributes.uv;
+  let x=0;const geos=[...String(z.pc),' ','Prozent'].map(q=>{if(q===' '){x+=.22;return null}const v=ebene.ziffern[q],k=v.geo.clone();k.translate(x,y,b.max.z);x+=v.breite;return k}).filter(Boolean);
+  const geo=THREE.BufferGeometryUtils.mergeBufferGeometries(geos,false);geos.forEach(k=>k.dispose());
+  const u=geo.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,uv.getX(0),uv.getY(0)); // Farbe des Schriftzugs
+  const voll=w+.6+x,links=z.x*WS-voll/2;z.pcMesh.geometry.dispose();z.pcMesh.geometry=geo;
+  t.position.x=(links-b.min.x)*F;z.pcMesh.position.x=(links+w+.6)*F;dirtyShadow();poke()}
 
 (()=>{
   const F=1/WS,nul=()=>{};
@@ -38,14 +45,15 @@ function zoneGold(z){if(ebene)zoneMatOn(z.textMesh.material,ebene.map,!z.gold,GO
     const name=t=>{let o=t;while(o&&!/^[A-Z][a-z]+_|^(Boden|Aufzug|Tresen|Laeufer|Aussenwand|Vase|Pokal|Ball|Bueste|Drucker|Kaffeeecke|Wasserspender|Plattenregal|Klingel|Schrankpflanze)$/.test(o.name)||/^M_/.test(o.name))o=o.parent;return o?o.name:t.name};
     const matOf=t=>t.material.name==='M_Licht'?lampM:t.material.name==='M_Glas'?glas:mat;
     const groups=new Map(),nimm=(key,t,o)=>{if(!groups.has(key))groups.set(key,{parts:[],...o});groups.get(key).parts.push(t)};
-    const V3=new THREE.Vector3(),blumen=[],vorlage={};
+    const V3=new THREE.Vector3(),blumen=[],ziffern={};
     ZONES.forEach(z=>{z.nurAktiv=[];z.glass=glas.clone()});
 
     teile.forEach(t=>{const n=name(t),m=matOf(t),c=V3.setFromMatrixPosition(t.matrixWorld),x=c.x,zz=c.z,zid=(n.match(/_(zivil|straf|oeff|chef)(_|$)/)||[])[1],z=zid&&zoneMap[zid];
-      (vorlage[n]=vorlage[n]||[]).push(t);
+      if(/^Ziffer_/.test(n)){const geo=t.geometry.clone();geo.computeBoundingBox();geo.translate(0,-geo.boundingBox.min.y,0);Object.keys(geo.attributes).forEach(k=>{if(!['position','normal','uv'].includes(k))geo.deleteAttribute(k)});
+        let o=t;while(o.userData.breite===undefined&&o.parent)o=o.parent;ziffern[n.slice(7)]={geo,breite:o.userData.breite};return}
       if(n==='Boden'){fuse([t],mat,0,0,{parent:topF,ray:true});return}
       if(/^Boden_/.test(n)){z.floorMat=neu();z.floorMat.emissive=new THREE.Color(0);fuse([t],z.floorMat,z.x*WS,z.z*WS,{cast:false,layer:0});return}
-      if(/^Schrift_/.test(n)){z.textMesh=fuse([t],neu(),z.x*WS,z.z*WS,{cast:false,layer:0});z.nurAktiv.push(z.textMesh);return}
+      if(/^Schrift_/.test(n)){z.textMesh=fuse([t],neu(),z.x*WS,z.z*WS,{cast:false,layer:0});const p=new THREE.Mesh(new THREE.BufferGeometry(),z.textMesh.material);p.position.copy(z.textMesh.position);p.scale.copy(z.textMesh.scale);p.receiveShadow=true;p.raycast=nul;p.userData.layer=0;p.userData.core=false;furn.add(p);z.pcMesh=p;z.nurAktiv.push(z.textMesh,p);return}
       if(/^Aufzug_Tuer/.test(n)){const d=fuse([t],mat,0,0);d.userData.sd=/0$/.test(n)?1:-1;elev.doors.push(d);return}
       if(/^(Vase|Blume_)/.test(n)){blumen.push(t);return}
       if(/^Wand_.*_Glas$/.test(n)){fuse([t],z.glass,z.x*WS,z.z*WS,{cast:false,recv:false});return}
@@ -60,20 +68,8 @@ function zoneGold(z){if(ebene)zoneMatOn(z.textMesh.material,ebene.map,!z.gold,GO
     /* Blumen am Empfang ab sieben Tagen Lernserie */
     {const m=fuse(blumen,mat,0,0);m.userData.nob=true;m.userData.off=true;m.visible=false;figOf('sek').flowers=m}
 
-    /* Raum-Aufwertungen: dieselben Gegenstände wie im Modell, auf freien Plätzen. Maße ab Raummitte, z nach vorn */
-    const stelle=(z,stufe,n,x,y,zz,ry=0)=>(vorlage[n]||[]).forEach(t=>{
-      // Vorlage auf ihren eigenen Ursprung zurücksetzen und neu aufstellen
-      const p={geometry:t.geometry,matrixWorld:new THREE.Matrix4().compose(new THREE.Vector3(z.x*WS+x,y,z.z*WS+zz),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),ry),new THREE.Vector3().setFromMatrixScale(t.matrixWorld))};
-      const m=fuse([p],matOf(t),0,0);m.userData.nob=true;m.userData.off=true;m.visible=false;z.tierItems[stufe].push(m)});
-    LAW.forEach(z=>{
-      stelle(z,0,'Pflanze_flur_0',7.4,.09,3.2);stelle(z,0,'Pflanze_flur_1',-7.4,.09,3.2,1);
-      stelle(z,1,'Plattenregal',-7.75,.09,-4.4,Math.PI/2);
-      stelle(z,2,'Sockel_0',7.4,.09,-3.6);stelle(z,2,'Bueste',7.4,1.1,-3.6,Math.PI*5/4);stelle(z,2,'Lampe_chef',-5.3,.09,7.2);
-      stelle(z,3,'Sockel_1',5.3,.09,7.2);stelle(z,3,'Pokal',5.3,1.1,7.2)});
-
     platzhalter.forEach(m=>{m.parent.remove(m)});
-    ebene={map};
-    LAW.forEach(z=>{z.gold=undefined});applyZonesOn();applyTiers();applyStreak();applySky();
+    ebene={map,ziffern};LAW.forEach(z=>{if(z.pc===undefined)z.pc=0;bodenProzent(z)});applyZonesOn();applyStreak();applySky();
   }
 
   new THREE.GLTFLoader().load('/legacy/modelle/kanzlei.glb',g=>{

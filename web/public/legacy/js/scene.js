@@ -4,8 +4,8 @@ const renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPrefere
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 stage.prepend(renderer.domElement);
 const scene=new THREE.Scene();
-// Größerer Turm: Räume sind 1,4-mal so breit, Personen und Möbel behalten ihre Größe
-const WS=1.4,FR=37*WS,cam=new THREE.OrthographicCamera(-1,1,1,-1,-300,400);
+// Maßstab der Etage: 30 Einheiten = 36,4 m. Personen und Möbel behalten ihre Größe
+const WS=36.4/30,FR=37*WS,cam=new THREE.OrthographicCamera(-1,1,1,-1,-300,400);
 // Kamera schräg von oben (45°): man sieht nur Boden, keinen Himmel
 const target=new THREE.Vector3(0,-3,0),camOff=new THREE.Vector3(25.98,36.74,25.98);
 const placeCam=()=>{cam.position.copy(target).add(camOff);cam.lookAt(target)};
@@ -104,10 +104,10 @@ const SKIN=[0xf1c9a5,0xd9a577,0xa8724a,0x7a4e30,0xf5d6b8],HAIR=[0x2b1d14,0x5a3a2
 const istFrau=n=>/^frau\b/i.test(n)||(!/^(herr|dr\.?)\b/i.test(n)&&/(a|e|i|ah|th)$/i.test(n.split(' ')[0])&&!/^(luca|noah|jonah|elia|elias|joshua|mika|ole|arne|uwe|kai|levi|toni|andrea[s]?|malte|mike|henri|joe|rene|hauke|helge)$/i.test(n.split(' ')[0]))||/^(doris|iris|ingrid|astrid|birgit|carmen|karin|miriam|helen|ellen|lilian|sarah|hannah|judith|ruth|elisabeth|marion)$/i.test(n.split(' ')[0]);
 const SITZ_Z=-.42,SITZ_Y=.09; // Ursprung der sitzenden Figur zum Arbeitsplatz
 
-/* --- Arbeitsplätze: zehn pro Gebiet, zwei Reihen zu fünf. Tische und Stühle stehen fest im Modell
-   (Platz_<gebiet>_01 bis _10), hier kommen nur die Personen dazu. Maße in Metern ab Raummitte. --- */
-const SEATS=[4,4,4,4,4,-3.5,-3.5,-3.5,-3.5,-3.5].map((y,i)=>[(i%5-2)*2.85,-y]);
-const SEAT_ORDER=[2,6,8,0,4,7,5,9,1,3],MAX_PER_ZONE=SEATS.length; // zuerst gut verteilt, dann auffüllen
+/* --- Arbeitsplätze: acht pro Gebiet, zwei Reihen zu vier. Tische und Stühle stehen fest im Modell
+   (Platz_<gebiet>_01 bis _08), hier kommen nur die Personen dazu. Maße in Metern ab Raummitte. --- */
+const SEATS=[3.3,3.3,3.3,3.3,-3.1,-3.1,-3.1,-3.1].map((y,i)=>[(i%4-1.5)*2.95,-y]);
+const SEAT_ORDER=[1,6,3,4,2,5,0,7],MAX_PER_ZONE=SEATS.length; // zuerst gut verteilt, dann auffüllen
 // Setzt eine Person auf den k-ten Platz; der Aktenstapel liegt auf der freien Seite des Tischs
 function seatFig(f,k){const z=zoneMap[f.zone],j=SEAT_ORDER[Math.min(k,MAX_PER_ZONE-1)],x=z.x+SEATS[j][0]/WS,zz=z.z+SEATS[j][1]/WS;
   f.pos.set(x,0,zz);f.wpos.set(x*WS,0,zz*WS);f.g.position.x=x;f.g.position.z=zz;
@@ -130,16 +130,12 @@ function buildFig(f){const z=zoneMap[f.zone],k=FIGS.filter(o=>o.zone===f.zone&&!
   g.traverse(o=>o.userData.fig=f.id);if(figsReady)mergeGroup(g)}
 FIGS.filter(f=>!f.special).forEach(buildFig);
 /* --- Anwalt: Platz_chef im Modell --- */
-{const f=figOf('chef'),x=14.7/WS,zz=11.6/WS;f.pos=new THREE.Vector3(x,0,zz);const g=new THREE.Group();g.position.set(x,.07,zz);furn.add(g);f.g=g;
+{const f=figOf('chef'),x=12.62/WS,zz=9.92/WS;f.pos=new THREE.Vector3(x,0,zz);const g=new THREE.Group();g.position.set(x,.07,zz);furn.add(g);f.g=g;
   pileOn(f,g,1.02,.92,.12);hitBox(g,3,2.6);
   Object.assign(f,person(g,{frau:istFrau(personName('chef')),clip:'SitIdle',farben:{Jacket:0x3c4173,Trousers:0x2c3052,Tie:0xca8a04,Skin:0xe0b48c,Hair:0x9a9a9a}}));f.p.position.set(0,SITZ_Y-.02,SITZ_Z)}
 /* --- Aufzug im linken Flur: Kabine und Türen kommen aus dem Modell (ebene.js) --- */
 const elev={doors:[],t:0,state:'closed',open:0,next:6};
-elev.lamp=box(.05,.12,.44,B(0xf2c94c),-20.7/WS,2.38,0,furn,false);elev.lamp.userData.keep=true;
-/* --- Raum-Aufwertungen: je höher der Lernstand, desto schöner der Raum --- */
-const TIERS=[25,50,75,100],TIER_TXT=['Pflanzen','Bücherregal','Kunst und Leselampe','goldener Schriftzug und Pokal'];
-// Die Gegenstände je Stufe stellt ebene.js aus dem Modell auf
-LAW.forEach(z=>{z.tierItems=[[],[],[],[]]});
+elev.lamp=box(.05,.12,.44,B(0xf2c94c),-17.9/WS,2.38,0,furn,false);elev.lamp.userData.keep=true;
 /* --- Lernserie: Blumen am Empfang ab 7 Tagen --- */
 const streakWins=[];
 /* --- Sekretariat am Empfang: Platz_sek im Modell --- */
@@ -173,7 +169,7 @@ FIGS.filter(f=>f.special).forEach(f=>{f.wpos=f.pos.clone().multiply(new THREE.Ve
 
 /* --- Etagen darunter und Sockel (keine Umgebung, nur der Turm) --- */
 let floorEls=[];const towerFloors=[],baseY=k=>-.5-4*(k-1);
-const INSEL=1.2,bodenY=n=>n-5-INSEL; // Dicke der Insel unter den Straßen; Höhe des Bodens zum Sockel
+const INSEL=1.5,bodenY=n=>n-5-INSEL; // Dicke der Insel unter den Straßen; Höhe des Bodens zum Sockel
 const baseG=new THREE.Group();scene.add(baseG);baseG.scale.set(WS,1,WS);
 const cityTx=(()=>{const c=document.createElement('canvas');c.width=64;c.height=256;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,64,256);let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
   for(let r=0;r<40;r++)for(let k=0;k<6;k++)if(rnd()<.36){x.fillStyle=rnd()<.8?'#ffd98a':'#bfe0ff';x.fillRect(4+k*10,3+r*6.3,6,3.4)}return new THREE.CanvasTexture(c)})();
@@ -209,12 +205,33 @@ function buildTower(n){
 }
 
 /* ================= Himmel, Tageszeit, Effekte ================= */
-/* Geschlossene Umgebung: ein großer Boden unter dem Turm, dessen Rand im Nebel in die
-   Hintergrundfarbe übergeht. Kein Himmel, keine Sonne, keine Wolken. */
-const bgCol=new THREE.Color(0xe7e1d8);scene.background=bgCol;
-scene.fog=new THREE.Fog(0xe7e1d8,170,330);
-const groundM=new THREE.MeshLambertMaterial({color:0xe9e2d6});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),groundM);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+/* Umgebung: Wasser rund um die Insel, das im Nebel in die Hintergrundfarbe übergeht. Kein Himmel, keine Sonne, keine Wolken.
+   Wellen, flaches Wasser und Brandung rechnet die Grafikkarte; die Insel ist ein Quadrat mit runden Ecken (Strand in viertel.glb). */
+const bgCol=new THREE.Color(0x3f8fd0);scene.background=bgCol;
+scene.fog=new THREE.Fog(0x3f8fd0,190,400);
+const wasserU={zeit:{value:0},flach:{value:new THREE.Color()},kamm:{value:new THREE.Color()}};
+const groundM=new THREE.MeshLambertMaterial({color:0x3f8fd0});
+groundM.onBeforeCompile=s=>{Object.assign(s.uniforms,wasserU);
+  s.vertexShader='varying vec2 vOrt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOrt=(modelMatrix*vec4(position,1.)).xz;');
+  s.fragmentShader=`varying vec2 vOrt;uniform float zeit;uniform vec3 flach,kamm;
+float wh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+vec2(1,1)),f.x),f.y);}
+`+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+{ vec2 q=abs(vOrt)-vec2(84.5);float ufer=length(max(q,0.))+min(max(q.x,q.y),0.)-25.; // Abstand zum Strand in Metern
+  float gross=wn(vOrt*.018+zeit*.02),fein=1.-smoothstep(.1,.45,fwidth(vOrt.x)+fwidth(vOrt.y));
+  vec2 w=vOrt*.085+vec2(wn(vOrt*.05+zeit*.06),wn(vOrt*.05+7.-zeit*.05))*2.2;
+  float a=wn(w+zeit*vec2(.05,.03)),b=wn(w*1.7-zeit*vec2(.04,.06)+9.);
+  float v=a*.65+b*.35-.5,px=max(length(vec2(dFdx(vOrt.x),dFdy(vOrt.x))),1e-4),steil=length(vec2(dFdx(v),dFdy(v)))/px; // gleich breite Linien, egal wie steil das Rauschen ist
+  float linie=(1.-smoothstep(.25,.6+px,abs(v)/max(steil,.035)))*smoothstep(.42,.68,gross);
+  vec3 c=mix(diffuseColor.rgb,diffuseColor.rgb*.82,smoothstep(.35,.75,gross));
+  c=mix(flach,c,smoothstep(0.,30.,ufer+(gross-.5)*10.));
+  c=mix(c,kamm,linie*mix(.22,.42,fein));
+  float n=wn(vOrt*.22+zeit*.1),welle=fract(zeit*.07+n*.18-ufer*.085);
+  float gischt=1.-smoothstep(.7,1.5,ufer-n*1.6);
+  gischt=max(gischt,smoothstep(.8,.93,welle)*(1.-smoothstep(.95,1.,welle))*(1.-smoothstep(2.,11.,ufer))*.75);
+  diffuseColor.rgb=mix(c,kamm,clamp(gischt,0.,1.)*.9); }`)};
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),groundM);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function wasserStep(dt){if(!reduce)wasserU.zeit.value+=dt}
 const sunDisc=new THREE.Mesh(new THREE.CircleGeometry(2.3,40),new THREE.MeshBasicMaterial({color:0xfff3c4,fog:false}));cam.add(sunDisc);
 const moon=new THREE.Mesh(new THREE.CircleGeometry(1.5,32),new THREE.MeshBasicMaterial({color:0xf2f5ff,fog:false,transparent:true,opacity:0}));cam.add(moon);
 const stars=(()=>{const a=[];let sd=5;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<280;i++)a.push((rnd()-.5)*120,(rnd()-.5)*64,-345);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));
@@ -222,11 +239,13 @@ const stars=(()=>{const a=[];let sd=5;const rnd=()=>(sd=(sd*16807)%2147483647)/2
 const cloudM=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,fog:false});
 const clouds=[];for(let i=0;i<6;i++){const g=new THREE.Group();[[0,0,3.4,.9],[1.3,.55,2.1,.8],[-1.4,.45,1.9,.7],[.2,.9,1.2,.6]].forEach(([x,y,w,h])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,.1),cloudM);m.position.set(x,y,0);g.add(m)});
   g.position.set(-52+i*20,6+((i*7)%5)*2.3,-336);g.scale.setScalar(.8+((i*3)%4)*.25);cam.add(g);clouds.push(g)}
-const composer=new THREE.EffectComposer(renderer);composer.addPass(new THREE.RenderPass(scene,cam));
-const bloom=new THREE.UnrealBloomPass(new THREE.Vector2(256,256),.2,.55,.85);composer.addPass(bloom);
+// Rechnet mit 16 Bit je Farbe: mit 8 Bit entstehen in dunklen Verläufen Streifen und bunte Punkte
+const fein16={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,type:THREE.HalfFloatType};
+const composer=new THREE.EffectComposer(renderer,new THREE.WebGLRenderTarget(256,256,fein16));composer.addPass(new THREE.RenderPass(scene,cam));
+const bloom=new THREE.UnrealBloomPass(new THREE.Vector2(256,256),.2,.55,.85);[bloom.renderTargetBright,...bloom.renderTargetsHorizontal,...bloom.renderTargetsVertical].forEach(t=>{t.texture.type=THREE.HalfFloatType});composer.addPass(bloom);
 const grade=new THREE.ShaderPass({uniforms:{tDiffuse:{value:null},vig:{value:.25},sat:{value:1.08},exposure:{value:1.0}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform sampler2D tDiffuse;uniform float vig,sat,exposure;varying vec2 vUv;void main(){vec3 c=texture2D(tDiffuse,vUv).rgb*exposure;c=clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,sat);c=clamp((c-.52)*1.24+.5,0.,1.);c*=1.-vig*smoothstep(.5,1.,distance(vUv,vec2(.5))*1.35);gl_FragColor=vec4(c,1.);}'});composer.addPass(grade);
+  fragmentShader:'uniform sampler2D tDiffuse;uniform float vig,sat,exposure;varying vec2 vUv;void main(){vec3 c=texture2D(tDiffuse,vUv).rgb*exposure;c=clamp(c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),0.,1.);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,sat);c=clamp((c-.52)*1.24+.5,0.,1.);c*=1.-vig*smoothstep(.5,1.,distance(vUv,vec2(.5))*1.35);c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c,1.);}'});composer.addPass(grade);
 const fxaa=new THREE.ShaderPass(THREE.FXAAShader);composer.addPass(fxaa);
 const mixc=(a,b,t)=>new THREE.Color(a).lerp(new THREE.Color(b),t);
 function sunTimes(d){const n=Math.floor((d-new Date(d.getFullYear(),0,0))/DAY),decl=-23.44*Math.cos(2*Math.PI*(n+10)/365)*Math.PI/180,lat=51*Math.PI/180;
@@ -239,9 +258,9 @@ function applySky(){
   const d=Math.min(sm(sr-.5,sr+.8,h),1-sm(ss-.8,ss+.5,h)),g=1-Math.abs(2*d-1),L=1-d;
   const c3=(N,D,G)=>mixc(N,D,d).lerp(new THREE.Color(G),g*.75),lin=c=>c.convertSRGBToLinear();
   const topC=lin(c3(0x060a16,0x7fb6ea,0x3d4f86)),botC=lin(c3(0x141b33,0xdbeaf6,0xf2a268));
-  // Boden und Hintergrund: tags warmes Hellbeige, abends wärmer, nachts gedämpftes Blaugrau
-  groundM.color.copy(lin(c3(0x39404d,0xe9e2d6,0xe8cdb2)));
-  bgCol.copy(lin(c3(0x2b3240,0xe7e1d8,0xe3c6aa)));scene.fog.color.copy(bgCol);
+  // Wasser: tags klares Blau, abends violett, nachts dunkles Blau. Der Hintergrund trifft die beleuchtete Farbe
+  groundM.color.copy(lin(c3(0x1c3a66,0x4a93cf,0x5b6bb0)));wasserU.flach.value.copy(lin(c3(0x2a5a80,0x7accd6,0xc79ab8)));wasserU.kamm.value.copy(lin(c3(0x6f93bd,0xf4fbff,0xffd9c4)));
+  bgCol.copy(lin(c3(0x0c1a33,0x2f86cc,0x4a5590)));scene.fog.color.copy(bgCol);
   hemi.color.copy(c3(0x27304f,0xfdfcfa,0xffd6ad));hemi.groundColor.copy(mixc(0x0b0e16,0x8a847c,d));hemi.intensity=.2+.26*d;
   sun.color.copy(c3(0x8ea6ff,0xfff4e6,0xffa860));sun.intensity=.1+.52*d;
   const a=Math.max(0,Math.min(1,(h-sr)/(ss-sr)));
@@ -262,5 +281,5 @@ function applySky(){
 function makeLabel(f){const el=document.createElement('div');el.className='lb'+(f.special?' big':'');el.style.setProperty('--c',f.c);labelsEl.appendChild(el);f.el=el;el.onclick=()=>openFig(f.id)}
 FIGS.forEach(makeLabel);
 const coreEl=document.createElement('div');coreEl.className='lb big';labelsEl.appendChild(coreEl);coreEl.onclick=()=>openVault();
-const zEls=LAW.map(z=>{const d=document.createElement('button');d.className='zs';d.style.setProperty('--c',z.c);labelsEl.appendChild(d);d.onclick=()=>{select(null);focused='zone:'+z.id;flyTo(new THREE.Vector3(z.x*WS,.6,z.z*WS),2.1);openZone(z.id)};d.onmouseenter=()=>setHover(z.id);return d});
+
 
