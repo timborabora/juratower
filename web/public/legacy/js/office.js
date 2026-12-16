@@ -156,7 +156,7 @@ stage.addEventListener('pointerdown',e=>{if(e.target!==renderer.domElement)retur
 stage.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;moved+=Math.abs(dx)+Math.abs(dy);down={x:e.clientX,y:e.clientY};
   if(moved>4){stage.classList.add('drag');const u=(cam.top-cam.bottom)/cam.zoom/stage.clientHeight;
     const r=new THREE.Vector3().setFromMatrixColumn(cam.matrix,0),up=new THREE.Vector3().setFromMatrixColumn(cam.matrix,1);
-    target.addScaledVector(r,-dx*u).addScaledVector(up,dy*u);placeCam()}});
+    target.addScaledVector(r,-dx*u).addScaledVector(up,dy*u);clampTarget();placeCam()}});
 stage.addEventListener('pointerup',e=>{if(!down)return;stage.classList.remove('drag');
   if(moved<=4&&!locked){const rc=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);
     ray.setFromCamera(mv,cam);const shown=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};const hit=ray.intersectObjects([furn],true).find(h=>(h.object.userData.fig||h.object.userData.core)&&shown(h.object));
@@ -164,7 +164,18 @@ stage.addEventListener('pointerup',e=>{if(!down)return;stage.classList.remove('d
     else{const zid=zoneAt(e.clientX,e.clientY),z=zid&&zoneMap[zid];if(z&&zid!=='chef'){select(null);focused='zone:'+zid;flyTo(new THREE.Vector3(z.x*WS,.6,z.z*WS),2.1);openZone(zid)}else{if($('ctx').classList.contains('detail'))closePanel();if(focused){focused=null;flyTo(HOME_T,1)}}}}
   down=null});
 stage.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoomBy(e.deltaY<0?1.08:1/1.08)},{passive:false});
-function zoomBy(k){poke();cam.zoom=Math.min(3.5,Math.max(.5,cam.zoom*k));cam.updateProjectionMatrix()}
+function zoomBy(k){poke();cam.zoom=Math.min(3.5,Math.max(.6,cam.zoom*k));cam.updateProjectionMatrix();clampTarget();placeCam()}
+/* Verschieben begrenzen: Die Mitte des Turms bleibt im inneren Teil des Bildes (bis 50 % zum
+   Rand). Nah herangezoomt darf man weiter, damit jede Ecke und jede Person erreichbar bleibt.
+   Gerechnet in Bildschirmachsen, bezogen auf die Mitte der obersten Etage. */
+const camR=new THREE.Vector3(),camU=new THREE.Vector3();
+function clampTarget(){cam.updateMatrixWorld();camR.setFromMatrixColumn(cam.matrixWorld,0);camU.setFromMatrixColumn(cam.matrixWorld,1);
+  const hw=(cam.right-cam.left)/2/cam.zoom,hh=(cam.top-cam.bottom)/2/cam.zoom,e=17.5*WS,yb=baseY(floor)-5;
+  let eR=0,uUp=0,uDn=0;
+  for(const x of[-e,e])for(const z of[-e,e])for(const y of[yb,3]){const r=camR.x*x+camR.y*y+camR.z*z,u=camU.x*x+camU.y*y+camU.z*z;eR=Math.max(eR,Math.abs(r));uUp=Math.max(uUp,u);uDn=Math.min(uDn,u)}
+  const lim=(ext,half)=>Math.max(.5*half,ext-.3*half),lR=lim(eR,hw),lUp=lim(uUp,hh),lDn=lim(-uDn,hh);
+  const tr=target.dot(camR),tu=target.dot(camU),cr=Math.min(lR,Math.max(-lR,tr)),cu=Math.min(lUp,Math.max(-lDn,tu));
+  target.addScaledVector(camR,cr-tr).addScaledVector(camU,cu-tu)}
 $('zin').onclick=()=>zoomBy(1.2);$('zout').onclick=()=>zoomBy(1/1.2);
 $('zreset').onclick=()=>{focused=null;flyTo(HOME_T,1)};
 
