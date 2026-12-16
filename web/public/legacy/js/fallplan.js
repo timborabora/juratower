@@ -91,12 +91,18 @@ function fpOeffnen(u){
 
 /* ---------- Anzeige im Gericht ---------- */
 let fpAuf=new Set(),fpVorschau=null,fpLaeuft=false;
+// Links stehen immer als Knöpfe da, auch bei zugeklappten Fällen; Adressen im Text werden zu Knöpfen
+const FP_URL=/https?:\/\/[^\s<>"')\]]+/g;
+const fpHost=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return 'Link'}};
 function fpKarte(f,offen){
   const z=zoneMap[fpZone(f)],c=z?z.c:'#a8977a',i=fallplan.indexOf(f),auf=offen||fpAuf.has(f.id);
+  const extra=[];const ohne=v=>(v||'').replace(FP_URL,u=>{u=u.replace(/[.,;:]+$/,'');if(u!==f.link&&u!==f.loesung&&!extra.includes(u))extra.push(u);return '(Link unten)'}).replace(/\s{2,}/g,' ').trim();
+  const t={worum:ohne(f.worum),schwer:ohne(f.schwer),hinweis:ohne(f.hinweis),ablauf:ohne(f.ablauf),buch:ohne(f.buch)};
   const zeile=(k,v)=>v?`<p><b>${k}</b> ${esc(v)}</p>`:'';
+  const knoepfe=`<div class="pknoepfe">${f.link?`<button class="ghost" data-plink="${i}">Fall öffnen</button>`:''}${f.loesung||f.link?`<button class="ghost" data-ploes="${i}">Lösung zeigen</button>`:''}${extra.map(u=>`<button class="ghost" data-purl="${esc(u)}" title="${esc(u)}">${esc(fpHost(u))} öffnen</button>`).join('')}${auf?`<button class="${f.erledigt?'ghost':'act'}" data-perl="${i}">${f.erledigt?'Doch nicht erledigt':'Erledigt'}</button>`:''}</div>`;
   let h=`<div class="pfall${f.erledigt?' fertig':''}" style="--c:${c}"><button class="pk" data-pauf="${i}" aria-expanded="${auf}"><small>${esc(f.nr)} · ${esc(f.gebiet)}${f.erledigt?' · erledigt':''}</small><strong>${esc(f.titel)}</strong>${f.quelle?`<span>${esc(f.quelle)}</span>`:''}</button>`;
-  if(auf)h+=`<div class="pd">${f.worum?`<p>${esc(f.worum)}</p>`:''}${zeile('Schwerpunkte:',f.schwer)}${zeile('Hinweis:',f.hinweis)}${zeile('Ablauf:',f.ablauf)}${zeile('Aus deinen Büchern:',f.buch)}
-    <div class="pknoepfe">${f.link?`<button class="ghost" data-plink="${i}">Fall öffnen</button>`:''}${f.loesung||f.link?`<button class="ghost" data-ploes="${i}">Lösung zeigen</button>`:''}<button class="${f.erledigt?'ghost':'act'}" data-perl="${i}">${f.erledigt?'Doch nicht erledigt':'Erledigt'}</button></div></div>`;
+  if(auf)h+=`<div class="pd">${t.worum?`<p>${esc(t.worum)}</p>`:''}${zeile('Schwerpunkte:',t.schwer)}${zeile('Hinweis:',t.hinweis)}${zeile('Ablauf:',t.ablauf)}${zeile('Aus deinen Büchern:',t.buch)}${knoepfe}</div>`;
+  else if(f.link||f.loesung||extra.length)h+=`<div class="pd pzu">${knoepfe}</div>`;
   return h+'</div>'}
 function fpPlanHtml(){
   if(fpVorschau)return fpVorschauHtml();
@@ -124,6 +130,7 @@ function fpVorschauHtml(){
 function fpBinden(){
   pb.querySelectorAll('[data-pauf]').forEach(b=>b.onclick=()=>{const f=fallplan[+b.dataset.pauf];fpAuf.has(f.id)?fpAuf.delete(f.id):fpAuf.add(f.id);gebNeu()});
   pb.querySelectorAll('[data-plink]').forEach(b=>b.onclick=()=>fpOeffnen(fallplan[+b.dataset.plink].link));
+  pb.querySelectorAll('[data-purl]').forEach(b=>b.onclick=()=>fpOeffnen(b.dataset.purl));
   pb.querySelectorAll('[data-ploes]').forEach(b=>b.onclick=()=>{const f=fallplan[+b.dataset.ploes];fpOeffnen(f.loesung||f.link)});
   pb.querySelectorAll('[data-perl]').forEach(b=>b.onclick=()=>{const f=fallplan[+b.dataset.perl];f.erledigt=f.erledigt?null:iso(new Date());if(f.erledigt){markLearned();fpAuf.delete(f.id);toast('Fall erledigt')}fpSave();refreshAll()});
   const v=fpVorschau;if(v){
