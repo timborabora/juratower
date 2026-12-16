@@ -53,7 +53,7 @@ function rebuildPeople(initial){
   dirtyShadow();if(!initial&&notesAll.length)rebuildNotes()}
 if(cfg.semZones){delete cfg.semZones;saveCfg()}
 if(cfg.people)rebuildPeople(true);
-function setNotes(list){notesAll=list;hasAk=list.some(n=>n.src!=='notion'&&inAk(n.path));byTitle=new Map(list.map(n=>[n.title.toLowerCase(),n]));
+function setNotes(list){list.forEach(applyProgress);notesAll=list;hasAk=list.some(n=>n.src!=='notion'&&inAk(n.path));byTitle=new Map(list.map(n=>[n.title.toLowerCase(),n]));
   assignSem();list.forEach(n=>{const L=lectOf(n.lect),o=folderOwner(n.lect);n.fig=o||((L&&L.fig&&FIGS.find(f=>f.id===L.fig))?L.fig:classify(n))});applyFloor()}
 function rebuildNotes(){setNotes([...vaultNotes,...notionNotes])}
 function reassignAll(){rebuildNotes();assignPdfs();refreshAll();if(typeof rd!=='undefined'&&rd.note&&!rd.edit){const n=byTitle.get(rd.note.title.toLowerCase());if(n)openNoteReader(n)}}

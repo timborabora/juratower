@@ -52,6 +52,21 @@ In jedem Raum stehen acht Schreibtische in zwei Reihen, dazwischen liegt der Tep
 und dem Lernstand in Prozent. Über den Personen steht nur der Nachname.
 Pro Person lässt sich festlegen, in welchen Semestern es die Vorlesung gab und welche Ordner dazugehören.
 
+Ein Klick auf eine Person öffnet ihr Panel. Ganz oben stehen die Aktionen: In Anki lernen, Abfragen lassen,
+Lernzeit starten und Schemata üben. Läuft die Lernzeit, lässt sie sich dort stoppen und gleich notieren,
+woran gearbeitet wurde. Darunter stehen der Lernstand und alles, was diese Woche zum Thema notiert wurde.
+
+„In Anki lernen“ zählt die Karten beim Klick frisch und öffnet den Stapel, in dem wirklich Karten fällig sind.
+Liegen sie in mehreren Unterstapeln eines Themas, öffnet sich der gemeinsame Oberstapel.
+
+## Lernstand
+
+Der Lernstand einer Akte ist neu, gelesen, gelernt oder sitzt. Er kommt aus `status:` in der Notiz und
+aus dem, was in der App passiert: 30 Sekunden lesen macht aus „neu“ „gelesen“, „Saß“ beim Abfragen hebt eine Stufe,
+„Saß nicht“ nimmt „sitzt“ zurück. Im Reader lässt er sich oben direkt setzen. Die Notiz selbst bleibt dabei unverändert.
+Hat ein Thema Anki-Stapel, zählen deren Karten genauso viel wie die Akten: reife Karten (Abstand ab 21 Tagen) ganz,
+schon gesehene halb.
+
 ## Belohnungen
 
 - **Lernserie:** Jeder Tag mit Anki-Wiederholungen, Abfrage, Lernzeit oder einer bearbeiteten Notiz zählt.

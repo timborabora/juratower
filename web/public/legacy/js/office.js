@@ -2,7 +2,11 @@
 const figNotes=id=>notes.filter(n=>n.fig===id&&isAkte(n));
 const figPdfs=id=>pdfs.filter(p=>p.fig===id&&(p.sem||curSem)===floor);
 const zoneNotes=(zid,list=notes)=>list.filter(n=>zoneOfFig(n.fig)===zid);
-const pct=list=>list.length?Math.round(list.reduce((a,n)=>a+stInfo(n.status).v,0)/list.length*100):0;
+// Lernstand in Prozent: Akten nach Status; hat ein Thema Anki-Karten, zählen die genauso viel wie seine Akten.
+const pct=list=>{if(!list.length)return 0;let v=list.reduce((a,n)=>a+stInfo(n.status).v,0),w=list.length;
+  if(typeof ankiOk!=='undefined'&&ankiOk){const per={};list.forEach(n=>{if(n.sem===curSem&&n.fig&&n.fig!=='sek')per[n.fig]=(per[n.fig]||0)+1});
+    for(const f in per){const a=ankiFig[f];if(a&&a.n){v+=a.v/a.n*per[f];w+=per[f]}}}
+  return Math.round(v/w*100)};
 const isDue=n=>n.status!=='neu'&&(!n.rep||daysTo(n.rep)<=-14);
 const todayEv=()=>EV.filter(e=>sod(e.start).getTime()===T0.getTime());
 const lernHours=(zid,a,b)=>EV.filter(e=>(e.kind==='lern'||e.kind==='anki')&&(!zid||e.zone===zid)&&e.start>=a&&e.start<b).reduce((s,e)=>s+(e.end-e.start)/36e5,0);

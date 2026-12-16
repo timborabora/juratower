@@ -684,3 +684,44 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 .pbild{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:#adb3c3}
 .stufen{display:flex;gap:6px;margin:12px 0 16px}.stufen button{flex:1;height:34px;border-radius:999px;border:1px solid var(--input);background:var(--card);cursor:pointer;font-weight:600;font-size:13px}
 .stufen .an{background:#bfe3bd;border-color:#a5d3a3}.stufen .on{box-shadow:0 0 0 2px var(--primary)}
+/* Raum-Stufe */
+.ztier{border-radius:14px;padding:10px 12px;margin-bottom:8px;background:color-mix(in srgb,var(--zc) 8%,var(--card));border:1px solid color-mix(in srgb,var(--zc) 22%,var(--line))}
+.ztier .zt1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.ztier b{font-size:13px;font-weight:600}.ztier span{font-size:12px;color:var(--mute);text-align:right}
+.ztier .zt2{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}.ztier .zt2 i{height:6px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent)}.ztier .zt2 i.on{background:var(--zc)}
+
+/* ---------- Personen-Panel: Aktionen oben, Lernzeit mit Notiz, Woche, Lernstand ---------- */
+.pacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.pa{display:flex;align-items:center;gap:10px;min-height:58px;padding:9px 12px;border-radius:16px;border:1px solid var(--input);background:var(--card);box-shadow:var(--shadow);cursor:pointer;text-align:left;color:var(--ink);font:inherit;transition:background .18s,border-color .18s,transform .12s}
+.pa:hover{background:var(--muted)}.pa:active{transform:scale(.97)}.pa:disabled{opacity:.55;cursor:progress}
+.pa:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.pai{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--muted);color:var(--ink2)}
+.pai svg{width:20px;height:20px}
+.pat{min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.pat b{font-size:13.5px;font-weight:600}.pat small{font-size:12px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pa.anki .pai{background:#e0ecfb;color:#1d5fb8}
+.pa.anki .pai svg{--card:#e0ecfb}
+.pacts .pa:last-child:nth-child(odd){grid-column:1/-1}
+.prun{border:1px solid var(--zc);border-radius:18px;padding:12px 14px;margin:0 0 12px;background:color-mix(in srgb,var(--zc) 7%,var(--card))}
+.prh{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:14px}.prh span:last-child{margin-left:auto;font-size:12.5px;color:var(--mute)}
+.pdot{width:9px;height:9px;border-radius:50%;background:#dc2626;box-shadow:0 0 0 4px #dc262622;animation:pdot 1.6s ease-in-out infinite}
+@keyframes pdot{50%{box-shadow:0 0 0 7px #dc262600}}
+@media (prefers-reduced-motion:reduce){.pdot{animation:none}}
+.prun label{display:block;font-size:12.5px;color:var(--mute);margin-bottom:4px}
+.prun textarea,#figNote{width:100%;border-radius:14px;border:1px solid var(--input);background:var(--card);padding:9px 12px;font:inherit;font-size:14px;resize:vertical}
+.prb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.prb .ghost{margin:0}
+.prb .act,#figNoteGo{display:inline-flex;align-items:center;gap:6px}.prb .act svg,#figNoteGo svg{width:16px;height:16px}
+#figNoteGo{margin:2px 0 0}
+.pstand{background:var(--muted);border-radius:18px;padding:12px 14px;margin:0 0 12px}
+.pstand>div{display:flex;align-items:baseline;gap:6px}.pstand b{font-size:24px;font-weight:600;letter-spacing:-.01em}.pstand span{font-size:13px;color:var(--mute)}
+.pstand .zbar{display:block;height:6px;border-radius:9px;background:var(--card);margin:8px 0 6px;overflow:hidden}.pstand .zbar i{display:block;height:100%;background:var(--zc);border-radius:9px}
+.pstand small{font-size:12px;color:var(--mute)}
+.grp .note{background:transparent;padding:0 8px}
+.plog{list-style:none;margin:0 0 6px;padding:0 2px;display:flex;flex-direction:column;gap:5px}
+.plog li{background:var(--card);border-radius:12px;border-left:3px solid var(--zc);padding:7px 10px}
+.plog small{font-size:11.5px;color:var(--mute)}.plog p{margin:1px 0 0;font-size:13.5px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere}
+#figNote{margin:4px 0 0}
+/* Lernstand einer Akte im Reader direkt setzen */
+.stset{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--muted);margin:0 0 8px}
+.stset button{border:0;background:transparent;border-radius:999px;padding:4px 11px;font:inherit;font-size:12.5px;color:var(--mute);cursor:pointer}
+.stset button:hover{color:var(--ink)}
+.stset button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0000001a,inset 0 -2px 0 var(--sc)}
