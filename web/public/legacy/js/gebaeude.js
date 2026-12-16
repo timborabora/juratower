@@ -1,9 +1,9 @@
 /* ================= Die vier Gebäude =================
-   Gericht, Bibliothek, LED-Turm und Park kommen aus modelle/*.glb (Blender-Projekte: Gebaeude_*, Export mit export_gebaeude_app.py)
+   Gericht, Bibliothek, Statistik Tower und Park kommen aus modelle/*.glb (Blender-Projekte: Gebaeude_*, Export mit export_gebaeude_app.py)
    und stehen auf den Feldern Platz_<Name> aus viertel.glb. Was sie zeigen, kommt aus Ninas Daten:
    - Gericht: Banner mit den offenen Fällen aus dem Fallplan, Klick öffnet die Gerichtsakte (Panels: panele.js)
    - Bibliothek: ein Regal je Quelle, gefüllt in vier Schritten; ohne Inhalt bleibt es leer. Klick zeigt das Regal
-   - LED-Turm: zwei Bildschirme, wechseln versetzt zwischen Klausur, Lernzeit, Serie und Semester, Klick öffnet die Anzeigetafel
+   - Statistik Tower: vorn wechselnde Zahlen (Klausur, Lernzeit, Serie, Semester), links fest das gewählte Semester, Klick öffnet die Anzeigetafel
    - Park: fünf Stufen nach der Lernzeit der letzten sieben Tage */
 const gebR={stufe:1,dach:1},gebStatisch=[],gebBewegt=[],gebLaeufer=[];
 const gebHell=[]; // nachts leuchten die Gebäude etwas von innen, die Bibliothek am meisten
@@ -27,7 +27,7 @@ function bannerZeichnen(n){if(n===banner.n)return;banner.n=n;const x=banner.x;x.
   if(n){f(n>99?190:240,String(n),205);f(76,n===1?'Fall offen':'Fälle offen',385)}else{f(92,'Keine',170);f(92,'offenen',270);f(92,'Fälle',370)}
   banner.t.needsUpdate=true;poke()}
 
-/* --- Anzeige am LED-Turm --- */
+/* --- Anzeige am Statistik Tower --- */
 const LED_T=6,neueLed=()=>{const c=document.createElement('canvas');c.width=512;c.height=640;const t=new THREE.CanvasTexture(c);t.flipY=false;t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return {c,x:c.getContext('2d'),t,tafeln:[],i:0,z:0,k:1,alt:null}},led=neueLed(),led2=neueLed(); // vorn und linke Seite
 const ledRaster=(()=>{const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.fillStyle='rgba(9,11,18,.5)';x.fillRect(0,0,8,1);x.fillRect(0,0,1,8);return led.x.createPattern(c,'repeat')})();
 function ledTafeln(h,w){const a=[],std=x=>x.toLocaleString('de-DE',{maximumFractionDigits:1});
@@ -40,16 +40,18 @@ function ledTafeln(h,w){const a=[],std=x=>x.toLocaleString('de-DE',{maximumFract
 function ledMalen(x,t,dy,a){x.globalAlpha=a;x.textAlign='center';x.textBaseline='middle';
   let g=230;x.fillStyle='#ffba4e';do{x.font=`700 ${g}px Geist, system-ui, sans-serif`;g-=8}while(x.measureText(t[0]).width>450);x.fillText(t[0],256,220+dy);
   x.fillStyle='#fff';x.font='600 58px Geist, system-ui, sans-serif';const z=[''];t[1].split(' ').forEach(w=>{const s=(z[z.length-1]+' '+w).trim();if(x.measureText(s).width>450&&z[z.length-1])z.push(w);else z[z.length-1]=s});
-  if(z.length>3){z.length=3;z[2]+=' …'}z.forEach((s,i)=>x.fillText(s,256,410+i*70+dy,470));x.globalAlpha=1}
+  if(z.length>3){z.length=3;z[2]+=' …'}z.forEach((s,i)=>x.fillText(s,256,410+i*70+dy,470));
+  if(t[2]){x.fillStyle='#9aa3b8';x.font='500 46px Geist, system-ui, sans-serif';x.fillText(t[2],256,410+z.length*70+dy,470)}x.globalAlpha=1}
 function ledZeichnen(l){const x=l.x,e=l.k<1?1-(1-l.k)**3:1;x.fillStyle='#171a24';x.fillRect(0,0,512,640);
   if(l.alt&&e<1)ledMalen(x,l.alt,-640*e,1-e);const t=l.tafeln[l.i];if(t)ledMalen(x,t,640*(1-e),e);
   x.fillStyle=ledRaster;x.fillRect(0,0,512,640);l.t.needsUpdate=true}
 function ledStep(dt){[led,led2].forEach(l=>{if(!l.tafeln.length)return;l.z+=dt;
   if(l.k<1){l.k=Math.min(1,l.k+dt/.7);ledZeichnen(l)}
   else if(l.z>LED_T&&l.tafeln.length>1){l.z=0;l.alt=l.tafeln[l.i];l.i=(l.i+1)%l.tafeln.length;l.k=reduce?1:0;ledZeichnen(l)}})}
-// Beide Bildschirme zeigen nie dasselbe: der zweite ist zwei Tafeln weiter und wechselt um die halbe Zeit versetzt
-function ledDaten(t){const neu=led.tafeln.length!==t.length;led.tafeln=led2.tafeln=t;led.i%=t.length;
-  if(neu){const v=t.length>2;led2.i=(led.i+(v?2:1))%t.length;led2.z=led.z-(v?LED_T/2:0);led2.k=led.k}
+// Vorn wechseln die Zahlen, links steht fest das gewählte Semester (wechselt mit der Etage)
+function ledDaten(t,s){led.tafeln=t;led.i%=t.length;
+  if(s){const b=[s.view+'.','Semester',s.label||''],a=led2.tafeln[0];
+    if(!a||a.join()!==b.join()){led2.alt=a||null;led2.tafeln=[b];led2.i=0;led2.z=0;led2.k=a&&!reduce?0:1}}
   [led,led2].forEach(l=>{if(l.k>=1)ledZeichnen(l)})}
 
 /* --- Was gerade zu sehen ist --- */
@@ -57,7 +59,7 @@ const gebAn=g=>!g.regler||(gebR[g.regler]||0)>=g.ab;
 function gebaeudeSichtbar(){gebStatisch.forEach(m=>{m.visible=gebAn(m.userData)});const nacht=(sky.L||0)>.4;
   gebBewegt.forEach(b=>{b.bild.visible=gebAn(b)&&(!b.nachts||nacht)});gebLaeufer.forEach(l=>{l.fig.p.visible=gebAn(l)});dirtyShadow();poke()}
 function gebaeudeDaten(h){if(!h||!h.sem||!h.quellen)return;
-  bannerZeichnen(h.fplan&&h.fplan.plan?h.fplan.heute+h.fplan.offen:0);ledDaten(ledTafeln(h,h));
+  bannerZeichnen(h.fplan&&h.fplan.plan?h.fplan.heute+h.fplan.offen:0);ledDaten(ledTafeln(h,h),h.sem);
   const s={obsidian:[10,40,100],anki:[50,250,1000],notion:[10,40,100],pdf:[5,15,40],kalender:[10,40,100]},neu={stufe:h.park.stufe};
   Object.entries(h.quellen).forEach(([q,n])=>{neu['fuellung_'+q]=fuell(n,s[q])});
   if(Object.entries(neu).some(([k,v])=>gebR[k]!==v)){Object.assign(gebR,neu);gebaeudeSichtbar()}}

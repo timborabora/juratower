@@ -137,7 +137,6 @@ status: gelernt
 wiederholt: ${iso(T0)}
 tags: [strafrecht]
 ---</pre><button class="ghost" id="copyFm">Vorlage kopieren</button>
-  <p><strong>Training:</strong> Definitionen werden aus Zeilen wie „Wegnahme: Bruch fremden …“ und ersten Sätzen wie „Die Willenserklärung ist …“ erkannt.</p>
   <p><strong>Kalender:</strong> Als .ics exportieren und oben laden. Apple Kalender: Ablage → Exportieren. Google Kalender: Einstellungen → Importieren &amp; exportieren. „Klausur“ im Titel wird zur Klausur, „Lernen“, „Wiederholung“ oder „Anki“ zum Lernblock, „Vorlesung“, „AG“ oder „Tutorium“ zur Veranstaltung.</p>
   <p style="color:var(--mute)">Noten und Lernzeiten liegen in „daten.json“ unter ~/Library/Application Support/de.timborabora.juratower. Time Machine sichert sie mit.</p></details></div>`;
   $('setB').innerHTML=h;

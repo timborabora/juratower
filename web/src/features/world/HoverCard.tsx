@@ -55,7 +55,7 @@ function content(act: Act, h: Extra): { title: string; lines: string[]; hint?: s
   if (act === 'led') {
     const w = h.woche
     return {
-      title: 'LED-Turm',
+      title: 'Statistik Tower',
       lines: [
         ...(h.exam ? [`${h.exam.title}: ${h.exam.days <= 0 ? 'heute' : h.exam.days === 1 ? 'morgen' : `in ${h.exam.days} Tagen`}`] : []),
         ...(w ? [`Diese Woche ${std(w.act)}${w.goal ? ` von ${std(w.goal)}` : ''} gelernt`] : []),

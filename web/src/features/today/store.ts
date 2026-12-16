@@ -39,7 +39,6 @@ type Legacy = {
   quizNote(t: string): void
   quizWeak(): void
   ankiQuiz(): void
-  openTrain(tab: string): void
   openChef(): void
   openSek(): void
   markLearned(): void

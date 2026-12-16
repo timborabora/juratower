@@ -1,5 +1,5 @@
 /* ================= Panels der vier Gebäude =================
-   Ein Klick auf Gericht, Bibliothek, LED-Turm oder Park ersetzt die Karten links durch das Panel des
+   Ein Klick auf Gericht, Bibliothek, Statistik Tower oder Park ersetzt die Karten links durch das Panel des
    Gebäudes, die Kamera fährt hin. Zurück geht es mit dem Pfeil, mit Escape oder einem Klick ins Leere.
    Rahmen und Schrift sind überall gleich, nur die Oberfläche wechselt (style.css, #panel[data-geb]). */
 const GEB={court:{zeig:gerichtZeigen,hoch:7},lib:{zeig:bibZeigen,hoch:6},led:{zeig:ledZeigen,hoch:11},park:{zeig:parkZeigen,hoch:3}};
@@ -47,7 +47,7 @@ function bibZeigen(){
   klick('bMehr',()=>{bib.max+=240;gebNeu()});
   klick('bLies',()=>buch.p?openPdf(buch.p):openNoteReader(buch.n));klick('bFrag',()=>openChef({note:buch.n},true))}
 
-/* ---------- LED-Turm: Anzeigetafel ---------- */
+/* ---------- Statistik Tower: Anzeigetafel ---------- */
 function ledZeigen(){
   const ex=exams()[0],m0=monday(T0),act=actualHours(m0,addD(m0,7)),goal=lernHours(null,m0,addD(m0,7)),st=streak(),d=ex?daysTo(ex.start):null;
   const tage=[...Array(7)].map((_,i)=>{const a=addD(m0,i);return {a,h:actualHours(a,addD(a,1))}}),mx=Math.max(1,...tage.map(t=>t.h));
@@ -55,7 +55,7 @@ function ledZeigen(){
   let h='<div class="tafeln">'+(ex?tafel(d<=0?'Heute':d,`${d<=0?'':d===1?'Tag bis: ':'Tage bis: '}${esc(ex.title)}`,'breit'):tafel('–','keine Klausur eingetragen','breit'))
     +tafel(stdText(act),goal?`diese Woche von ${stdText(goal)}`:'diese Woche gelernt')+tafel(st,st===1?'Tag in Folge':'Tage in Folge')+'</div>';
   h+=`<div class="woche" role="img" aria-label="Lernzeit diese Woche: ${tage.map(t=>t.a.toLocaleDateString('de-DE',{weekday:'long'})+' '+stdText(t.h)).join(', ')}">${tage.map(t=>`<div class="${+t.a===+T0?'heute':''}"><em>${t.h?fNum(t.h):''}</em><i style="height:${Math.round(t.h/mx*80)}px"></i><small>${t.a.toLocaleDateString('de-DE',{weekday:'short'})}</small></div>`).join('')}</div>`;
-  show('LED-Turm',`Woche ab ${m0.toLocaleDateString('de-DE',{day:'numeric',month:'long'})}`,h)}
+  show('Statistik Tower',`Woche ab ${m0.toLocaleDateString('de-DE',{day:'numeric',month:'long'})}`,h)}
 
 /* ---------- Park: Stufe und was bis zur nächsten fehlt ---------- */
 const PARK_H=[1,4,8,14],PARK_T=[1,3,5]; // Schwellen wie in parkStufe()

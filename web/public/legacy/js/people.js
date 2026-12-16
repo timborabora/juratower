@@ -193,7 +193,7 @@ function openSek(tab){
       h+=`<p style="margin:0 0 2px;font-size:20px;font-weight:600;letter-spacing:-.01em">${greet}, ${esc(nm())}.</p><p style="margin:0 0 6px;color:var(--mute)">${esc(T0.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}</p>`;
       h+=`<div class="sec">Heute</div>`+(tl.length?tl.map(evRow).join(''):'<p style="margin:0;color:var(--mute)">Nichts eingetragen.</p>');
       if(ex)h+=`<div class="sec">Nächste Klausur</div><p style="margin:0;font-size:15px"><strong style="color:var(--exam)">${esc(ex.title)}</strong> in ${daysTo(ex.start)} Tagen. ${ex.zone?examPlan(ex):''}</p>`;
-      h+=`<div class="sec">Erledigen</div><div>${ankiOk?`<button class="ghost" id="sAnki">${ankiDueTotal()} Anki-Karten</button>`:''}<button class="ghost" id="sTrain">Definitionen üben</button><button class="ghost" id="sTimer">${running?'Lernzeit läuft':'Lernzeit starten'}</button></div>`;
+      h+=`<div class="sec">Erledigen</div><div>${ankiOk?`<button class="ghost" id="sAnki">${ankiDueTotal()} Anki-Karten</button>`:''}<button class="ghost" id="sTimer">${running?'Lernzeit läuft':'Lernzeit starten'}</button></div>`;
     }else h+=`<p style="margin:0 0 10px">Archiv des ${floor}. Semesters (${esc(semLabel(floor))}). ${notes.length} Akten, ${pct(notes)} % gelernt.</p>`;
     h+=`<div class="sec">Wiederholung fällig · ${due.length}</div>`+(due.length?due.slice(0,6).map(noteItem).join(''):'<p style="margin:0;color:var(--mute)">Alles frisch wiederholt.</p>');
     if(post.length)h+=`<p class="note" style="margin-top:14px">${post.length} ${post.length===1?'Akte':'Akten'} im Posteingang, ohne Rechtsgebiet.</p>`;
@@ -235,7 +235,6 @@ function openSek(tab){
   $('openWeek')&&($('openWeek').onclick=openWeek);
   pb.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>openPdf(pdfs[+b.dataset.pdf]));
   $('sAnki')&&($('sAnki').onclick=async()=>{try{await anki('guiDeckBrowser')}catch(e){alertLine('Anki: '+e.message)}});
-  $('sTrain')&&($('sTrain').onclick=()=>openTrain('def'));
   $('sTimer')&&($('sTimer').onclick=()=>openSek('timer'));
   $('tStart')&&($('tStart').onclick=()=>{startTimer($('tFig').value);openSek('timer')});$('tStop')&&($('tStop').onclick=()=>{stopTimer();openSek('timer')});
 }
@@ -287,7 +286,7 @@ function openChef(topic,startQuiz){
     h+=`<div class="f2"><select id="topicSel" class="w" aria-label="Thema">${FIGS.filter(f=>!f.special).map(f=>`<option value="${f.id}">${esc(zoneMap[f.zone].name)} · ${esc(f.name)} (${cardPool({fig:f.id}).length} Akten)</option>`).join('')}</select><button class="w" id="startQ">Karteikarten zu diesem Thema</button></div>`;
     if(ankiOk&&decks.length){const ds=[...decks].sort((x,y)=>((deckStats[y]||{}).review_count||0)+((deckStats[y]||{}).learn_count||0)-((deckStats[x]||{}).review_count||0)-((deckStats[x]||{}).learn_count||0));
       h+=`<div class="sec">Anki-Karten</div><div class="f2"><select id="ankiSel" class="w" aria-label="Anki-Stapel">${ds.map(d=>{const st=deckStats[d]||{},due=(st.review_count||0)+(st.learn_count||0);return `<option value="${esc(d)}">${esc(d.split('::').pop())} · ${due} fällig${st.new_count?' · '+st.new_count+' neu':''}</option>`}).join('')}</select><button class="act w" id="ankiGo">Anki-Karten abfragen</button></div>`}
-    h+=`<div class="sec">Training</div><div><button class="ghost" id="cDef">Definitionen</button>${ankiOk?`<button class="ghost" id="cAnki">Anki öffnen</button>`:''}</div>`;
+    if(ankiOk)h+=`<div class="sec">Anki</div><div><button class="ghost" id="cAnki">Anki öffnen</button></div>`;
     if(weakFig&&!chatTopic)setTimeout(()=>{const s=$('topicSel');if(s)s.value=weakFig.f.id},0);
   }
   show(chefName(),'Kanzleichef · Abfrage',h);
@@ -300,13 +299,12 @@ function openChef(topic,startQuiz){
   pb.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{markLearned();const r=b.dataset.r,n=card.n;rateNote(n,r);
     cardCount[r]++;
     renderHud();drawCard();openChef()});
-  $('cDef')&&($('cDef').onclick=()=>{trFilter='mix';openTrain('def')});
   $('cAnki')&&($('cAnki').onclick=async()=>{try{await anki('guiDeckBrowser')}catch(e){alertLine('Anki: '+e.message)}});
 }
 
 /* ================= Sheet: Wochenplan & Anleitung ================= */
 let sheetMode=null,wk=monday(T0);const H0=7,H1=21,PX=64;
-function openSheet(mode){if(mode==='week'){setView('cal');return}if(mode==='setup'){setView('set');return}sheetMode=mode;setNav({week:'dWeek',train:'dTrain',setup:'dHelp'}[mode]);$('sheet').classList.add('open');if(mode==='week')renderWeek();else if(mode==='train')renderTrain();else renderSetup();const c=$('sheetH').querySelector('[data-close]');c&&c.focus()}
+function openSheet(mode){if(mode==='week'){setView('cal');return}if(mode==='setup'){setView('set');return}sheetMode=mode;setNav({week:'dWeek',setup:'dHelp'}[mode]);$('sheet').classList.add('open');if(mode==='week')renderWeek();else renderSetup();const c=$('sheetH').querySelector('[data-close]');c&&c.focus()}
 function closeSheet(){sheetMode=null;$('sheet').classList.remove('open');setNav($('ctx').classList.contains('detail')?(panelMode===chefMode?'dChef':'dSek'):'dHome')}
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetMode)closeSheet()});

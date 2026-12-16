@@ -1,7 +1,7 @@
 /* ================= Viertel um die Kanzlei =================
    Straßen, Felder, Laternen, Bäume, Fahrzeuge und der Turm unter der Etage kommen aus modelle/viertel.glb
    (Blender-Projekt: Umgebung/Juratower_Umgebung.blend, Export mit export_umgebung_app.py). Maße in Metern.
-   Auf den vier benannten Feldern stehen Gericht, Bibliothek, LED-Turm und Park (gebaeude.js).
+   Auf den vier benannten Feldern stehen Gericht, Bibliothek, Statistik Tower und Park (gebaeude.js).
    Alles steht auf dem Boden und bewegt sich beim Etagenwechsel mit dem Sockel mit (placeDistrict). */
 const district=new THREE.Group();scene.add(district);
 const FELD_AKT={Platz_Gericht:'court',Platz_Bibliothek:'lib',Platz_Medienhaus:'led',Platz_Park:'park'};
