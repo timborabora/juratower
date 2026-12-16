@@ -199,7 +199,7 @@ function openSek(tab){
     if(post.length)h+=`<p class="note" style="margin-top:14px">${post.length} ${post.length===1?'Akte':'Akten'} im Posteingang, ohne Rechtsgebiet.</p>`;
   }
   if(sekTab==='timer'){
-    const m0=monday(T0);h+=`<p style="margin:0 0 10px">Woran arbeitest du, ${esc(nm())}?</p>`+(running?`<p class="note">Läuft seit ${esc(fTime(new Date(running.start)))} Uhr: ${esc(figOf(running.fig).name)}</p><button class="act" id="tStop">Stoppen und speichern</button>`:`<div class="f2"><select class="w" id="tFig" aria-label="Thema">${FIGS.filter(f=>!f.special).map(f=>`<option value="${f.id}">${esc(zoneMap[f.zone].name)} · ${esc(f.name)}</option>`).join('')}</select><button class="w" id="tStart">Lernzeit starten</button></div>`)+`<div id="learnLogAdd"></div>`;
+    const m0=monday(T0);h+=`<p style="margin:0 0 10px">Woran arbeitest du, ${esc(nm())}?</p>`+(running?`<p class="note">Läuft seit ${esc(fTime(new Date(running.start)))} Uhr: ${esc(figOf(running.fig).name)}</p><button class="act" id="sStopp">Stoppen und speichern</button>`:`<div class="f2"><select class="w" id="tFig" aria-label="Thema">${FIGS.filter(f=>!f.special).map(f=>`<option value="${f.id}">${esc(zoneMap[f.zone].name)} · ${esc(f.name)}</option>`).join('')}</select><button class="w" id="tStart">Lernzeit starten</button></div>`)+`<div id="learnLogAdd"></div>`;
     h+=`<div class="sec">Diese Woche</div>`+LAW.map(z=>`<div class="zrow" style="--c:${z.c}"><div class="top"><span>${esc(z.name)}</span><span>${fNum(actualHours(m0,addD(m0,7),z.id))} / ${fNum(lernHours(z.id,m0,addD(m0,7)))} h</span></div><div class="stk"><i style="width:${Math.min(100,actualHours(m0,addD(m0,7),z.id)/Math.max(.01,lernHours(z.id,m0,addD(m0,7)))*100)}%;background:${z.c}"></i></div></div>`).join('')+`<p style="font-size:12.5px;color:var(--mute)">gelernt / geplant</p><div id="learnLogWeek"></div>`;
   }
   if(sekTab==='termine'){
@@ -237,7 +237,7 @@ function openSek(tab){
   $('sAnki')&&($('sAnki').onclick=async()=>{try{await anki('guiDeckBrowser')}catch(e){alertLine('Anki: '+e.message)}});
   $('sFehler')&&($('sFehler').onclick=()=>openTrain('fehler'));
   $('sTimer')&&($('sTimer').onclick=()=>openSek('timer'));
-  $('tStart')&&($('tStart').onclick=()=>{startTimer($('tFig').value);openSek('timer')});$('tStop')&&($('tStop').onclick=()=>{stopTimer();openSek('timer')});
+  $('tStart')&&($('tStart').onclick=()=>{startTimer($('tFig').value);openSek('timer')});$('sStopp')&&($('sStopp').onclick=()=>{stopTimer();openSek('timer')});
 }
 function evRow(e){const z=zoneMap[e.zone];return `<div class="ev${e.kind==='exam'?' exam':''}" style="--c:${z?z.c:'#6b7280'}"><time>${e.kind==='exam'||e.sem!==curSem||sod(e.start).getTime()!==T0.getTime()?esc(e.start.toLocaleDateString('de-DE',{day:'numeric',month:'short'})):esc(fTime(e.start))+'–'+esc(fTime(e.end))}</time><span class="dot"></span><span><strong>${esc(e.title)}</strong>${e.kind==='exam'&&e.start>new Date()?` <span class="pill">in ${daysTo(e.start)} T.</span>`:''}</span></div>`}
 
