@@ -53,8 +53,24 @@ async function loadVaultPath(quiet){
   if(!list.length)throw new Error('keine .md-Dateien gefunden');
   if(sampleNotes)pdfs=pdfs.filter(p=>p.full);sampleNotes=false;
   vaultNotes=list;rebuildNotes();setupMsgs.vault=`${list.length} Notizen gelesen`;loadVaultPdfs();toast(quiet?'Notizen aktualisiert':`${list.length} Notizen eingelesen`);
+  stamps.vault=await stampOf(cfg.vault,'md');
   if(watching!==cfg.vault){try{await inv('watch_vault',{path:cfg.vault});watching=cfg.vault}catch(e){console.warn('Wächter',e)}}
 }
+/* Zweite Absicherung neben dem Wächter: macOS meldet Änderungen in iCloud-Ordnern, auf
+   externen Laufwerken oder nach dem Ruhezustand nicht immer. Darum beim Zurückwechseln ins
+   Fenster und jede Minute einen Fingerabdruck (nur Anzahl, Größe, Änderungszeit) vergleichen. */
+const stamps={vault:'',pdf:''};let stampBusy=false,stampAt=0;
+async function stampOf(path,kind){if(!T||!path)return'';try{return await inv('dir_stamp',{path,kind})}catch(e){return''}}
+async function freshCheck(force){
+  if(!T||stampBusy||fullAccess!=='granted')return;const now=Date.now();if(!force&&now-stampAt<5000)return;stampAt=now;stampBusy=true;
+  try{
+    if(cfg.vault&&stamps.vault){const s=await stampOf(cfg.vault,'md');if(s&&s!==stamps.vault)await loadVaultPath(true)}
+    if(cfg.pdf&&stamps.pdf){const s=await stampOf(cfg.pdf,'pdf');if(s&&s!==stamps.pdf)await loadPdfPath()}
+  }catch(e){console.warn('Aktualisieren',e)}finally{stampBusy=false}
+}
+addEventListener('focus',()=>freshCheck());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)freshCheck()});
+setInterval(()=>{if(!document.hidden)freshCheck()},60000);
 if(T&&T.event){let t=null;T.event.listen('vault-changed',()=>{clearTimeout(t);t=setTimeout(()=>loadVaultPath(true).catch(e=>toast('Vault nicht lesbar: '+e)),400)})}
 let usbPdfs=[],vaultPdfs=[];
 function pdfFrom(f,src){const parts=f.rel.split('/');return {name:f.name,rel:f.rel,dir:parts.length>1?parts.slice(0,-1).join(' / ')+' · ':'',mb:f.size/1048576,full:f.full,src,key:parts.length>1?parts[0]:f.name.replace(/\.pdf$/i,'')}}
@@ -66,6 +82,7 @@ async function loadPdfPath(){
   const files=await inv('scan_pdfs',{path:cfg.pdf});
   usbPdfs=files.map(f=>pdfFrom(f,'usb'));
   setupMsgs.pdf=`${usbPdfs.length} PDFs gefunden`;assignPdfs();refreshAll();
+  stamps.pdf=await stampOf(cfg.pdf,'pdf');
 }
 function openPdfExternal(p){if(D&&D.shell&&p.full)D.shell.openPath(p.full).catch(e=>alertLine('PDF ließ sich nicht öffnen: '+e.message))}
 function openPdf(p){if(T&&p.full)openReader(p);else openPdfExternal(p)}

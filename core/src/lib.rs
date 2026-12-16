@@ -310,6 +310,31 @@ fn has_ext(p: &Path, ext: &str) -> bool {
     p.extension().map(|e| e.to_string_lossy().eq_ignore_ascii_case(ext)).unwrap_or(false)
 }
 
+/// Kurzer Fingerabdruck eines Ordners: Anzahl, Gesamtgröße und jüngste Änderung
+/// aller Dateien mit den Endungen `exts`. Liest keine Inhalte, nur Metadaten.
+pub fn dir_stamp(root: &Path, exts: &[&str]) -> Result<String, String> {
+    if !root.is_dir() {
+        return Err(format!("Ordner nicht gefunden: {}", root.display()));
+    }
+    let (mut n, mut bytes, mut newest) = (0u64, 0u64, 0u128);
+    for e in WalkDir::new(root).max_depth(MAX_DEPTH).follow_links(false).into_iter().filter_entry(|e| !hidden(e)).flatten() {
+        let p = e.path();
+        if !e.file_type().is_file() || !exts.iter().any(|x| has_ext(p, x)) {
+            continue;
+        }
+        let Ok(m) = e.metadata() else { continue };
+        n += 1;
+        bytes += m.len();
+        if let Some(t) = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()) {
+            newest = newest.max(t.as_millis());
+        }
+        if n as usize >= MAX_FILES * 4 {
+            break;
+        }
+    }
+    Ok(format!("{n}:{bytes}:{newest}"))
+}
+
 /// Liest alle Markdown-Notizen unterhalb von `root`. Versteckte Ordner wie
 /// `.obsidian` und `.trash` werden übersprungen.
 pub fn scan_vault(root: &Path) -> Result<Vec<Note>, String> {
@@ -447,6 +472,28 @@ pub fn write_note(path: &Path, content: &str, expected: Option<u64>) -> Result<u
         format!("Speichern fehlgeschlagen: {e}")
     })?;
     mtime_ms(path)
+}
+
+#[cfg(test)]
+mod stamp_tests {
+    use super::*;
+    #[test]
+    fn fingerabdruck_aendert_sich_bei_neuer_notiz() {
+        let d = std::env::temp_dir().join(format!("jt-stamp-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(d.join("Vorlesungen")).unwrap();
+        fs::create_dir_all(d.join(".obsidian")).unwrap();
+        fs::write(d.join("Vorlesungen/a.md"), "# A").unwrap();
+        let a = dir_stamp(&d, &["md"]).unwrap();
+        fs::write(d.join(".obsidian/workspace.md"), "x").unwrap();
+        fs::write(d.join("bild.png"), "x").unwrap();
+        assert_eq!(a, dir_stamp(&d, &["md"]).unwrap(), "versteckte Ordner und andere Endungen zählen nicht");
+        fs::write(d.join("Vorlesungen/b.md"), "# B").unwrap();
+        let b = dir_stamp(&d, &["md"]).unwrap();
+        assert_ne!(a, b);
+        assert!(b.starts_with("2:"));
+        fs::remove_dir_all(&d).unwrap();
+    }
 }
 
 #[cfg(test)]

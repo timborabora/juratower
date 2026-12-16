@@ -59,6 +59,10 @@ Pro Person lässt sich festlegen, in welchen Semestern es die Vorlesung gab und 
 - **Lernserie:** Jeder Tag mit Anki-Wiederholungen, Abfrage, Lernzeit oder einer bearbeiteten Notiz zählt.
   Die Startseite zeigt die Serie und die letzten sieben Tage; ab sieben Tagen stehen Blumen am Empfang.
 
+## Neue Notizen aus Obsidian
+
+Die Kanzlei hört auf Änderungen im Vault und liest neue oder geänderte Notizen von selbst ein. Weil macOS bei iCloud-Ordnern, USB-Sticks oder nach dem Ruhezustand nicht jede Änderung meldet, schaut sie zusätzlich nach, sobald du ins Fenster zurückwechselst, und sonst jede Minute. Dafür liest sie nur Anzahl, Größe und Änderungszeit der Dateien, keine Inhalte. Eingelesen wird nur, wenn sich wirklich etwas geändert hat. Das gilt auch für den PDF-Ordner.
+
 ## Bedienung
 
 Beim ersten Start fragt die App nach Name, Kanzlei, erstem Semester und den Ordnern.

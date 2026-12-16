@@ -40,6 +40,21 @@ async fn scan_pdfs(app: AppHandle, path: String) -> Result<Vec<Pdf>, String> {
         .map_err(|e| e.to_string())?
 }
 
+/// Fingerabdruck eines Ordners (nur Metadaten), damit das Fenster ohne Dateimeldung
+/// des Systems erkennt, ob es neu einlesen muss. `kind` ist "md" oder "pdf".
+#[tauri::command]
+async fn dir_stamp(app: AppHandle, path: String, kind: String) -> Result<String, String> {
+    let root = allowed(&app, &path)?;
+    let exts: &'static [&'static str] = match kind.as_str() {
+        "md" => &["md", "pdf"],
+        "pdf" => &["pdf"],
+        _ => return Err("unbekannte Art".into()),
+    };
+    tauri::async_runtime::spawn_blocking(move || juratower_core::dir_stamp(&root, exts))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 /// Beobachtet den Vault und meldet geänderte Notizen als Ereignis `vault-changed`.
 #[tauri::command]
 fn watch_vault(app: AppHandle, state: State<'_, Watcher>, path: String) -> Result<(), String> {
@@ -281,7 +296,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(Watcher::default())
-        .invoke_handler(tauri::generate_handler![scan_vault, scan_pdfs, watch_vault, list_volumes, anki, fetch_ics, read_pdf, read_note, write_note, notion, load_data, save_data])
+        .invoke_handler(tauri::generate_handler![scan_vault, scan_pdfs, dir_stamp, watch_vault, list_volumes, anki, fetch_ics, read_pdf, read_note, write_note, notion, load_data, save_data])
         .run(tauri::generate_context!())
         .expect("Juratower konnte nicht gestartet werden");
 }
