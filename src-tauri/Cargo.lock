@@ -1846,7 +1846,7 @@ dependencies = [
 
 [[package]]
 name = "juratower"
-version = "0.13.30"
+version = "0.13.31"
 dependencies = [
  "juratower-core",
  "notify-debouncer-mini",

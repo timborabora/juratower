@@ -64,7 +64,7 @@ const ZONES=[
 ];
 const zoneMap=Object.fromEntries(ZONES.map(z=>[z.id,z]));
 const LAW=ZONES.slice(0,3);
-/* Ein Symbol pro Rechtsgebiet (0.13.30), von Hand auf 24er-Raster gezeichnet, Strich 1,8:
+/* Ein Symbol pro Rechtsgebiet (0.13.31), von Hand auf 24er-Raster gezeichnet, Strich 1,8:
    Öffentliches Recht ein Polizist, Strafrecht eine Pistole, Zivilrecht zwei Menschen nebeneinander,
    die Kanzlei eine Aktentasche. var, damit die React-Teile sie über window erreichen. */
 var ZICON={

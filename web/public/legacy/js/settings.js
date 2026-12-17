@@ -21,7 +21,7 @@ function applyTheme(){const {a,canvas,stage,card}=themeColors(),r=document.docum
 const CARDS=[['weiss','Weiß','#ffffff'],['creme','Creme','#fbf7ef'],['nebel','Nebel','#f2f4f7'],['dunkel','Dunkel','#1d2027']];
 const customSw=(kind,on,hex)=>`<div class="swc${on?' on':''}"><label class="swb${on?' on':''}"><i style="background:${hex}"><input type="color" data-c${kind} value="${hex}" aria-label="Eigene Farbe wählen"></i>Eigene</label><input class="hexin" data-h${kind} value="${hex}" maxlength="7" spellcheck="false" aria-label="Hex-Code"></div>`;
 let setTab='allg';
-/* Reiter der Einstellungen (0.13.30): senkrecht mit Symbol, in drei Gruppen, die nur Abstand trennt.
+/* Reiter der Einstellungen (0.13.31): senkrecht mit Symbol, in drei Gruppen, die nur Abstand trennt.
    [Schlüssel, Name, Symbol, beginnt neue Gruppe] */
 const SET_TABS=[
  ['allg','Allgemein','<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3"/>'],

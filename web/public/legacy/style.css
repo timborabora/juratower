@@ -839,7 +839,7 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 #hud .semp{margin-top:8px;padding-top:8px}
 #ph p:empty{display:none}
 
-/* ===== Flächen statt Karten (0.13.30) =====
+/* ===== Flächen statt Karten (0.13.31) =====
    Keine Rahmen, keine Registerreiter mehr. Alles, was zu einem Rechtsgebiet gehört, liegt auf einer
    weichen Fläche in dessen Farbe, links ein runder Knopf mit dem Symbol des Gebiets (zIco in base.js).
    Ohne Gebiet: neutrale graue Fläche. */
@@ -892,7 +892,7 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 /* Auf dunklem Glas (Karten über der Karte): Knopf halbtransparent hell, Symbol in der aufgehellten Raumfarbe */
 .zi.glass{background:rgb(255 255 255/.12);color:var(--zc)}
 
-/* ===== Einstellungen (0.13.30): Tabs senkrecht links, Inhalt rechts, getrennt nur durch Abstand ===== */
+/* ===== Einstellungen (0.13.31): Tabs senkrecht links, Inhalt rechts, getrennt nur durch Abstand ===== */
 #viewSet .setcard{display:grid;grid-template-columns:212px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 #setH{border-bottom:0;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:16px;padding:24px 8px 24px 16px;overflow-y:auto}
 #setH h2{padding:0 12px;flex:none}

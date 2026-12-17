@@ -119,7 +119,7 @@ function hitBox(g,w,d){const m=box(w,2,d,hitM,0,1,0,g,false);m.userData.keep=tru
 function pileOn(f,g,x,y,z){f.pile=[];for(let n=0;n<6;n++){const s=rbox(.36,.05,.27,.04,M(n%3===1?z0(f):0xf7f4ff),x,y+.025+n*.052,z,g);s.rotation.y=((n*37)%5-2)*.05;s.visible=false;s.userData.keep=true;f.pile.push(s)}}
 const z0=f=>f.zone&&zoneMap[f.zone]?new THREE.Color(zoneMap[f.zone].c).getHex():0xdb2777;
 let figsReady=false;
-/* Figur pro Person (0.13.30): Unter Einstellungen → Personen lässt sich Mann oder Frau festlegen
+/* Figur pro Person (0.13.31): Unter Einstellungen → Personen lässt sich Mann oder Frau festlegen
    (cfg.figSex, 'm' oder 'w'). Ohne Angabe entscheidet wie bisher der Vorname. */
 function figFrau(id){const s=((typeof cfg!=='undefined'&&cfg.figSex)||{})[id];return s?s==='w':istFrau(personName(id))}
 // Nur die Figur tauschen, Tisch, Akten und Platz bleiben stehen
