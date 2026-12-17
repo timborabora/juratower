@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { createStore } from '@/lib/store'
 import { X } from 'lucide-react'
 import { hud } from '@/features/today/store'
+import { ZoneIcon } from '@/components/ZoneIcon'
 
 /**
  * Lernnotizen im Sekretariat, Tab „Lernzeit“: oben ein Knopf, der ein Textfeld für
@@ -145,9 +146,10 @@ function WeekNotes() {
                       return (
                         <li
                           key={n.id}
-                          className="akte group flex items-start gap-2 px-3 pt-2.5 pb-2 text-[13.5px] leading-snug"
-                          style={{ '--c': z?.c ?? 'var(--input)' } as CSSProperties}
+                          className="akte group flex items-center gap-3 px-3 py-2.5 text-[13.5px] leading-snug"
+                          style={{ '--c': z?.c ?? 'var(--mute)' } as CSSProperties}
                         >
+                          {z && n.zone ? <ZoneIcon zone={n.zone} color={z.c} /> : null}
                           <div className="min-w-0 flex-1">
                             <p className="m-0 whitespace-pre-wrap break-words">{n.text}</p>
                             {topic ? <small className="text-[12px] text-muted-foreground">{topic}</small> : null}

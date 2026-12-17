@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 import { motion } from 'motion/react'
 import { createStore } from '@/lib/store'
+import { ZoneIcon } from '@/components/ZoneIcon'
 
 interface Zone {
   id: string
@@ -30,10 +31,9 @@ window.addEventListener('jt:learn', (e) => learn.set({ d: (e as CustomEvent<Lear
 
 const EASE = [0.32, 0.72, 0, 1] as const
 const num = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 })
-/** Helle Ringfarbe zur Gebietsfarbe für die leere Spur */
-// Auf dunklem Glas: Raumfarbe aufgehellt, Spur halbtransparent statt fast weiß
+// Auf dunklem Glas: Bogen in der aufgehellten Raumfarbe, leere Spur neutral grau
 const lite = (c: string) => `color-mix(in srgb, ${c} 68%, white)`
-const track = (c: string) => `color-mix(in srgb, ${c} 28%, transparent)`
+const TRACK = 'rgb(255 255 255 / .14)'
 
 /** Karte „Lernstand“: ein Ring pro Rechtsgebiet, außen beginnend. Geschlossen heißt: alles sitzt. */
 export function LearnCard() {
@@ -62,7 +62,7 @@ export function LearnCard() {
                 const C = 2 * Math.PI * r
                 return (
                   <g key={z.id}>
-                    <circle cx="84" cy="84" r={r} style={{ stroke: track(z.c) }} />
+                    <circle cx="84" cy="84" r={r} style={{ stroke: TRACK }} />
                     <motion.circle
                       cx="84"
                       cy="84"
@@ -81,7 +81,7 @@ export function LearnCard() {
           <ul className="m-0 flex min-w-0 flex-1 list-none flex-col gap-1.5 p-0">
             {d.zones.map((z) => (
               <li key={z.id} className="flex min-w-0 items-center gap-2" title={`${z.sitzt} sitzen, ${z.gelernt} gelernt, ${z.gelesen} gelesen von ${z.n} Akten`}>
-                <i className="size-2 flex-none rounded-full" style={{ background: lite(z.c) }} />
+                <ZoneIcon zone={z.id} color={lite(z.c)} size="s" glass />
                 <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{z.name}</span>
                 <span className="flex-none text-[13px] font-semibold tabular-nums">{z.pct} %</span>
               </li>
