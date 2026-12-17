@@ -13,23 +13,23 @@
 <div id="winbar" data-tauri-drag-region><div id="winR"><button type="button" class="wbtn" id="calBtn" title="Kalender aktualisieren" aria-label="Kalender aktualisieren"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8.517V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.517"/><path d="M8 2v3"/><path d="M16 2v3"/><path d="M11 10v4h4"/><path d="m11 14 1.535-1.605a5 5 0 0 1 8 1.5"/><path d="m21 18-1.535 1.605a5 5 0 0 1-8-1.5"/><path d="M21 22v-4h-4"/></svg></button><button type="button" class="wbtn" id="fileBtn" title="Dateien aktualisieren: Obsidian, PDFs, Anki, Notion" aria-label="Dateien aktualisieren: Obsidian, PDFs, Anki, Notion"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8l6 6v1"/><path d="M14 2v6h6"/><path d="M11 10v4h4"/><path d="m11 14 1.535-1.605a5 5 0 0 1 8 1.5"/><path d="m21 18-1.535 1.605a5 5 0 0 1-8-1.5"/><path d="M21 22v-4h-4"/></svg></button></div></div>
 <!-- Lernzeit-Zähler: ganz oben mittig über der Semesterleiste -->
 <div id="timerChip" role="group" aria-label="Lernzeit" hidden></div>
-<header data-tauri-drag-region>
-  <div id="crumb" data-tauri-drag-region></div>
-  <div id="tl"></div>
-  <div class="hr" data-tauri-drag-region>
-  <span id="stats"></span>
-  <div class="srch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="q" type="search" placeholder="Suchen" aria-label="Notizen durchsuchen"><kbd>⌘K</kbd></div>
-  </div>
-</header>
 
 <section class="view on" id="viewKanzlei">
+  <!-- Kopfzeile mit Semesterleiste und Suche: nur in der Kanzlei, schwebt über der Karte -->
+  <header data-tauri-drag-region>
+    <div id="crumb" data-tauri-drag-region></div>
+    <div id="tl"></div>
+    <div class="hr" data-tauri-drag-region>
+    <span id="stats"></span>
+    <div class="srch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="q" type="search" placeholder="Suchen" aria-label="Notizen durchsuchen"><kbd>⌘K</kbd></div>
+    </div>
+  </header>
   <div class="row">
     <aside id="ctx">
       <div id="hud">
         <div class="hside" id="hudL">
           <section class="hc" id="next"></section>
           <section class="hc" id="todayCard"></section>
-          <div id="wgEdit"></div>
         </div>
         <div class="hside" id="hudR">
           <section class="hc" id="quoteCard"></section>
@@ -47,11 +47,6 @@
       <div id="labels"></div>
       <div id="veil"><div><svg></svg><h3 id="vt"></h3><p id="vp"></p></div></div>
       <p id="ftitle"></p>
-      <div class="zoom">
-        <button id="zin" aria-label="Hineinzoomen"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
-        <button id="zout" aria-label="Herauszoomen"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-        <button id="zreset" aria-label="Ansicht zurücksetzen"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
-      </div>
       <p class="hint" id="hint"></p>
     </main>
   </div>
