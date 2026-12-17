@@ -4,7 +4,7 @@ import { Splash } from '@/features/splash/Splash'
 import { Timeline } from '@/features/topbar/Timeline'
 import { Dock } from '@/features/topbar/Dock'
 import { TodayCard } from '@/features/today/TodayCard'
-import { WeakCard } from '@/features/today/WeakCard'
+import { QuoteCard } from '@/features/today/QuoteCard'
 import { HoverCard } from '@/features/world/HoverCard'
 import { LearnCard } from '@/features/today/LearnCard'
 import { Widgets } from '@/features/today/Widgets'
@@ -34,7 +34,7 @@ export function App() {
         <Dock />
       </Slot>
       <TodayCard />
-      <WeakCard />
+      <QuoteCard />
       <LearnCard />
       <Widgets />
       <HoverCard />

@@ -30,8 +30,11 @@ export const QUOTES: Quote[] = [
   { text: 'Ein Blick ins Gesetz erleichtert die Rechtsfindung.', who: 'Juristenweisheit' },
 ]
 
-/** Zufälliges Zitat, nie zweimal hintereinander dasselbe. */
+/** Zufälliges Zitat, nie zweimal hintereinander dasselbe. Einmal pro Start gewählt, damit
+ *  Startbildschirm und Karte „Spruch des Tages“ denselben Spruch zeigen. */
+let chosen: Quote | null = null
 export function pickQuote(): Quote {
+  if (chosen) return chosen
   let last = -1
   try {
     last = Number(localStorage.getItem('jt.lastQuote') ?? -1)
@@ -41,5 +44,6 @@ export function pickQuote(): Quote {
   try {
     localStorage.setItem('jt.lastQuote', String(i))
   } catch {}
-  return QUOTES[i]
+  chosen = QUOTES[i]
+  return chosen
 }

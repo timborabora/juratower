@@ -22,6 +22,8 @@ export interface Hud {
   sek: string
   post: number
   zones: Record<string, { name: string; c: string }>
+  /** Heutige Kalendertermine zum Lernen, zu einem Rechtsgebiet oder Vorlesungen */
+  today?: { title: string; kind: string; start: number; end: number; zone: string | null; fig: string | null }[]
 }
 
 declare global {
@@ -40,6 +42,7 @@ type Legacy = {
   quizWeak(): void
   ankiQuiz(): void
   openChef(): void
+  openFig(id: string): void
   openSek(): void
   markLearned(): void
 }

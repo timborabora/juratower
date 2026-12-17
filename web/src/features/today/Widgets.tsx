@@ -13,13 +13,13 @@ import { GripVertical, SlidersHorizontal } from 'lucide-react'
 const ALL = [
   { id: 'next', name: 'Nächste Klausur', hint: 'Countdown und Semesterfortschritt' },
   { id: 'todayCard', name: 'Heute', hint: 'Plan für heute und Lernserie' },
-  { id: 'weakCard', name: 'Wackelig', hint: 'Themen, bei denen Abfragen sich lohnt' },
+  { id: 'quoteCard', name: 'Spruch des Tages', hint: 'Derselbe Spruch wie beim Start' },
   { id: 'learnCard', name: 'Lernstand', hint: 'Ringe pro Rechtsgebiet und Lernzeit' },
 ] as const
 type Id = (typeof ALL)[number]['id']
 type Side = 'l' | 'r'
 interface Pref { order: Id[]; off: Id[]; side: Record<Id, Side> }
-const SIDE0: Record<Id, Side> = { next: 'l', todayCard: 'l', weakCard: 'r', learnCard: 'r' }
+const SIDE0: Record<Id, Side> = { next: 'l', todayCard: 'l', quoteCard: 'r', learnCard: 'r' }
 const KEY = 'kanzlei.widgets'
 
 function load(): Pref {
