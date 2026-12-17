@@ -72,7 +72,10 @@ $('next').onclick=()=>{const ex=exams()[0];if(ex){goFloor(ex.sem);openSek('termi
 const nm=()=>(typeof cfg!=='undefined'&&cfg.name)||'Nina';
 const officeName=()=>(cfg&&cfg.office)||nm()+(/s$/i.test(nm())?'’':'s')+' Kanzlei';
 // Oben links nur der Name der Kanzlei; das Semester steht in der Zeitleiste und auf der LED-Wand
-function applyCrumb(){const d=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});$('crumb').innerHTML=`<b>${esc(officeName())}</b><span>${esc(d)}</span>`}
+// Links oben (0.13.33): Begrüßung nach Tageszeit mit dem Namen aus den Einstellungen, darunter Kanzlei und Datum
+function applyCrumb(){const now=new Date(),h=now.getHours(),gruss=h>=5&&h<11?'Guten Morgen':h>=11&&h<17?'Guten Mittag':'Guten Abend';
+  const d=now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+  $('crumb').innerHTML=`<b>${esc(gruss)}, ${esc(nm())}</b><span>${esc(officeName())} · ${esc(d)}</span>`}
 setInterval(()=>{if(document.visibilityState==='visible')applyCrumb()},60000);
 function renderSide(){
   applyCrumb();
