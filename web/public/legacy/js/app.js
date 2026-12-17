@@ -2,6 +2,14 @@
 let D=null,fullAccess='unavailable';
 let cfg=store.get('kanzlei.cfg',{vault:'',pdf:'',deckMap:{},defaultDeck:'',name:'Nina'});
 const saveCfg=()=>store.set('kanzlei.cfg',cfg);
+// Notion-Schlüssel und Kalender-Adressen gehören in den Schlüsselbund. Was noch in den Daten steht,
+// zieht beim Start um; erst wenn der Schlüsselbund es bestätigt hat, verschwindet es aus cfg.
+const hasNotion=()=>!!(cfg.notionToken||cfg.notionKc);
+async function moveSecrets(){if(!T)return;let ch=false;
+  if(cfg.notionToken){try{await inv('secret_set',{name:'notion',value:cfg.notionToken});delete cfg.notionToken;cfg.notionKc=true;ch=true}catch(e){console.warn('Notion-Schlüssel bleibt vorerst in den Daten',e)}}
+  for(const c of (cfg.cals||[]))if(c.url){try{await inv('secret_set',{name:'cal.'+c.id,value:c.url});delete c.url;c.kc=true;ch=true}catch(e){console.warn('Kalender-Adresse bleibt vorerst in den Daten',e)}}
+  if(ch)saveCfg()}
+if(T)setTimeout(moveSecrets,1500);
 if(T){
   D={fs:{},shell:{openPath:p=>T.opener.openPath(p)},permissions:{state:async()=>'granted',request:async()=>({'full-access':'granted'}),manage:async()=>{}}};
   fullAccess='granted';
@@ -24,7 +32,7 @@ function refreshFiles(){return refreshRun('fileBtn','Dateien',async step=>{
   if(cfg.vault)await step('Obsidian',async ok=>{quietVault=true;try{await loadVaultPath(true)}finally{quietVault=false}ok.push(nWord(notesAll.filter(n=>n.src!=='notion').length,'Notiz','Notizen'))});
   if(cfg.pdf)await step('PDFs',()=>loadPdfPath());
   await step('Anki',async ok=>{ankiProgAt=0;await refreshAnki();if(!ankiOk)throw new Error(ankiErr);ok.push(nWord(ankiDueTotal(),'Karte','Karten')+' fällig')});
-  if(cfg.notionToken)await step('Notion',async ok=>{await syncNotion(false);if(/^Notion:/.test(setupMsgs.notion||''))throw new Error('Notion');ok.push(nWord(notionNotes.length,'Notion-Seite','Notion-Seiten'))})})}
+  if(hasNotion())await step('Notion',async ok=>{await syncNotion(false);if(/^Notion:/.test(setupMsgs.notion||''))throw new Error('Notion');ok.push(nWord(notionNotes.length,'Notion-Seite','Notion-Seiten'))})})}
 function refreshCals(){if(!cals().length){toast('Noch kein Kalender eingetragen. Unter Einstellungen → Kalender hinzufügen.');return}
   return refreshRun('calBtn','Kalender',async step=>{
   await step('Kalender',async ok=>{await syncCals(true);if(cals().some(c=>c.err))throw new Error('Kalender');ok.push(nWord(events.length,'Termin','Termine'))})})}
@@ -167,7 +175,7 @@ $('rdEdit').onclick=enterEdit;$('rdSave').onclick=()=>saveEdit();$('rdDone').onc
 let notionBusy=false,nLast=0;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function nreq(method,path,body){for(let k=0;k<4;k++){const w=nLast+350-Date.now();if(w>0)await sleep(w);nLast=Date.now();
-    try{return await inv('notion',{token:cfg.notionToken,method,path,body:body||null})}catch(e){if(String(e)==='RATE'){await sleep(1500*(k+1));continue}throw e}}throw new Error('Notion ist gerade überlastet.')}
+    try{return await inv('notion',{token:cfg.notionToken||null,method,path,body:body||null})}catch(e){if(String(e)==='RATE'){await sleep(1500*(k+1));continue}throw e}}throw new Error('Notion ist gerade überlastet.')}
 const nText=rt=>(rt||[]).map(t=>{let x=t.plain_text||'';if(!x.trim())return x;const a=t.annotations||{};if(a.code)x='`'+x+'`';if(a.bold)x='**'+x+'**';if(a.italic)x='*'+x+'*';if(a.strikethrough)x='~~'+x+'~~';if(t.href)x=`[${x}](${t.href})`;return x}).join('');
 async function nChildren(id){let out=[],cur=null;do{const r=await nreq('GET',`/v1/blocks/${id}/children?page_size=100${cur?'&start_cursor='+cur:''}`);out=out.concat(r.results||[]);cur=r.has_more?r.next_cursor:null}while(cur&&out.length<2000);return out}
 async function nBlocksMd(blocks,depth=0){const L=[],pad='    '.repeat(depth);let num=0;
@@ -192,7 +200,7 @@ async function nBlocksMd(blocks,depth=0){const L=[],pad='    '.repeat(depth);let
     L.push('')}
   return L.join('\n').replace(/\n{3,}/g,'\n\n')}
 const nTitle=p=>{const pr=Object.values(p.properties||{}).find(x=>x.type==='title');return pr?nText(pr.title).replace(/[*`~]/g,'').trim():''};
-async function syncNotion(manual){if(!T||!cfg.notionToken||notionBusy)return;notionBusy=true;setupMsgs.notion='Gleiche mit Notion ab …';if(view==='set')renderSetup();
+async function syncNotion(manual){if(!T||!hasNotion()||notionBusy)return;notionBusy=true;setupMsgs.notion='Gleiche mit Notion ab …';if(view==='set')renderSetup();
   try{let pages=[],cur=null;do{const r=await nreq('POST','/v1/search',{filter:{property:'object',value:'page'},page_size:100,...(cur?{start_cursor:cur}:{})});pages=pages.concat(r.results||[]);cur=r.has_more?r.next_cursor:null}while(cur&&pages.length<3000);
     pages=pages.filter(p=>!p.archived&&!p.in_trash);const cache=store.get('kanzlei.notion',{}),next={},byId=new Map(pages.map(p=>[p.id,p]));let done=0;
     for(const p of pages){const c=cache[p.id];let mdTxt;if(c&&c.edited===p.last_edited_time)mdTxt=c.md;else{mdTxt=await nBlocksMd(await nChildren(p.id));done++;if(done%5===0){setupMsgs.notion=`Notion: ${done} Seiten geladen …`;if(view==='set')renderSetup()}}

@@ -64,3 +64,33 @@ mod tests {
         assert!(!ics_host_ok(""));
     }
 }
+
+/// Zähler einer gespeicherten Fassung von daten.json (`kanzlei.__rev`, 0 wenn er fehlt).
+pub fn data_rev(json: &str) -> u64 {
+    fn rev(v: &serde_json::Value) -> Option<u64> {
+        let r = v.get("kanzlei.__rev")?;
+        r.as_u64().or_else(|| r.as_str()?.trim().parse().ok())
+    }
+    serde_json::from_str::<serde_json::Value>(json).ok().as_ref().and_then(rev).unwrap_or(0)
+}
+
+/// Würde `incoming` eine neuere Fassung überschreiben? Das passiert nur, wenn ein Fenster mit
+/// altem Stand weiterschreibt. Fassungen ohne Zähler (ältere Versionen der App) gelten nie als neuer.
+pub fn data_is_stale(existing: &str, incoming: &str) -> bool {
+    data_rev(existing) > data_rev(incoming)
+}
+
+#[cfg(test)]
+mod data_tests {
+    use super::*;
+
+    #[test]
+    fn zaehler() {
+        assert_eq!(data_rev(r#"{"kanzlei.__rev":"12"}"#), 12);
+        assert_eq!(data_rev(r#"{"kanzlei.cfg":"{}"}"#), 0);
+        assert_eq!(data_rev("kaputt"), 0);
+        assert!(data_is_stale(r#"{"kanzlei.__rev":"5"}"#, r#"{"kanzlei.__rev":"4"}"#));
+        assert!(!data_is_stale(r#"{"kanzlei.__rev":"5"}"#, r#"{"kanzlei.__rev":"6"}"#));
+        assert!(!data_is_stale(r#"{"kanzlei.cfg":"{}"}"#, r#"{"kanzlei.__rev":"1"}"#));
+    }
+}
