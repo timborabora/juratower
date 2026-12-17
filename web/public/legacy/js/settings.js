@@ -276,7 +276,7 @@ function frame(){
   if(mi!==lastMin){if(lastMin>=0){refreshLabels();renderHud();applySky();applySeason()}renderTimerBtn();lastMin=mi}
   if(view!=='kanzlei'||document.hidden||readerEl.classList.contains('in'))return;
   // Bildrate: 60 bei Interaktion und Animation, 30 bei Bewegung im Bild, sonst 15
-  const active=nowMs-lastAct<1400||switching,fps=active?60:(pulses.length||npcs.length||elev.state!=='closed'||figurenAktiv()||(typeof verkehrAn==='function'&&verkehrAn())?30:15);
+  const active=nowMs-lastAct<1400||switching,fps=active?60:((typeof saal!=="undefined"&&saal.an)||pulses.length||npcs.length||elev.state!=='closed'||figurenAktiv()||(typeof verkehrAn==='function'&&verkehrAn())?30:15);
   if(nowMs-lastDraw<1000/fps-2)return;
   const dt=Math.min(.1,(nowMs-lastT)/1000);lastT=nowMs;lastDraw=nowMs;
   const t=clock.getElapsedTime();
@@ -296,6 +296,7 @@ function frame(){
   for(let i=pulses.length-1;i>=0;i--){const p=pulses[i];p.t+=dt;if(p.t>=1){furn.remove(p.m);p.m.material.dispose();pulses.splice(i,1);continue}
     p.m.position.lerpVectors(p.a,p.b,p.t);p.m.position.y+=Math.sin(Math.PI*p.t)*3}
   if(!reduce)clouds.forEach((c,i)=>{c.position.x+=dt*(.25+.06*i);if(c.position.x>60)c.position.x=-60});
+  if(typeof saalStep==='function')saalStep(dt); // Gerichtssaal von innen (gerichtssaal.js)
   if(shadowDirty){renderer.shadowMap.needsUpdate=true;shadowDirty=false}
   const r0=performance.now();composer.render();if(active)adaptQuality(performance.now()-r0+(dt*1000>40?20:0));
   const w=stage.clientWidth,h=stage.clientHeight,oy=topF.position.y,ty=tower.position.y;
