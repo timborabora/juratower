@@ -298,7 +298,8 @@ body.tauri .web{display:none}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes slideIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
 .view.on{animation:fadeUp .28s ease both}
-#ctx:not(.detail) #hud{animation:fadeUp .26s ease}/* ohne fill-mode: eine stehengebliebene Animation schaltet den Weichzeichner der Glas-Karten ab */
+#viewKanzlei.view.on{animation:none}/* sonst sind die Glas-Karten beim Zurückwechseln kurz ohne Weichzeichner */
+/* Keine Einblend-Animation auf #hud: solange sie läuft, schaltet der Browser den Weichzeichner der Glas-Karten ab */
 #pb>*:not(.tabs){animation:fadeUp .25s ease both}
 .tabc.in{animation:fadeUp .22s ease both}
 .stk i,.sg .pr{transition:width .6s cubic-bezier(.2,.8,.2,1)}
@@ -650,8 +651,8 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 #panel[data-geb] textarea{display:block;width:100%;border-radius:14px;border:1px solid var(--input);background:var(--card);padding:10px 14px;font-size:15px;margin:0 0 12px;resize:vertical}
 .gzahl{margin:0 0 12px;font-size:20px;font-weight:600;line-height:1.25;letter-spacing:-.01em}.gzahl b{font-size:34px;font-weight:600;margin-right:2px}
 
-#panel[data-geb=court]{--ink:#2b2118;--card:#fffaf0;--muted:#efe4cd;--mute:#6f5f48;--line:#e0d1b4;--input:#d8c7a6;--primary:#7a1f24;--primary-fg:#fff6ea;background:#f7efdd;color-scheme:light}
-#panel[data-geb=court]{position:relative}
+/* Gericht-Panel: gleicher Hintergrund wie die übrigen Panels (0.13.26). Kein position:relative mehr,
+   das hob die absolute Lage auf und ließ das Panel unten über den Rand wachsen. */
 .siegel{float:right;width:58px;height:58px;border-radius:50%;border:2px solid #8c2329;box-shadow:inset 0 0 0 3px #f7efdd,inset 0 0 0 4px #8c2329;color:#8c2329;display:grid;place-items:center;font-size:26px;font-weight:600;margin:4px 4px 6px 12px;transform:rotate(-8deg);opacity:.85}
 /* Fallplan (js/fallplan.js) */
 .ptag{clear:both;margin:18px 0 6px;font-size:13px;font-weight:600;color:var(--mute);text-transform:none}
