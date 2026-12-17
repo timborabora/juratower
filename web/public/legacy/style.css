@@ -1009,3 +1009,8 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 #panel[data-geb=court] #pLaden{height:40px;padding:0 16px;font-size:23px;font-weight:600;color:var(--rot);background:none;border:2px dashed #d6a9a2;border-radius:12px;box-shadow:none}
 #panel[data-geb=court] #pLaden:hover{background:rgb(140 35 41/.06)}
 #panel[data-geb=court] input,#panel[data-geb=court] textarea{font-size:20px}
+/* Leser offen: Die schwebende Kopfzeile verdeckte seine Leiste mit Schließen und Zurück. Solange er offen ist, tritt sie zurück. */
+#viewKanzlei>header{transition:left .45s cubic-bezier(.32,.72,0,1),opacity .2s,transform .2s}
+#viewKanzlei:has(#reader.in)>header{opacity:0;transform:translateY(-10px);pointer-events:none}
+/* Akten außerhalb einer Gruppe (Briefing: Wiederholung fällig) ebenfalls als runde Fläche */
+.item.zf{display:flex;align-items:center;gap:12px;border-radius:16px;padding:10px 12px;margin:0 0 6px;border-bottom:0}
