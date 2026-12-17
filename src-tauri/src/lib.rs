@@ -1,6 +1,7 @@
 //! Native Seite von Juratower: Vault und PDFs einlesen, auf Änderungen achten,
 //! mit Anki sprechen und Ninas Daten sicher im App-Ordner speichern.
 
+use juratower_core::guard::{anki_action_ok, ics_host_ok};
 use juratower_core::{resolve_allowed, resolve_note, Note, Pdf};
 use notify_debouncer_mini::{new_debouncer, notify::RecursiveMode, DebounceEventResult, DebouncedEventBatch, Debouncer};
 use std::fs;
@@ -238,14 +239,24 @@ async fn fetch_ics(url: String) -> Result<String, String> {
     if parsed.scheme() != "https" {
         return Err("Nur https- oder webcal-Adressen sind erlaubt.".into());
     }
-    let host = parsed.host_str().unwrap_or("").to_lowercase();
-    if host.is_empty() || host == "localhost" || host.ends_with(".local") || host.parse::<std::net::IpAddr>().is_ok() {
+    if !ics_host_ok(parsed.host_str().unwrap_or("")) {
         return Err("Diese Adresse ist nicht erlaubt.".into());
     }
+    // Weiterleitungen nur auf https und erlaubte Hosts, höchstens fünf
+    let redirects = reqwest::redirect::Policy::custom(|attempt| {
+        let ok = attempt.url().scheme() == "https" && ics_host_ok(attempt.url().host_str().unwrap_or(""));
+        if !ok {
+            attempt.error("Der Kalender leitet auf eine nicht erlaubte Adresse weiter.")
+        } else if attempt.previous().len() > 5 {
+            attempt.error("Zu viele Weiterleitungen.")
+        } else {
+            attempt.follow()
+        }
+    });
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(20))
         .connect_timeout(Duration::from_secs(8))
-        .redirect(reqwest::redirect::Policy::limited(5))
+        .redirect(redirects)
         .user_agent("Juratower")
         .build()
         .map_err(|e| e.to_string())?;
@@ -274,9 +285,12 @@ async fn fetch_ics(url: String) -> Result<String, String> {
     Ok(text)
 }
 
-/// Leitet eine Anfrage an AnkiConnect weiter (nur an 127.0.0.1:8765).
+/// Leitet eine Anfrage an AnkiConnect weiter (nur an 127.0.0.1:8765, nur erlaubte Aktionen).
 #[tauri::command]
 async fn anki(action: String, params: Option<serde_json::Value>) -> Result<serde_json::Value, String> {
+    if !anki_action_ok(&action) {
+        return Err(format!("Die Anki-Aktion „{action}“ ist nicht erlaubt."));
+    }
     let body = serde_json::json!({ "action": action, "version": 6, "params": params.unwrap_or_else(|| serde_json::json!({})) });
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(6))

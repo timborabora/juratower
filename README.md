@@ -231,6 +231,9 @@ Aufbau:
 - `src-tauri/`: Tauri-2-App. Befehle `scan_vault`, `scan_pdfs`, `watch_vault` (meldet Änderungen
   als Ereignis `vault-changed`), `anki` (nur 127.0.0.1:8765), `load_data`/`save_data` (atomar,
   mit `daten.bak.json`). Rust liest nur im Benutzerordner und unter `/Volumes`.
+  An Anki gehen nur die Aktionen, die die App braucht (`core/src/guard.rs`). Kalender-Abos und ihre
+  Weiterleitungen laden nur von https-Adressen im Internet, nie von localhost oder IP-Adressen.
+  Eine Content-Security-Policy (`tauri.conf.json`) erlaubt Skripte nur aus der App selbst.
 - `web/public/legacy/style.css`: die bisherige Gestaltung.
 - `web/public/legacy/js/`: die Oberfläche in Teilen, in Ladereihenfolge: `base.js` (Grundlagen, Semester, Beispieldaten, Kalenderimport), `scene.js` (3D-Kanzlei, Himmel, Jahreszeiten), `office.js` (Lernstand, Zeitstrahl, Etagenwechsel, Kamera), `people.js` (Personen, Sekretariat, Dr. Brandt), `app.js` (Mac-App, Updates, Anki, Training), `settings.js` (Einstellungen, Bildschleife), `start.js` (Ersteinrichtung, Tastenkürzel, Start). Es sind normale Skripte, sie teilen sich einen gemeinsamen Gültigkeitsbereich. Die Updates liegen inzwischen in React.
 - `src/pdfjs/`: pdf.js 4.10 (Apache-2.0) für den eingebauten PDF-Leser, lokal und ohne Skriptausführung in PDFs.

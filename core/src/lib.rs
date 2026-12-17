@@ -3,6 +3,7 @@
 //! Das Modul kennt kein Tauri und lässt sich auf jedem System testen.
 
 pub mod bundle;
+pub mod guard;
 
 use regex::Regex;
 use serde::Serialize;
