@@ -184,7 +184,7 @@ In Anki: Extras → Erweiterungen → Erweiterungen herunterladen, Code `2055492
 ## App-Symbol
 
 Drei abgerundete Etagen in den Farben der Rechtsgebiete (unten Öffentliches Recht, Mitte
-Strafrecht, oben Zivilrecht), 90 % deckend, mit einem § aus Geist auf der obersten Etage.
+Strafrecht, oben Zivilrecht), kräftig und voll deckend, mit einem § aus Geist auf der obersten Etage.
 Die Vorlage liegt in `design/icon.svg`, erzeugt von `design/icon_generator.py`. Neue Größen:
 `npx tauri icon design/icon.png` (vorher das SVG als 1024-px-PNG exportieren).
 
