@@ -1856,7 +1856,7 @@ dependencies = [
 
 [[package]]
 name = "juratower"
-version = "0.13.28"
+version = "0.13.30"
 dependencies = [
  "juratower-core",
  "keyring",

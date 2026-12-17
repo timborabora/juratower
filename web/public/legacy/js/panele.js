@@ -15,10 +15,8 @@ const klick=(id,f)=>{const b=$(id);if(b)b.onclick=f};
 const stdText=h=>fNum(h)+' h';
 
 /* ---------- Gericht: der Fallplan (fallplan.js) ---------- */
-const SIEGEL='<div class="siegel" aria-hidden="true">§</div>';
 function gerichtZeigen(){
-  const datum='Sitzung vom '+T0.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
-  show('Gericht',datum,SIEGEL+fpPlanHtml(),fpFuss());fpBinden()}
+  show('Gericht','',fpPlanHtml(),fpFuss());fpBinden()}
 
 /* ---------- Bibliothek: alle Dateien als Liste, filterbar nach Dateityp und Rechtsgebiet, mit Suche ---------- */
 const bib={quelle:'alle',zone:'',such:'',buch:null,max:120};
