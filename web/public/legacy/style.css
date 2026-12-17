@@ -963,7 +963,9 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 #ctx.saal #hudR{opacity:0;pointer-events:none}#ctx.saal #hudR>*{pointer-events:none}
 #hudR{transition:opacity .25s}
 #ctx:has(#panel[data-geb=court]){--pw:clamp(440px,42vw,760px)}
-#viewKanzlei:has(#panel[data-geb=court])>header{left:calc(clamp(440px,42vw,760px) + 12px)}
+/* Top-Leiste bleibt im Saal über die volle Breite, das Blatt beginnt darunter (Wunsch von Tim) */
+#viewKanzlei:has(#panel[data-geb=court])>header{left:12px}
+#ctx #panel[data-geb=court]{top:72px}
 #panel[data-geb=court]{--ink:#2b2118;--tinte:#24408f;--rot:#8c2329;--card:transparent;--muted:rgb(36 64 143/.07);--mute:#6f5f48;--line:#e9e1d1;--input:#d8c7a6;--primary:#7a1f24;--primary-fg:#fff6ea;
   --zeile:34px;font-family:Caveat,"Segoe Print","Bradley Hand",cursive;font-size:22px;letter-spacing:0;
   background:#fffdf8;border:0;border-radius:4px;rotate:-.4deg;
