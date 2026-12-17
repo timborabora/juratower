@@ -21,8 +21,8 @@ function applyTheme(){const {a,canvas,stage,card}=themeColors(),r=document.docum
 const CARDS=[['weiss','Weiß','#ffffff'],['creme','Creme','#fbf7ef'],['nebel','Nebel','#f2f4f7'],['dunkel','Dunkel','#1d2027']];
 const customSw=(kind,on,hex)=>`<div class="swc${on?' on':''}"><label class="swb${on?' on':''}"><i style="background:${hex}"><input type="color" data-c${kind} value="${hex}" aria-label="Eigene Farbe wählen"></i>Eigene</label><input class="hexin" data-h${kind} value="${hex}" maxlength="7" spellcheck="false" aria-label="Hex-Code"></div>`;
 let setTab='allg';
-/* Reiter der Einstellungen (0.13.31): senkrecht mit Symbol, in drei Gruppen, die nur Abstand trennt.
-   [Schlüssel, Name, Symbol, beginnt neue Gruppe] */
+/* Reiter der Einstellungen: senkrecht mit Symbol, alle im gleichen Abstand, links auf eigener Fläche.
+   [Schlüssel, Name, Symbol] */
 const SET_TABS=[
  ['allg','Allgemein','<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3"/>'],
  ['darst','Darstellung','<path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.6-9-7.6Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>'],
@@ -74,7 +74,7 @@ function renderSetup(){
   // Während jemand eine Person bearbeitet, nicht von außen neu zeichnen
   if(pEdit&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.pedit')&&!renderSetup.force){if(!setupPending){setupPending=true;document.addEventListener('focusout',function f(){setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest||!document.activeElement.closest('.pedit')){document.removeEventListener('focusout',f);setupPending=false;renderSetup()}},0)})}return}
   if(!SET_TABS.some(t=>t[0]===setTab))setTab='allg';
-  $('setH').innerHTML=`<h2>Einstellungen</h2><div class="tabs" style="margin:0">${SET_TABS.map(([k,l,ic,neu])=>`${neu?'<i class="tgap" aria-hidden="true"></i>':''}<button data-st="${k}" class="${k===setTab?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('')}</div>`;
+  $('setH').innerHTML=`<h2>Einstellungen</h2><div class="tabs" style="margin:0">${SET_TABS.map(([k,l,ic])=>`<button data-st="${k}" class="${k===setTab?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('')}</div>`;
   $('setH').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{setTab=b.dataset.st;renderSetup()});
   const inApp=!!(D&&D.fs);let h='<div data-sec="allg">';
   h+=`<h3 style="margin:0 0 6px">Kanzlei</h3><div class="fields"><label class="fld"><span>Name der Kanzlei</span><input id="officeIn" value="${esc(officeName())}"></label><label class="fld"><span>Dein Name</span><input id="nameIn" value="${esc(nm())}"></label><label class="fld"><span>Studienbeginn</span><select id="startSel"></select></label></div>`;
