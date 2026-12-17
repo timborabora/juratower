@@ -934,7 +934,12 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 /* Reiter mit Symbol, Gruppen nur durch Abstand getrennt */
 #setH .tabs button{display:flex;align-items:center;gap:11px}
 #setH .tabs button svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#setH .tabs .tgap{display:block;height:14px;flex:none}
+/* Reitermenü links auf eigener Fläche, vom Inhalt abgesetzt; alle Reiter im gleichen Abstand */
+#viewSet .setcard{gap:0}
+#setH{background:var(--muted);margin:8px;border-radius:16px;padding:18px 8px}
+#setH .tabs{gap:4px}
+#setH .tabs button:not(.on):hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+#setB{padding-left:28px}
 #setB [data-sec]>h3.h3sp{margin-top:52px!important}
 #setB [data-sec]>.tabs{margin-bottom:4px}
 /* Symbole im Flächenstil (0.13.31): helle Fläche und dunkle Details aus der Gebietsfarbe */
