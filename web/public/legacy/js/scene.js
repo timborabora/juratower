@@ -125,7 +125,7 @@ function figFrau(id){const s=((typeof cfg!=='undefined'&&cfg.figSex)||{})[id];re
 // Nur die Figur tauschen, Tisch, Akten und Platz bleiben stehen
 function setFigSex(id,sex){cfg.figSex={...(cfg.figSex||{})};if(sex)cfg.figSex[id]=sex;else delete cfg.figSex[id];saveCfg();
   const f=figOf(id);if(!f||!f.figur||!f.p||!f.p.parent||f.figur.o.art)return;
-  const parent=f.p.parent,pos=f.p.position.clone(),rot=f.p.rotation.clone(),o={...f.figur.o,frau:figFrau(id),clip:f.figur.clip};
+  const parent=f.p.parent,pos=f.p.position.clone(),rot=f.p.rotation.clone(),o={...f.figur.o,frau:figFrau(id),clip:f.figur.winkt||f.figur.clip==='Winken'?'Warten':f.figur.clip};
   personWeg(f.figur);parent.remove(f.p);Object.assign(f,person(parent,o));f.p.position.copy(pos);f.p.rotation.copy(rot);dirtyShadow();poke()}
 function buildFig(f){const z=zoneMap[f.zone],k=FIGS.filter(o=>o.zone===f.zone&&!o.special).indexOf(f),i=FIGS.indexOf(f);
   f.pos=new THREE.Vector3();f.wpos=new THREE.Vector3();
