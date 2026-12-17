@@ -64,14 +64,15 @@ const ZONES=[
 ];
 const zoneMap=Object.fromEntries(ZONES.map(z=>[z.id,z]));
 const LAW=ZONES.slice(0,3);
-/* Ein Symbol pro Rechtsgebiet (0.13.31), von Hand auf 24er-Raster gezeichnet, Strich 1,8:
-   Öffentliches Recht ein Polizist, Strafrecht eine Pistole, Zivilrecht zwei Menschen nebeneinander,
-   die Kanzlei eine Aktentasche. var, damit die React-Teile sie über window erreichen. */
+/* Ein Symbol pro Rechtsgebiet (0.13.31), von Hand auf 24er-Raster gezeichnet: flache Flächen in der
+   aufgehellten Gebietsfarbe (.m), Details dunkel (.d Fläche, .ds Strich). Öffentliches Recht ein Polizist,
+   Strafrecht eine Pistole, Zivilrecht zwei Menschen nebeneinander, die Kanzlei eine Aktentasche.
+   var, damit die React-Teile sie über window erreichen. */
 var ZICON={
- oeff:'<path d="M6.5 9.2V7.4a1.3 1.3 0 0 1 .8-1.2L12 4.3l4.7 1.9a1.3 1.3 0 0 1 .8 1.2v1.8"/><path d="M5.5 9.2h13"/><path d="M12 6.6v.6"/><path d="M8.6 11a3.4 3.4 0 0 0 6.8 0"/><path d="M5 20.5v-.8A4.7 4.7 0 0 1 9.7 15h4.6a4.7 4.7 0 0 1 4.7 4.7v.8"/><path d="M12 15v2.2"/>',
- straf:'<path d="M3.8 7.5h15.4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-1.1l1 6.3a.9.9 0 0 1-.9 1h-2.7a.9.9 0 0 1-.9-.75L13.9 14H11.6a1.6 1.6 0 0 1-1.6-1.6v-.9H3.8a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z"/><path d="M13.3 11.5v1.2"/><path d="M17 7.5V6.2"/>',
- zivil:'<circle cx="7" cy="8.3" r="2.6"/><circle cx="17" cy="8.3" r="2.6"/><path d="M2.6 19.5v-.7A4.4 4.4 0 0 1 7 14.4a4.4 4.4 0 0 1 4.4 4.4v.7"/><path d="M12.6 19.5v-.7a4.4 4.4 0 0 1 4.4-4.4 4.4 4.4 0 0 1 4.4 4.4v.7"/>',
- chef:'<rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5"/><path d="M3 12.5h18"/>'};
+ oeff:'<path class="m" d="M4.2 21.2v-1.4a5.3 5.3 0 0 1 5.3-5.3h5a5.3 5.3 0 0 1 5.3 5.3v1.4a.8.8 0 0 1-.8.8H5a.8.8 0 0 1-.8-.8Z"/><path class="m" d="M7.4 9.6h9.2v1.5a4.6 4.6 0 0 1-9.2 0Z"/><path class="d" d="M5.6 7.6C5.6 5 8.4 3 12 3s6.4 2 6.4 4.6v.6H5.6Z"/><rect class="d" x="4.6" y="8" width="14.8" height="2" rx="1"/><circle class="m" cx="12" cy="5.7" r="1.1"/><path class="d" d="M10.9 14.5h2.2l-.35 3.6-.75.9-.75-.9Z"/><circle class="d" cx="16.4" cy="18" r="1"/>',
+ straf:'<path class="d" d="M12.9 11h6.8l.95 7.6a1.3 1.3 0 0 1-1.3 1.4h-3.5a1.3 1.3 0 0 1-1.28-1.1Z"/><path class="ds" stroke-width="1.7" d="M13.2 11.4v1.4a2 2 0 0 1-2 2h-1"/><path class="m" d="M2.8 8.3a1.9 1.9 0 0 1 1.9-1.9h14.7a1.9 1.9 0 0 1 1.9 1.9v1.4a1.9 1.9 0 0 1-1.9 1.9H4.7a1.9 1.9 0 0 1-1.9-1.9Z"/><path class="ds" stroke-width="1.2" d="M15.6 8.2v1.6M17.6 8.2v1.6"/><rect class="d" x="3.6" y="5.2" width="1.6" height="1.6" rx=".5"/>',
+ zivil:'<circle class="d" cx="7.3" cy="6.3" r="2.8"/><circle class="d" cx="16.7" cy="6.3" r="2.8"/><path class="m" d="M2.8 13.3a3.3 3.3 0 0 1 3.3-3.3h2.4a3.3 3.3 0 0 1 3.3 3.3v3.4a1.4 1.4 0 0 1-1.4 1.4h-.2l-.35 2.8a1 1 0 0 1-1 .9H6.7a1 1 0 0 1-1-.9l-.35-2.8h-.2a1.4 1.4 0 0 1-1.4-1.4Z"/><path class="m" d="M12.2 13.3a3.3 3.3 0 0 1 3.3-3.3h2.4a3.3 3.3 0 0 1 3.3 3.3v3.4a1.4 1.4 0 0 1-1.4 1.4h-.2l-.35 2.8a1 1 0 0 1-1 .9h-2.1a1 1 0 0 1-1-.9l-.35-2.8h-.2a1.4 1.4 0 0 1-1.4-1.4Z"/>',
+ chef:'<path class="ds" stroke-width="1.9" d="M9 8.2V6.7A1.7 1.7 0 0 1 10.7 5h2.6A1.7 1.7 0 0 1 15 6.7v1.5"/><rect class="m" x="2.8" y="8" width="18.4" height="12" rx="3.2"/><path class="ds" stroke-width="1.6" d="M3 13.2h18"/><rect class="d" x="10.8" y="11.8" width="2.4" height="3.2" rx=".9"/>'};
 // Runder Knopf mit dem Symbol des Gebiets; ohne bekanntes Gebiet die Aktentasche
 function zIco(z,cls){const k=ZICON[z]?z:'chef',c=(zoneMap[k]||zoneMap.chef).c;
   return `<span class="zi${cls?' '+cls:''}" style="--zc:${c}" aria-hidden="true"><svg viewBox="0 0 24 24">${ZICON[k]}</svg></span>`}

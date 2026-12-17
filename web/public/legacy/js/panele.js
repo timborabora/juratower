@@ -16,7 +16,8 @@ const stdText=h=>fNum(h)+' h';
 
 /* ---------- Gericht: der Fallplan (fallplan.js) ---------- */
 function gerichtZeigen(){
-  show('Gericht','',fpPlanHtml(),fpFuss());fpBinden()}
+  // Fallheft einlesen steht oben, nicht mehr in der Fußleiste (0.13.31)
+  const top=fpFuss();show('Gericht','',(top?`<div class="ptop">${top}</div>`:'')+fpPlanHtml(),'');fpBinden()}
 
 /* ---------- Bibliothek: alle Dateien als Liste, filterbar nach Dateityp und Rechtsgebiet, mit Suche ---------- */
 const bib={quelle:'alle',zone:'',such:'',buch:null,max:120};

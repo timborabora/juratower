@@ -928,3 +928,18 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 #setH .tabs .tgap{display:block;height:14px;flex:none}
 #setB [data-sec]>h3.h3sp{margin-top:52px!important}
 #setB [data-sec]>.tabs{margin-bottom:4px}
+/* Symbole im Flächenstil (0.13.31): helle Fläche und dunkle Details aus der Gebietsfarbe */
+.zi{--m:color-mix(in srgb,var(--zc) 66%,white);--d:color-mix(in srgb,var(--zc) 45%,#1a0f2e)}
+.zi svg{fill:none;stroke:none}
+.zi svg .m{fill:var(--m)}.zi svg .d{fill:var(--d)}
+.zi svg .ds{fill:none;stroke:var(--d);stroke-linecap:round;stroke-linejoin:round}
+.zi.s svg{width:17px;height:17px}.zi svg{width:21px;height:21px}.zi.l svg{width:27px;height:27px}
+.zi.glass{--m:var(--zc);--d:rgb(255 255 255/.92)}
+.zi.glass svg{width:17px;height:17px}
+/* Ohne runden Hintergrund: das Symbol steht frei (0.13.31) */
+.zi,.zi.glass,.zf .zi,.akte .zi,.plog li .zi,.pfall .zi,.prow .zi{background:none!important;width:auto;height:auto}
+.zi svg{width:24px;height:24px}.zi.s svg{width:18px;height:18px}.zi.l svg{width:34px;height:34px}
+/* Auf dunklem Glas weiß, Details halbtransparent */
+.zi.glass{--m:#fff;--d:rgb(255 255 255/.55)}
+.zi.glass svg{width:18px;height:18px}
+.ptop{display:flex;gap:8px;margin:0 0 4px}.ptop .ghost{margin:0}
