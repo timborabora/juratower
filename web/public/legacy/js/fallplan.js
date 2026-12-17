@@ -100,7 +100,7 @@ function fpKarte(f,offen){
   const t={worum:ohne(f.worum),schwer:ohne(f.schwer),hinweis:ohne(f.hinweis),ablauf:ohne(f.ablauf),buch:ohne(f.buch)};
   const zeile=(k,v)=>v?`<p><b>${k}</b> ${esc(v)}</p>`:'';
   const knoepfe=`<div class="pknoepfe">${f.link?`<button class="ghost" data-plink="${i}">Fall öffnen</button>`:''}${f.loesung||f.link?`<button class="ghost" data-ploes="${i}">Lösung zeigen</button>`:''}${extra.map(u=>`<button class="ghost" data-purl="${esc(u)}" title="${esc(u)}">${esc(fpHost(u))} öffnen</button>`).join('')}${auf?`<button class="${f.erledigt?'ghost':'act'}" data-perl="${i}">${f.erledigt?'Doch nicht erledigt':'Erledigt'}</button>`:''}</div>`;
-  let h=`<div class="pfall${f.erledigt?' fertig':''}" style="--c:${c}"><button class="pk" data-pauf="${i}" aria-expanded="${auf}"><span class="paz">${zIco(z?fpZone(f):'')}</span><span class="pkt"><small>${esc([f.gebiet,f.nr].filter(Boolean).join(' · '))}</small><strong>${esc(f.titel)}</strong>${f.quelle?`<span>${esc(f.quelle)}</span>`:''}</span><span class="pend">${f.erledigt?'<em class="pstempel">Erledigt</em>':''}<svg class="i pchev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>`;
+  let h=`<div class="pfall${f.erledigt?' fertig':''}" style="--c:${c}"><button class="pk" data-pklick="${i}" aria-expanded="${auf}" title="Details zeigen"><span class="paz">${zIco(z?fpZone(f):"")}</span><span class="pkt"><small>${esc([f.gebiet,f.nr].filter(Boolean).join(" · "))}</small><strong>${esc(f.titel)}</strong>${f.quelle?`<span>${esc(f.quelle)}</span>`:''}</span><span class="pend">${f.erledigt?'<em class="pstempel">Erledigt</em>':''}<span class="pauf" data-pauf="${i}" title="Details" aria-hidden="true"><svg class="i pchev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></span></button>`;
   if(auf)h+=`<div class="pd">${t.worum?`<p>${esc(t.worum)}</p>`:''}${zeile('Schwerpunkte:',t.schwer)}${zeile('Hinweis:',t.hinweis)}${zeile('Ablauf:',t.ablauf)}${zeile('Aus deinen Büchern:',t.buch)}${knoepfe}</div>`;
   return h+'</div>'}
 function fpPlanHtml(){
@@ -127,7 +127,9 @@ function fpVorschauHtml(){
   h+=`<div class="urteil pvknopf"><button class="act" id="pSpeich"${an?'':' disabled'}>${an} ${an===1?'Fall':'Fälle'} übernehmen</button><button class="ghost" id="pAbbr">Abbrechen</button></div>`;
   return h}
 function fpBinden(){
-  pb.querySelectorAll('[data-pauf]').forEach(b=>b.onclick=()=>{const f=fallplan[+b.dataset.pauf];fpAuf.has(f.id)?fpAuf.delete(f.id):fpAuf.add(f.id);gebNeu()});
+  // Klick auf den Fall öffnet ihn, der Pfeil rechts klappt Hinweise, Lösung und „Erledigt“ auf (ohne Link klappt der ganze Fall auf)
+  pb.querySelectorAll("[data-pklick]").forEach(b=>b.onclick=()=>{const f=fallplan[+b.dataset.pklick];// Klick klappt nur auf, öffnen geht über die Knöpfe unten
+    fpAuf.has(f.id)?fpAuf.delete(f.id):fpAuf.add(f.id);gebNeu()});
   pb.querySelectorAll('[data-plink]').forEach(b=>b.onclick=()=>fpOeffnen(fallplan[+b.dataset.plink].link));
   pb.querySelectorAll('[data-purl]').forEach(b=>b.onclick=()=>fpOeffnen(b.dataset.purl));
   pb.querySelectorAll('[data-ploes]').forEach(b=>b.onclick=()=>{const f=fallplan[+b.dataset.ploes];fpOeffnen(f.loesung||f.link)});
@@ -147,6 +149,6 @@ function fpBinden(){
       if(!r.faelle.length)toast('In diesem PDF habe ich keine Fälle gefunden');else fpVorschau={...r,faelle:r.faelle.map(f=>({...f,an:true}))}}
     catch(e){console.warn('Fallheft',e);toast('Das PDF ließ sich nicht lesen')}
     finally{fpLaeuft=false;if(gebOffen==='court'&&panelMode===gebNeu){gebNeu();pb.scrollTop=0}}}}
-const fpFuss=()=>fpVorschau?'':`<button class="ghost" id="pLaden"${fpLaeuft?' disabled':''}>${fpLaeuft?'Lese Fallheft …':fallplan.length?'Neues Fallheft einlesen':'Fallheft einlesen (PDF)'}</button><input type="file" id="pDatei" accept="application/pdf,.pdf" hidden>`;
+const fpFuss=()=>fpVorschau?'':`<button class="ghost" id="pLaden"${fpLaeuft?' disabled':''}>${fpLaeuft?'Lese Fallheft …':fallplan.length?"+ Neues Fallheft (PDF) hinzufügen":"+ Fallheft (PDF) hinzufügen"}</button><input type="file" id="pDatei" accept="application/pdf,.pdf" hidden>`;
 
 if(typeof module!=='undefined')module.exports={fpZeilen,fpParse,fpSperr};
