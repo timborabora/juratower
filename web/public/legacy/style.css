@@ -1014,3 +1014,10 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 #viewKanzlei:has(#reader.in)>header{opacity:0;transform:translateY(-10px);pointer-events:none}
 /* Akten außerhalb einer Gruppe (Briefing: Wiederholung fällig) ebenfalls als runde Fläche */
 .item.zf{display:flex;align-items:center;gap:12px;border-radius:16px;padding:10px 12px;margin:0 0 6px;border-bottom:0}
+/* Leser im Bühnenrahmen: innerer Radius = 22px Rahmen-Radius minus 1px Rand. Mit „inherit“ (22px) lag an den Ecken
+   eine Pixellinie der 3D-Karte frei. */
+#reader{border-radius:21px}
+/* WebKit schneidet die WebGL-Fläche an runden Ecken nicht sauber ab (eigene Compositing-Ebene); clip-path auf der Fläche
+   erzwingt den Zuschnitt, der Schatten der Bühne bleibt. Ist der Leser offen, wird die Karte gar nicht erst gezeigt. */
+#stage canvas{clip-path:inset(0 round 21px)}
+#stage:has(#reader.in) canvas{visibility:hidden}
