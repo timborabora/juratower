@@ -1041,3 +1041,7 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
    erzwingt den Zuschnitt, der Schatten der Bühne bleibt. Ist der Leser offen, wird die Karte gar nicht erst gezeigt. */
 #stage canvas{clip-path:inset(0 round 21px)}
 #stage:has(#reader.in) canvas{visibility:hidden}
+/* Abstand nach Gruppen im Seitenfenster: Seit die Gruppen keinen eigenen Kasten mehr haben, klebte das,
+   was danach kommt (Hinweis „Hier liegt … nichts“, Lernzeit-Zeile), direkt am letzten Knopf der Gruppe. */
+#pb .grp+:not(.grp){margin-top:18px!important}
+#pb .grp>.ghost:last-child,#pb .grp>.prb:last-child{margin-bottom:0}
