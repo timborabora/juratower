@@ -16,7 +16,7 @@ def slab(cy,top,left,right,hi,name,w=262,ratio=0.58,t=58,r=0.2):
     out.append(f'<linearGradient id="s{name}" gradientUnits="userSpaceOnUse" x1="{cx-w}" y1="0" x2="{cx+w}" y2="0"><stop offset="0" stop-color="{left}"/><stop offset=".5" stop-color="{left}"/><stop offset=".5" stop-color="{right}"/><stop offset="1" stop-color="{right}"/></linearGradient>')
     out.append(f'<linearGradient id="t{name}" gradientUnits="userSpaceOnUse" x1="0" y1="{cy-h}" x2="0" y2="{cy+h}"><stop offset="0" stop-color="{hi}"/><stop offset="1" stop-color="{top}"/></linearGradient>')
     defs=''.join(out)
-    g=[f'<path d="{diamond(cx,cy+t+14,w*1.02,h*1.02,r)}" fill="#000" opacity=".16" filter="url(#blur)"/>',f'<g opacity="{OP}">']
+    g=[f'<g opacity="{OP}">']
     for k in range(t,0,-STEP):
         g.append(f'<path d="{diamond(cx,cy+k,w,h,r)}" fill="url(#s{name})"/>')
     g.append(f'<path d="{diamond(cx,cy,w,h,r)}" fill="url(#t{name})"/>')
@@ -26,7 +26,7 @@ def slab(cy,top,left,right,hi,name,w=262,ratio=0.58,t=58,r=0.2):
     if name=='g' and KIND!='plain': g.append(gavel(cy,ratio) if KIND=='hammer' else para(cy,ratio))
     return defs,''.join(g)
 KIND=sys.argv[1] if len(sys.argv)>1 else 'para'
-OP=sys.argv[2] if len(sys.argv)>2 else '1'
+OP=sys.argv[2] if len(sys.argv)>2 else '.9'
 SPLASH=KIND=='splash'
 STEP=3 if SPLASH else 1
 if SPLASH: KIND='para'
