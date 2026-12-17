@@ -107,9 +107,9 @@ function fpPlanHtml(){
   if(fpVorschau)return fpVorschauHtml();
   const heute=iso(T0),bis=iso(addD(T0,4));
   const tH=fallplan.filter(f=>f.datum===heute),alt=fallplan.filter(f=>f.datum<heute&&!f.erledigt),bald=fallplan.filter(f=>f.datum>heute&&f.datum<=bis);
-  const offen=tH.filter(f=>!f.erledigt).length;
-  let h=`<p class="gzahl"><b>${offen||'Keine'}</b> ${offen===1?'Fall heute':'Fälle heute'}</p>`;
-  if(!fallplan.length)return h.replace(/<p class="gzahl">.*<\/p>/,'')+`<p class="note">Noch kein Fallplan. Lies das Fallheft des Monats als PDF ein. Die App sortiert alle Fälle nach Tagen, du siehst vor dem Speichern eine Vorschau.</p>`;
+  // Überschrift wie bei den anderen Tagen (0.13.29), statt großer Zahl „1 Fall heute“
+  let h=`<h4 class="ptag">Heute</h4>`;
+  if(!fallplan.length)return `<p class="note">Noch kein Fallplan. Lies das Fallheft des Monats als PDF ein. Die App sortiert alle Fälle nach Tagen, du siehst vor dem Speichern eine Vorschau.</p>`;
   h+=tH.length?`<div class="pliste">${tH.map(f=>fpKarte(f,!f.erledigt)).join('')}</div>`:`<p class="note">Heute steht kein Fall an.</p>`;
   if(alt.length)h+=`<h4 class="ptag">Noch offen</h4><div class="pliste">${alt.map(f=>fpKarte(f)).join('')}</div>`;
   const tage=[...new Set(bald.map(f=>f.datum))];

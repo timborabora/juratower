@@ -837,3 +837,4 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 #hud #next .what{font-size:13px;margin-top:4px}
 #hud #next .when{font-size:12px}
 #hud .semp{margin-top:8px;padding-top:8px}
+#ph p:empty{display:none}
