@@ -212,6 +212,4 @@ function zoomMin(){return Math.max(.18,(cam.right-cam.left)/880)}
 function clampTarget(){camF.copy(camOff).normalize();
   const hh=(cam.top-cam.bottom)/2/cam.zoom,t=(target.y-ground.position.y)/camF.y,x=target.x-camF.x*t,z=target.z-camF.z*t,L=Math.min(108,Math.max(50,120-.4*hh)),c=v=>Math.min(L,Math.max(-L,v));
   target.x+=c(x)-x;target.z+=c(z)-z}
-$('zin').onclick=()=>zoomBy(1.2);$('zout').onclick=()=>zoomBy(1/1.2);
-$('zreset').onclick=()=>{focused=null;flyTo(HOME_T,1)};
 

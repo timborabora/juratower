@@ -35,7 +35,7 @@ document.addEventListener('keydown',e=>{
   if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
   if(sheetMode)return;
   if(e.key==='1')setView('kanzlei');else if(e.key==='2')setView('cal');else if(e.key==='3')setView('set');
-  else if(e.key==='Escape'){if(view!=='kanzlei')setView('kanzlei');else if(panelMode||focused)closePanel(),$("zreset").click()}
+  else if(e.key==='Escape'){if(view!=='kanzlei')setView('kanzlei');else if(panelMode||focused)closePanel(),focused=null,flyTo(HOME_T,1)}
   else if(view==='kanzlei'&&(e.key==='ArrowUp'||e.key==='ArrowRight')){e.preventDefault();if(floor<FLOORS)goFloor(floor+1)}
   else if(view==='kanzlei'&&(e.key==='ArrowDown'||e.key==='ArrowLeft')){e.preventDefault();if(floor>1)goFloor(floor-1)}
   else if(view==='kanzlei'&&(e.key==='+'||e.key==='='))zoomBy(1.15);else if(view==='kanzlei'&&e.key==='-')zoomBy(1/1.15);
