@@ -87,7 +87,7 @@ export function TodayCard() {
                   aria-label={r.done ? `${r.label}: erledigt` : `${r.label} abhaken`}
                   title={r.auto ? 'Von selbst erledigt' : r.done ? 'Wieder öffnen' : 'Abhaken'}
                   className={cn(
-                    'grid size-[18px] flex-none cursor-pointer place-items-center rounded-full border-[1.5px] transition-[background-color,border-color] duration-300',
+                    'grid size-5 flex-none cursor-pointer place-items-center rounded-full border-[1.5px] transition-[background-color,border-color] duration-300',
                     r.done ? 'border-foreground bg-foreground text-[#262a3d]' : 'border-input bg-transparent hover:border-foreground',
                     r.auto && 'cursor-default',
                   )}
@@ -95,7 +95,7 @@ export function TodayCard() {
                   <AnimatePresence>
                     {r.done && (
                       <motion.span className="flex size-full items-center justify-center" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.4, opacity: 0 }} transition={{ type: 'spring', stiffness: 520, damping: 26 }}>
-                        <Check className="size-3" strokeWidth={3} aria-hidden="true" />
+                        <Check className="size-3.5 flex-none" strokeWidth={3.2} aria-hidden="true" />
                       </motion.span>
                     )}
                   </AnimatePresence>
