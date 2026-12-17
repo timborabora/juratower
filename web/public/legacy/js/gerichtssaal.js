@@ -1,5 +1,5 @@
 /* ================= Gerichtssaal von innen =================
-   Klick aufs Gericht: Das Bild wechselt sofort in den Saal, zeitgleich mit dem Blatt (ohne Kamerafahrt zum Gebäude) (modelle/gerichtssaal.glb,
+   Klick aufs Gericht: Das Bild blendet weich in den Saal, zeitgleich mit dem Blatt (ohne Kamerafahrt zum Gebäude) (modelle/gerichtssaal.glb,
    Blender-Projekt: Gerichtssaal/Juratower_Gerichtssaal.blend, Export mit _tools/export_gerichtssaal_app.py).
    Links liegt das Gericht-Panel als Blatt Papier (style.css, #panel[data-geb=court]), rechts sitzt der Richter
    und spielt 'Richter_Idle' (13 s) in Schleife, Blatt und Hammer laufen mit. Blick wie Kamera_A_Panel_links.
@@ -29,15 +29,15 @@ function saalLaden(){if(saal.laden)return saal.laden;
   return saal.laden}
 
 const saalWarte=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
-const saalBlende=zu=>{saalVeil.classList.remove('sofort');saalVeil.classList.toggle('zu',zu);return saalWarte(zu?280:380)};
-// Vorhang ohne Übergang zu: der Saal kommt gleichzeitig mit dem Blatt (#panel gleitet in 0,38 s herein)
-const saalVorhang=()=>{saalVeil.classList.add('sofort','zu');void saalVeil.offsetWidth};
+// Rein und raus gleich weich: 0,28 s abblenden, Szene tauschen, 0,38 s aufblenden. Das Blatt gleitet erst
+// nach 0,28 s herein, zeitgleich mit dem Saal (style.css, #ctx.detail #panel[data-geb=court]).
+const saalBlende=zu=>{saalVeil.classList.toggle('zu',zu);return saalWarte(zu?280:380)};
 let saalKette=Promise.resolve();
 function saalWechsel(){saalKette=saalKette.then(async()=>{
   if(saal.soll===saal.an)return;
-  if(saal.soll){saalVorhang();try{await saalLaden()}catch(e){saalBlende(false);toast('Der Gerichtssaal konnte nicht geladen werden. Starte die App bitte neu.');return}
+  await saalBlende(true);
+  if(saal.soll){try{await saalLaden()}catch(e){saalBlende(false);toast('Der Gerichtssaal konnte nicht geladen werden. Starte die App bitte neu.');return}
     if(!saal.soll)return saalBlende(false)}
-  else await saalBlende(true);
   saal.an=saal.soll;const rp=composer.passes[0];rp.scene=saal.an?saal.szene:scene;rp.camera=saal.an?saal.cam:cam;
   $('ctx').classList.toggle('saal',saal.an);stage.classList.toggle('saal',saal.an);
   if(saal.an){saal.cam.aspect=stage.clientWidth/stage.clientHeight;saal.cam.updateProjectionMatrix()}
