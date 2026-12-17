@@ -160,6 +160,7 @@ header .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-
 /* Nur zwei Zustände (0.13.33): normal, und beim Überfahren der Person Farbe der Person mit ganzem Namen.
    Das Schild selbst wird beim Überfahren nicht breiter, es gibt keinen dritten Zustand mehr. */
 .lb.hov{background:var(--c);border-color:var(--c);color:#fff;z-index:2}
+.lb.big.hov{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)} /* Chef und Sekretariat behalten die Akzentfarbe */
 .lb.hov::before{background:#fff!important;box-shadow:none!important}
 .lb.hov b,.lb.mini.hov b{display:none}
 .lb.hov span,.lb.mini.hov span{display:inline}

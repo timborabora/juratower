@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Tabs, TabsList, TabsTrigger } from '@/components/animate-ui/primitives/radix/tabs'
 import { Pill } from './Pill'
 import { cn } from '@/lib/utils'
@@ -20,6 +20,16 @@ export function Timeline() {
   }, [pending])
   const active = pending ?? floor
   const listRef = useRef<HTMLDivElement>(null)
+  // Echte Textbreite je Etikett: Mit einem festen max-width von 110px war das neue Etikett schon
+  // fertig aufgeklappt, während das alte noch von 110px herunterlief, und die Leiste wurde
+  // zwischendurch breiter. Mit der echten Breite gleichen sich Auf- und Zuklappen genau aus.
+  const labels = useRef(new Map<number, HTMLSpanElement>())
+  const [widths, setWidths] = useState<Record<number, number>>({})
+  useLayoutEffect(() => {
+    const w: Record<number, number> = {}
+    labels.current.forEach((el, n) => (w[n] = Math.min(110, Math.ceil(el.scrollWidth))))
+    setWidths(w)
+  }, [items])
 
   useEffect(() => {
     const el = listRef.current?.querySelector<HTMLElement>('[data-state="active"]')
@@ -59,10 +69,15 @@ export function Timeline() {
                     {s.n}
                   </b>
                   <span
+                    ref={(el) => {
+                      if (el) labels.current.set(s.n, el)
+                      else labels.current.delete(s.n)
+                    }}
+                    style={{ maxWidth: on ? (widths[s.n] ?? 110) : 0 }}
                     className={cn(
                       'inline-block overflow-hidden whitespace-nowrap text-[12.5px] font-medium text-primary-foreground',
                       'transition-[max-width,opacity,margin] duration-[380ms] ease-[cubic-bezier(.32,.72,0,1)]',
-                      on ? 'ml-1.5 max-w-[110px] opacity-100' : 'ml-0 max-w-0 opacity-0',
+                      on ? 'ml-1.5 opacity-100' : 'ml-0 opacity-0',
                     )}
                   >
                     {s.label}
