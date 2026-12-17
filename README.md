@@ -51,7 +51,7 @@ Unter Einstellungen → Personen lassen sich pro Rechtsgebiet bis zu acht Person
 und entfernen. Fach und Stichwörter bestimmen, welche Vorlesungen, Skripte und Termine bei wem landen.
 In jedem Raum stehen acht Schreibtische in zwei Reihen, dazwischen liegt der Teppich mit dem Namen des Rechtsgebiets
 und dem Lernstand in Prozent. Über den Personen steht nur der Nachname.
-Pro Person lässt sich festlegen, in welchen Semestern es die Vorlesung gab und welche Ordner dazugehören.
+Pro Person lässt sich festlegen, in welchen Semestern es die Vorlesung gab und welche Ordner dazugehören. Beim Bearbeiten wählst du außerdem, ob die Person als Mann oder Frau im Raum sitzt; ohne Auswahl entscheidet der Vorname.
 
 Ein Klick auf eine Person öffnet ihr Panel. Ganz oben stehen die Aktionen: In Anki lernen, Abfragen lassen
 und Lernzeit starten. Läuft die Lernzeit, lässt sie sich dort stoppen und gleich notieren,

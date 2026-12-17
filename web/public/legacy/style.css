@@ -848,6 +848,110 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 #hud .semp{margin-top:8px;padding-top:8px}
 #ph p:empty{display:none}
 
+/* ===== Flächen statt Karten (0.13.31) =====
+   Keine Rahmen, keine Registerreiter mehr. Alles, was zu einem Rechtsgebiet gehört, liegt auf einer
+   weichen Fläche in dessen Farbe, links ein runder Knopf mit dem Symbol des Gebiets (zIco in base.js).
+   Ohne Gebiet: neutrale graue Fläche. */
+.zi{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--zc) 15%,var(--card));color:color-mix(in srgb,var(--zc) 88%,var(--ink))}
+.zi svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.zi.s{width:26px;height:26px}.zi.s svg{width:15px;height:15px}
+.zi.l{width:44px;height:44px}.zi.l svg{width:24px;height:24px}
+/* Auf einer Gebietsfläche sitzt der Knopf hell, wie ein Loch in der Fläche */
+.zf .zi,.akte .zi,.plog li .zi,.pfall .zi,.prow .zi{background:var(--card)}
+.zf{background:color-mix(in srgb,var(--zc) 11%,var(--card))!important;border:0!important;box-shadow:none!important}
+.zf:hover{background:color-mix(in srgb,var(--zc) 17%,var(--card))!important}
+
+/* Alte Akten-Karten: Rahmen, Schatten und Reiter weg */
+.akte,.pv,.plog li{border:0;box-shadow:none;border-radius:16px;background:color-mix(in srgb,var(--c,var(--zc,var(--ink))) 10%,var(--card))}
+.akte::before,.pv::before,.plog li::before{content:none;display:none}
+
+/* Seitenfenster: Gruppen ohne grauen Kasten, die Einträge selbst sind die Flächen */
+.grp{background:none;padding:0;margin:18px 0 0;border-radius:0}
+.grp>.gh{padding:0 2px 8px}
+.grp .item{background:var(--muted);border-radius:16px;margin:0 0 6px;padding:10px 12px}
+.grp .item.zf{display:flex;align-items:center;gap:12px}
+.grp .item.ni .zi,.grp .item.evi .zi{margin-top:0}
+.grp .item.ni.zf,.grp .item.evi.zf{align-items:center}
+.grp .item[data-n].on{box-shadow:inset 0 0 0 1.5px var(--zc,var(--primary))!important}
+.zt .zbar{background:color-mix(in srgb,var(--zc) 16%,var(--card))}
+.zstat>div,.pglance>div{border-radius:16px}
+.pnx{border:0;background:color-mix(in srgb,var(--zc) 11%,var(--card))}
+/* Titel mit Symbol: Raum- und Personen-Seite */
+#ph .t.hasi{display:flex;align-items:center;gap:12px}
+#ph .t .tt{min-width:0}
+#pzi:empty{display:none}
+
+/* Gericht: jeder Fall eine eigene Fläche in der Farbe seines Gebiets */
+.pliste{background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;gap:6px}
+.pfall{background:color-mix(in srgb,var(--c) 10%,var(--card));border-radius:16px;overflow:hidden}
+.pfall+.pfall{border-top:0}
+.pfall .pk{grid-template-columns:34px minmax(0,1fr) auto;padding:12px 14px 12px 12px;align-items:center}
+.pfall .pk:hover,.pfall .pk[aria-expanded=true]{background:color-mix(in srgb,var(--c) 6%,transparent)}
+.pfall .pd{background:none;padding-left:58px}
+.paz{align-items:center;gap:4px;padding-top:0;font-size:11px;color:var(--mute)}
+.paz i{display:none}
+.paz .zi{--zc:var(--c)}
+
+/* Park und Bibliothek: Kacheln ohne Rahmen */
+.pwerte div,.pcd{border:0;background:var(--muted);border-radius:16px}
+.blist{border:0;background:none;border-radius:0;gap:4px;overflow:visible}
+.bz{border-top:0;border-radius:14px;background:color-mix(in srgb,var(--c,var(--ink)) 8%,var(--card))}
+.bz:hover{background:color-mix(in srgb,var(--c,var(--ink)) 14%,var(--card))}
+.bz.on{box-shadow:inset 0 0 0 1.5px var(--c)}
+/* Auf dunklem Glas (Karten über der Karte): Knopf halbtransparent hell, Symbol in der aufgehellten Raumfarbe */
+.zi.glass{background:rgb(255 255 255/.12);color:var(--zc)}
+
+/* ===== Einstellungen (0.13.31): Tabs senkrecht links, Inhalt rechts, getrennt nur durch Abstand ===== */
+#viewSet .setcard{display:grid;grid-template-columns:212px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#setH{border-bottom:0;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:16px;padding:24px 8px 24px 16px;overflow-y:auto}
+#setH h2{padding:0 12px;flex:none}
+#setH .tabs{display:flex;flex-direction:column;align-items:stretch;gap:2px;width:100%;overflow:visible;border-radius:12px}
+#setH .tabs button{width:100%;height:38px;padding:0 12px;text-align:left;font-size:13.5px!important;border-radius:12px}
+#setH .tabs .hl{border-radius:12px}
+#setB{padding:26px 32px 96px 24px}
+#setB [data-sec]>h3{margin:52px 0 14px!important;padding-top:0;border-top:0}
+#setB [data-sec]>h3:first-child{margin-top:0!important}
+#setB hr{display:none}
+.lrow{border:0;background:var(--muted)}
+#setB .grow{border-bottom:0;padding:10px 12px;margin-bottom:6px;background:var(--muted);border-radius:14px}
+/* Personen: keine Kästen mehr um die Gebiete, Kopf mit Symbol, jede Person eine Fläche in Gebietsfarbe */
+.pcards{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:28px 24px}
+.pcard{border:0;border-radius:0;padding:0;background:none}
+.pcard .ph{gap:12px;padding:0 2px 12px}
+.prow{border:0;background:color-mix(in srgb,var(--zc) 10%,var(--card));border-radius:16px}
+.prow:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--zc) 40%,transparent)}
+.prow .pav{background:var(--card)}
+.prow.pedit{border:0;background:color-mix(in srgb,var(--zc) 10%,var(--card));box-shadow:none}
+.padd{border:0;background:none;justify-content:flex-start;text-align:left;padding:0 14px}
+.padd:hover:not(:disabled){background:color-mix(in srgb,var(--zc) 8%,var(--card))}
+.psex{display:inline-flex;flex:none;gap:2px;padding:3px;border-radius:999px;background:var(--card);align-self:flex-start}
+.prow .psex{align-self:center}
+.psex button{height:28px;padding:0 12px;border:0;border-radius:999px;background:none;font:inherit;font-size:12.5px;font-weight:500;color:var(--mute);cursor:pointer}
+.psex button:hover{color:var(--ink)}
+.psex button.on{background:color-mix(in srgb,var(--zc) 85%,#000);color:#fff}
+.pfl .psex{align-self:flex-start}
+.zi.glass svg{width:16px;height:16px;stroke-width:2}
+/* Reiter mit Symbol, Gruppen nur durch Abstand getrennt */
+#setH .tabs button{display:flex;align-items:center;gap:11px}
+#setH .tabs button svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#setH .tabs .tgap{display:block;height:14px;flex:none}
+#setB [data-sec]>h3.h3sp{margin-top:52px!important}
+#setB [data-sec]>.tabs{margin-bottom:4px}
+/* Symbole im Flächenstil (0.13.31): helle Fläche und dunkle Details aus der Gebietsfarbe */
+.zi{--m:color-mix(in srgb,var(--zc) 66%,white);--d:color-mix(in srgb,var(--zc) 45%,#1a0f2e)}
+.zi svg{fill:none;stroke:none}
+.zi svg .m{fill:var(--m)}.zi svg .d{fill:var(--d)}
+.zi svg .ds{fill:none;stroke:var(--d);stroke-linecap:round;stroke-linejoin:round}
+.zi.s svg{width:17px;height:17px}.zi svg{width:21px;height:21px}.zi.l svg{width:27px;height:27px}
+.zi.glass{--m:var(--zc);--d:rgb(255 255 255/.92)}
+.zi.glass svg{width:17px;height:17px}
+/* Ohne runden Hintergrund: das Symbol steht frei (0.13.31) */
+.zi,.zi.glass,.zf .zi,.akte .zi,.plog li .zi,.pfall .zi,.prow .zi{background:none!important;width:auto;height:auto}
+.zi svg{width:24px;height:24px}.zi.s svg{width:18px;height:18px}.zi.l svg{width:34px;height:34px}
+/* Auf dunklem Glas weiß, Details halbtransparent */
+.zi.glass{--m:#fff;--d:rgb(255 255 255/.55)}
+.zi.glass svg{width:18px;height:18px}
+.ptop{display:flex;gap:8px;margin:0 0 4px}.ptop .ghost{margin:0}
 /* ===== Gerichtssaal (0.13.32): Klick aufs Gericht zeigt den Saal von innen (gerichtssaal.js), das Panel ist ein Blatt Papier =====
    Handschrift: Caveat (OFL, fonts/Caveat-OFL.txt). Linien laufen mit dem Text, roter Rand links, Lochung, Tinte blau */
 @font-face{font-family:Caveat;font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/caveat-latin-wght-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -878,6 +982,8 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 #panel[data-geb=court] .ptag{font-size:24px;font-weight:600;color:var(--mute);margin:var(--zeile) 0 0;line-height:var(--zeile)}
 #panel[data-geb=court] .pliste{background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
 #panel[data-geb=court] .pfall+.pfall{border-top:0}
+#panel[data-geb=court] .pfall{background:none;border-radius:0;overflow:visible}
+#panel[data-geb=court] .pliste{gap:0}
 #panel[data-geb=court] .pfall .pk{padding:0 8px;margin:0 -8px;width:calc(100% + 16px);grid-template-columns:30px minmax(0,1fr) auto;align-items:center;border-radius:8px;line-height:var(--zeile)}
 #panel[data-geb=court] .pfall .pk:hover,#panel[data-geb=court] .pfall .pk[aria-expanded=true]{background:var(--muted)}
 #panel[data-geb=court] .paz{font-weight:600;font-size:24px;line-height:var(--zeile);color:var(--rot);flex-direction:row;gap:0;padding:0}
