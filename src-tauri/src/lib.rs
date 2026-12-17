@@ -1,6 +1,7 @@
 //! Native Seite von Juratower: Vault und PDFs einlesen, auf Änderungen achten,
 //! mit Anki sprechen und Ninas Daten sicher im App-Ordner speichern.
 
+use juratower_core::guard::{anki_action_ok, data_is_stale, ics_host_ok};
 use juratower_core::{resolve_allowed, resolve_note, Note, Pdf};
 use notify_debouncer_mini::{new_debouncer, notify::RecursiveMode, DebounceEventResult, DebouncedEventBatch, Debouncer};
 use std::fs;
@@ -164,7 +165,7 @@ async fn write_note(app: AppHandle, vault: String, path: String, content: String
 
 /// Fragt die Notion-API ab (nur lesende Endpunkte, nur api.notion.com).
 #[tauri::command]
-async fn notion(token: String, method: String, path: String, body: Option<serde_json::Value>) -> Result<serde_json::Value, String> {
+async fn notion(token: Option<String>, method: String, path: String, body: Option<serde_json::Value>) -> Result<serde_json::Value, String> {
     let ok_path = {
         let p = path.split('?').next().unwrap_or("");
         let id = |x: &str| x.len() >= 32 && x.len() <= 36 && x.chars().all(|c| c.is_ascii_hexdigit() || c == '-');
@@ -182,6 +183,11 @@ async fn notion(token: String, method: String, path: String, body: Option<serde_
     if !ok_path {
         return Err("Diese Notion-Abfrage ist nicht erlaubt.".into());
     }
+    // Ohne mitgegebenen Schlüssel gilt der aus dem Schlüsselbund
+    let token = match token.filter(|t| !t.trim().is_empty()) {
+        Some(t) => t,
+        None => secret_read("notion".into()).await?.ok_or("Kein Notion-Schlüssel gespeichert.")?,
+    };
     let token = token.trim();
     if token.is_empty() || token.len() > 200 || !token.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
         return Err("Der Notion-Schlüssel sieht ungültig aus.".into());
@@ -230,7 +236,13 @@ async fn read_pdf(app: AppHandle, path: String) -> Result<tauri::ipc::Response, 
 
 /// Lädt ein Kalender-Abo (iCloud, Google …) als ICS-Text, nur lesend.
 #[tauri::command]
-async fn fetch_ics(url: String) -> Result<String, String> {
+async fn fetch_ics(url: Option<String>, cal: Option<String>) -> Result<String, String> {
+    // Adresse direkt (beim Hinzufügen) oder aus dem Schlüsselbund (gespeicherte Abos)
+    let url = match (url.filter(|u| !u.trim().is_empty()), cal) {
+        (Some(u), _) => u,
+        (None, Some(id)) => secret_read(format!("cal.{id}")).await?.ok_or("Die Adresse dieses Kalenders fehlt im Schlüsselbund.")?,
+        _ => return Err("Keine Kalender-Adresse angegeben.".into()),
+    };
     // Nur Kalender-Abos über HTTPS (webcal:// ist dasselbe), keine lokalen Adressen
     let url = url.trim();
     let url = if let Some(rest) = url.strip_prefix("webcal://") { format!("https://{rest}") } else { url.to_string() };
@@ -238,14 +250,24 @@ async fn fetch_ics(url: String) -> Result<String, String> {
     if parsed.scheme() != "https" {
         return Err("Nur https- oder webcal-Adressen sind erlaubt.".into());
     }
-    let host = parsed.host_str().unwrap_or("").to_lowercase();
-    if host.is_empty() || host == "localhost" || host.ends_with(".local") || host.parse::<std::net::IpAddr>().is_ok() {
+    if !ics_host_ok(parsed.host_str().unwrap_or("")) {
         return Err("Diese Adresse ist nicht erlaubt.".into());
     }
+    // Weiterleitungen nur auf https und erlaubte Hosts, höchstens fünf
+    let redirects = reqwest::redirect::Policy::custom(|attempt| {
+        let ok = attempt.url().scheme() == "https" && ics_host_ok(attempt.url().host_str().unwrap_or(""));
+        if !ok {
+            attempt.error("Der Kalender leitet auf eine nicht erlaubte Adresse weiter.")
+        } else if attempt.previous().len() > 5 {
+            attempt.error("Zu viele Weiterleitungen.")
+        } else {
+            attempt.follow()
+        }
+    });
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(20))
         .connect_timeout(Duration::from_secs(8))
-        .redirect(reqwest::redirect::Policy::limited(5))
+        .redirect(redirects)
         .user_agent("Juratower")
         .build()
         .map_err(|e| e.to_string())?;
@@ -274,9 +296,12 @@ async fn fetch_ics(url: String) -> Result<String, String> {
     Ok(text)
 }
 
-/// Leitet eine Anfrage an AnkiConnect weiter (nur an 127.0.0.1:8765).
+/// Leitet eine Anfrage an AnkiConnect weiter (nur an 127.0.0.1:8765, nur erlaubte Aktionen).
 #[tauri::command]
 async fn anki(action: String, params: Option<serde_json::Value>) -> Result<serde_json::Value, String> {
+    if !anki_action_ok(&action) {
+        return Err(format!("Die Anki-Aktion „{action}“ ist nicht erlaubt."));
+    }
     let body = serde_json::json!({ "action": action, "version": 6, "params": params.unwrap_or_else(|| serde_json::json!({})) });
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(6))
@@ -296,6 +321,58 @@ async fn anki(action: String, params: Option<serde_json::Value>) -> Result<serde
     }
 }
 
+/// Geheimnisse (Notion-Schlüssel, Kalender-Adressen) liegen im macOS-Schlüsselbund, nicht in daten.json.
+const KEYCHAIN_SERVICE: &str = "de.timborabora.juratower";
+
+fn secret_entry(name: &str) -> Result<keyring::Entry, String> {
+    let ok = name == "notion"
+        || name
+            .strip_prefix("cal.")
+            .is_some_and(|id| !id.is_empty() && id.len() <= 40 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_'));
+    if !ok {
+        return Err("Unbekannter Eintrag im Schlüsselbund.".into());
+    }
+    keyring::Entry::new(KEYCHAIN_SERVICE, name).map_err(|e| e.to_string())
+}
+
+async fn secret_read(name: String) -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || match secret_entry(&name)?.get_password() {
+        Ok(v) => Ok(Some(v)),
+        Err(keyring::Error::NoEntry) => Ok(None),
+        Err(e) => Err(format!("Schlüsselbund: {e}")),
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Legt ein Geheimnis im Schlüsselbund ab und liest es zur Kontrolle zurück. Erst wenn das klappt,
+/// entfernt die Oberfläche es aus ihren eigenen Daten.
+#[tauri::command]
+async fn secret_set(name: String, value: String) -> Result<(), String> {
+    if value.is_empty() || value.len() > 4096 {
+        return Err("Ungültiger Wert.".into());
+    }
+    let n = name.clone();
+    let v = value.clone();
+    tauri::async_runtime::spawn_blocking(move || secret_entry(&n)?.set_password(&v).map_err(|e| format!("Schlüsselbund: {e}")))
+        .await
+        .map_err(|e| e.to_string())??;
+    match secret_read(name).await? {
+        Some(back) if back == value => Ok(()),
+        _ => Err("Schlüsselbund: Der Eintrag ließ sich nicht zurücklesen.".into()),
+    }
+}
+
+#[tauri::command]
+async fn secret_delete(name: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || match secret_entry(&name)?.delete_credential() {
+        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+        Err(e) => Err(format!("Schlüsselbund: {e}")),
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 fn data_file(app: &AppHandle) -> Result<PathBuf, String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -304,7 +381,11 @@ fn data_file(app: &AppHandle) -> Result<PathBuf, String> {
 
 #[tauri::command]
 fn load_data(app: AppHandle) -> Result<Option<String>, String> {
-    let f = data_file(&app)?;
+    read_data(&app)
+}
+
+fn read_data(app: &AppHandle) -> Result<Option<String>, String> {
+    let f = data_file(app)?;
     for p in [f.clone(), f.with_extension("bak.json")] {
         if let Ok(s) = fs::read_to_string(&p) {
             if serde_json::from_str::<serde_json::Value>(&s).is_ok() {
@@ -324,6 +405,12 @@ fn save_data(app: AppHandle, json: String) -> Result<(), String> {
     }
     serde_json::from_str::<serde_json::Value>(&json).map_err(|e| format!("Ungültige Daten: {e}"))?;
     let f = data_file(&app)?;
+    // Ein Fenster mit altem Stand darf keinen neueren überschreiben
+    if let Ok(existing) = fs::read_to_string(&f) {
+        if data_is_stale(&existing, &json) {
+            return Err("STALE".into());
+        }
+    }
     write_atomic(&f, &json)
 }
 
@@ -344,7 +431,28 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(Watcher::default())
-        .invoke_handler(tauri::generate_handler![scan_vault, scan_pdfs, dir_stamp, install_update, watch_vault, list_volumes, anki, fetch_ics, read_pdf, read_note, write_note, notion, load_data, save_data])
+        .setup(|app| {
+            // Das Fenster entsteht hier statt aus tauri.conf.json, damit der Inhalt von daten.json schon
+            // vor dem ersten Skript als window.__JT_DATA__ bereitliegt (der Speicher der Oberfläche).
+            let data = read_data(app.handle()).unwrap_or(None);
+            let script = format!("window.__JT_DATA__={};", serde_json::to_string(&data)?);
+            let cfg = app
+                .config()
+                .app
+                .windows
+                .iter()
+                .find(|w| w.label == "main")
+                .cloned()
+                .ok_or("Fenster „main“ fehlt in tauri.conf.json")?;
+            tauri::WebviewWindowBuilder::from_config(app.handle(), &cfg)?
+                .initialization_script(&script)
+                .build()?;
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            scan_vault, scan_pdfs, dir_stamp, install_update, watch_vault, list_volumes, anki, fetch_ics, read_pdf, read_note, write_note, notion, load_data, save_data,
+            secret_set, secret_delete
+        ])
         .run(tauri::generate_context!())
         .expect("Juratower konnte nicht gestartet werden");
 }

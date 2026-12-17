@@ -130,8 +130,8 @@ tags: [strafrecht]
 ---</pre><button class="ghost" id="copyFm">Vorlage kopieren</button>`}
   h+='</div><div data-sec="daten2">';{const fileN=store.get('kanzlei.ics',[]).length;
   h+=`<h3>Notion</h3><p class="lead">Deine Vorlesungsmitschriften aus Notion erscheinen als Akten. Die Kanzlei liest sie nur und gleicht alle 30 Minuten ab.</p>`;
-  if(inApp){h+=`<form class="calAdd" id="notionF"><input type="password" name="t" value="${esc(cfg.notionToken||'')}" placeholder="Notion-Schlüssel (beginnt mit ntn_ oder secret_)" aria-label="Notion-Schlüssel" autocomplete="off"><button class="btn" type="submit">${cfg.notionToken?'Speichern':'Verbinden'}</button>${cfg.notionToken?'<button class="ghost" type="button" id="notionSync">Jetzt abgleichen</button><button class="ghost" type="button" id="notionOff">Trennen</button>':''}</form>
-    <p style="font-size:13.5px;color:var(--mute);margin:8px 0 0">${esc(setupMsgs.notion||(cfg.notionToken?'Verbunden.':'Noch nicht verbunden.'))}</p>
+  if(inApp){h+=`<form class="calAdd" id="notionF"><input type="password" name="t" value="" placeholder="${hasNotion()?'Im Schlüsselbund gespeichert. Neuen Schlüssel einfügen, um ihn zu ersetzen':'Notion-Schlüssel (beginnt mit ntn_ oder secret_)'}" aria-label="Notion-Schlüssel" autocomplete="off"><button class="btn" type="submit">${hasNotion()?'Speichern':'Verbinden'}</button>${hasNotion()?'<button class="ghost" type="button" id="notionSync">Jetzt abgleichen</button><button class="ghost" type="button" id="notionOff">Trennen</button>':''}</form>
+    <p style="font-size:13.5px;color:var(--mute);margin:8px 0 0">${esc(setupMsgs.notion||(hasNotion()?'Verbunden.':'Noch nicht verbunden.'))}</p>
     <details style="margin-top:8px"><summary>So bekommst du den Schlüssel</summary><ol><li>notion.so/my-integrations öffnen → „Neue Integration“, Typ „Intern“, Name „Juratower“, nur Leserechte.</li><li>Den „Internal Integration Secret“ kopieren und oben einfügen.</li><li>In Notion die Seite mit deinen Vorlesungen öffnen → ••• → „Verbindungen“ → „Juratower“ hinzufügen. Alle Unterseiten kommen mit.</li></ol><p>Unterseiten werden nach ihrer Oberseite gruppiert, zum Beispiel alle Sitzungen unter „Schuldrecht BT“.</p></details>`}
   else h+='<p class="note">Notion gibt es nur in der App.</p>';
   h+=`</div><div data-sec="kal"><h3>Kalender</h3><p class="lead">Du kannst mehrere Kalender gleichzeitig verbinden, zum Beispiel iCloud und Google. Die Kanzlei liest sie nur und fragt alle 30 Minuten nach Neuem. Google und iCloud geben neue Termine über diese Adressen manchmal erst nach einiger Zeit heraus: Liegt die „letzte Änderung beim Anbieter“ vor deinem neuen Termin, hat der Anbieter ihn noch nicht geliefert.</p><div class="cals">`;
@@ -167,9 +167,13 @@ tags: [strafrecht]
     if(v){const me=cfg.people.find(p=>p.id===v);if(me)me.folders=[...(me.folders||[]),k]}setL(k,'fig','')});
   $('akIn')&&($('akIn').onchange=()=>{cfg.akDir=$('akIn').value.trim()||'Vorlesungen';saveCfg();reassignAll();renderSetup()});
   $('skIn')&&($('skIn').onchange=()=>{cfg.skDir=$('skIn').value.trim()||'PDF_Skripte';saveCfg();loadVaultPdfs().then(renderSetup)});
-  $('notionF')&&($('notionF').onsubmit=e=>{e.preventDefault();cfg.notionToken=new FormData(e.target).get('t').trim();saveCfg();setupMsgs.notion='';renderSetup();syncNotion(true)});
+  $('notionF')&&($('notionF').onsubmit=async e=>{e.preventDefault();const t=String(new FormData(e.target).get('t')||'').trim();
+    if(!t){if(hasNotion())syncNotion(true);return}
+    // Neuer Schlüssel: gleich in den Schlüsselbund, nur wenn das scheitert vorerst in die Daten
+    try{await inv('secret_set',{name:'notion',value:t});delete cfg.notionToken;cfg.notionKc=true}catch(err){console.warn(err);cfg.notionToken=t}
+    saveCfg();setupMsgs.notion='';renderSetup();syncNotion(true)});
   $('notionSync')&&($('notionSync').onclick=()=>syncNotion(true));
-  $('notionOff')&&($('notionOff').onclick=()=>{delete cfg.notionToken;saveCfg();store.set('kanzlei.notion',{});notionNotes=[];reassignAll();setupMsgs.notion='';renderSetup()});
+  $('notionOff')&&($('notionOff').onclick=()=>{delete cfg.notionToken;delete cfg.notionKc;inv('secret_delete',{name:'notion'}).catch(e=>console.warn(e));saveCfg();store.set('kanzlei.notion',{});notionNotes=[];reassignAll();setupMsgs.notion='';renderSetup()});
   const editPeople=fn=>{cfg.people=(cfg.people||DEF_PEOPLE).map(p=>({...p}));fn(cfg.people);saveCfg();rebuildPeople();refreshAll()};
   // Personen: erst bearbeiten, dann mit ✓ übernehmen
   const pe=document.querySelector('.pedit:not(.pfold)');

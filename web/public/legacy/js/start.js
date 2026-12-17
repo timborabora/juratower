@@ -101,7 +101,7 @@ const calMem={};
 function rebuildEvents(){events=[...fromStore(store.get('kanzlei.ics',[]),'file'),...cals().flatMap(c=>fromStore(calMem[c.id]||store.get('kanzlei.cal.'+c.id,[]),c.id))];EV=allEvents()}
 function calName(src){return src==='file'?'Importierte Datei':(cals().find(c=>c.id===src)||{}).name||'Kalender'}
 let syncing=false;
-async function syncCal(c){const txt=await inv('fetch_ics',{url:c.url});const list=parseICS(txt);
+async function syncCal(c){const txt=await inv('fetch_ics',c.url?{url:c.url}:{cal:c.id});const list=parseICS(txt);
   if(!/BEGIN:VCALENDAR/i.test(txt))throw new Error('Unter der Adresse liegt kein Kalender.');
   const kurz=list.map(x=>({t:x.title,s:+x.start,e:+x.end,a:!!x.allDay}));calMem[c.id]=kurz;
   const ok=store.set('kanzlei.cal.'+c.id,kurz);
@@ -114,8 +114,8 @@ async function syncCals(force){if(!T||!cals().length)return;if(syncing){if(force
   saveCfg();rebuildEvents();refreshAll();if(view==='set')renderSetup();
   if(syncNochmal){syncNochmal=false;return syncCals(true)}}
 async function addCal(name,url){const c={id:'c'+Date.now().toString(36),name:name||'Kalender',url:url.trim(),color:CAL_COLS[cals().length%CAL_COLS.length]};
-  const n=await syncCal(c);cals().push(c);saveCfg();rebuildEvents();refreshAll();return n}
-function removeCal(id){cfg.cals=cals().filter(c=>c.id!==id);store.set('kanzlei.cal.'+id,[]);saveCfg();rebuildEvents();refreshAll()}
+  const n=await syncCal(c);cals().push(c);saveCfg();moveSecrets();rebuildEvents();refreshAll();return n}
+function removeCal(id){if(T)inv('secret_delete',{name:'cal.'+id}).catch(e=>console.warn(e));cfg.cals=cals().filter(c=>c.id!==id);store.set('kanzlei.cal.'+id,[]);saveCfg();rebuildEvents();refreshAll()}
 function removeFileCal(){store.set('kanzlei.ics',[]);rebuildEvents();refreshAll()}
 // Löschen (eigene Einträge) oder Ausblenden (Termine aus Abos)
 function dropEvent(e){if(e.manual){manualExams=manualExams.filter(x=>x.id!==e.manual);store.set('kanzlei.exams',manualExams);toast('Termin gelöscht')}

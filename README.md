@@ -40,6 +40,7 @@ früher ad hoc signiert.
   Ordnernamen und Inhalt.
 - **Notion:** Einstellungen → Daten → Notion-Schlüssel einer internen Integration eintragen und die
   Vorlesungsseite in Notion mit der Integration verbinden. Die App liest nur und gleicht alle 30 Minuten ab.
+  Der Schlüssel liegt im macOS-Schlüsselbund, nicht in `daten.json`. Dasselbe gilt für die Adressen der Kalender-Abos.
 - **Bearbeiten:** Im Leser „Bearbeiten“ zeigt den Markdown-Text wie im Obsidian-Quellmodus mit
   Vorschau daneben. „Speichern“ (⌘S) schreibt direkt in die .md-Datei, Obsidian übernimmt das von
   selbst. Hat sich die Datei inzwischen in Obsidian geändert, fragt die App nach, statt zu überschreiben.
@@ -231,6 +232,16 @@ Aufbau:
 - `src-tauri/`: Tauri-2-App. Befehle `scan_vault`, `scan_pdfs`, `watch_vault` (meldet Änderungen
   als Ereignis `vault-changed`), `anki` (nur 127.0.0.1:8765), `load_data`/`save_data` (atomar,
   mit `daten.bak.json`). Rust liest nur im Benutzerordner und unter `/Volumes`.
+  An Anki gehen nur die Aktionen, die die App braucht (`core/src/guard.rs`). Kalender-Abos und ihre
+  Weiterleitungen laden nur von https-Adressen im Internet, nie von localhost oder IP-Adressen.
+  Eine Content-Security-Policy (`tauri.conf.json`) erlaubt Skripte nur aus der App selbst.
+- **Speicher:** `daten.json` ist der eigentliche Speicher. Beim Start legt Rust den Inhalt als
+  `window.__JT_DATA__` bereit, bevor das erste Skript läuft. `store` in `base.js` hält ihn im Arbeitsspeicher
+  und schreibt Änderungen höchstens etwa einmal pro Sekunde zurück, mit einem Zähler `kanzlei.__rev`, damit ein
+  Fenster mit altem Stand nichts Neueres überschreibt. Der localStorage bekommt nur eine Kopie für ältere
+  Versionen. Beim ersten Start nach dem Umbau (ohne `kanzlei.__speicher` in `daten.json`) zieht der Stand aus
+  dem localStorage von selbst um. Notion-Schlüssel und Kalender-Adressen wandern dabei in den Schlüsselbund
+  (Dienst `de.timborabora.juratower`) und verschwinden erst danach aus den Daten.
 - `web/public/legacy/style.css`: die bisherige Gestaltung.
 - `web/public/legacy/js/`: die Oberfläche in Teilen, in Ladereihenfolge: `base.js` (Grundlagen, Semester, Beispieldaten, Kalenderimport), `scene.js` (3D-Kanzlei, Himmel, Jahreszeiten), `office.js` (Lernstand, Zeitstrahl, Etagenwechsel, Kamera), `people.js` (Personen, Sekretariat, Dr. Brandt), `app.js` (Mac-App, Updates, Anki, Training), `settings.js` (Einstellungen, Bildschleife), `start.js` (Ersteinrichtung, Tastenkürzel, Start). Es sind normale Skripte, sie teilen sich einen gemeinsamen Gültigkeitsbereich. Die Updates liegen inzwischen in React.
 - `src/pdfjs/`: pdf.js 4.10 (Apache-2.0) für den eingebauten PDF-Leser, lokal und ohne Skriptausführung in PDFs.

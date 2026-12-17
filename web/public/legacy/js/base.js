@@ -11,23 +11,50 @@ const fLong=d=>d.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'nu
 const fTime=d=>d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 const tage=n=>n===1?'1 Tag':n+' Tage';
 const fNum=(n,k=1)=>n.toLocaleString('de-DE',{maximumFractionDigits:k});
-// set gibt false zurück, wenn der Browserspeicher voll ist (vorher ging das still verloren)
+/* ================= Speicher =================
+   In der App ist daten.json der eigentliche Speicher. Die native Seite legt den Inhalt beim Start
+   als window.__JT_DATA__ bereit, store hält ihn im Arbeitsspeicher und schreibt Änderungen gesammelt
+   zurück. Der Browserspeicher (localStorage, in WebKit nur wenige MB) bekommt nur noch eine Kopie,
+   damit eine ältere Version der App weiter ihre Daten findet. Im Browser (npm run dev) bleibt alles
+   wie früher im localStorage.
+   Umzug: Beim ersten Start mit dieser Version fehlt in daten.json die Marke kanzlei.__speicher. Dann
+   gilt der localStorage (bis dahin der eigentliche Speicher), ergänzt um Schlüssel, die nur in
+   daten.json stehen, und das Ergebnis wird sofort gesichert. */
 let storeVoll=false;
-const store={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}},set(k,v){let ok=true;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){ok=false;
-  if(!storeVoll){storeVoll=true;console.warn('Speicher voll',k,e);setTimeout(()=>typeof toast==='function'&&toast('Der App-Speicher ist voll. Neues wird gerade nicht dauerhaft gesichert.'),0)}}
-  if(typeof backupSoon==='function')backupSoon();return ok}};
+const memStore=(()=>{if(!window.__TAURI__||!('__JT_DATA__' in window))return null;
+  let file={};try{const raw=window.__JT_DATA__;file=raw?JSON.parse(raw):{};if(!file||typeof file!=='object'||Array.isArray(file))file={}}catch(e){file={}}
+  const data={...file};let umzug=false;
+  if(!file['kanzlei.__speicher']){umzug=true;
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('kanzlei.'))data[k]=localStorage.getItem(k)}
+    data['kanzlei.__speicher']='1'}
+  return {map:new Map(Object.entries(data).filter(([,v])=>typeof v==='string')),umzug,rev:+(data['kanzlei.__rev']||0)}})();
+const store={get(k,f){try{const raw=memStore?(memStore.map.has(k)?memStore.map.get(k):null):localStorage.getItem(k);return JSON.parse(raw)??f}catch(e){return f}},
+  set(k,v){let ok=true;const raw=JSON.stringify(v);
+    if(memStore){memStore.map.set(k,raw);try{localStorage.setItem(k,raw)}catch(e){/* nur die Kopie, egal */}}
+    else try{localStorage.setItem(k,raw)}catch(e){ok=false;
+      if(!storeVoll){storeVoll=true;console.warn('Speicher voll',k,e);setTimeout(()=>typeof toast==='function'&&toast('Der App-Speicher ist voll. Neues wird gerade nicht dauerhaft gesichert.'),0)}}
+    if(typeof backupSoon==='function')backupSoon();return ok}};
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ================= Tauri ================= */
 const T=window.__TAURI__||null;
 if(T)document.body.classList.add('tauri');
-let backupTimer=null;
+let backupTimer=null,backupLast=0,backupBusy=false,backupAgain=false,saveWarned=false;
 const inv=(cmd,args)=>T.core.invoke(cmd,args);
-function backupSoon(){if(!T)return;clearTimeout(backupTimer);backupTimer=setTimeout(async()=>{try{
-  const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('kanzlei.'))data[k]=localStorage.getItem(k)}
-  await inv('save_data',{json:JSON.stringify(data,null,1)})}catch(e){console.warn('Sicherung fehlgeschlagen',e)}},1200)}
-// Falls der Browserspeicher leer ist, Stand aus daten.json wiederherstellen
-if(T&&!localStorage.getItem('kanzlei.cfg')&&!sessionStorage.getItem('restored')){(async()=>{try{
+function dataJson(){if(memStore){memStore.rev++;memStore.map.set('kanzlei.__rev',String(memStore.rev));return JSON.stringify(Object.fromEntries(memStore.map),null,1)}
+  const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('kanzlei.'))data[k]=localStorage.getItem(k)}return JSON.stringify(data,null,1)}
+async function backupNow(){if(!T)return;clearTimeout(backupTimer);backupTimer=null;if(backupBusy){backupAgain=true;return}
+  backupBusy=true;backupLast=Date.now();
+  try{await inv('save_data',{json:dataJson()});saveWarned=false}
+  catch(e){console.warn('Sichern fehlgeschlagen',e);if(!saveWarned){saveWarned=true;const m=String(e);
+    typeof toast==='function'&&toast(/STALE/.test(m)?'daten.json ist neuer als dieses Fenster. Bitte Juratower neu starten, damit nichts verloren geht.':'Deine Daten ließen sich gerade nicht sichern: '+m)}}
+  finally{backupBusy=false;if(backupAgain){backupAgain=false;backupSoon()}}}
+// Höchstens etwa einmal pro Sekunde schreiben, aber nie länger als eine Sekunde warten
+function backupSoon(){if(!T||backupTimer)return;backupTimer=setTimeout(backupNow,Math.max(250,1000-(Date.now()-backupLast)))}
+if(T){addEventListener('pagehide',()=>{if(backupTimer)backupNow()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&backupTimer)backupNow()})}
+if(memStore&&memStore.umzug)setTimeout(backupNow,0);
+// Ältere native Seite ohne __JT_DATA__: wie früher aus daten.json wiederherstellen, falls der Browserspeicher leer ist
+if(T&&!memStore&&!localStorage.getItem('kanzlei.cfg')&&!sessionStorage.getItem('restored')){(async()=>{try{
   const raw=await inv('load_data');if(!raw)return;
   const data=JSON.parse(raw);Object.entries(data).forEach(([k,v])=>localStorage.setItem(k,v));
   sessionStorage.setItem('restored','1');location.reload()}catch(e){console.warn(e)}})()}
