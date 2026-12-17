@@ -130,21 +130,25 @@ header .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-
 #stage canvas{display:block}
 #labels{position:absolute;inset:0;pointer-events:none;transition:opacity .2s}
 .lb{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 8px;font-size:12px;line-height:1.3;white-space:nowrap;pointer-events:auto;cursor:pointer;box-shadow:var(--shadow);transition:opacity .2s,box-shadow .2s;will-change:opacity}
-.lb b{display:flex;align-items:center;gap:6px;font-weight:500;font-size:12.5px}
-.lb b::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
-.lb span{display:none;color:var(--mute);font-size:11.5px;font-variant-numeric:tabular-nums}
-.lb.full span,.lb:hover span,.lb.sel span{display:inline}
-.lb.full span::before,.lb:hover span::before,.lb.sel span::before{content:"· "}
+.lb b,.lb span{font-weight:500;font-size:12.5px}
+/* Punkt in der Farbe der Person (vorher an b, jetzt am Schild selbst, damit er beim Überfahren bleibt) */
+.lb:not(.big)::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
+.lb span{display:none}
 .lb.hid{opacity:0;pointer-events:none;transition:none} /* weg sofort, ohne Ausblenden */
 .lb.sel{box-shadow:0 0 0 2px var(--c)}
 .lb.dim{opacity:.2}
-.lb.idle b::before{background:#d4d4d4}
-.lb.today b::before{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.lb.idle:not(.big)::before{background:#d4d4d4}
+.lb.today:not(.big)::before{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
 .lb.big{background:var(--primary);color:var(--primary-fg);border-color:var(--primary);padding:4px 11px 4px 8px}
-.lb.big span{color:color-mix(in srgb,var(--primary-fg) 65%,transparent)}
-.lb.big b::before{display:none}
 .lb svg.i{width:14px;height:14px}
 .lb.mini{padding:6px;gap:0}.lb.mini b,.lb.mini span{display:none}
+/* Nur zwei Zustände (0.13.33): normal, und beim Überfahren der Person Farbe der Person mit ganzem Namen.
+   Das Schild selbst wird beim Überfahren nicht breiter, es gibt keinen dritten Zustand mehr. */
+.lb.hov{background:var(--c);border-color:var(--c);color:#fff;z-index:2}
+.lb.hov::before{background:#fff!important;box-shadow:none!important}
+.lb.hov b,.lb.mini.hov b{display:none}
+.lb.hov span,.lb.mini.hov span{display:inline}
+.lb.mini.hov{padding:4px 11px 4px 8px;gap:6px}
 .fl{display:none;position:absolute;transform:translate(-100%,-50%);font-size:12px;color:var(--mute);white-space:nowrap;pointer-events:auto;cursor:pointer;background:none;border:0;padding:4px 6px;text-align:right}
 .fl:hover{color:var(--ink)}
 .fl b{color:var(--ink);font-weight:500}

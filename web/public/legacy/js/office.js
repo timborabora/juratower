@@ -25,7 +25,7 @@ function refreshLabels(){
     if(!f.special&&floor===curSem&&dueFig[f.id])st+=` · ${dueFig[f.id]} Karten`;
     const ico=f.id==='sek'?'<svg class="i" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>':f.id==='chef'?'<svg class="i" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>':'';
     const short=f.special?title:nachname(title);
-    f.el.innerHTML=`${ico}<b>${esc(short)}</b><span>${esc(st)}</span>`;f.el.title=`${title} · ${st}`;
+    f.el.innerHTML=`${ico}<b>${esc(short)}</b><span>${esc(title)}</span>`;f.el.title=`${title} · ${st}`;
     f.el.classList.toggle('today',today);f.el.classList.toggle('idle',!f.special&&!n&&!today);
     const load=n+(floor===curSem?Math.ceil((dueFig[f.id]||0)/8):0);(f.pile||[]).forEach((s,k)=>s.visible=k<Math.min(6,Math.ceil(load/2)));
   });
@@ -178,16 +178,31 @@ function zoneAt(cx,cy){const rc=renderer.domElement.getBoundingClientRect();mv.s
   groundPl.constant=-topF.position.y;if(!ray.ray.intersectPlane(groundPl,hitP))return null;const z=ZONES.find(z=>Math.abs(hitP.x-z.x*WS)<6*WS&&Math.abs(hitP.z-z.z*WS)<6*WS);return z&&!z.off?z.id:null}
 // Hover: verlässt der Zeiger den Raum, verschwinden die Schilder sofort (ohne Verzögerung)
 function setHover(h){if(h!==hoverZone){hoverZone=h;poke()}}
+/* Person unter dem Zeiger (0.13.33): Person und Schreibtisch werden leicht heller, das Schild bekommt
+   die Farbe der Person und zeigt den ganzen Namen. Gilt auch für Sekretariat und Anwalt. */
+let hovFig=null;const hovMats=new Map();
+function hovMat(m){if(Array.isArray(m))return m.map(hovMat);if(!m.emissive)return m;let c=hovMats.get(m);
+  if(!c){c=m.clone();c.emissive=m.emissive.clone().add(new THREE.Color(.11,.11,.11));hovMats.set(m,c)}return c}
+function setFigHover(id){if(id===hovFig)return;const alt=FIGS.find(f=>f.id===hovFig);
+  if(alt){alt.g.traverse(o=>{if(o.userData.matHov){o.material=o.userData.matHov;delete o.userData.matHov}});alt.el.classList.remove('hov')}
+  hovFig=id;const f=FIGS.find(f=>f.id===id);
+  if(f){f.g.traverse(o=>{if(o.isMesh&&o!==f.sel&&!o.userData.matHov){const m=hovMat(o.material);if(m!==o.material){o.userData.matHov=o.material;o.material=m}}});f.el.classList.add('hov')}
+  shadowDirty=true;poke()}
+const zeigbar=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
+function figAt(x,y){const rc=renderer.domElement.getBoundingClientRect();mv.set((x-rc.left)/rc.width*2-1,-(y-rc.top)/rc.height*2+1);
+  ray.setFromCamera(mv,cam);const hit=ray.intersectObjects([furn],true).find(h=>(h.object.userData.fig||h.object.userData.core)&&zeigbar(h.object));
+  return hit&&hit.object.userData.fig||null}
 stage.addEventListener('pointermove',e=>{if(down||locked||switching)return;
-  // Über Schildern bleibt der Raum hervorgehoben, sonst entscheidet die Position auf dem Boden
-  if(e.target!==renderer.domElement){if(e.target.closest&&e.target.closest('.lb'))return;setHover(null);return}
+  // Über einem Schild: dessen Person gilt als überfahren, der Raum bleibt hervorgehoben
+  if(e.target!==renderer.domElement){const lb=e.target.closest&&e.target.closest('.lb');if(lb){const f=FIGS.find(f=>f.el===lb);setFigHover(f?f.id:null);return}setHover(null);setFigHover(null);return}
+  const fig=figAt(e.clientX,e.clientY);setFigHover(fig);
   const h=zoneAt(e.clientX,e.clientY);setHover(h);
-  const dA=!h&&typeof districtAt==='function'?districtAt(e.clientX,e.clientY):null;
+  const dA=!h&&!fig&&typeof districtAt==='function'?districtAt(e.clientX,e.clientY):null;
   // Über der Kanzlei selbst keine Info-Karte mehr (0.13.24), nur über den Gebäuden drumherum
-  stage.style.cursor=h||dA?'pointer':'';hoverInfo(dA,e.clientX,e.clientY)});
+  stage.style.cursor=fig||h||dA?'pointer':'';hoverInfo(dA,e.clientX,e.clientY)});
 /* Info-Karte beim Überfahren von Gebäuden (React, web/src/features/world/HoverCard) */
 let hoverAct=null;function hoverInfo(act,x,y){if(act!==hoverAct||act){hoverAct=act;dispatchEvent(new CustomEvent('jt:hover',{detail:act?{act,x,y}:null}))}}
-stage.addEventListener('pointerleave',()=>{setHover(null);hoverInfo(null)});
+stage.addEventListener('pointerleave',()=>{setHover(null);setFigHover(null);hoverInfo(null)});
 ['pointermove','pointerdown','wheel'].forEach(ev=>stage.addEventListener(ev,poke,{passive:true}));
 stage.addEventListener('pointerdown',e=>{if(e.target!==renderer.domElement)return;hoverInfo(null);down={x:e.clientX,y:e.clientY};moved=0;stage.setPointerCapture(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;moved+=Math.abs(dx)+Math.abs(dy);down={x:e.clientX,y:e.clientY};
@@ -196,7 +211,7 @@ stage.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down
     target.addScaledVector(r,-dx*u).addScaledVector(up,dy*u);clampTarget();placeCam()}});
 stage.addEventListener('pointerup',e=>{if(!down)return;stage.classList.remove('drag');
   if(moved<=4&&!locked){const rc=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1);
-    ray.setFromCamera(mv,cam);const shown=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};const hit=ray.intersectObjects([furn],true).find(h=>(h.object.userData.fig||h.object.userData.core)&&shown(h.object));
+    ray.setFromCamera(mv,cam);const hit=ray.intersectObjects([furn],true).find(h=>(h.object.userData.fig||h.object.userData.core)&&zeigbar(h.object));
     const dAct=!hit&&typeof districtAt==='function'?districtAt(e.clientX,e.clientY):null;
     if(hit)hit.object.userData.fig?openFig(hit.object.userData.fig):openVault();
     else if(dAct)districtClick(dAct);
