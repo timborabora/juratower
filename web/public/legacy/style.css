@@ -986,7 +986,7 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 #panel[data-geb=court] .pliste{gap:0}
 #panel[data-geb=court] .pfall .pk{padding:0 8px;margin:0 -8px;width:calc(100% + 16px);grid-template-columns:30px minmax(0,1fr) auto;align-items:center;border-radius:8px;line-height:var(--zeile)}
 #panel[data-geb=court] .pfall .pk:hover,#panel[data-geb=court] .pfall .pk[aria-expanded=true]{background:var(--muted)}
-#panel[data-geb=court] .paz{font-weight:600;font-size:24px;line-height:var(--zeile);color:var(--rot);flex-direction:row;gap:0;padding:0}
+#panel[data-geb=court] .paz{padding:0;align-self:center}
 #panel[data-geb=court] .paz i{display:none}
 #panel[data-geb=court] .pkt{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
 #panel[data-geb=court] .pkt strong{order:-1;font-size:27px;font-weight:500;color:var(--tinte);line-height:var(--zeile);margin:0}
