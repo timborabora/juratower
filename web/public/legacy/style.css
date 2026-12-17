@@ -979,7 +979,7 @@ details.co>summary{cursor:pointer}details.co>summary::-webkit-details-marker{dis
 @font-face{font-family:Caveat;font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/caveat-latin-ext-wght-normal.woff2) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 #saalVeil{position:absolute;inset:0;z-index:4;background:#f1e4d4;opacity:0;pointer-events:none;transition:opacity .28s ease}
 #saalVeil.zu{opacity:1}
-#saalVeil.sofort{transition:none}
+#ctx.detail #panel[data-geb=court]{transition:transform .38s cubic-bezier(.32,.72,0,1) .28s,visibility 0s} /* kommt mit dem Saal, nach dem Abblenden */
 #stage.saal #saalVeil{pointer-events:auto;cursor:default}
 #stage.saal #labels{visibility:hidden}
 #ctx.saal #hudR{opacity:0;pointer-events:none}#ctx.saal #hudR>*{pointer-events:none}
