@@ -3,41 +3,45 @@ import type { Hud } from './store'
 /** Eine Aufgabe im Tagesplan. Die id bleibt über den Tag stabil. */
 export interface Task {
   id: string
-  kind: 'anki' | 'quiz' | 'note'
+  kind: 'cal'
+  /** Person (Figur), zu der der Termin gehört */
   ref?: string
   label: string
   meta: string
+  /** Uhrzeit, rechts in der Zeile */
+  time: string
   min: number
   zone?: string | null
 }
 
-const MAX = 4
+const MAX = 6
+const hm = (t: number) => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
+// „Lernen: Rücktritt vom Versuch“ → „Rücktritt vom Versuch“
+const LEAD = /^\s*(lernen|lernzeit|lerneinheit|lernblock|wiederholen|wiederholung)\b\s*[:\-–—|/]?\s*/i
+// Nur ausdrücklich benannte Veranstaltungen gelten als Vorlesung, „Sachenrecht – § 929“ ist ein Lernauftrag
+const LECTURE = /vorlesung|\bvl\b|\bag\b|arbeitsgemeinschaft|tutorium|übung|seminar|klausurenkurs/i
 
-/** Was heute am meisten bringt, in dieser Reihenfolge: fällige Anki-Karten, das wackeligste
- *  Thema abfragen, die am längsten liegende Akte wiederholen. */
+/** Aufgaben für heute kommen aus dem Kalender (seit 0.13.27): Termine zum Lernen oder zu einem
+ *  Rechtsgebiet zeigen, was dran ist; Vorlesungen bleiben als eigene Zeile drin. */
 export function candidates(h: Hud): Task[] {
-  const out: Task[] = []
-  if (h.ankiOk && h.ankiDue > 0)
-    out.push({ id: 'anki', kind: 'anki', label: `${h.ankiDue} Anki-Karten`, meta: `${h.chef} fragt ab`, min: Math.max(5, Math.ceil(h.ankiDue / 6)) })
-  const w0 = h.weak[0]
-  if (w0) out.push({ id: 'weak:' + w0.title, kind: 'quiz', ref: w0.title, label: `„${w0.title}“ abfragen`, meta: w0.why[0] ?? '', min: 5, zone: w0.zone })
-  const d0 = h.due.find((d) => d.title !== w0?.title)
-  if (d0)
-    out.push({
-      id: 'note:' + d0.title,
-      kind: 'note',
-      ref: d0.title,
-      label: `„${d0.title}“ wiederholen`,
-      meta: d0.days ? `zuletzt vor ${d0.days} Tagen` : 'noch nie wiederholt',
-      min: 10,
-      zone: d0.zone,
+  return (h.today ?? [])
+    .slice()
+    .sort((a, b) => a.start - b.start)
+    .map((e) => {
+      const zone = e.zone && h.zones[e.zone] ? h.zones[e.zone].name : ''
+      const vl = LECTURE.test(e.title)
+      const label = vl || e.kind === 'anki' ? e.title : e.title.replace(LEAD, '').trim() || zone || e.title
+      return {
+        id: `cal:${e.start}:${e.title}`,
+        kind: 'cal' as const,
+        ref: e.fig ?? undefined,
+        label,
+        meta: [vl ? 'Vorlesung' : 'Lernen', zone].filter(Boolean).join(' · '),
+        time: hm(e.start),
+        min: Math.max(0, Math.round((e.end - e.start) / 6e4)),
+        zone: e.zone,
+      }
     })
-  for (const w of h.weak.slice(1)) {
-    if (out.length >= MAX + 1) break
-    if (out.some((t) => t.ref === w.title)) continue
-    out.push({ id: 'weak:' + w.title, kind: 'quiz', ref: w.title, label: `„${w.title}“ abfragen`, meta: w.why[0] ?? '', min: 5, zone: w.zone })
-  }
-  return out
 }
 
 /** Gedächtnis des Tages: welche Aufgaben heute gezeigt wurden und welche von Hand abgehakt sind. */
@@ -79,21 +83,17 @@ export interface PlanRow extends Task {
   auto: boolean
 }
 
-/** Plan für heute: bis zu vier Aufgaben. Was heute schon gezeigt wurde, bleibt stehen; fällt
- *  es aus den Vorschlägen (Karten abgearbeitet, Akte wiederholt), gilt es als erledigt. */
+/** Plan für heute: bis zu sechs Termine aus dem Kalender, in zeitlicher Reihenfolge. */
 export function plan(h: Hud, m: Memory): { rows: PlanRow[]; mem: Memory } {
   const cand = candidates(h)
   const byId = new Map(cand.map((t) => [t.id, t]))
-  // Die Fehlerakte gibt es nicht mehr: alte Zeilen dazu fallen aus dem gespeicherten Plan.
-  const shown = m.shown.filter((s) => (s.kind as string) !== 'fehler')
+  // Nur Kalender-Aufgaben: ältere Pläne (Anki, Abfragen, Wiederholen) fallen aus dem gespeicherten Plan.
+  const shown = m.shown.filter((s) => s.kind === 'cal' && byId.has(s.id))
   for (const t of cand) {
     if (shown.length >= MAX) break
     if (!shown.some((s) => s.id === t.id)) shown.push(t)
   }
-  const rows = shown.map((s) => {
-    const live = byId.get(s.id)
-    const auto = !live
-    return { ...(live ?? s), done: auto || m.manual.includes(s.id), auto }
-  })
+  // Kalendertermine verschwinden nicht von selbst: abgehakt wird von Hand
+  const rows = shown.map((s) => ({ ...(byId.get(s.id) ?? s), done: m.manual.includes(s.id), auto: false }))
   return { rows, mem: { ...m, shown: shown.map((r) => byId.get(r.id) ?? r) } }
 }

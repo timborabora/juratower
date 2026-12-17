@@ -149,7 +149,7 @@ window.legacy={goFloor:n=>goFloor(n),setView:v=>setView(v),
   quizNote:t=>{const n=byTitle.get(String(t).toLowerCase());setView('kanzlei');if(n)openChef({note:n},true);else openChef()},
   quizWeak:()=>{setView('kanzlei');openChef({weak:true},true)},
   ankiQuiz:()=>{setView('kanzlei');openChef();const d=[...decks].sort((x,y)=>((deckStats[y]||{}).review_count||0)+((deckStats[y]||{}).learn_count||0)-((deckStats[x]||{}).review_count||0)-((deckStats[x]||{}).learn_count||0))[0];if(d)startAnkiQuiz(d)},
-  openChef:()=>{setView('kanzlei');openChef()},openSek:()=>{setView('kanzlei');openSek('brief')},
+  openChef:()=>{setView('kanzlei');openChef()},openFig:id=>{setView('kanzlei');openFig(id)},openSek:()=>{setView('kanzlei');openSek('brief')},
   markLearned:()=>{markLearned();renderSide()},
   // Lernnotizen in der Lernzeit (features/learnlog)
   addLearnNote:t=>addLearnNote(t),removeLearnNote:id=>removeLearnNote(id),

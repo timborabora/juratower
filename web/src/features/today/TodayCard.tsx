@@ -10,9 +10,7 @@ const EASE = [0.32, 0.72, 0, 1] as const
 
 function run(r: PlanRow) {
   const a = act()
-  if (r.kind === 'anki') a?.ankiQuiz?.()
-  else if (r.kind === 'quiz' && r.ref) a?.quizNote?.(r.ref)
-  else if (r.kind === 'note' && r.ref) a?.openNote?.(r.ref)
+  if (r.ref) a?.openFig?.(r.ref)
 }
 
 /** Karte „Heute“: Tagesplan mit bis zu vier Aufgaben, darüber die Lernserie. */
@@ -66,7 +64,7 @@ export function TodayCard() {
 
       {rows.length === 0 ? (
         <p className="m-0 text-sm leading-relaxed text-foreground">
-          Nichts Dringendes heute. Eine Runde bei {h.chef} hält alles frisch.
+          Heute steht nichts zum Lernen im Kalender.
         </p>
       ) : (
         <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
@@ -105,7 +103,7 @@ export function TodayCard() {
                 <button type="button" onClick={() => run(r)} title={r.meta} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left font-[inherit]">
                   {r.zone && h.zones[r.zone] && <i className="size-1.5 flex-none rounded-full" style={{ background: `color-mix(in srgb, ${h.zones[r.zone].c} 68%, white)` }} />}
                   <span className={cn('min-w-0 flex-1 truncate text-[13px] font-medium transition-colors duration-300', r.done && 'text-muted-foreground line-through decoration-[color:var(--mute)]')}>{r.label}</span>
-                  <span className="flex-none text-xs text-muted-foreground tabular-nums">{r.min} Min.</span>
+                  <span className="flex-none text-xs text-muted-foreground tabular-nums">{r.time}</span>
                 </button>
               </motion.li>
             ))}
@@ -119,7 +117,7 @@ export function TodayCard() {
             <motion.div className="h-full rounded-full bg-foreground" animate={{ width: `${(done / rows.length) * 100}%` }} transition={{ duration: 0.5, ease: EASE }} />
           </div>
           <span className="text-xs text-muted-foreground">
-            {done === rows.length ? 'Alles erledigt. Stark!' : `${done} von ${rows.length} erledigt · noch etwa ${left} Min.`}
+            {done === rows.length ? 'Alles erledigt. Stark!' : `${done} von ${rows.length} erledigt · noch ${left >= 60 ? `${(left / 60).toLocaleString('de-DE', { maximumFractionDigits: 1 })} h` : `${left} Min.`}`}
           </span>
         </div>
       )}

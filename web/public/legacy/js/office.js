@@ -87,6 +87,8 @@ function renderSide(){
     sem:(()=>{const sa=semStart(curSem),sb=semStart(curSem+1),now=new Date();return {n:curSem,view:floor,label:semLabel(floor),curLabel:semLabel(curSem),pct:Math.round(Math.max(0,Math.min(1,(now-sa)/(sb-sa)))*100),left:Math.max(0,Math.ceil((sb-now)/864e5))}})(),
     examOpen:ex&&ex.zone?notesAll.filter(n=>n.sem===ex.sem&&zoneOfFig(n.fig)===ex.zone&&n.status!=='sitzt').length:null,
     examDate:ex?fDate(ex.start):null,exam:ex?{title:ex.title,days:daysTo(ex.start),zone:ex.zone||null}:null,
+    // Für „Heute“: heutige Termine aus dem Kalender, bei denen es ums Lernen, ein Rechtsgebiet oder eine Vorlesung geht
+    today:EV.filter(e=>iso(e.start)===iso(new Date())&&e.kind!=='exam'&&(e.kind==='lern'||e.kind==='anki'||e.kind==='vl'||e.zone)).map(e=>({title:e.title,kind:e.kind,start:+e.start,end:+e.end,zone:e.zone||null,fig:e.fig||null})),
     chef:chefName(),sek:personName('sek'),post,zones:zc,...(typeof gebaeudeWerte==='function'?gebaeudeWerte():{})};
   dispatchEvent(new CustomEvent('jt:hud',{detail:window.__jtHud}));
 }

@@ -38,7 +38,7 @@ const pai=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const paBtn=(id,icon,title,sub,cls='')=>`<button type="button" class="pa ${cls}" id="${id}"><span class="pai">${pai(icon)}</span><span class="pat"><b>${esc(title)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></button>`;
 let figNoteOpen=false;
 function openFig(id){
-  if(locked)return;if(id==='sek')return openSek();if(id==='chef')return openChef();
+  if(locked)return;if(id==='sek')return openSek();if(id==='chef'){card=null;chatTopic=null;return openChef()}/* Klick auf den Anwalt beginnt immer mit dem Menü, nicht mit der letzten Karteikarte */
   const f=figOf(id),z=zoneMap[f.zone],same=focused===id&&panelMode&&panelMode.fig===id;select(id);
   panelMode=()=>{const a=document.activeElement;if(a&&pb.contains(a)&&a.tagName==='TEXTAREA')return;const y=pb.scrollTop;openFig(id);pb.scrollTop=y};panelMode.fig=id;
   if(!same)figNoteOpen=false;
@@ -68,8 +68,6 @@ function openFig(id){
   // 3. Aktionen
   h+=`<div class="pacts">`+
     (hasAnki?paBtn('ankiHere','anki','In Anki lernen',due?`${due} ${due===1?'Karte':'Karten'} fällig`:'nichts fällig','anki'):'')+
-    // Abfragen immer anbieten: ohne eigene Akten fragt der Chef das ganze Rechtsgebiet ab
-    paBtn('quizHere','quiz','Abfragen lassen',list.length?`${list.length} ${list.length===1?'Akte':'Akten'}`:zoneNotes(f.zone).length?'ganzes Rechtsgebiet':'noch keine Akten')+
     (mine?'':paBtn('timeHere','play','Lernzeit starten',running?`stoppt ${figOf(running.fig).name}`:''))+
     `</div>`;
   // 4. Diese Woche zu diesem Thema
@@ -87,7 +85,6 @@ function openFig(id){
   panel.classList.add('pback');$('pbk').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>${esc(z.name)}`;
   $('pbk').setAttribute('aria-label','Zurück zu '+z.name);$('pbk').onclick=()=>backToZone(f.zone);
   pb.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>openPdf(pdfs[+b.dataset.pdf]));
-  if($('quizHere')){if(!list.length&&!zoneNotes(f.zone).length)$('quizHere').disabled=true;$('quizHere').onclick=()=>list.length?openChef(id,true):openChef({zone:f.zone},true)}
   $('ankiHere')&&($('ankiHere').onclick=async()=>{const b=$('ankiHere');b.disabled=true;try{await reviewIn(f.zone,id)}finally{b.disabled=false}});
   $('timeHere')&&($('timeHere').onclick=()=>{if(running)stopTimer();startTimer(id);openFig(id)});
   const stop=withNote=>{const t=withNote?$('stopNote').value.trim():'';if(t)addLearnNote(t);stopTimer();if(t)toast('Gestoppt und notiert');openFig(id)};
