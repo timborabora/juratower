@@ -16,7 +16,7 @@ def slab(cy,top,left,right,hi,name,w=262,ratio=0.58,t=58,r=0.2):
     out.append(f'<linearGradient id="s{name}" gradientUnits="userSpaceOnUse" x1="{cx-w}" y1="0" x2="{cx+w}" y2="0"><stop offset="0" stop-color="{left}"/><stop offset=".5" stop-color="{left}"/><stop offset=".5" stop-color="{right}"/><stop offset="1" stop-color="{right}"/></linearGradient>')
     out.append(f'<linearGradient id="t{name}" gradientUnits="userSpaceOnUse" x1="0" y1="{cy-h}" x2="0" y2="{cy+h}"><stop offset="0" stop-color="{hi}"/><stop offset="1" stop-color="{top}"/></linearGradient>')
     defs=''.join(out)
-    g=[f'<g opacity="{OP}">']
+    g=[f'<path d="{diamond(cx,cy+t+14,w*1.02,h*1.02,r)}" fill="#000" opacity=".16" filter="url(#blur)"/>',f'<g opacity="{OP}">']
     for k in range(t,0,-STEP):
         g.append(f'<path d="{diamond(cx,cy+k,w,h,r)}" fill="url(#s{name})"/>')
     g.append(f'<path d="{diamond(cx,cy,w,h,r)}" fill="url(#t{name})"/>')
@@ -37,15 +37,13 @@ def gavel(cy,ratio):
            '<rect x="-52" y="54" width="104" height="30" rx="12"/>'
            '<rect x="34" y="-17" width="150" height="34" rx="17"/>')
     tf=lambda dy:f'translate({cx},{cy+dy}) scale(1,{ratio}) rotate(38) scale(1.02) translate(-66,0)'
-    return (f'<g transform="{tf(5)}" fill="#0b823b" opacity=".55">{shape}</g>'
-            f'<g transform="{tf(0)}" fill="#ffffff">{shape}</g>')
+    return f'<g transform="{tf(0)}" fill="#ffffff">{shape}</g>'
 def para(cy,ratio):
     # Paragrafzeichen aus Geist, flach auf der grünen Fläche liegend (gleiche Neigung wie die Platte)
     (x0,y0,x1,y1),d=eval(open(__import__('os').path.join(__import__('os').path.dirname(__file__),'para.txt')).read())
     sc=225/(y1-y0);mx=(x0+x1)/2;my=(y0+y1)/2
     tf=lambda dy:f'translate({cx},{cy+dy}) scale(1,{ratio}) scale({sc:.4f},{-sc:.4f}) translate({-mx:.1f},{-my:.1f})'
-    return (f'<g class="jt-para"><path d="{d}" transform="{tf(5)}" fill="#0b823b" opacity=".55"/>'
-            f'<path d="{d}" transform="{tf(0)}" fill="#ffffff"/></g>')
+    return f'<g class="jt-para"><path d="{d}" transform="{tf(0)}" fill="#ffffff"/></g>'
 def bars(cy,w,h):
     # Kleine Säulen auf der grünen Fläche, steigend nach vorn. Ort auf der Platte (u,v in -1..1)
     P=lambda u,v,z=0:(cx+(u-v)*w/2, cy+(u+v)*h/2-z)
