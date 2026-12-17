@@ -37,15 +37,13 @@ def gavel(cy,ratio):
            '<rect x="-52" y="54" width="104" height="30" rx="12"/>'
            '<rect x="34" y="-17" width="150" height="34" rx="17"/>')
     tf=lambda dy:f'translate({cx},{cy+dy}) scale(1,{ratio}) rotate(38) scale(1.02) translate(-66,0)'
-    return (f'<g transform="{tf(5)}" fill="#1f7d43" opacity=".55">{shape}</g>'
-            f'<g transform="{tf(0)}" fill="#ffffff">{shape}</g>')
+    return f'<g transform="{tf(0)}" fill="#ffffff">{shape}</g>'
 def para(cy,ratio):
     # Paragrafzeichen aus Geist, flach auf der grünen Fläche liegend (gleiche Neigung wie die Platte)
     (x0,y0,x1,y1),d=eval(open(__import__('os').path.join(__import__('os').path.dirname(__file__),'para.txt')).read())
     sc=225/(y1-y0);mx=(x0+x1)/2;my=(y0+y1)/2
     tf=lambda dy:f'translate({cx},{cy+dy}) scale(1,{ratio}) scale({sc:.4f},{-sc:.4f}) translate({-mx:.1f},{-my:.1f})'
-    return (f'<g class="jt-para"><path d="{d}" transform="{tf(5)}" fill="#1f7d43" opacity=".55"/>'
-            f'<path d="{d}" transform="{tf(0)}" fill="#ffffff"/></g>')
+    return f'<g class="jt-para"><path d="{d}" transform="{tf(0)}" fill="#ffffff"/></g>'
 def bars(cy,w,h):
     # Kleine Säulen auf der grünen Fläche, steigend nach vorn. Ort auf der Platte (u,v in -1..1)
     P=lambda u,v,z=0:(cx+(u-v)*w/2, cy+(u+v)*h/2-z)
@@ -60,9 +58,9 @@ def bars(cy,w,h):
         out.append(poly([P(u0,va,H),P(u1,va,H),P(u1,v1,H),P(u0,v1,H)],'#ffffff'))
     return ''.join(out)
 # Farben: Öffentliches Recht (blau) unten, Strafrecht (rot) Mitte, Zivilrecht (grün) oben
-slabs=[(668,'#3b7bea','#2d63c4','#2452a6','#5c95f2','b'),
-       (512,'#ee5048','#cc3d36','#ad2f2a','#f5716a','r'),
-       (356,'#33b866','#279651','#1f7d43','#52cd80','g')]
+slabs=[(668,'#0a5cff','#1554d6','#0f43b3','#3a7dff','b'),
+       (512,'#ff2d20','#dc2a20','#b81e16','#ff5046','r'),
+       (356,'#08bf50','#0fa049','#0b823b','#22d066','g')]
 defs=[];body=[]
 for cy,top,l,rgt,hi,n in slabs:
     d,g=slab(cy-40,top,l,rgt,hi,n);defs.append(d);body.append(f'<g class="jt-slab jt-slab-{n}">{g}</g>' if SPLASH else g)
