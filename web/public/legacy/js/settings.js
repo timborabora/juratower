@@ -208,7 +208,7 @@ tags: [strafrecht]
   $('setB').querySelectorAll('[data-csync]').forEach(b=>b.onclick=async()=>{const c=cals().find(x=>x.id===b.dataset.csync);b.disabled=true;b.textContent='Lädt …';try{const n=await syncCal(c);toast(n+' Termine geladen')}catch(e){c.err=String(e&&e.message||e)}saveCfg();rebuildEvents();refreshAll();renderSetup()});
   $('calAdd')&&($('calAdd').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),btn=e.target.querySelector('button');btn.disabled=true;btn.textContent='Verbinde …';
     try{const n=await addCal(f.get('n').trim(),f.get('u'));toast(`Verbunden · ${n} Termine`);renderSetup()}catch(err){btn.disabled=false;btn.textContent='Verbinden';toast(String(err))}});$('vBtn')&&($('vBtn').onclick=()=>$('vaultIn').click());$('pBtn')&&($('pBtn').onclick=()=>$('pdfIn').click());
-  $('nameIn').onchange=e=>{cfg.name=e.target.value.trim()||'Nina';saveCfg();renderSide();refreshLabels()};
+  $('nameIn').onchange=e=>{cfg.name=e.target.value.trim()||'Nina';saveCfg();renderSide();refreshLabels();applyCrumb()};
   const sel=$('startSel');let o='';for(let y=2019;y<=2027;y++)o+=`<option value="S${y}">SoSe ${y}</option><option value="W${y}">WiSe ${String(y).slice(2)}/${String(y+1).slice(2)}</option>`;
   sel.innerHTML=o;sel.value=start;sel.onchange=()=>{start=sel.value;store.set('kanzlei.start',start);calcSem();assignSem();floor=curSem;applyFloor()};
   $('reOnb')&&($('reOnb').onclick=()=>{onbStep=0;renderOnb();$('onb').classList.add('open')});

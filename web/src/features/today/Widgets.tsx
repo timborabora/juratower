@@ -2,9 +2,9 @@ import { useEffect } from 'react'
 
 /**
  * Karten auf der Karte frei anordnen, wie auf dem iPhone-Homescreen: oben rechts an einer
- * Karte anfassen (Hand-Cursor), ziehen und auf einer anderen Karte loslassen. Dann tauschen
- * beide den Platz, auch über die Seiten hinweg. Unter die letzte Karte einer Spalte gezogen,
- * wandert die Karte ans Ende dieser Spalte.
+ * Karte anfassen (Hand-Cursor) und ziehen. Schon beim Ziehen über eine andere Karte gleiten die
+ * Karten zur Seite und machen Platz, auch über die Seiten hinweg. Unter die letzte Karte einer
+ * Spalte gezogen, wandert die Karte ans Ende dieser Spalte. Escape bricht ab.
  * Die Karten selbst bleiben, wo sie gezeichnet werden (Legacy oder React). Hier werden nur
  * die Spalte (#hudL oder #hudR) und die Reihenfolge (CSS order) gesetzt.
  * Gespeichert wird unter kanzlei.widgets, damit es mit in daten.json landet.
@@ -56,8 +56,8 @@ const inGrip = (el: HTMLElement, x: number, y: number) => {
 }
 
 /** Alte Plätze merken, neue Ordnung setzen, dann von alt nach neu gleiten (FLIP). */
-function flip(change: () => void) {
-  const before = new Map(cards().map((el) => [el, el.getBoundingClientRect()]))
+function flip(change: () => void, skip?: HTMLElement) {
+  const before = new Map(cards().filter((el) => el !== skip).map((el) => [el, el.getBoundingClientRect()]))
   change()
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
   before.forEach((a, el) => {
@@ -67,6 +67,25 @@ function flip(change: () => void) {
     el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 340, easing: EASE })
   })
 }
+const busy = (el: HTMLElement) => el.getAnimations().some((a) => a.playState === 'running')
+
+/** Karte id an die Stelle von ziel schieben (wie auf dem iPhone), oder ans Ende einer Spalte. */
+function moved(p: Pref, id: Id, ziel: Id | Side): Pref {
+  const side = { ...p.side }
+  const spalte = (s: Side) => p.order.filter((i) => side[i] === s)
+  const zs: Side = typeof ziel === 'string' && (ziel === 'l' || ziel === 'r') ? ziel : side[ziel as Id]
+  const from = spalte(side[id]).indexOf(id)
+  const cols = { l: spalte('l'), r: spalte('r') }
+  cols[side[id]].splice(from, 1)
+  if (ziel === 'l' || ziel === 'r') cols[zs].push(id)
+  else {
+    const to = spalte(zs).indexOf(ziel as Id)
+    cols[zs].splice(to, 0, id)
+  }
+  side[id] = zs
+  return { order: [...cols.l, ...cols.r], side }
+}
+const same = (a: Pref, b: Pref) => a.order.join() === b.order.join() && IDS.every((i) => a.side[i] === b.side[i])
 
 export function Widgets() {
   useEffect(() => {
@@ -75,21 +94,23 @@ export function Widgets() {
     const hud = document.getElementById('hud')
     if (!hud) return
 
-    let drag: null | { el: HTMLElement; id: Id; x0: number; y0: number; moved: boolean; target: HTMLElement | Side | null } = null
+    let drag: null | { el: HTMLElement; id: Id; x0: number; y0: number; ox: number; oy: number; x: number; y: number; moved: boolean; start: Pref } = null
     let swallowClick = false
 
-    const mark = (t: HTMLElement | Side | null) => {
-      if (!drag || drag.target === t) return
-      document.querySelectorAll('.wg-target').forEach((e) => e.classList.remove('wg-target'))
-      drag.target = t
-      if (t) (typeof t === 'string' ? col(t) : t)?.classList.add('wg-target')
+    /** Gezogene Karte bleibt unter dem Zeiger, egal wo ihr Platz in der Spalte gerade ist. */
+    const follow = () => {
+      if (!drag) return
+      const { el } = drag
+      el.style.transform = ''
+      const r = el.getBoundingClientRect()
+      el.style.transform = `translate(${drag.x - drag.ox - r.left}px,${drag.y - drag.oy - r.top}px) scale(1.03)`
     }
-    const targetAt = (x: number, y: number): HTMLElement | Side | null => {
-      if (!drag || !hud) return null
+    const targetAt = (x: number, y: number): Id | Side | null => {
+      if (!drag) return null
       for (const el of cards()) {
         if (el === drag.el) continue
         const r = el.getBoundingClientRect()
-        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return el
+        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return busy(el) ? null : (el.id as Id)
       }
       // Unter der letzten Karte einer Spalte: ans Ende dieser Spalte
       for (const s of ['l', 'r'] as const) {
@@ -98,12 +119,17 @@ export function Widgets() {
         const r = c.getBoundingClientRect()
         const last = cards().filter((e) => e.parentElement === c && e !== drag!.el).pop()
         const below = last ? last.getBoundingClientRect().bottom : r.top
-        if (x >= r.left && x <= r.right && y > below && y <= hud.getBoundingClientRect().bottom) {
-          if (s === pref.side[drag.id] && pref.order.filter((i) => pref.side[i] === s).at(-1) === drag.id) return null
-          return s
-        }
+        if (x >= r.left && x <= r.right && y > below && y <= hud.getBoundingClientRect().bottom) return s
       }
       return null
+    }
+    /** Schon beim Ziehen Platz machen: die anderen Karten gleiten zur Seite. */
+    const preview = (t: Id | Side) => {
+      if (!drag) return
+      const next = moved(pref, drag.id, t)
+      if (same(next, pref)) return
+      pref = next
+      flip(() => { apply(pref); follow() }, drag.el)
     }
 
     const down = (e: PointerEvent) => {
@@ -113,47 +139,49 @@ export function Widgets() {
       e.preventDefault()
       e.stopPropagation()
       swallowClick = true
-      drag = { el, id: el.id as Id, x0: e.clientX, y0: e.clientY, moved: false, target: null }
-      el.setPointerCapture(e.pointerId)
+      const r = el.getBoundingClientRect()
+      drag = { el, id: el.id as Id, x0: e.clientX, y0: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, x: e.clientX, y: e.clientY, moved: false, start: pref }
+      // Am Fenster lauschen: die Karte wechselt beim Ziehen die Spalte und verliert dabei den Zeiger-Fang
+      addEventListener('pointermove', move)
+      addEventListener('pointerup', up)
+      addEventListener('pointercancel', up)
+      addEventListener('keydown', esc)
     }
     const move = (e: PointerEvent) => {
       if (!drag) return
-      const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0
-      if (!drag.moved && Math.hypot(dx, dy) < 4) return
+      drag.x = e.clientX
+      drag.y = e.clientY
+      if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 4) return
       if (!drag.moved) {
         drag.moved = true
         hud.classList.add('wg-drag')
         drag.el.classList.add('wg-lift')
       }
-      drag.el.style.transform = `translate(${dx}px,${dy}px) scale(1.03)`
-      mark(targetAt(e.clientX, e.clientY))
+      follow()
+      const t = targetAt(e.clientX, e.clientY)
+      if (t) preview(t)
     }
-    const up = (e: PointerEvent) => {
+    const end = (keep: boolean) => {
       if (!drag) return
-      const { el, id, target, moved } = drag
-      mark(null)
+      const { el, moved: m, start } = drag
+      removeEventListener('pointermove', move)
+      removeEventListener('pointerup', up)
+      removeEventListener('pointercancel', up)
+      removeEventListener('keydown', esc)
       drag = null
-      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId)
       hud.classList.remove('wg-drag')
       setTimeout(() => { swallowClick = false }, 0)
-      if (!moved) { el.classList.remove('wg-lift'); return }
-      const next: Pref = { order: [...pref.order], side: { ...pref.side } }
-      if (target && typeof target !== 'string') {
-        const other = target.id as Id
-        const a = next.order.indexOf(id), b = next.order.indexOf(other)
-        next.order[a] = other
-        next.order[b] = id
-        ;[next.side[id], next.side[other]] = [pref.side[other], pref.side[id]]
-      } else if (target) {
-        next.order = next.order.filter((i) => i !== id).concat(id)
-        next.side[id] = target
-      }
+      if (!m) { el.classList.remove('wg-lift'); return }
+      if (!keep) pref = start
       flip(() => {
         el.style.transform = ''
         el.classList.remove('wg-lift')
-        if (target && e.type === 'pointerup') { pref = next; apply(pref); save(pref) }
+        apply(pref)
       })
+      if (keep) save(pref)
     }
+    const up = (e: PointerEvent) => end(e.type === 'pointerup')
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(false) } }
     const click = (e: MouseEvent) => {
       if (!swallowClick) return
       swallowClick = false
@@ -162,15 +190,10 @@ export function Widgets() {
     }
     // Legacy zeichnet #next neu, React-Karten tauchen erst nach dem Laden auf: Ordnung bleibt per style.order.
     hud.addEventListener('pointerdown', down, true)
-    hud.addEventListener('pointermove', move)
-    hud.addEventListener('pointerup', up)
-    hud.addEventListener('pointercancel', up)
     hud.addEventListener('click', click, true)
     return () => {
+      end(false)
       hud.removeEventListener('pointerdown', down, true)
-      hud.removeEventListener('pointermove', move)
-      hud.removeEventListener('pointerup', up)
-      hud.removeEventListener('pointercancel', up)
       hud.removeEventListener('click', click, true)
     }
   }, [])
