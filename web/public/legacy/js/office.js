@@ -25,7 +25,8 @@ function refreshLabels(){
     if(!f.special&&floor===curSem&&dueFig[f.id])st+=` · ${dueFig[f.id]} Karten`;
     const ico=f.id==='sek'?'<svg class="i" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>':f.id==='chef'?'<svg class="i" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>':'';
     const short=f.special?title:nachname(title);
-    f.el.innerHTML=`${ico}<b>${esc(short)}</b><span>${esc(title)}</span>`;f.el.title=`${title} · ${st}`;
+    const hov=f.special?title:n?`${short} ${pct(figNotes(f.id))} %`:short;
+    f.el.innerHTML=`${ico}<b>${esc(short)}</b><span>${esc(hov)}</span>`;f.el.title=`${title} · ${st}`;
     f.el.classList.toggle('today',today);f.el.classList.toggle('idle',!f.special&&!n&&!today);
     const load=n+(floor===curSem?Math.ceil((dueFig[f.id]||0)/8):0);(f.pile||[]).forEach((s,k)=>s.visible=k<Math.min(6,Math.ceil(load/2)));
   });
