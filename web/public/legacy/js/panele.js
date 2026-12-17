@@ -1,13 +1,13 @@
 /* ================= Panels der vier Gebäude =================
    Ein Klick auf Gericht, Bibliothek, Statistik Tower oder Park ersetzt die Karten links durch das Panel des
-   Gebäudes, die Kamera fährt hin. Zurück geht es mit dem Pfeil, mit Escape oder einem Klick ins Leere.
+   Gebäudes, die Kamera fährt hin (beim Gericht nicht: dort geht es direkt in den Saal, gerichtssaal.js). Zurück geht es mit dem Pfeil, mit Escape oder einem Klick ins Leere.
    Rahmen und Schrift sind überall gleich, nur die Oberfläche wechselt (style.css, #panel[data-geb]). */
 const GEB={court:{zeig:gerichtZeigen,hoch:7},lib:{zeig:bibZeigen,hoch:6},park:{zeig:parkZeigen,hoch:3}};
 let gebOffen=null;
 function openGeb(act){if(locked||!GEB[act])return;
   const neu=panelMode!==gebNeu||gebOffen!==act;gebOffen=act;
   if(neu){select(null);const f=district.children.find(m=>m.userData.act===act);
-    if(f){const p=f.getWorldPosition(new THREE.Vector3());p.y+=GEB[act].hoch;focused='geb:'+act;flyTo(p,.92)}
+    if(f&&act!=='court'){const p=f.getWorldPosition(new THREE.Vector3());p.y+=GEB[act].hoch;focused='geb:'+act;flyTo(p,.92)}
     if(act==='lib')bib.buch=null}
   const oben=neu?0:pb.scrollTop;panelMode=gebNeu;GEB[act].zeig();panel.dataset.geb=act;panel.classList.toggle('ruhig',!neu);pb.scrollTop=oben}
 function gebNeu(){openGeb(gebOffen)}
