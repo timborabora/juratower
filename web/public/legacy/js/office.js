@@ -72,7 +72,8 @@ $('next').onclick=()=>{const ex=exams()[0];if(ex){goFloor(ex.sem);openSek('termi
 const nm=()=>(typeof cfg!=='undefined'&&cfg.name)||'Nina';
 const officeName=()=>(cfg&&cfg.office)||nm()+(/s$/i.test(nm())?'’':'s')+' Kanzlei';
 // Oben links nur der Name der Kanzlei; das Semester steht in der Zeitleiste und auf der LED-Wand
-function applyCrumb(){$('crumb').innerHTML=`<b>${esc(officeName())}</b>`}
+function applyCrumb(){const d=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});$('crumb').innerHTML=`<b>${esc(officeName())}</b><span>${esc(d)}</span>`}
+setInterval(()=>{if(document.visibilityState==='visible')applyCrumb()},60000);
 function renderSide(){
   applyCrumb();
   const post=notesAll.filter(n=>n.sem===curSem&&n.fig==='sek').length,dueN=notesAll.filter(isDue).length;

@@ -71,7 +71,21 @@ header .hr{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-
 /* Kopfzeile (0.13.30): gehört nur zur Kanzlei und schwebt als weiße Leiste über der Karte.
    Kalender und Einstellungen bekommen dafür die volle Höhe. Das Panel links beginnt unter der Leiste, die Leiste bleibt immer voll breit. */
 #viewKanzlei{position:relative}
-#viewKanzlei>header{position:absolute;top:12px;left:12px;right:12px;z-index:7;box-shadow:0 12px 32px -10px rgb(0 0 0/.25),var(--shadow);transition:left .45s cubic-bezier(.32,.72,0,1)}
+#viewKanzlei>header{position:absolute;top:12px;left:12px;right:12px;z-index:7;background:none;border:0;box-shadow:none;padding:0;pointer-events:none}
+/* Keine durchgehende Leiste mehr (0.13.33): links Name und Datum, mittig die Zeitleiste, rechts die Suche,
+   jedes als eigene weiße Pille. Die Suche ist so breit wie eine Karte in der rechten Spalte. */
+#viewKanzlei>header>*{pointer-events:auto}
+#viewKanzlei>header #crumb,#viewKanzlei>header #tl,#viewKanzlei>header #q{background:var(--card);border:1px solid var(--line);box-shadow:0 12px 32px -10px rgb(0 0 0/.25),var(--shadow)}
+#viewKanzlei>header #crumb{justify-self:start;display:flex;flex-direction:column;justify-content:center;height:48px;padding:0 18px;border-radius:16px;line-height:1.25;max-width:100%}
+#viewKanzlei>header #crumb b{font-size:14px;font-weight:600}
+#viewKanzlei>header #crumb span{font-size:12px;color:var(--mute)}
+#viewKanzlei>header #tl{display:flex;align-items:center;height:48px;padding:0 8px;border-radius:999px}
+#viewKanzlei>header .hr{pointer-events:none}#viewKanzlei>header .hr>*{pointer-events:auto}
+#viewKanzlei>header .srch{width:276px}
+#viewKanzlei>header #q{height:48px;padding-left:40px;font-size:14.5px}
+#viewKanzlei>header .srch svg{left:15px}
+#viewKanzlei>header .srch kbd{right:14px}
+@media(max-width:1200px){#viewKanzlei>header .srch{width:252px}}
 #ctx{position:absolute;inset:0;z-index:5;pointer-events:none;--pw:440px}
 #hud{position:absolute;inset:72px 12px 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
 .hside{width:280px;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:10px;pointer-events:none;scrollbar-width:none;padding:2px;margin:-2px}
