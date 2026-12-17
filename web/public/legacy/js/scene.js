@@ -119,13 +119,21 @@ function hitBox(g,w,d){const m=box(w,2,d,hitM,0,1,0,g,false);m.userData.keep=tru
 function pileOn(f,g,x,y,z){f.pile=[];for(let n=0;n<6;n++){const s=rbox(.36,.05,.27,.04,M(n%3===1?z0(f):0xf7f4ff),x,y+.025+n*.052,z,g);s.rotation.y=((n*37)%5-2)*.05;s.visible=false;s.userData.keep=true;f.pile.push(s)}}
 const z0=f=>f.zone&&zoneMap[f.zone]?new THREE.Color(zoneMap[f.zone].c).getHex():0xdb2777;
 let figsReady=false;
+/* Figur pro Person (0.13.30): Unter Einstellungen → Personen lässt sich Mann oder Frau festlegen
+   (cfg.figSex, 'm' oder 'w'). Ohne Angabe entscheidet wie bisher der Vorname. */
+function figFrau(id){const s=((typeof cfg!=='undefined'&&cfg.figSex)||{})[id];return s?s==='w':istFrau(personName(id))}
+// Nur die Figur tauschen, Tisch, Akten und Platz bleiben stehen
+function setFigSex(id,sex){cfg.figSex={...(cfg.figSex||{})};if(sex)cfg.figSex[id]=sex;else delete cfg.figSex[id];saveCfg();
+  const f=figOf(id);if(!f||!f.figur||!f.p||!f.p.parent||f.figur.o.art)return;
+  const parent=f.p.parent,pos=f.p.position.clone(),rot=f.p.rotation.clone(),o={...f.figur.o,frau:figFrau(id),clip:f.figur.clip};
+  personWeg(f.figur);parent.remove(f.p);Object.assign(f,person(parent,o));f.p.position.copy(pos);f.p.rotation.copy(rot);dirtyShadow();poke()}
 function buildFig(f){const z=zoneMap[f.zone],k=FIGS.filter(o=>o.zone===f.zone&&!o.special).indexOf(f),i=FIGS.indexOf(f);
   f.pos=new THREE.Vector3();f.wpos=new THREE.Vector3();
   const g=new THREE.Group();g.scale.set(1/WS,1,1/WS);furn.add(g);f.g=g;
   pileOn(f,g,.7,.92,.06);hitBox(g,2,2);seatFig(f,k);
   // Anzug in der Farbe des Gebiets
   const [jacke,hose]=ANZUG[f.zone];
-  Object.assign(f,person(g,{frau:istFrau(personName(f.id)),clip:'Warten',farben:{Jacket:jacke,Trousers:hose,Tie:KRAWATTE,Skin:SKIN[(i+k)%5],Hair:HAIR[(i*7+k)%6]}}));f.p.position.set(0,SITZ_Y,SITZ_Z);
+  Object.assign(f,person(g,{frau:figFrau(f.id),clip:'Warten',farben:{Jacket:jacke,Trousers:hose,Tie:KRAWATTE,Skin:SKIN[(i+k)%5],Hair:HAIR[(i*7+k)%6]}}));f.p.position.set(0,SITZ_Y,SITZ_Z);
   f.c=z.c;f.sel=new THREE.Mesh(new THREE.RingGeometry(1.05,1.2,40),new THREE.MeshBasicMaterial({color:z.c,side:THREE.DoubleSide,transparent:true,opacity:0}));
   f.sel.rotation.x=-Math.PI/2;f.sel.position.set(0,.14,-.2);g.add(f.sel);
   g.traverse(o=>o.userData.fig=f.id);if(figsReady)mergeGroup(g)}
@@ -133,7 +141,7 @@ FIGS.filter(f=>!f.special).forEach(buildFig);
 /* --- Anwalt: Platz_chef im Modell --- */
 {const f=figOf('chef'),x=12.62/WS,zz=9.92/WS;f.pos=new THREE.Vector3(x,0,zz);const g=new THREE.Group();g.position.set(x,.07,zz);furn.add(g);f.g=g;
   pileOn(f,g,1.02,.92,.12);hitBox(g,3,2.6);
-  Object.assign(f,person(g,{frau:istFrau(personName('chef')),clip:'Warten',farben:{Jacket:0x3c4173,Trousers:0x2c3052,Tie:0xca8a04,Skin:0xe0b48c,Hair:0x9a9a9a}}));f.p.position.set(0,-.098,-.1)}
+  Object.assign(f,person(g,{frau:figFrau('chef'),clip:'Warten',farben:{Jacket:0x3c4173,Trousers:0x2c3052,Tie:0xca8a04,Skin:0xe0b48c,Hair:0x9a9a9a}}));f.p.position.set(0,-.098,-.1)}
 /* --- Aufzug im linken Flur: Kabine und Türen kommen aus dem Modell (ebene.js) --- */
 const elev={doors:[],t:0,state:'closed',open:0,next:6};
 elev.lamp=box(.05,.12,.44,B(0xf2c94c),-17.9/WS,2.38,0,furn,false);elev.lamp.userData.keep=true;

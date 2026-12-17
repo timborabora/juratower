@@ -12,11 +12,14 @@ function select(id){FIGS.forEach(f=>{f.el.classList.toggle('sel',f.id===id);f.se
 const PI={notion:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M9 16V8l6 8V8"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',pdf:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M8.5 15.5h1.2a1.2 1.2 0 0 0 0-2.4H8.5V17M13 13.1V17h.8a1.9 1.9 0 0 0 0-3.9Z"/>'};
 const pic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PI[k]}</svg>`;
 function grp(icon,title,count,inner){return `<section class="grp"><div class="gh">${pic(icon)}<span>${esc(title)}</span>${count!=null?`<em>${count}</em>`:''}</div>${inner}</section>`}
-function evItem(e){const z=zoneMap[e.zone];return `<div class="item evi"><span class="ii" style="--ic:${z?z.c:'var(--mute)'}">${pic('cal')}</span><span class="it"><strong>${esc(e.title)}</strong><small>${esc(fDate(e.start))} · ${e.allDay?'ganztägig':esc(fTime(e.start))+' Uhr'}</small></span></div>`}
-function noteItem(n){return `<button class="item ni" data-n="${esc(n.title)}"><span class="ii">${pic('file')}</span><span class="it"><strong>${esc(n.title)}</strong><small>${pillFor(n.status)}${esc(n.fig==='sek'?'Posteingang':figOf(n.fig).name)}${n.sem!==floor?' · '+n.sem+'. Sem.':''}${isDue(n)?' · Wiederholung fällig':''}</small></span></button>`}
+function evItem(e){const z=LAW.find(x=>x.id===e.zone);return `<div class="item evi${z?' zf':''}"${z?` style="--zc:${z.c}"`:''}>${z?zIco(z.id):`<span class="ii" style="--ic:var(--mute)">${pic('cal')}</span>`}<span class="it"><strong>${esc(e.title)}</strong><small>${esc(fDate(e.start))} · ${e.allDay?'ganztägig':esc(fTime(e.start))+' Uhr'}</small></span></div>`}
+// Akte als Fläche in der Farbe ihres Rechtsgebiets, mit dessen Symbol
+function noteItem(n){const fz=n.fig&&n.fig!=='sek'&&figOf(n.fig),z=fz&&LAW.find(x=>x.id===fz.zone);return `<button class="item ni${z?' zf':''}" data-n="${esc(n.title)}"${z?` style="--zc:${z.c}"`:''}>${z?zIco(z.id):`<span class="ii">${pic('file')}</span>`}<span class="it"><strong>${esc(n.title)}</strong><small>${pillFor(n.status)}${esc(n.fig==='sek'?'Posteingang':figOf(n.fig).name)}${n.sem!==floor?' · '+n.sem+'. Sem.':''}${isDue(n)?' · Wiederholung fällig':''}</small></span></button>`}
 function bind(){pb.querySelectorAll('[data-n]').forEach(b=>{b.onclick=()=>openNote(b.dataset.n);b.classList.toggle('on',!!(typeof rd!=='undefined'&&rd.note&&rd.note.title===b.dataset.n))})}
-function show(t,s,h,foot=''){
+// zone: Symbol des Rechtsgebiets oben links neben dem Titel (Raum- und Personen-Seite)
+function show(t,s,h,foot='',zone){
   delete panel.dataset.geb;panel.classList.remove('ruhig','pback');
+  {const zi=$('pzi');if(zi){zi.innerHTML=zone?zIco(zone,'l'):'';zi.parentElement.classList.toggle('hasi',!!zone)}}
   const tmp=document.createElement('div');tmp.innerHTML=h;const nt=tmp.querySelector(':scope > .tabs'),old=pb.querySelector(':scope > .tabs'),wasOpen=$('ctx').classList.contains('detail');
   const lab=el=>[...el.querySelectorAll('button')].map(b=>b.textContent).join('|');
   if(nt){nt.remove();
@@ -81,7 +84,7 @@ function openFig(id){
   if(list.length)h+=grp('folder','Vorlesungen',list.length,list.map(noteItem).join(''));
   if(sk.length)h+=grp('pdf','Skripte',sk.length,sk.map(p=>`<button class="item ni" data-pdf="${pdfs.indexOf(p)}"><span class="ii">${pic('pdf')}</span><span class="it"><strong>${esc(p.name.replace(/\.pdf$/i,''))}</strong><small>${esc(p.dir)}${fNum(p.mb)} MB</small></span></button>`).join(''));
   if(!list.length&&!sk.length)h+='<p class="note">Hier liegt in diesem Semester nichts.</p>';
-  show(personName(id),`${f.name} · ${z.name}`,h);
+  show(personName(id),`${f.name} · ${z.name}`,h,'',f.zone);
   panel.classList.add('pback');$('pbk').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>${esc(z.name)}`;
   $('pbk').setAttribute('aria-label','Zurück zu '+z.name);$('pbk').onclick=()=>backToZone(f.zone);
   pb.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>openPdf(pdfs[+b.dataset.pdf]));
@@ -105,11 +108,11 @@ function openZone(zid){if(locked)return;const z=zoneMap[zid];if(!z)return;panelM
   let h=`<div class="zstat"><div><b>${zn.length?pct(zn)+' %':'–'}</b><small>gelernt</small></div><div><b>${zn.length}</b><small>Vorlesungen</small></div><div><b>${pdfsZ}</b><small>Skripte</small></div><div><b>${ankiOk?due:'–'}</b><small>Karten fällig</small></div></div>`;
   if(ex)h+=`<div class="zex" style="--zc:${z.c}"><span>${pic('cal')}</span><div><b>${esc(ex.title)}</b><small>in ${daysTo(ex.start)} ${daysTo(ex.start)===1?'Tag':'Tagen'} · ${esc(fDate(ex.start))}</small></div></div>`;
   h+=grp('folder','Themen im Raum',figs.length,figs.map(f=>{const n=figNotes(f.id),sk=figPdfs(f.id).length,p=n.length?pct(n):0,d=dueFig[f.id]||0;
-    return `<button class="item zt" data-zf="${f.id}" style="--zc:${z.c}"><span class="zav">${esc(personName(f.id).split(/\s+/).map(w=>w[0]).slice(0,2).join(''))}</span><span class="it"><strong>${esc(f.name)}</strong><small>${esc(personName(f.id))} · ${n.length} Vorlesung${n.length===1?'':'en'}${sk?' · '+sk+' Skript'+(sk===1?'':'e'):''}${ankiOk&&d?' · '+d+' Karten':''}</small><i class="zbar"><i style="width:${p}%"></i></i></span><em>${n.length?p+' %':''}</em></button>`}).join('')||'<p class="note">In diesem Semester sitzt hier niemand.</p>');
+    return `<button class="item zt zf" data-zf="${f.id}" style="--zc:${z.c}">${zIco(zid)}<span class="it"><strong>${esc(f.name)}</strong><small>${esc(personName(f.id))} · ${n.length} Vorlesung${n.length===1?'':'en'}${sk?' · '+sk+' Skript'+(sk===1?'':'e'):''}${ankiOk&&d?' · '+d+' Karten':''}</small><i class="zbar"><i style="width:${p}%"></i></i></span><em>${n.length?p+' %':''}</em></button>`}).join('')||'<p class="note">In diesem Semester sitzt hier niemand.</p>');
   if(up.length)h+=grp('clock','Als Nächstes',null,up.map(evItem).join(''));
   if(floor===curSem)h+=`<p class="note" style="margin-top:4px">${fNum(actualHours(m0,addD(m0,7),zid))} von ${fNum(lernHours(zid,m0,addD(m0,7)))} h Lernzeit diese Woche.</p>`;
   h+=`<div style="margin-top:8px">${ankiOk&&decksFor(zid).length?`<button class="ghost" id="zAnki">Anki-Karten abfragen</button>`:''}</div>`;
-  show(z.name,`${floor}. Semester · ${figs.length} ${figs.length===1?'Thema':'Themen'}`,h);
+  show(z.name,`${floor}. Semester · ${figs.length} ${figs.length===1?'Thema':'Themen'}`,h,'',zid);
   pb.querySelectorAll('[data-zf]').forEach(b=>b.onclick=()=>openFig(b.dataset.zf));
   $('zAnki')&&($('zAnki').onclick=()=>{openChef();const d=byDue(decksFor(zid))[0];startAnkiQuiz(d)})}
 function openVault(){if(locked)return;select(null);panelMode=null;
