@@ -160,13 +160,12 @@ async function goFloor(n){
 /* ================= Kamera & Eingabe ================= */
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const a=w/h,s=w<700?FR*1.3:FR,sh=0;
   cam.left=-s*a/2-sh;cam.right=s*a/2-sh;cam.top=s/2;cam.bottom=-s/2;cam.zoom=Math.max(cam.zoom,zoomMin());applyShift(w,h);renderer.setSize(w,h);const pr=renderer.getPixelRatio();composer.setPixelRatio(pr);composer.setSize(w,h);fxaa.material.uniforms.resolution.value.set(1/(w*pr),1/(h*pr))}
-/* Liegt links das Panel über der Karte, rückt die Bildmitte um die halbe Panelbreite nach rechts,
-   damit die angeklickte Person oder der Raum mitten im freien Teil der Karte steht. */
+/* Verschiebung der Bildmitte (Pixel). Seit 0.13.26 nicht mehr an das Panel gekoppelt:
+   die angeklickte Person steht mittig im Bild. */
 let viewShift=0,shiftAnim=0;
 function applyShift(w=stage.clientWidth,h=stage.clientHeight){if(viewShift>.5)cam.setViewOffset(w,h,-viewShift,0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()}
 function panelShiftTo(px){const from=viewShift,t0=performance.now(),dur=reduce?0:380;cancelAnimationFrame(shiftAnim);
   const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1,e=1-(1-k)**3;viewShift=from+(px-from)*e;applyShift();poke();if(k<1)shiftAnim=requestAnimationFrame(step)};shiftAnim=requestAnimationFrame(step)}
-new MutationObserver(()=>{const open=$('ctx').classList.contains('detail');panelShiftTo(open?$('panel').offsetWidth/2:0)}).observe($('ctx'),{attributes:true,attributeFilter:['class']});
 let quality=Math.min(devicePixelRatio,2),slowFrames=0;
 function adaptQuality(ms){if(ms>30)slowFrames++;else slowFrames=Math.max(0,slowFrames-1);
   if(slowFrames>45&&quality>1){quality=Math.max(1,quality-.5);slowFrames=0;renderer.setPixelRatio(quality);resize()}}

@@ -31,7 +31,9 @@ window.addEventListener('jt:learn', (e) => learn.set({ d: (e as CustomEvent<Lear
 const EASE = [0.32, 0.72, 0, 1] as const
 const num = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 })
 /** Helle Ringfarbe zur Gebietsfarbe für die leere Spur */
-const track = (c: string) => `color-mix(in srgb, ${c} 16%, white)`
+// Auf dunklem Glas: Raumfarbe aufgehellt, Spur halbtransparent statt fast weiß
+const lite = (c: string) => `color-mix(in srgb, ${c} 68%, white)`
+const track = (c: string) => `color-mix(in srgb, ${c} 28%, transparent)`
 
 /** Karte „Lernstand“: ein Ring pro Rechtsgebiet, außen beginnend. Geschlossen heißt: alles sitzt. */
 export function LearnCard() {
@@ -65,7 +67,7 @@ export function LearnCard() {
                       cx="84"
                       cy="84"
                       r={r}
-                      stroke={z.c}
+                      stroke={lite(z.c)}
                       strokeDasharray={C}
                       initial={{ strokeDashoffset: C }}
                       animate={{ strokeDashoffset: C * (1 - Math.max(z.pct, z.pct > 0 ? 1.5 : 0) / 100) }}
@@ -79,7 +81,7 @@ export function LearnCard() {
           <ul className="m-0 flex min-w-0 flex-1 list-none flex-col gap-1.5 p-0">
             {d.zones.map((z) => (
               <li key={z.id} className="flex min-w-0 items-center gap-2" title={`${z.sitzt} sitzen, ${z.gelernt} gelernt, ${z.gelesen} gelesen von ${z.n} Akten`}>
-                <i className="size-2 flex-none rounded-full" style={{ background: z.c }} />
+                <i className="size-2 flex-none rounded-full" style={{ background: lite(z.c) }} />
                 <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{z.name}</span>
                 <span className="flex-none text-[13px] font-semibold tabular-nums">{z.pct} %</span>
               </li>

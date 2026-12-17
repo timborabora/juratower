@@ -103,7 +103,7 @@ export function TodayCard() {
                   </AnimatePresence>
                 </button>
                 <button type="button" onClick={() => run(r)} title={r.meta} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left font-[inherit]">
-                  {r.zone && h.zones[r.zone] && <i className="size-1.5 flex-none rounded-full" style={{ background: h.zones[r.zone].c }} />}
+                  {r.zone && h.zones[r.zone] && <i className="size-1.5 flex-none rounded-full" style={{ background: `color-mix(in srgb, ${h.zones[r.zone].c} 68%, white)` }} />}
                   <span className={cn('min-w-0 flex-1 truncate text-[13px] font-medium transition-colors duration-300', r.done && 'text-muted-foreground line-through decoration-[color:var(--mute)]')}>{r.label}</span>
                   <span className="flex-none text-xs text-muted-foreground tabular-nums">{r.min} Min.</span>
                 </button>
