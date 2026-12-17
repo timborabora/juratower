@@ -272,13 +272,14 @@ function frame(){
   if(mi!==lastMin){if(lastMin>=0){refreshLabels();renderHud();applySky();applySeason()}renderTimerBtn();lastMin=mi}
   if(view!=='kanzlei'||document.hidden||readerEl.classList.contains('in'))return;
   // Bildrate: 60 bei Interaktion und Animation, 30 bei Bewegung im Bild, sonst 15
-  const active=nowMs-lastAct<1400||switching,fps=active?60:(pulses.length||npcs.length||elev.state!=='closed'||(typeof verkehrAn==='function'&&verkehrAn())?30:15);
+  const active=nowMs-lastAct<1400||switching,fps=active?60:(pulses.length||npcs.length||elev.state!=='closed'||figurenAktiv()||(typeof verkehrAn==='function'&&verkehrAn())?30:15);
   if(nowMs-lastDraw<1000/fps-2)return;
   const dt=Math.min(.1,(nowMs-lastT)/1000);lastT=nowMs;lastDraw=nowMs;
   const t=clock.getElapsedTime();
   if(!reduce&&!locked){
     // Wer Akten hat, tippt, vor einer Klausur schneller; sonst wird gewartet
-    FIGS.forEach(f=>{if(f.id==='chef')return;const busyF=f.special||figNotes(f.id).length;bewege(f.figur,busyF?f.arbeit||'Typing':'Warten',f.zone&&zoneMap[f.zone].examSoon?1.6:1)});
+    // Die angeklickte Person hört auf zu tippen und schaut zur Kamera (figuren.js)
+    FIGS.forEach(f=>{if(f.figur)f.figur.schaut=f.id===focused;if(f.id==='chef')return;const busyF=f.special||figNotes(f.id).length;bewege(f.figur,f.id===focused?'Warten':busyF?f.arbeit||'Typing':'Warten',f.zone&&zoneMap[f.zone].examSoon&&f.id!==focused?1.6:1)});
     if(t-lastAmb>2.4&&notes.length&&!switching){lastAmb=t;const b=FIGS.filter(f=>figNotes(f.id).length);if(b.length)pulse(null,b[Math.floor(Math.random()*b.length)].id)}
     if(!locked&&!switching){elevStep(dt);npcs.forEach(n=>npcStep(n,dt,t))}
     npcs.forEach(n=>n.g.visible=!locked&&!switching);
