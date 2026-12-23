@@ -11,6 +11,8 @@ export interface Task {
   /** Uhrzeit, rechts in der Zeile */
   time: string
   min: number
+  /** Ende als Zeitstempel, für die noch offene Zeit */
+  end: number
   zone?: string | null
 }
 
@@ -39,6 +41,7 @@ export function candidates(h: Hud): Task[] {
         meta: [vl ? 'Vorlesung' : 'Lernen', zone].filter(Boolean).join(' · '),
         time: hm(e.start),
         min: Math.max(0, Math.round((e.end - e.start) / 6e4)),
+        end: e.end,
         zone: e.zone,
       }
     })
@@ -76,6 +79,13 @@ export function save(m: Memory) {
     localStorage.setItem(m.sample ? KEY_SAMPLE : KEY, JSON.stringify(m))
     if (!m.sample) (window as unknown as { backupSoon?: () => void }).backupSoon?.()
   } catch {}
+}
+
+/** Minuten, die von den offenen Terminen heute noch vor einem liegen. Vergangenes zählt nicht mehr, ganztägige Termine auch nicht. */
+export function minutesLeft(rows: PlanRow[], now: number): number {
+  return rows
+    .filter((r) => !r.done && r.min < 1440)
+    .reduce((a, r) => a + Math.max(0, Math.min(r.min, Math.round((r.end - now) / 6e4))), 0)
 }
 
 export interface PlanRow extends Task {

@@ -101,7 +101,7 @@ normalen Juratower und bekommt keine Updates.
 
 Im Gericht liegt links der Fallplan: die Übungsfälle für heute, darunter was von früheren Tagen noch offen ist
 und die nächsten Tage. Jeder Fall zeigt Kurzfassung, Schwerpunkte, Hinweis und passende Buchfälle, dazu
-„Fall öffnen“, „Lösung zeigen“ (öffnet den Link im Browser) und „Erledigt“. Ein erledigter Fall zählt als Lerntag.
+„Fall öffnen“, „Lösung zeigen“ (nur mit eigenem Link zur Lösung; beide öffnen den Browser) und „Erledigt“. Ein erledigter Fall zählt als Lerntag.
 
 **Monat einlesen:** Unten im Gericht „Fallheft einlesen (PDF)“ wählen. Die App liest das Heft selbst aus, ohne
 Internet: Tagesüberschriften wie „17. Dezember“, darunter je Fall eine Zeile mit Kürzel, Rechtsgebiet und Titel
@@ -144,14 +144,18 @@ Mann und Frau sind Modelle mit Skelett (`figur_mann.glb`, `figur_frau.glb`, Blen
 `export_figuren_app.py`). `figuren.js` färbt Haut, Haare und Anzug je Figur ein; der Anzug hat die Farbe des Rechtsgebiets.
 Ob Mann oder Frau, ergibt sich aus Anrede oder Vornamen. Wer Akten hat, tippt, vor einer Klausur schneller; sonst wird gewartet.
 
-## Heute und Wackelig
+## Heute
 
-Die Karte „Heute“ (React, `web/src/features/today`) stellt jeden Tag bis zu vier Aufgaben
-zusammen: fällige Anki-Karten, das wackeligste Thema abfragen, die am längsten liegende Akte
-wiederholen, die Fehlerakte. Was heute gezeigt wurde, bleibt stehen; fällt es aus den
-Vorschlägen, gilt es als erledigt, sonst hakt man es ab. „Wackelig“ zeigt die fünf Akten mit
-den meisten Punkten aus Fehlerakte, langer Pause, Lernstand und naher Klausur
-(`weakTopics` in office.js); Dr. Brandt kann sie gesammelt abfragen.
+Die Karte „Heute“ (React, `web/src/features/today`) zeigt nur, was heute im Kalender steht: bis zu sechs
+Termine zum Lernen, zu einem Rechtsgebiet oder zu einer Vorlesung, in zeitlicher Reihenfolge. Abgehakt wird
+von Hand. „Noch … h“ zählt nur die Zeit, die bei offenen Terminen noch vor einem liegt.
+
+Die fünf wackeligsten Akten (`weakTopics` in office.js) ergeben sich aus langer Pause, Lernstand und naher
+Klausur. Der Kanzleichef fragt sie auf Wunsch gesammelt ab.
+
+## Tastatur
+
+⌘K springt in die Suche, 1 bis 3 wechseln die Ansicht. Beim Abfragen deckt die Leertaste auf, 1 bis 3 bewerten.
 
 ## Kamera und Umgebung
 

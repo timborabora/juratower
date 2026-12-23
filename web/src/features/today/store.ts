@@ -10,6 +10,8 @@ export interface Weak {
 export interface Hud {
   name: string
   sample: boolean
+  /** Beispieldaten, weil weder Vault noch Notion verbunden ist */
+  demo?: boolean
   locked: boolean
   streak: { n: number; today: boolean; week: { on: boolean; today: boolean; label: string }[] }
   ankiOk: boolean
@@ -45,5 +47,9 @@ type Legacy = {
   openFig(id: string): void
   openSek(): void
   markLearned(): void
+  /** taste: per Tastatur ausgelöst, dann wandert der Fokus ins Seitenfenster */
+  openGeb(act: 'court' | 'lib' | 'park', taste?: boolean): void
+  openRaum(zone: string, taste?: boolean): void
+  openEinst(tab: string): void
 }
 export const act = () => window.legacy as unknown as Partial<Legacy> | undefined

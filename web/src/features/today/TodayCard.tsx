@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { hud, act } from './store'
-import { load, plan, save, type PlanRow } from './plan'
+import { load, minutesLeft, plan, save, type PlanRow } from './plan'
 
 const EASE = [0.32, 0.72, 0, 1] as const
 
@@ -13,13 +13,19 @@ function run(r: PlanRow) {
   if (r.ref) a?.openFig?.(r.ref)
 }
 
-/** Karte „Heute“: Tagesplan mit bis zu vier Aufgaben, darüber die Lernserie. */
+/** Karte „Heute“: die Termine des Tages aus dem Kalender, darüber die Lernserie. */
 export function TodayCard() {
   const h = hud.use((s) => s.d)
   const host = document.getElementById('todayCard')
   const [mem, setMem] = useState(() => load(h?.sample ?? false))
 
   const res = useMemo(() => (h ? plan(h, mem.sample === h.sample ? mem : load(h.sample)) : null), [h, mem])
+  // „noch … h“ läuft mit der Uhr mit
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 60_000)
+    return () => window.clearInterval(t)
+  }, [])
   // Gezeigte Aufgaben für den Tag merken
   useEffect(() => {
     if (!res) return
@@ -32,7 +38,7 @@ export function TodayCard() {
   if (!host || !h || !res) return null
   const rows = res.rows
   const done = rows.filter((r) => r.done).length
-  const left = rows.filter((r) => !r.done).reduce((a, r) => a + r.min, 0)
+  const left = minutesLeft(rows, now)
 
   const toggle = (r: PlanRow) => {
     if (r.auto) return
@@ -117,7 +123,7 @@ export function TodayCard() {
             <motion.div className="h-full rounded-full bg-foreground" animate={{ width: `${(done / rows.length) * 100}%` }} transition={{ duration: 0.5, ease: EASE }} />
           </div>
           <span className="text-xs text-muted-foreground">
-            {done === rows.length ? 'Alles erledigt. Stark!' : `${done} von ${rows.length} erledigt · noch ${left >= 60 ? `${(left / 60).toLocaleString('de-DE', { maximumFractionDigits: 1 })} h` : `${left} Min.`}`}
+            {done === rows.length ? 'Alles erledigt. Stark!' : `${done} von ${rows.length} erledigt${left ? ` · noch ${left >= 60 ? `${(left / 60).toLocaleString('de-DE', { maximumFractionDigits: 1 })} h` : `${left} Min.`}` : ''}`}
           </span>
         </div>
       )}

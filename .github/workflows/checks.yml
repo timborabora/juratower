@@ -85,9 +85,12 @@ jobs:
       - name: Größe der Oberfläche
         run: |
           du -ch dist/* | tail -1
-          SIZE=$(du -sk dist | cut -f1)
-          echo "Oberfläche: ${SIZE} KB"
-          if [ "$SIZE" -gt 4096 ]; then echo "::warning::Die Oberfläche ist größer als 4 MB."; fi
+          # Die 3D-Modelle machen den größten Teil aus und werden getrennt gezählt
+          MODELLE=$(du -sk dist/legacy/modelle | cut -f1)
+          SIZE=$(( $(du -sk dist | cut -f1) - MODELLE ))
+          echo "Oberfläche ohne Modelle: ${SIZE} KB, Modelle: ${MODELLE} KB"
+          if [ "$SIZE" -gt 5120 ]; then echo "::warning::Die Oberfläche ist ohne Modelle größer als 5 MB."; fi
+          if [ "$MODELLE" -gt 24576 ]; then echo "::warning::Die 3D-Modelle sind größer als 24 MB."; fi
           JS=$(du -ck dist/assets/*.js | tail -1 | cut -f1)
           echo "React-Teil: ${JS} KB"
           if [ "$JS" -gt 600 ]; then echo "::warning::Der React-Teil ist größer als 600 KB."; fi

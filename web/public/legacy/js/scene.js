@@ -302,7 +302,7 @@ function applySky(){
 }
 
 /* --- HTML-Schilder --- */
-function makeLabel(f){const el=document.createElement('div');el.className='lb'+(f.special?' big':'');el.style.setProperty('--c',f.c);labelsEl.appendChild(el);f.el=el;el.onclick=()=>openFig(f.id)}
+function makeLabel(f){const el=document.createElement('button');el.type='button';el.className='lb'+(f.special?' big':'');el.style.setProperty('--c',f.c);labelsEl.appendChild(el);f.el=el;el.onclick=e=>{openFig(f.id);if(!e.detail)fokusPanel()}}
 FIGS.forEach(makeLabel);
 const coreEl=document.createElement('div');coreEl.className='lb big';labelsEl.appendChild(coreEl);coreEl.onclick=()=>openVault();
 

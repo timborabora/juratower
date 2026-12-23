@@ -1,6 +1,8 @@
 /* ================= Panel ================= */
 const panel=$('panel'),pt=$('pt'),ps=$('ps'),pb=$('pb'),pf=$('pf');let panelMode=null;
 $('pc').onclick=closePanel;
+// Nach dem Öffnen per Tastatur: Fokus ins Seitenfenster, damit es mit Tab dort weitergeht
+function fokusPanel(){if($('ctx').classList.contains('detail'))($('panel').classList.contains('pback')?$('pbk'):$('pc')).focus()}
 function closePanel(){$('ctx').classList.remove('detail');delete panel.dataset.geb;panel.classList.remove('pback');panelMode=null;select(null)}
 const HOME_T=new THREE.Vector3(0,-3,0);let camAnim=null,focused=null;
 function flyTo(t,z){const t0=performance.now(),fromT=target.clone(),fromZ=cam.zoom,dur=reduce?0:650;
@@ -15,6 +17,7 @@ function grp(icon,title,count,inner){return `<section class="grp"><div class="gh
 function evItem(e){const z=LAW.find(x=>x.id===e.zone);return `<div class="item evi${z?' zf':''}"${z?` style="--zc:${z.c}"`:''}>${z?zIco(z.id):`<span class="ii" style="--ic:var(--mute)">${pic('cal')}</span>`}<span class="it"><strong>${esc(e.title)}</strong><small>${esc(fDate(e.start))} · ${e.allDay?'ganztägig':esc(fTime(e.start))+' Uhr'}</small></span></div>`}
 // Akte als Fläche in der Farbe ihres Rechtsgebiets, mit dessen Symbol
 function noteItem(n){const fz=n.fig&&n.fig!=='sek'&&figOf(n.fig),z=fz&&LAW.find(x=>x.id===fz.zone);return `<button class="item ni${z?' zf':''}" data-n="${esc(n.title)}"${z?` style="--zc:${z.c}"`:''}>${z?zIco(z.id):`<span class="ii">${pic('file')}</span>`}<span class="it"><strong>${esc(n.title)}</strong><small>${pillFor(n.status)}${esc(n.fig==='sek'?'Posteingang':figOf(n.fig).name)}${n.sem!==floor?' · '+n.sem+'. Sem.':''}${isDue(n)?' · Wiederholung fällig':''}</small></span></button>`}
+const pdfItem=(p,i)=>`<button class="item ni" data-pdf="${i}"><span class="ii">${pic('pdf')}</span><span class="it"><strong>${esc(p.name.replace(/\.pdf$/i,''))}</strong><small>${esc(p.dir)}${fNum(p.mb)} MB</small></span></button>`;
 function bind(){pb.querySelectorAll('[data-n]').forEach(b=>{b.onclick=()=>openNote(b.dataset.n);b.classList.toggle('on',!!(typeof rd!=='undefined'&&rd.note&&rd.note.title===b.dataset.n))})}
 // zone: Symbol des Rechtsgebiets oben links neben dem Titel (Raum- und Personen-Seite)
 function show(t,s,h,foot='',zone){
@@ -48,7 +51,7 @@ function openFig(id){
   const list=figNotes(id),up=floor===curSem?EV.filter(e=>e.fig===id&&e.end>=new Date()).slice(0,3):[];
   const m0=monday(T0),wkS=sessions.filter(x=>x.fig===id&&x.start>=+m0&&x.start<+addD(m0,7)),wkH=wkS.reduce((a,x)=>a+(x.end-x.start)/36e5,0);
   const wkL=learnLog.filter(x=>x.fig===id&&x.at>=+m0&&x.at<+addD(m0,7)).sort((a,b)=>a.at-b.at);
-  const mine=running&&running.fig===id,hasAnki=ankiOk&&decksFor(f.zone,id).length,due=dueFig[id]||0;
+  const mine=running&&running.fig===id,hasAnki=ankiOk&&decksFor(f.zone,id).length,due=dueFig[id]||0,ankiZu=!!T&&!ankiOk&&(cfg.ankiDa||Object.keys(cfg.deckMap||{}).length>0);
   let h='';
   // 1. Lernzeit läuft: stoppen und gleich notieren, woran gearbeitet wurde
   if(mine){const min=Math.max(1,Math.round(runMs()/60000)),pz=runPaused();
@@ -70,7 +73,7 @@ function openFig(id){
   if(nx)h+=`<div class="pnx" style="--zc:${z.c}">${pic('cal')}<span><b>${esc(nx.title)}</b><small>${esc(fDate(nx.start))} · ${nx.allDay?'ganztägig':esc(fTime(nx.start))+' Uhr'}</small></span></div>`;
   // 3. Aktionen
   h+=`<div class="pacts">`+
-    (hasAnki?paBtn('ankiHere','anki','In Anki lernen',due?`${due} ${due===1?'Karte':'Karten'} fällig`:'nichts fällig','anki'):'')+
+    (hasAnki?paBtn('ankiHere','anki','In Anki lernen',due?`${due} ${due===1?'Karte':'Karten'} fällig`:'nichts fällig','anki'):ankiZu?paBtn('ankiNeu','anki','Anki ist zu','Öffnen, dann hier klicken','anki'):'')+
     (mine?'':paBtn('timeHere','play','Lernzeit starten',running?`stoppt ${figOf(running.fig).name}`:''))+
     `</div>`;
   // 4. Diese Woche zu diesem Thema
@@ -82,13 +85,14 @@ function openFig(id){
   if(up.length>1)h+=grp('clock','Danach geplant',null,up.slice(1).map(evItem).join(''));
   const sk=figPdfs(id);
   if(list.length)h+=grp('folder','Vorlesungen',list.length,list.map(noteItem).join(''));
-  if(sk.length)h+=grp('pdf','Skripte',sk.length,sk.map(p=>`<button class="item ni" data-pdf="${pdfs.indexOf(p)}"><span class="ii">${pic('pdf')}</span><span class="it"><strong>${esc(p.name.replace(/\.pdf$/i,''))}</strong><small>${esc(p.dir)}${fNum(p.mb)} MB</small></span></button>`).join(''));
+  if(sk.length)h+=grp('pdf','Skripte',sk.length,sk.map(p=>pdfItem(p,pdfs.indexOf(p))).join(''));
   if(!list.length&&!sk.length)h+='<p class="note">Hier liegt in diesem Semester nichts.</p>';
   show(personName(id),`${f.name} · ${z.name}`,h,'',f.zone);
   panel.classList.add('pback');$('pbk').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>${esc(z.name)}`;
   $('pbk').setAttribute('aria-label','Zurück zu '+z.name);$('pbk').onclick=()=>backToZone(f.zone);
   pb.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>openPdf(pdfs[+b.dataset.pdf]));
   $('ankiHere')&&($('ankiHere').onclick=async()=>{const b=$('ankiHere');b.disabled=true;try{await reviewIn(f.zone,id)}finally{b.disabled=false}});
+  $('ankiNeu')&&($('ankiNeu').onclick=async()=>{$('ankiNeu').disabled=true;await refreshAnki();if(!ankiOk)toast('Anki antwortet noch nicht. Ist es geöffnet?')});
   $('timeHere')&&($('timeHere').onclick=()=>{if(running)stopTimer();startTimer(id);openFig(id)});
   const stop=withNote=>{const t=withNote?$('stopNote').value.trim():'';if(t)addLearnNote(t);stopTimer();if(t)toast('Gestoppt und notiert');openFig(id)};
   $('stopSave')&&($('stopSave').onclick=()=>stop(true));$('stopOnly')&&($('stopOnly').onclick=()=>stop(false));
@@ -102,6 +106,7 @@ function openFig(id){
 // Zurück zur Raumübersicht: Kamera auf den Raum, Raum-Panel öffnen (wie ein Klick auf den Raum)
 function backToZone(zid){const z=zoneMap[zid];if(!z)return;select(null);focused='zone:'+zid;flyTo(new THREE.Vector3(z.x*WS,.6,z.z*WS),2.1);openZone(zid)}
 // Übersicht eines Rechtsgebiets: alle Themen des Raums mit Stand, Akten, Skripten und Karten
+const stundenText=(ist,plan)=>`${fNum(ist)} h gelernt`+(plan?`, ${fNum(plan)} h geplant`:'');
 function openZone(zid){if(locked)return;const z=zoneMap[zid];if(!z)return;panelMode=()=>openZone(zid);
   const figs=FIGS.filter(f=>f.zone===zid&&!f.hidden),zn=zoneNotes(zid),pdfsZ=figs.reduce((a,f)=>a+figPdfs(f.id).length,0),ex=exams().find(e=>e.zone===zid),m0=monday(T0);
   const due=dueZone[zid]||0,up=floor===curSem?EV.filter(e=>e.zone===zid&&e.end>=new Date()&&e.kind!=='exam').slice(0,3):[];
@@ -110,7 +115,7 @@ function openZone(zid){if(locked)return;const z=zoneMap[zid];if(!z)return;panelM
   h+=grp('folder','Themen im Raum',figs.length,figs.map(f=>{const n=figNotes(f.id),sk=figPdfs(f.id).length,p=n.length?pct(n):0,d=dueFig[f.id]||0;
     return `<button class="item zt zf" data-zf="${f.id}" style="--zc:${z.c}">${zIco(zid)}<span class="it"><strong>${esc(f.name)}</strong><small>${esc(personName(f.id))} · ${n.length} Vorlesung${n.length===1?'':'en'}${sk?' · '+sk+' Skript'+(sk===1?'':'e'):''}${ankiOk&&d?' · '+d+' Karten':''}</small><i class="zbar"><i style="width:${p}%"></i></i></span><em>${n.length?p+' %':''}</em></button>`}).join('')||'<p class="note">In diesem Semester sitzt hier niemand.</p>');
   if(up.length)h+=grp('clock','Als Nächstes',null,up.map(evItem).join(''));
-  if(floor===curSem)h+=`<p class="note" style="margin-top:4px">${fNum(actualHours(m0,addD(m0,7),zid))} von ${fNum(lernHours(zid,m0,addD(m0,7)))} h Lernzeit diese Woche.</p>`;
+  if(floor===curSem)h+=`<p class="note" style="margin-top:4px">Diese Woche ${stundenText(actualHours(m0,addD(m0,7),zid),lernHours(zid,m0,addD(m0,7)))}.</p>`;
   h+=`<div style="margin-top:8px">${ankiOk&&decksFor(zid).length?`<button class="ghost" id="zAnki">Anki-Karten abfragen</button>`:''}</div>`;
   show(z.name,`${floor}. Semester · ${figs.length} ${figs.length===1?'Thema':'Themen'}`,h,'',zid);
   pb.querySelectorAll('[data-zf]').forEach(b=>b.onclick=()=>openFig(b.dataset.zf));
@@ -186,13 +191,20 @@ function openNote(title,from){
   openNoteReader(n)}
 $('q').addEventListener('input',e=>{
   const q=e.target.value.trim().toLowerCase();if(!q){FIGS.forEach(f=>f.el.classList.remove('dim'));return}
-  const hits=notesAll.filter(n=>(n.title+' '+n.body+' '+n.tags.join(' ')).toLowerCase().includes(q));
+  // Treffer im Titel zuerst, am Anfang des Titels ganz oben; danach Treffer im Text. Skripte (PDFs) gehören dazu.
+  const rang=t=>{const i=t.toLowerCase().indexOf(q);return i<0?2:i?1:0},nachTitel=(a,b)=>a.r-b.r||a.t.localeCompare(b.t,'de');
+  const hits=notesAll.filter(n=>(n.title+' '+n.body+' '+n.tags.join(' ')).toLowerCase().includes(q)).map(n=>({n,t:n.title,r:rang(n.title)})).sort(nachTitel).map(x=>x.n);
+  const sk=pdfs.map((p,i)=>({p,i,t:p.name,r:rang(p.name)})).filter(x=>x.r<2).sort(nachTitel),zahl=hits.length+sk.length;
   const figs=new Set(hits.filter(n=>n.sem===floor).map(n=>n.fig));FIGS.forEach(f=>f.el.classList.toggle('dim',!figs.has(f.id)));
-  select(null);panelMode=null;show(`Suche: ${e.target.value.trim()}`,`${hits.length} Treffer in allen Semestern`,hits.map(noteItem).join('')||'<p class="note">Nichts gefunden.</p>');
+  select(null);panelMode=null;show(`Suche: ${e.target.value.trim()}`,zahl?`${zahl} Treffer in allen Semestern`:'Kein Treffer',
+    hits.map(noteItem).join('')+(sk.length?grp('pdf','Skripte',sk.length,sk.slice(0,40).map(x=>pdfItem(x.p,x.i)).join('')):'')
+    ||`<p class="note">Zu „${esc(e.target.value.trim())}“ steht in deinen Akten und Skripten nichts. Gesucht wird in Titel, Text und Tags, bei Skripten im Dateinamen.</p>`);
+  pb.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>openPdf(pdfs[+b.dataset.pdf]));
 });
 
 /* ================= Sekretariat ================= */
 let sekTab='brief';
+const inTagen=d=>daysTo(d)<=0?'heute':`in ${daysTo(d)} ${daysTo(d)===1?'Tag':'Tagen'}`;
 function openSek(tab){
   if(locked)return;if(tab)sekTab=tab;select('sek');panelMode=()=>openSek();
   const name=personName('sek'),hr=new Date().getHours(),greet=hr<11?'Guten Morgen':hr<18?'Guten Tag':'Guten Abend';
@@ -205,15 +217,15 @@ function openSek(tab){
       const tl=todayEv();
       h+=`<p style="margin:0 0 2px;font-size:20px;font-weight:600;letter-spacing:-.01em">${greet}, ${esc(nm())}.</p><p style="margin:0 0 6px;color:var(--mute)">${esc(T0.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}))}</p>`;
       h+=`<div class="sec">Heute</div>`+(tl.length?tl.map(evRow).join(''):'<p style="margin:0;color:var(--mute)">Nichts eingetragen.</p>');
-      if(ex)h+=`<div class="sec">Nächste Klausur</div><p style="margin:0;font-size:15px"><strong style="color:var(--exam)">${esc(ex.title)}</strong> in ${daysTo(ex.start)} Tagen. ${ex.zone?examPlan(ex):''}</p>`;
+      if(ex)h+=`<div class="sec">Nächste Klausur</div><p style="margin:0;font-size:15px"><strong style="color:var(--exam)">${esc(ex.title)}</strong> ${inTagen(ex.start)}. ${ex.zone?examPlan(ex):''}</p>`;
       h+=`<div class="sec">Erledigen</div><div>${ankiOk?`<button class="ghost" id="sAnki">${ankiDueTotal()} Anki-Karten</button>`:''}<button class="ghost" id="sTimer">${running?'Lernzeit läuft':'Lernzeit starten'}</button></div>`;
-    }else h+=`<p style="margin:0 0 10px">Archiv des ${floor}. Semesters (${esc(semLabel(floor))}). ${notes.length} Akten, ${pct(notes)} % gelernt.</p>`;
+    }else h+=`<p style="margin:0 0 10px">Archiv des ${floor}. Semesters (${esc(semLabel(floor))}). ${notes.length} ${notes.length===1?'Akte':'Akten'}, ${pct(notes)} % gelernt.</p>`;
     h+=`<div class="sec">Wiederholung fällig · ${due.length}</div>`+(due.length?due.slice(0,6).map(noteItem).join(''):'<p style="margin:0;color:var(--mute)">Alles frisch wiederholt.</p>');
     if(post.length)h+=`<p class="note" style="margin-top:14px">${post.length} ${post.length===1?'Akte':'Akten'} im Posteingang, ohne Rechtsgebiet.</p>`;
   }
   if(sekTab==='timer'){
     const m0=monday(T0);h+=`<p style="margin:0 0 10px">Woran arbeitest du, ${esc(nm())}?</p>`+(running?`<p class="note">Läuft seit ${esc(fTime(new Date(running.start)))} Uhr: ${esc(figOf(running.fig).name)}</p><button class="act" id="sStopp">Stoppen und speichern</button>`:`<div class="f2"><select class="w" id="tFig" aria-label="Thema">${FIGS.filter(f=>!f.special).map(f=>`<option value="${f.id}">${esc(zoneMap[f.zone].name)} · ${esc(f.name)}</option>`).join('')}</select><button class="w" id="tStart">Lernzeit starten</button></div>`)+`<div id="learnLogAdd"></div>`;
-    h+=`<div class="sec">Diese Woche</div>`+LAW.map(z=>`<div class="zrow" style="--c:${z.c}"><div class="top"><span>${esc(z.name)}</span><span>${fNum(actualHours(m0,addD(m0,7),z.id))} / ${fNum(lernHours(z.id,m0,addD(m0,7)))} h</span></div><div class="stk"><i style="width:${Math.min(100,actualHours(m0,addD(m0,7),z.id)/Math.max(.01,lernHours(z.id,m0,addD(m0,7)))*100)}%;background:${z.c}"></i></div></div>`).join('')+`<p style="font-size:12.5px;color:var(--mute)">gelernt / geplant</p><div id="learnLogWeek"></div>`;
+    h+=`<div class="sec">Diese Woche</div>`+LAW.map(z=>`<div class="zrow" style="--c:${z.c}"><div class="top"><span>${esc(z.name)}</span><span>${stundenText(actualHours(m0,addD(m0,7),z.id),lernHours(z.id,m0,addD(m0,7)))}</span></div><div class="stk"><i style="width:${Math.min(100,actualHours(m0,addD(m0,7),z.id)/Math.max(.01,lernHours(z.id,m0,addD(m0,7)))*100)}%;background:${z.c}"></i></div></div>`).join('')+`<div id="learnLogWeek"></div>`;
   }
   if(sekTab==='termine'){
     const xs=semExams(floor);
@@ -221,7 +233,7 @@ function openSek(tab){
     h+=`<div class="sec">Klausuren im ${floor}. Semester</div>`+(xs.length?xs.map(evRow).join(''):'<p style="margin:0;font-size:14px;color:var(--mute)">Keine Klausuren eingetragen.</p>');
     h+=examForm('exForm','red');
     const man=manualExams.filter(x=>semOfDate(new Date(x.d))===floor);
-    if(man.length)h+=`<div class="sec">Selbst eingetragen</div>`+man.map(x=>`<div class="grow"><div class="x">${esc(x.t)}<small>${esc(x.d)} · ${esc(x.h)}</small></div><button class="ghost" data-x="${esc(x.id)}">Löschen</button></div>`).join('');
+    if(man.length)h+=`<div class="sec">Selbst eingetragen</div>`+man.map(x=>`<div class="grow"><div class="x">${esc(x.t)}<small>${esc(fDate(new Date(x.d+'T00:00')))} · ${esc(x.h)} Uhr</small></div><button class="ghost" data-x="${esc(x.id)}">Löschen</button></div>`).join('');
     h+=`<div class="sec">Wochenplan</div><button class="ghost" id="openWeek">Wochenplan öffnen</button>`;
   }
   if(sekTab==='noten'){
@@ -243,7 +255,7 @@ function openSek(tab){
   dispatchEvent(new CustomEvent('jt:panel'));
   pb.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openSek(b.dataset.t));
   bindExamForm('exForm');
-  pb.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{manualExams=manualExams.filter(x=>x.id!==b.dataset.x);store.set('kanzlei.exams',manualExams);refreshAll()});
+  pb.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>dropExam(b.dataset.x));
   pb.querySelectorAll('[data-g]').forEach(i=>i.onchange=()=>{let v=i.value===''?'':Math.max(0,Math.min(18,Math.round(+i.value)));grades[i.dataset.g]=v;store.set('kanzlei.grades',grades);renderTimeline();openSek()});
   $('openWeek')&&($('openWeek').onclick=openWeek);
   pb.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>openPdf(pdfs[+b.dataset.pdf]));
@@ -271,32 +283,40 @@ function drawCard(){const p=cardPool(chatTopic);if(!p.length){card=null;return}
 function todayAdvice(){
   const out=[],ex=exams()[0];
   if(ankiOk&&ankiDueTotal()){const z=LAW.slice().sort((a,b)=>(dueZone[b.id]||0)-(dueZone[a.id]||0))[0];out.push(`<strong>${ankiDueTotal()} Anki-Karten</strong> abarbeiten${dueZone[z.id]?`, die meisten in ${esc(z.name)}`:''}.`)}
-  if(ex&&ex.zone&&daysTo(ex.start)<=28){const zn=notesAll.filter(n=>n.sem===ex.sem&&zoneOfFig(n.fig)===ex.zone&&n.status!=='sitzt');const d=Math.max(1,daysTo(ex.start));
-    out.push(`<strong>${esc(ex.title)}</strong> in ${daysTo(ex.start)} Tagen: heute ${Math.max(1,Math.ceil(zn.length/d))} von ${zn.length} offenen Akten dafür abfragen.`)}
+  if(ex&&ex.zone&&daysTo(ex.start)<=28){const zn=examNotes(ex).filter(n=>n.status!=='sitzt');if(zn.length){const d=Math.max(1,daysTo(ex.start));
+    out.push(`<strong>${esc(ex.title)}</strong> ${inTagen(ex.start)}: heute ${Math.max(1,Math.ceil(zn.length/d))} von ${zn.length} offenen Akten dafür abfragen.`)}}
   const due=notesAll.filter(isDue).sort((a,b)=>(a.rep||0)-(b.rep||0)).slice(0,3);
   if(due.length)out.push(`Wiederholen: ${due.map(n=>esc(n.title)).join(', ')}.`);
   const weak=LAW.map(z=>({z,p:pct(zoneNotes(z.id,notesAll.filter(n=>n.sem===curSem))),n:notesAll.filter(n=>n.sem===curSem&&zoneOfFig(n.fig)===z.id).length})).filter(x=>x.n).sort((a,b)=>a.p-b.p)[0];
   if(weak)out.push(`Am schwächsten ist ${esc(weak.z.name)} mit ${weak.p} %. Eine Runde Karteikarten dort lohnt sich.`);
   return out}
+/* Karteikarten per Tastatur, wie in Anki: Leertaste deckt auf, 1 bis 3 bewerten. Läuft vor den Ansichts-Tasten 1, 2, 3 aus start.js. */
+document.addEventListener('keydown',e=>{
+  if(!card||panelMode!==chefMode||view!=='kanzlei'||ankiQ||sheetMode||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
+  const t=e.target;if(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
+  let b=null;
+  if(!card.shown&&(e.key===' '||e.key==='Enter')&&!t.closest('button,a,summary'))b=$('reveal');
+  else if(card.shown&&/^[1-3]$/.test(e.key))b=pb.querySelectorAll('[data-r]')[+e.key-1];
+  if(b){e.preventDefault();e.stopImmediatePropagation();b.click()}},true);
 function openChef(topic,startQuiz){
   if(locked)return;select('chef');panelMode=chefMode;
   if(topic!==undefined){chatTopic=typeof topic==='string'?{fig:topic}:topic;card=null}
   if(startQuiz&&!card)drawCard();
   const cur=notesAll.filter(n=>n.sem===curSem),ex=exams()[0];
-  let h=`<div class="bigstat"><div><b>${pct(notesAll)} %</b>alles gelernt</div><div><b>${notesAll.filter(isDue).length}</b>fällig</div><div><b>${ex?daysTo(ex.start):'–'}</b>Tage bis Klausur</div></div>`;
+  let h=`<div class="bigstat"><div><b>${pct(notesAll)} %</b>gelernt gesamt</div><div><b>${notesAll.filter(isDue).length}</b>fällig</div><div><b>${ex?daysTo(ex.start):'–'}</b>Tage bis Klausur</div></div>`;
   if(typeof ankiQ!=='undefined'&&ankiQ){h=ankiQuizHtml()}
   else if(card){const n=card.n,f=figOf(n.fig);
-    h+=`<p style="margin:0 0 8px;font-size:13px;color:var(--mute)">Karteikarten · ${esc(topicName(chatTopic))} · heute ${cardCount.ok} saßen, ${cardCount.part} teilweise, ${cardCount.bad} nicht · <button class="back" id="endCards" style="min-height:0;padding:0">beenden</button></p>`;
+    h+=`<p style="margin:0 0 8px;font-size:13px;color:var(--mute)">Karteikarten · ${esc(topicName(chatTopic))} · heute ${cardCount.ok} saßen, ${cardCount.part} teilweise, ${cardCount.bad} nicht</p>`;
     h+=`<div class="msg a"><div class="who">${esc(f.name)} · ${esc(n.sem)}. Semester</div><p style="margin:0 0 8px;font-size:20px;font-weight:600;line-height:1.25;letter-spacing:-.01em">${esc(n.title)}</p>`;
-    if(!card.shown)h+=`<p style="margin:0 0 12px;color:var(--mute)">Erst laut erklären, dann aufdecken.</p><button class="act" id="reveal">Aufdecken</button>`;
-    else h+=`<div class="md" style="border-top:1px solid var(--line);padding-top:10px">${md(n.body)}</div><p style="margin:10px 0 8px;font-weight:700">Wie war's?</p><button class="act" data-r="ok">Saß</button> <button class="ghost" data-r="part">Teilweise</button> <button class="ghost" data-r="bad">Saß nicht</button>`;
-    h+=`</div>`;
+    if(!card.shown)h+=`<p style="margin:0 0 12px;color:var(--mute)">Erst laut erklären, dann aufdecken.</p><button class="act" id="reveal">Aufdecken <kbd>Leertaste</kbd></button>`;
+    else h+=`<div class="md" style="border-top:1px solid var(--line);padding-top:10px">${md(n.body)}</div><p style="margin:10px 0 8px;font-weight:700">Wie war's?</p><div class="aease drei">${[['bad','Saß nicht','e1'],['part','Teilweise','e2'],['ok','Saß','e3']].map(([r,l,c],i)=>`<button type="button" class="ab ${c}" data-r="${r}"><b>${l}</b><kbd>${i+1}</kbd></button>`).join('')}</div>`;
+    h+=`</div><button type="button" class="ghost" id="endCards" style="margin-top:12px">Runde beenden</button>`;
   }else{
     h+=`<p style="margin:0 0 8px;font-size:20px;font-weight:600;letter-spacing:-.01em">Setz dich, ${esc(nm())}.</p><div class="sec" style="margin-top:4px">Heute dran</div>`;
     const adv=todayAdvice();h+=adv.length?`<ol style="padding-left:20px;margin:0 0 12px">${adv.map(a=>`<li style="font-size:15px;margin-bottom:4px">${a}</li>`).join('')}</ol>`:`<p style="color:var(--mute)">Nichts Dringendes, ${esc(nm())}.</p>`;
     const weakFig=FIGS.filter(f=>!f.special&&cardPool({fig:f.id}).length).map(f=>({f,p:pct(cardPool({fig:f.id}))})).sort((a,b)=>a.p-b.p)[0];
     h+=`<div class="sec">Abfragen</div><div>${weakFig?`<button class="ghost" data-q="fig:${weakFig.f.id}">Karteikarten ${esc(weakFig.f.name)}</button>`:''}${ex&&ex.zone?`<button class="ghost" data-q="exam">Für ${esc(ex.title)}</button>`:''}${weakTopics().length?`<button class="ghost" data-q="weak">Wackelige Themen</button>`:''}<button class="ghost" data-q="mix">Gemischt</button></div>`;
-    h+=`<div class="f2"><select id="topicSel" class="w" aria-label="Thema">${FIGS.filter(f=>!f.special).map(f=>`<option value="${f.id}">${esc(zoneMap[f.zone].name)} · ${esc(f.name)} (${cardPool({fig:f.id}).length} Akten)</option>`).join('')}</select><button class="w" id="startQ">Karteikarten zu diesem Thema</button></div>`;
+    h+=`<div class="f2"><select id="topicSel" class="w" aria-label="Thema">${FIGS.filter(f=>!f.special).map(f=>`<option value="${f.id}">${esc(zoneMap[f.zone].name)} · ${esc(f.name)} (${(n=>n+(n===1?' Akte':' Akten'))(cardPool({fig:f.id}).length)})</option>`).join('')}</select><button class="w" id="startQ">Karteikarten zu diesem Thema</button></div>`;
     if(ankiOk&&decks.length){const ds=[...decks].sort((x,y)=>((deckStats[y]||{}).review_count||0)+((deckStats[y]||{}).learn_count||0)-((deckStats[x]||{}).review_count||0)-((deckStats[x]||{}).learn_count||0));
       h+=`<div class="sec">Anki-Karten</div><div class="f2"><select id="ankiSel" class="w" aria-label="Anki-Stapel">${ds.map(d=>{const st=deckStats[d]||{},due=(st.review_count||0)+(st.learn_count||0);return `<option value="${esc(d)}">${esc(d.split('::').pop())} · ${due} fällig${st.new_count?' · '+st.new_count+' neu':''}</option>`}).join('')}</select><button class="act w" id="ankiGo">Anki-Karten abfragen</button></div>`}
     if(ankiOk)h+=`<div class="sec">Anki</div><div><button class="ghost" id="cAnki">Anki öffnen</button></div>`;
@@ -305,7 +325,7 @@ function openChef(topic,startQuiz){
   show(chefName(),'Kanzleichef · Abfrage',h);
   if(typeof ankiQ!=='undefined'&&ankiQ)bindAnkiQuiz();$('ankiGo')&&($('ankiGo').onclick=()=>startAnkiQuiz($('ankiSel').value));
   pb.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;
-    chatTopic=q.startsWith('fig:')?{fig:q.slice(4)}:q==='exam'?{zone:ex.zone}:q==='weak'?{weak:true}:null;card=null;drawCard();openChef()});
+    chatTopic=q.startsWith('fig:')?{fig:q.slice(4)}:q==='exam'?(ex.fig&&cardPool({fig:ex.fig}).length?{fig:ex.fig}:{zone:ex.zone}):q==='weak'?{weak:true}:null;card=null;drawCard();openChef()});
   $('startQ')&&($('startQ').onclick=()=>{chatTopic={fig:$('topicSel').value};card=null;drawCard();openChef()});
   $('reveal')&&($('reveal').onclick=()=>{card.shown=true;openChef()});
   $('endCards')&&($('endCards').onclick=()=>{card=null;chatTopic=null;openChef()});
@@ -336,12 +356,12 @@ function renderWeek(){
   h+=`<div class="hcol" style="height:${(H1-H0)*PX}px">${[...Array(H1-H0)].map((_,i)=>i?`<span style="top:${i*PX}px">${H0+i}</span>`:'').join('')}</div>`;
   h+=days.map(d=>{const is=d.getTime()===T0.getTime(),de=evs.filter(e=>sod(e.start).getTime()===d.getTime());
     const bl=de.map(e=>{const z=zoneMap[e.zone];let s=e.allDay?H0:e.start.getHours()+e.start.getMinutes()/60,en=e.allDay?H0+.6:s+(e.end-e.start)/36e5;s=Math.max(H0,s);en=Math.min(H1,Math.max(en,s+.55));
-      const bg=kindColor(e.kind),fg=lum(bg)>.45?'#1f2328':'#fafafa';return `<div class="blk ${e.kind}" data-ev="${EV.indexOf(e)}" tabindex="0" role="button" style="--bg:${bg};--fg:${fg};top:${(s-H0)*PX+3}px;height:${(en-s)*PX-6}px" title="${esc(e.title)}"><b>${esc(e.title)}</b><small>${z?`<i class="zd" style="background:${z.c}" title="${esc(z.name)}"></i>`:''}${e.allDay?'ganztägig':esc(fTime(e.start))+' – '+esc(fTime(e.end))}</small></div>`}).join('');
+      const bg=kindColor(e.kind),fg=lum(bg)>.45?'#1f2328':'#fafafa';return `<div class="blk ${e.kind}" data-ev="${EV.indexOf(e)}" tabindex="0" role="button" style="--bg:${bg};--fg:${fg};top:${(s-H0)*PX+3}px;height:${(en-s)*PX-6}px" title="${esc(e.title)}"><b>${esc(e.title)}</b><small>${z?`<i class="zd" style="background:${z.c}" title="${esc(z.name)}"></i>`:''}${e.allDay?'ganztägig':esc(fTime(e.start))+'<span class="bis">– '+esc(fTime(e.end))+'</span>'}</small></div>`}).join('');
     const nl=is&&now.getHours()>=H0&&now.getHours()<H1?`<div class="nowline" style="top:${(now.getHours()+now.getMinutes()/60-H0)*PX}px"></div>`:'';
     return `<div class="dcol${is?' is':''}" style="height:${(H1-H0)*PX}px">${bl}${nl}</div>`}).join('');
-  $('calB').innerHTML=`<div class="scroll"><div id="week">${h}</div></div><div class="wlg">${CAL_KINDS.map(([k,l])=>`<span><i style="background:${kindColor(k)}"></i>${l}</span>`).join('')}<span class="sepl"></span>${LAW.map(z=>`<span><i class="zd" style="background:${z.c}"></i>${esc(z.name)}</span>`).join('')}<a href="#" id="calCols">Farben ändern</a></div>`;
+  $('calB').innerHTML=`<div class="scroll"><div id="week">${h}</div></div><div class="wlg">${CAL_KINDS.map(([k,l])=>`<span><i style="background:${kindColor(k)}"></i>${l}</span>`).join('')}<span class="sepl"></span>${LAW.map(z=>`<span><i class="zd" style="background:${z.c}"></i>${esc(z.name)}</span>`).join('')}<button type="button" class="tlink" id="calCols">Farben ändern</button></div>`;
   $('calH').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const v=+b.dataset.w;wk=v?addD(wk,v):monday(T0);renderWeek()});
-  $('calCols').onclick=e=>{e.preventDefault();setView('set');setTimeout(()=>{const t=document.querySelector('[data-st=allg]');t&&t.click();const x=$('calColSec');x&&x.scrollIntoView({block:'center'})},40)};
+  $('calCols').onclick=()=>zeigeEinst('darst','calColSec');
   $('calB').querySelectorAll('[data-ev]').forEach(b=>{const o=()=>openEvPop(EV[+b.dataset.ev],b);b.onclick=o;b.onkeydown=k=>{if(k.key==='Enter')o()}});
   renderCalSide();
 }
@@ -359,9 +379,9 @@ function renderCalSide(){
   const list=exams();
   $('calSide').innerHTML=`<h3 style="margin:0 0 8px;font-size:15px;font-weight:600">Klausuren</h3>`+(list.length?list.map(e=>evRow(e).replace('<div class="ev','<div data-ev="'+EV.indexOf(e)+'" class="ev click')).join(''):'<p style="color:var(--mute)">Noch keine eingetragen.</p>')+
     examForm('calEx','')+
-    `<p style="margin:16px 0 0;font-size:12.5px;color:var(--mute)">${events.length?events.length+' Termine aus '+(cals().length+(store.get('kanzlei.ics',[]).length?1:0))+' Kalendern.':'Kein Kalender verbunden.'} <a href="#" id="calSet">Kalender verbinden</a></p>`;
+    `<p style="margin:16px 0 0;font-size:12.5px;color:var(--mute)">${(n=>events.length&&n?`${events.length} ${events.length===1?'Termin':'Termine'} aus ${n===1?'einem Kalender':n+' Kalendern'}.`:'Kein Kalender verbunden.')(cals().length+(store.get('kanzlei.ics',[]).length?1:0))} <button type="button" class="tlink" id="calSet">Kalender verbinden</button></p>`;
   $('calSide').querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>openEvPop(EV[+b.dataset.ev],b));
-  $('calSet').onclick=e=>{e.preventDefault();setView('set');setTimeout(()=>{const t=document.querySelector('[data-st=daten]');t&&t.click()},30)};
+  $('calSet').onclick=()=>zeigeEinst('kal');
   bindExamForm('calEx');
 }
 

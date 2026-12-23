@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 import { motion } from 'motion/react'
 import { createStore } from '@/lib/store'
+import { act } from './store'
 import { ZoneIcon } from '@/components/ZoneIcon'
 
 interface Zone {
@@ -29,6 +30,8 @@ declare global {
 const learn = createStore<{ d: Learn | null }>({ d: window.__jtLearn ?? null })
 window.addEventListener('jt:learn', (e) => learn.set({ d: (e as CustomEvent<Learn>).detail }))
 
+// Kurzform, damit der Name in der schmalen Karte ganz zu lesen ist
+const SHORT: Record<string, string> = { oeff: 'Öff. Recht' }
 const EASE = [0.32, 0.72, 0, 1] as const
 const num = (n: number) => n.toLocaleString('de-DE', { maximumFractionDigits: 1 })
 // Auf dunklem Glas: Bogen in der aufgehellten Raumfarbe, leere Spur neutral grau
@@ -47,7 +50,7 @@ export function LearnCard() {
       {d.locked ? (
         <p className="m-0 text-[13px] text-muted-foreground">Noch im Bau.</p>
       ) : (
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <svg
             width="92"
             height="92"
@@ -80,10 +83,18 @@ export function LearnCard() {
           </svg>
           <ul className="m-0 flex min-w-0 flex-1 list-none flex-col gap-1.5 p-0">
             {d.zones.map((z) => (
-              <li key={z.id} className="flex min-w-0 items-center gap-2" title={`${z.sitzt} sitzen, ${z.gelernt} gelernt, ${z.gelesen} gelesen von ${z.n} Akten`}>
-                <ZoneIcon zone={z.id} color={lite(z.c)} size="s" glass />
-                <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{z.name}</span>
-                <span className="flex-none text-[13px] font-semibold tabular-nums">{z.pct} %</span>
+              <li key={z.id} className="min-w-0">
+                <button
+                  type="button"
+                  onClick={(e) => act()?.openRaum?.(z.id, e.detail === 0)}
+                  title={`${z.name}: ${z.sitzt} sitzen, ${z.gelernt} gelernt, ${z.gelesen} gelesen von ${z.n} ${z.n === 1 ? 'Akte' : 'Akten'}`}
+                  aria-label={`${z.name}, ${z.pct} Prozent. Raum öffnen`}
+                  className="-mx-1 flex w-[calc(100%+8px)] min-w-0 cursor-pointer items-center gap-2 rounded-full border-0 bg-transparent px-1 py-0 text-left text-foreground transition-colors hover:bg-muted"
+                >
+                  <ZoneIcon zone={z.id} color={lite(z.c)} size="s" glass />
+                  <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{SHORT[z.id] ?? z.name}</span>
+                  <span className="flex-none text-[13px] font-semibold tabular-nums">{z.pct} %</span>
+                </button>
               </li>
             ))}
           </ul>
@@ -91,7 +102,7 @@ export function LearnCard() {
       )}
       {d.hours && (
         <p className="m-0 text-xs text-muted-foreground">
-          {num(d.hours.act)} von {num(d.hours.goal)} h Lernzeit diese Woche
+          Diese Woche {num(d.hours.act)} h gelernt{d.hours.goal > 0 && `, ${num(d.hours.goal)} h geplant`}
         </p>
       )}
     </div>,

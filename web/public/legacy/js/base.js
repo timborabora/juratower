@@ -129,7 +129,7 @@ function figFromPerson(p){const words=[p.name,...String(p.words||'').split(',')]
   const src=[DEF_KW[p.id],...words].filter(Boolean).join('|');return {id:p.id,name:p.name||'Fach',zone:p.zone,role:p.role||'',sems:(p.sems||[]).map(Number),kw:src?new RegExp(src,'g'):null}}
 const STATUS=[{k:'sitzt',v:1,c:'#16a34a'},{k:'gelernt',v:.66,c:'#84cc16'},{k:'gelesen',v:.33,c:'#f59e0b'},{k:'neu',v:0,c:'#d4d4d4'}];
 const stInfo=s=>STATUS.find(x=>x.k===s)||STATUS[3];
-const pillFor=s=>{const i=stInfo(s);return `<span class="pill" style="background:${i.c}1f;color:${i.k==='neu'?'#525252':i.k==='gelernt'?'#4d7c0f':i.k==='gelesen'?'#b45309':i.c}">${esc(i.k)}</span>`};
+const pillFor=s=>{const i=stInfo(s);return `<span class="pill" style="background:${i.c}1f;color:${i.k==='neu'?'#525252':i.k==='gelernt'?'#3f6212':i.k==='gelesen'?'#92400e':'#166534'}">${esc(i.k)}</span>`};
 
 /* ================= Beispieldaten ================= */
 const SAMPLE=[

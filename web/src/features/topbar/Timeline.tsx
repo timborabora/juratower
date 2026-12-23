@@ -57,13 +57,12 @@ export function Timeline() {
                   className={cn(
                     'relative z-[1] flex h-[30px] min-w-[30px] flex-none cursor-pointer items-center justify-center overflow-hidden rounded-full border-0 bg-transparent px-2.5 font-[inherit] transition-colors duration-200',
                     !on && 'hover:bg-muted',
-                    s.lock && !on && 'opacity-60',
                   )}
                 >
                   <b
                     className={cn(
                       'text-xs font-semibold tabular-nums transition-colors duration-200',
-                      on ? 'text-primary-foreground' : s.cur ? 'text-(--acc)' : s.lock ? 'text-[#a3a3a3]' : 'text-muted-foreground',
+                      on ? 'text-primary-foreground' : s.cur ? 'text-(--acc)' : s.lock ? 'font-normal text-muted-foreground' : 'text-muted-foreground',
                     )}
                   >
                     {s.n}
