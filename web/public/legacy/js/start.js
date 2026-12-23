@@ -31,6 +31,10 @@ function maybeOnboard(){if(cfg.onboarded)return;if(cfg.vault){cfg.onboarded=true
 
 /* ================= Tastenkürzel ================= */
 document.addEventListener('keydown',e=>{
+  // ⌘K (oder Strg+K) springt von überall in die Suche
+  if((e.metaKey||e.ctrlKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k'){if(sheetMode||$('onb').classList.contains('open'))return;
+    e.preventDefault();if(view!=='kanzlei')setView('kanzlei');if(!$('reader').hidden){if(rd.edit||ankiQ)return;closeReader()} // beim Schreiben und Abfragen nicht herausreißen
+    $('q').focus();$('q').select();return}
   const t=e.target;if(e.metaKey||e.ctrlKey||e.altKey||$('onb').classList.contains('open'))return;
   if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
   if(sheetMode)return;
@@ -118,9 +122,12 @@ async function addCal(name,url){const c={id:'c'+Date.now().toString(36),name:nam
 function removeCal(id){if(T)inv('secret_delete',{name:'cal.'+id}).catch(e=>console.warn(e));cfg.cals=cals().filter(c=>c.id!==id);store.set('kanzlei.cal.'+id,[]);saveCfg();rebuildEvents();refreshAll()}
 function removeFileCal(){store.set('kanzlei.ics',[]);rebuildEvents();refreshAll()}
 // Löschen (eigene Einträge) oder Ausblenden (Termine aus Abos)
-function dropEvent(e){if(e.manual){manualExams=manualExams.filter(x=>x.id!==e.manual);store.set('kanzlei.exams',manualExams);toast('Termin gelöscht')}
-  else{hiddenEv.add(evKey(e));store.set('kanzlei.hidden',[...hiddenEv]);toast('Termin ausgeblendet')}
-  closeEvPop();EV=allEvents();refreshAll();if(view==='cal')renderWeek()}
+function dropEvent(e){closeEvPop();if(e.manual)return dropExam(e.manual);
+  const k=evKey(e),neu=()=>{store.set('kanzlei.hidden',[...hiddenEv]);refreshAll()};
+  hiddenEv.add(k);neu();toast('Termin ausgeblendet',{text:'Rückgängig',fn:()=>{hiddenEv.delete(k);neu()}})}
+function dropExam(id){const weg=manualExams.find(x=>x.id===id);if(!weg)return;
+  const neu=l=>{manualExams=l;store.set('kanzlei.exams',manualExams);refreshAll()};
+  neu(manualExams.filter(x=>x!==weg));toast(`„${weg.t}“ gelöscht`,{text:'Rückgängig',fn:()=>neu([...manualExams,weg])})}
 function restoreHidden(){hiddenEv=new Set();store.set('kanzlei.hidden',[]);EV=allEvents();refreshAll()}
 let evPop=null;function closeEvPop(){if(evPop){evPop.remove();evPop=null}}
 function openEvPop(e,anchor){closeEvPop();const r=anchor.getBoundingClientRect(),d=document.createElement('div');d.className='evpop';
@@ -135,6 +142,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&evPop){closeEvPop()
 /* ================= Start ================= */
 rebuildEvents();
 pdfs=SAMPLE_PDFS.map(([name,mb,sem])=>({name,dir:'',mb,sem}));
+if(cfg.theme&&cfg.theme.card==='dunkel'){delete cfg.theme.card;saveCfg()} // das dunkle Thema gibt es nicht mehr
 applyTheme();
 floor=curSem;
 vaultNotes=(SAMPLE.map(([t,folder,st,ago,sem,b])=>parseNote(t,`${sem}. Semester/`+(folder?folder+'/':'')+t+'.md',`---\nstatus: ${st}\n${ago!=null?'wiederholt: '+iso(addD(T0,-ago))+'\n':''}---\n`+b)));rebuildNotes();
@@ -149,7 +157,7 @@ window.legacy={goFloor:n=>goFloor(n),setView:v=>setView(v),
   quizNote:t=>{const n=byTitle.get(String(t).toLowerCase());setView('kanzlei');if(n)openChef({note:n},true);else openChef()},
   quizWeak:()=>{setView('kanzlei');openChef({weak:true},true)},
   ankiQuiz:()=>{setView('kanzlei');openChef();const d=[...decks].sort((x,y)=>((deckStats[y]||{}).review_count||0)+((deckStats[y]||{}).learn_count||0)-((deckStats[x]||{}).review_count||0)-((deckStats[x]||{}).learn_count||0))[0];if(d)startAnkiQuiz(d)},
-  openChef:()=>{setView('kanzlei');openChef()},openFig:id=>{setView('kanzlei');openFig(id)},openSek:()=>{setView('kanzlei');openSek('brief')},
+  openChef:()=>{setView('kanzlei');openChef()},openGeb:(act,taste)=>{openGeb(act);if(taste)fokusPanel()},openRaum:(zid,taste)=>{backToZone(zid);if(taste)fokusPanel()},openEinst:tab=>zeigeEinst(tab),openFig:id=>{setView('kanzlei');openFig(id)},openSek:()=>{setView('kanzlei');openSek('brief')},
   markLearned:()=>{markLearned();renderSide()},
   // Lernnotizen in der Lernzeit (features/learnlog)
   addLearnNote:t=>addLearnNote(t),removeLearnNote:id=>removeLearnNote(id),

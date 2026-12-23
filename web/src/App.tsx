@@ -6,6 +6,7 @@ import { Dock } from '@/features/topbar/Dock'
 import { TodayCard } from '@/features/today/TodayCard'
 import { QuoteCard } from '@/features/today/QuoteCard'
 import { HoverCard } from '@/features/world/HoverCard'
+import { Places } from '@/features/world/Places'
 import { LearnCard } from '@/features/today/LearnCard'
 import { Widgets } from '@/features/today/Widgets'
 import { LearnLog } from '@/features/learnlog/LearnLog'
@@ -37,6 +38,9 @@ export function App() {
       <QuoteCard />
       <LearnCard />
       <Widgets />
+      <Slot host="orte">
+        <Places />
+      </Slot>
       <HoverCard />
       <LearnLog />
     </>

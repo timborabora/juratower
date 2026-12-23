@@ -7,20 +7,23 @@ const HEX=/^#?([0-9a-f]{6})$/i;
 const normHex=v=>{const m=String(v||'').trim().match(HEX);return m?'#'+m[1].toLowerCase():null};
 function shade(hex,f){const n=parseInt(hex.slice(1),16),c=[n>>16,(n>>8)&255,n&255].map(x=>Math.max(0,Math.min(255,Math.round(f<0?x*(1+f):x+(255-x)*f))));return '#'+c.map(x=>x.toString(16).padStart(2,'0')).join('')}
 function lum(hex){const n=parseInt(hex.slice(1),16);return [n>>16,(n>>8)&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)}
+/* Karten mit Text sind immer hell: Eine zu dunkle eigene Farbe wird so weit aufgehellt, dass die dunkle Schrift lesbar bleibt. */
+function helleKarte(hex){for(let i=0;i<40&&lum(hex)<.85;i++)hex=shade(hex,.1);return hex}
 function themeColors(){const th=cfg.theme||{};
   const a=th.accent==='custom'&&normHex(th.accentHex)?normHex(th.accentHex):(ACCENTS.find(x=>x[0]===th.accent)||ACCENTS[0])[2];
   let canvas,stage;if(th.bg==='custom'&&normHex(th.bgHex)){canvas=normHex(th.bgHex);stage=`linear-gradient(180deg,${shade(canvas,-.04)} 0%,${shade(canvas,-.1)} 100%)`}
   else{const b=BGS.find(x=>x[0]===th.bg)||BGS[0];canvas=b[2];stage=b[3]}
-  const card=th.card==='custom'&&normHex(th.cardHex)?normHex(th.cardHex):(CARDS.find(x=>x[0]===th.card)||CARDS[0])[2];
+  const card=th.card==='custom'&&normHex(th.cardHex)?helleKarte(normHex(th.cardHex)):(CARDS.find(x=>x[0]===th.card)||CARDS[0])[2];
   return {a,canvas,stage,card}}
-function applyTheme(){const {a,canvas,stage,card}=themeColors(),r=document.documentElement.style,dark=lum(card)<.3;
-  const set=(o)=>Object.entries(o).forEach(([k,v])=>r.setProperty(k,v));set({'--card':card,'--bg':card,'--muted':shade(card,dark?.09:-.045)});
-  set(dark?{'--ink':'#f5f5f5','--ink2':'#d4d4d4','--mute':'#a3a3a3','--line':'rgb(255 255 255/.13)','--input':'rgb(255 255 255/.2)'}:{'--ink':'#0a0a0a','--ink2':'#404040','--mute':'#737373','--line':'#e5e5e5','--input':'#e5e5e5'});document.documentElement.style.colorScheme=dark?'dark':'light';
+function applyTheme(){const {a,canvas,stage,card}=themeColors(),r=document.documentElement.style;
+  const set=(o)=>Object.entries(o).forEach(([k,v])=>r.setProperty(k,v));set({'--card':card,'--bg':card,'--muted':shade(card,-.045)});
   r.setProperty('--primary',a);r.setProperty('--primary-fg',lum(a)>.45?'#0a0a0a':'#fafafa');r.setProperty('--exam',a);r.setProperty('--acc',a);r.setProperty('--exam-fg',lum(a)>.45?'#0a0a0a':'#fafafa');
   if(typeof calHead!=='undefined')refreshExamDisplay&&refreshExamDisplay();r.setProperty('--canvas',canvas);r.setProperty('--stagebg',stage)}
-const CARDS=[['weiss','Weiß','#ffffff'],['creme','Creme','#fbf7ef'],['nebel','Nebel','#f2f4f7'],['dunkel','Dunkel','#1d2027']];
+const CARDS=[['weiss','Weiß','#ffffff'],['creme','Creme','#fbf7ef'],['nebel','Nebel','#f2f4f7']];
 const customSw=(kind,on,hex)=>`<div class="swc${on?' on':''}"><label class="swb${on?' on':''}"><i style="background:${hex}"><input type="color" data-c${kind} value="${hex}" aria-label="Eigene Farbe wählen"></i>Eigene</label><input class="hexin" data-h${kind} value="${hex}" maxlength="7" spellcheck="false" aria-label="Hex-Code"></div>`;
 let setTab='allg';
+// Von anderen Stellen direkt zu einem Reiter der Einstellungen, auf Wunsch bis zu einem Abschnitt
+function zeigeEinst(tab,abschnitt){setTab=tab;setView('set');const x=abschnitt&&$(abschnitt);if(x)x.scrollIntoView({block:'center'})}
 /* Reiter der Einstellungen: senkrecht mit Symbol, alle im gleichen Abstand, links auf eigener Fläche.
    [Schlüssel, Name, Symbol] */
 const SET_TABS=[
@@ -81,7 +84,7 @@ function renderSetup(){
   const th=cfg.theme||{};
   h+=`</div><div data-sec="darst"><h3>Farben der Oberfläche</h3><p style="margin:0 0 4px;font-size:12.5px;color:var(--mute)">Akzentfarbe</p><div class="sw">${ACCENTS.map(([k,l,c])=>`<button class="swb${(th.accent||'graphit')===k?' on':''}" data-acc="${k}"><i style="background:${c}"></i>${l}</button>`).join('')}${customSw('acc',th.accent==='custom',normHex(th.accentHex)||'#3b82f6')}</div>
   <p style="margin:10px 0 4px;font-size:12.5px;color:var(--mute)">Hintergrund</p><div class="sw">${BGS.map(([k,l,c])=>`<button class="swb${(th.bg||'neutral')===k?' on':''}" data-bg="${k}"><i style="background:${c}"></i>${l}</button>`).join('')}${customSw('bg',th.bg==='custom',normHex(th.bgHex)||'#f5f5f4')}</div>
-  <p style="margin:10px 0 4px;font-size:12.5px;color:var(--mute)">Karten und Flächen mit Text</p><div class="sw">${CARDS.map(([k,l,c])=>`<button class="swb${(th.card||'weiss')===k?' on':''}" data-card="${k}"><i style="background:${c}"></i>${l}</button>`).join('')}${customSw('card',th.card==='custom',normHex(th.cardHex)||'#fafaf9')}</div>
+  <p style="margin:10px 0 4px;font-size:12.5px;color:var(--mute)">Karten und Flächen mit Text</p><div class="sw">${CARDS.map(([k,l,c])=>`<button class="swb${(th.card||'weiss')===k?' on':''}" data-card="${k}"><i style="background:${c}"></i>${l}</button>`).join('')}${customSw('card',th.card==='custom',normHex(th.cardHex)?helleKarte(normHex(th.cardHex)):'#fafaf9')}</div>
   <div id="calColSec"><p style="margin:12px 0 6px;font-size:12.5px;color:var(--mute)">Farben im Kalender</p><div class="kcols">${CAL_KINDS.map(([k,l])=>{const c=kindColor(k),own=!!(cfg.calCols||{})[k];return `<label class="kcol"><i style="background:${c}"><input type="color" data-kc="${k}" value="${c}" aria-label="Farbe für ${l}"></i><span>${l}</span>${own?`<button type="button" class="kreset" data-kr="${k}" aria-label="Farbe für ${l} zurücksetzen">↺</button>`:''}</label>`}).join('')}</div></div>
   <h3>3D-Welt</h3><p style="margin:0 0 4px;font-size:12.5px;color:var(--mute)">Tageszeit</p><div class="tabs">${[['auto','Automatisch nach Uhrzeit'],['tag','Tag'],['abend','Abend'],['nacht','Nacht']].map(([k,l])=>`<button data-sky="${k}" class="${(cfg.sky||'auto')===k?'on':''}">${l}</button>`).join('')}</div>
   <p style="margin:2px 0 4px;font-size:12.5px;color:var(--mute)">Schnee im Winter</p><div class="tabs"><button data-snow="1" class="${cfg.snow!==false?'on':''}">An</button><button data-snow="0" class="${cfg.snow===false?'on':''}">Aus</button></div>
@@ -148,12 +151,12 @@ tags: [strafrecht]
   h+='</div>';
   $('setB').innerHTML=h;
   $('setB').querySelectorAll('[data-sec]').forEach(d=>d.hidden=!(d.dataset.sec===setTab||(setTab==='daten'&&d.dataset.sec==='daten2')));
-  const setCustom=(kind,v,rerender)=>{const h=normHex(v);if(!h)return false;cfg.theme=cfg.theme||{};const kk={acc:'accent',bg:'bg',card:'card'}[kind];cfg.theme[kk]='custom';cfg.theme[kk+'Hex']=h;saveCfg();applyTheme();
+  const setCustom=(kind,v,rerender)=>{let h=normHex(v);if(!h)return false;if(kind==='card')h=helleKarte(h);cfg.theme=cfg.theme||{};const kk={acc:'accent',bg:'bg',card:'card'}[kind];cfg.theme[kk]='custom';cfg.theme[kk+'Hex']=h;saveCfg();applyTheme();
     const w=$('setB').querySelector(`[data-c${kind}]`);if(w){w.value=h;w.parentElement.style.background=h;w.closest('.swc').classList.add('on');w.closest('.swb').classList.add('on');w.closest('.sw').querySelectorAll(':scope>.swb').forEach(b=>b.classList.remove('on'))}
     const t=$('setB').querySelector(`[data-h${kind}]`);if(t&&document.activeElement!==t)t.value=h;if(rerender)renderSetup();return true};
   ['acc','bg','card'].forEach(k=>{const c=$('setB').querySelector(`[data-c${k}]`),t=$('setB').querySelector(`[data-h${k}]`);
     if(c)c.oninput=()=>{setCustom(k,c.value);t.value=c.value};
-    if(t){t.oninput=()=>{t.classList.toggle('bad',!normHex(t.value));setCustom(k,t.value)};t.onblur=()=>{const h=normHex(t.value);t.value=h||c.value;t.classList.remove('bad')}}});
+    if(t){t.oninput=()=>{t.classList.toggle('bad',!normHex(t.value));setCustom(k,t.value)};t.onblur=()=>{t.value=c.value;t.classList.remove('bad')}}});
   $('setB').querySelectorAll('[data-kc]').forEach(i=>{i.oninput=()=>{i.parentElement.style.background=i.value};i.onchange=()=>{cfg.calCols={...(cfg.calCols||{}),[i.dataset.kc]:i.value};saveCfg();renderSetup()}});
   $('setB').querySelectorAll('[data-kr]').forEach(b=>b.onclick=e=>{e.preventDefault();const c={...(cfg.calCols||{})};delete c[b.dataset.kr];cfg.calCols=c;saveCfg();renderSetup()});
   $('setB').querySelectorAll('[data-snow]').forEach(b=>b.onclick=()=>{cfg.snow=b.dataset.snow==='1';saveCfg();applySeason();renderSetup()});

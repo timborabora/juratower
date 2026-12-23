@@ -217,7 +217,10 @@ $('rdQuiz').onclick=()=>{if(rd.note&&rd.note.fig!=='sek')openChef({note:rd.note}
 // Escape schließt zuerst die oberste Ebene: liegt ein Blatt über dem Leser, zuerst das Blatt
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('reader').hidden&&!(typeof sheetMode!=='undefined'&&sheetMode)){if(rd.edit)leaveEdit();else closeReader();e.stopPropagation();e.preventDefault()}},true);
 function alertLine(t){toast(t)}
-function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;$('toasts').appendChild(el);setTimeout(()=>el.remove(),3800)}
+// akt {text, fn}: Knopf im Hinweis, zum Beispiel „Rückgängig“. Dann bleibt der Hinweis länger stehen.
+function toast(t,akt){const el=document.createElement('div');el.className='toast';el.textContent=t;
+  if(akt){const b=document.createElement('button');b.type='button';b.textContent=akt.text;b.onclick=()=>{el.remove();akt.fn()};el.appendChild(b)}
+  $('toasts').appendChild(el);setTimeout(()=>el.remove(),akt?8000:3800)}
 
 /* ================= Anki ================= */
 let ankiRootFound=false,ankiOk=false,ankiErr='',decks=[],deckStats={},reviewsByDay=[],dueFig={},dueZone={};
@@ -244,7 +247,7 @@ async function refreshAnki(){
     decks.forEach(d=>{const s=deckStats[d];if(!s)return;const due=(s.review_count||0)+(s.learn_count||0),t=deckTarget(d);
       if(t.startsWith('fig:')){const id=t.slice(4);dueFig[id]=(dueFig[id]||0)+due;const z=zoneOfFig(id);dueZone[z]=(dueZone[z]||0)+due}
       else if(t.startsWith('zone:')){const z=t.slice(5);dueZone[z]=(dueZone[z]||0)+due}});
-    ankiOk=true;ankiErr='';
+    ankiOk=true;ankiErr='';if(!cfg.ankiDa){cfg.ankiDa=true;saveCfg()} // merken, dass Anki hier benutzt wird
     await ankiProgress(hasRoot?root:'');
   }catch(e){ankiOk=false;ankiErr=e.message}
   refreshAll();if(view==='set')renderSetup();
@@ -289,7 +292,7 @@ function ankiTargetDeck(ds){
   const fresh=byDue(ds).find(d=>((deckStats[d]||{}).new_count||0)>0);
   return fresh?{deck:fresh,due:0,fresh:(deckStats[fresh]||{}).new_count,rest:[]}:null}
 async function reviewIn(zid,fid){
-  if(!decksFor(zid,fid).length)return alertLine('Kein Anki-Stapel diesem Bereich zugeordnet. Zuordnung unter „Einrichtung“.');
+  if(!decksFor(zid,fid).length)return alertLine('Kein Anki-Stapel diesem Bereich zugeordnet. Zuordnen kannst du ihn unter „Einstellungen → Anki“.');
   await refreshAnki();if(!ankiOk)return alertLine('Anki: '+ankiErr);
   const t=ankiTargetDeck(decksFor(zid,fid));
   if(!t)return toast(`Heute ist hier nichts mehr fällig. Gut gemacht, ${nm()}.`);
@@ -364,12 +367,15 @@ function renderTimerBtn(){const b=$('timerChip');if(!running){b.hidden=true;b.da
 const zoneOfNote=t=>{const n=byTitle.get(String(t).toLowerCase());return n?zoneOfFig(n.fig):null};
 
 /* ================= Klausurplan ================= */
+// Akten zu einer Klausur: nur das Fach, wenn eines feststeht, sonst das ganze Rechtsgebiet
+const examNotes=ex=>notesAll.filter(n=>n.sem===ex.sem&&(ex.fig?n.fig===ex.fig:zoneOfFig(n.fig)===ex.zone));
 function examPlan(ex){
-  const zn=notesAll.filter(n=>n.sem===ex.sem&&zoneOfFig(n.fig)===ex.zone),open=zn.filter(n=>n.status!=='sitzt').length,d=Math.max(1,daysTo(ex.start));
-  const due=dueZone[ex.zone]||0;
-  return `${open} von ${zn.length} Akten sitzen noch nicht: etwa ${fNum(open/d,1)} pro Tag bis ${esc(fDate(ex.start))}`+
-    '.'+(ankiOk?` ${due} Anki-Karten heute fällig.`:'')+
-    ` Geplant: ${fNum(lernHours(ex.zone,T0,ex.start))} h, gelernt seit Montag: ${fNum(actualHours(monday(T0),addD(T0,1),ex.zone))} h.`}
+  const zn=examNotes(ex),open=zn.filter(n=>n.status!=='sitzt').length,d=Math.max(1,daysTo(ex.start));
+  const due=(ex.fig?dueFig[ex.fig]:dueZone[ex.zone])||0;
+  return (!zn.length?'Dazu gibt es noch keine Akten.':!open?(zn.length===1?'Die eine Akte dazu sitzt.':`Alle ${zn.length} Akten sitzen.`)
+      :`${open} von ${zn.length} ${zn.length===1?'Akte sitzt':'Akten sitzen'} noch nicht: etwa ${open>d?fNum(open/d,1)+' pro Tag':Math.round(d/open)<2?'eine pro Tag':`eine alle ${Math.round(d/open)} Tage`}.`)+
+    (ankiOk&&due?` ${due} Anki-${due===1?'Karte':'Karten'} heute fällig.`:'')+
+    ` In ${esc(zoneMap[ex.zone].name)} bis dahin ${fNum(lernHours(ex.zone,T0,ex.start))} h geplant, seit Montag ${fNum(actualHours(monday(T0),addD(T0,1),ex.zone))} h gelernt.`}
 
 
 /* ================= Anki-Abfrage beim Kanzleichef ================= */

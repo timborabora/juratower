@@ -41,14 +41,14 @@ function bibZeigen(){
     const l=alle.filter(b=>(bib.quelle==='alle'||b.q===bib.quelle)&&(!bib.zone||b.zone===bib.zone)&&w.every(x=>b.t.toLowerCase().includes(x)||(b.p&&b.p.name.toLowerCase().includes(x))));
     const el=$('bL');if(!el)return;
     el.innerHTML=(l.length?`<p class="bzahl">${l.length.toLocaleString('de-DE')} ${l.length===1?'Datei':'Dateien'}${q?` für „${esc(bib.such.trim())}“`:''}</p><div class="blist">`+l.slice(0,bib.max).map(b=>{const z=zoneMap[b.zone],f=figOf(b.fig),[typ,ic]=BIB_Q[b.q];
-        return `<button class="bz${b.id===bib.buch?' on':''}" data-b="${esc(b.id)}" style="--c:${z?z.c:'#8b8378'}"><span class="bi">${pic(ic)}</span><span class="bt"><b>${esc(b.t)}</b><small>${[typ,z&&z.name,f&&!f.special&&f.name,b.sem+'. Sem.',b.p&&b.p.mb?fNum(b.p.mb)+' MB':''].filter(Boolean).map(esc).join(' · ')}</small></span>${b.n&&b.n.fig!=='sek'?`<span class="bfr" data-frag="${esc(b.id)}" role="button" tabindex="0" title="Abfragen lassen" aria-label="Abfragen lassen: ${esc(b.t)}">?</span>`:''}</button>`}).join('')+'</div>'
+        return `<div class="bzr"><button class="bz${b.id===bib.buch?' on':''}" data-b="${esc(b.id)}" style="--c:${z?z.c:'#8b8378'}"><span class="bi">${pic(ic)}</span><span class="bt"><b>${esc(b.t)}</b><small>${[typ,z&&z.name,f&&!f.special&&f.name,b.sem+'. Sem.',b.p&&b.p.mb?fNum(b.p.mb)+' MB':''].filter(Boolean).map(esc).join(' · ')}</small></span>${b.n&&b.n.fig!=='sek'?`</button><button type="button" class="bfr" data-frag="${esc(b.id)}" title="Abfragen lassen" aria-label="Abfragen lassen: ${esc(b.t)}">?</button>`:'</button>'}</div>`}).join('')+'</div>'
       :`<p class="note">${q?'Keine Datei passt zur Suche.':'Hier liegt noch nichts.'}</p>`)
       +(l.length>bib.max?`<button class="ghost" id="bMehr">Weitere ${l.length-bib.max} zeigen</button>`:'');
     // Klick auf eine Datei: sofort rechts im Leser öffnen
-    el.querySelectorAll('[data-b]').forEach(b=>b.onclick=e=>{const x=alle.find(y=>y.id===b.dataset.b);if(!x)return;
-      if(e.target.closest('[data-frag]')){openChef({note:x.n},true);return}
+    el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const x=alle.find(y=>y.id===b.dataset.b);if(!x)return;
       bib.buch=x.id;el.querySelectorAll('.bz.on').forEach(o=>o.classList.remove('on'));b.classList.add('on');
       if(x.p)openPdf(x.p);else if(x.n)openNoteReader(x.n)});
+    el.querySelectorAll('[data-frag]').forEach(b=>b.onclick=()=>{const x=alle.find(y=>y.id===b.dataset.frag);if(x)openChef({note:x.n},true)});
     klick('bMehr',()=>{bib.max+=120;liste()})};
   liste();
   const qi=$('bQ');if(fok!=null){qi.focus();qi.setSelectionRange(fok,fok)}qi.oninput=()=>{bib.such=qi.value;bib.max=120;liste()};

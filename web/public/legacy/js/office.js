@@ -26,7 +26,7 @@ function refreshLabels(){
     const ico=f.id==='sek'?'<svg class="i" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>':f.id==='chef'?'<svg class="i" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>':'';
     const short=f.special?title:nachname(title);
     const hov=f.special?title:n?`${short} ${pct(figNotes(f.id))} %`:short;
-    f.el.innerHTML=`${ico}<b>${esc(short)}</b><span>${esc(hov)}</span>`;f.el.title=`${title} · ${st}`;
+    f.el.innerHTML=`${ico}<b>${esc(short)}</b><span>${esc(hov)}</span>`;f.el.title=`${title} · ${st}`;f.el.setAttribute('aria-label',f.el.title);
     f.el.classList.toggle('today',today);f.el.classList.toggle('idle',!f.special&&!n&&!today);
     const load=n+(floor===curSem?Math.ceil((dueFig[f.id]||0)/8):0);(f.pile||[]).forEach((s,k)=>s.visible=k<Math.min(6,Math.ceil(load/2)));
   });
@@ -84,13 +84,13 @@ function renderSide(){
   // Die Karten „Heute“ und „Wackelig“ zeichnet React (web/src/features/today). Hier nur die Daten.
   const sN=typeof streak==='function'?streak():0,did=d=>(typeof learnDays!=='undefined'&&learnDays.has(d))||(typeof reviewsByDay!=='undefined'&&reviewsByDay.some(r=>r[0]===d&&r[1]>0))||(typeof sessions!=='undefined'&&sessions.some(s=>iso(new Date(s.start))===d));
   const ex=exams()[0],zc={};LAW.forEach(z=>zc[z.id]={name:z.name,c:z.c});
-  window.__jtHud={name:nm(),sample:!!sampleNotes,locked:!!locked,
+  window.__jtHud={name:nm(),sample:!!sampleNotes,demo:!!sampleNotes&&!cfg.vault&&!hasNotion(),locked:!!locked,
     streak:{n:sN,today:did(iso(new Date())),week:[...Array(7)].map((_,i)=>{const dt=addD(T0,i-6);return {on:did(iso(dt)),today:i===6,label:dt.toLocaleDateString('de-DE',{weekday:'short'})}})},
     ankiOk:!!ankiOk,ankiDue:ankiOk?ankiDueTotal():0,
     due:notesAll.filter(isDue).sort((a,b)=>(a.rep||0)-(b.rep||0)).slice(0,6).map(n=>({title:n.title,zone:zoneOfFig(n.fig),days:n.rep?-daysTo(n.rep):null})),
     fplan:typeof fpZahlen==='function'?fpZahlen():null,weak:weakTopics(),pdfs:pdfs.length,office:officeName(),overall:pct(notesAll.filter(n=>n.sem<=curSem)),dueN:notesAll.filter(isDue).length,
     sem:(()=>{const sa=semStart(curSem),sb=semStart(curSem+1),now=new Date();return {n:curSem,view:floor,label:semLabel(floor),curLabel:semLabel(curSem),pct:Math.round(Math.max(0,Math.min(1,(now-sa)/(sb-sa)))*100),left:Math.max(0,Math.ceil((sb-now)/864e5))}})(),
-    examOpen:ex&&ex.zone?notesAll.filter(n=>n.sem===ex.sem&&zoneOfFig(n.fig)===ex.zone&&n.status!=='sitzt').length:null,
+    examOpen:ex&&ex.zone?examNotes(ex).filter(n=>n.status!=='sitzt').length:null,
     examDate:ex?fDate(ex.start):null,exam:ex?{title:ex.title,days:daysTo(ex.start),zone:ex.zone||null}:null,
     // Für „Heute“: heutige Termine aus dem Kalender, bei denen es ums Lernen, ein Rechtsgebiet oder eine Vorlesung geht
     today:EV.filter(e=>iso(e.start)===iso(new Date())&&e.kind!=='exam'&&(e.kind==='lern'||e.kind==='anki'||e.kind==='vl'||e.zone)).map(e=>({title:e.title,kind:e.kind,start:+e.start,end:+e.end,zone:e.zone||null,fig:e.fig||null})),
@@ -103,10 +103,10 @@ function weakTopics(){const ex=exams()[0],exZ=ex&&ex.zone&&daysTo(ex.start)<=30?
   return notesAll.filter(n=>n.sem<=curSem&&n.fig!=='sek').map(n=>{
     const z=zoneOfFig(n.fig),od=n.rep?-daysTo(n.rep):null,why=[];
     let sc=SW[n.status]??1;
-    if(isDue(n)){sc+=Math.min(3,(od||28)/14);why.push(od?`seit ${od} Tagen nicht wiederholt`:'noch nie wiederholt')}
+    if(isDue(n)){sc+=Math.min(3,(od||28)/14);why.push(od?`seit ${od} ${od===1?'Tag':'Tagen'} nicht wiederholt`:'noch nie wiederholt')}
     if(n.status==='neu')why.push('noch neu');
     if(n.sem===curSem)sc+=.5;
-    if(exZ&&z===exZ){sc+=1.5;why.push(`Klausur in ${daysTo(ex.start)} Tagen`)}
+    if(exZ&&z===exZ){sc+=1.5;why.push(daysTo(ex.start)<=0?'Klausur heute':`Klausur in ${daysTo(ex.start)} ${daysTo(ex.start)===1?'Tag':'Tagen'}`)}
     return {title:n.title,zone:z,score:Math.round(sc*10)/10,why}}).filter(x=>x.score>=2.5&&x.why.length).sort((a,b)=>b.score-a.score).slice(0,5)}
 function setNav(){}
 function updateStats(){$('stats').textContent=`${notesAll.length} Notizen · ${pdfs.length} PDFs · ${exams().length} Klausuren offen`+(sampleNotes?' · Beispieldaten':'')}
